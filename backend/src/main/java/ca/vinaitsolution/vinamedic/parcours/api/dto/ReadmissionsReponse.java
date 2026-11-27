@@ -1,5 +1,7 @@
 package ca.vinaitsolution.vinamedic.parcours.api.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -10,6 +12,7 @@ public record ReadmissionsReponse(long sejoursIndex, long readmissions, BigDecim
                                   long total, long totalPages) {
 
     /** Une réadmission : séjour index, séjour de réadmission et écart en jours ; aucun renseignement nominatif. */
+    @Schema(name = "LigneReadmission")
     public record Ligne(UUID sejourIndex, String visiteIndex, LocalDateTime sortiLe, UUID patientId, UUID sejourReadmission, UUID installationReadmission,
                         LocalDateTime readmisLe, long joursEcart) {
     }

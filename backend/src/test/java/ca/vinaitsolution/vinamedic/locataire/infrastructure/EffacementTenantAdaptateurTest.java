@@ -1,9 +1,15 @@
 package ca.vinaitsolution.vinamedic.locataire.infrastructure;
 
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Modification;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinamedic.locataire.application.port.EffacementTenant;
 import ca.vinaitsolution.vinamedic.locataire.infrastructure.empreinte.adaptateur.EmpreinteAttestationAdaptateur;
 import ca.vinaitsolution.vinamedic.locataire.infrastructure.proprietes.ProprietesSauvegardes;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.entite.ParametresPharmacie;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.port.AntimicrobienRepository;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.port.ParametresPharmacieRepository;
+import ca.vinaitsolution.vinamedic.pharmacie.doublure.AntimicrobienFabrique;
 import ca.vinaitsolution.vinamedic.portabilite.support.TenantExporte;
 import ca.vinaitsolution.vinamedic.support.IntegrationPostgres;
 import org.junit.jupiter.api.Test;
@@ -22,7 +28,8 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
 /**
  * Fonction {@code locataire.detruire_tenant} (ADR 0017) sur PostgreSQL réel : toutes les lignes du tenant suspendu détruites, ordre
- * des clés étrangères respecté, autre tenant intact (CA-3) ; tenant actif et absence de portée plateforme refusés.
+ * des clés étrangères respecté, autre tenant intact (CA-3), historique en ajout seul de la pharmacie compris (ADR 0041) ; tenant
+ * actif et absence de portée plateforme refusés.
  */
 class EffacementTenantAdaptateurTest extends IntegrationPostgres {
 
@@ -34,6 +41,12 @@ class EffacementTenantAdaptateurTest extends IntegrationPostgres {
 
     @Autowired
     private TransactionTemplate transaction;
+
+    @Autowired
+    private AntimicrobienRepository antimicrobiens;
+
+    @Autowired
+    private ParametresPharmacieRepository parametres;
 
     @Test
     void doitDetruireToutesLesLignesDuTenantSuspenduEtEpargnerLesAutres() throws Exception {
@@ -55,6 +68,29 @@ class EffacementTenantAdaptateurTest extends IntegrationPostgres {
         assertThat(compter("patient.patient", epargne)).isEqualTo(1);
         assertThat(proprietaire().sql("SELECT motif_suspension FROM locataire.locataire WHERE locataire_id = :l").param("l", detruit)
                 .query(String.class).single()).isEqualTo("Données détruites (MT-09 b)");
+    }
+
+    @Test
+    void doitDetruireLeReferentielDesAntimicrobiensEtSonHistoriqueEnAjoutSeul() throws Exception {
+        // Arrange
+        UUID detruit = UUID.randomUUID();
+        TenantExporte.preparer(mvc, detruit, "PHAR85041299");
+        LocataireId locataire = new LocataireId(detruit);
+        antimicrobiens.ajouter(AntimicrobienFabrique.historise(locataire, "DETRUIT"));
+        ParametresPharmacie lus = parametres.charger(locataire);
+        lus.designer(ParametresPharmacie.Designation.AUCUNE, new Modification(lus.revision().version(), AntimicrobienFabrique.AUTEUR,
+                AntimicrobienFabrique.MODIFIE_LE));
+        parametres.enregistrer(lus, VersionAgregat.INITIALE);
+        suspendre(detruit);
+
+        // Act
+        Map<String, Long> decompte = effacement.effacer(locataire);
+
+        // Assert
+        assertThat(decompte).containsEntry("pharmacie.antimicrobien", 1L).containsEntry("pharmacie.ddd_reference", 3L)
+                .containsEntry("pharmacie.periode_surveillance", 2L).containsEntry("pharmacie.parametres", 1L);
+        assertThat(compter("pharmacie.ddd_reference", detruit) + compter("pharmacie.periode_surveillance", detruit)
+                + compter("pharmacie.antimicrobien", detruit)).isZero();
     }
 
     @Test

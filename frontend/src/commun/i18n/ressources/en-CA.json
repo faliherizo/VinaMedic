@@ -55,7 +55,8 @@
     "archives": "Archives",
     "aide": "Help",
     "aidesTenant": "Organization help",
-    "readmissions": "Readmissions"
+    "readmissions": "Readmissions",
+    "antimicrobiens": "Antimicrobials"
   },
   "commun": {
     "chargement": "Loading…",
@@ -294,6 +295,27 @@
       "identite.mot-de-passe.caractere-special": "Add at least one special character (for example ! ? - _ #).",
       "identite.mot-de-passe.identifiant": "Remove your user name from the password.",
       "identite.mot-de-passe.longueur-maximale": "The password must be at most 128 characters long.",
+      "pharmacie.antimicrobien.introuvable": "This antimicrobial cannot be found.",
+      "pharmacie.antimicrobien.code-invalide": "Enter a code of 1 to 40 characters: capitals, digits, period, hyphen or underscore.",
+      "pharmacie.antimicrobien.code-deja-utilise": "This antimicrobial code is already in use. Choose another one.",
+      "pharmacie.antimicrobien.abreviation-invalide": "Enter an abbreviation of 1 to 20 characters, without a line break.",
+      "pharmacie.antimicrobien.atc-invalide": "Enter a level 5 ATC code: a letter, two digits, two letters, two digits (e.g. J01CR05).",
+      "pharmacie.libelles.francais-requis": "Enter the French label.",
+      "pharmacie.libelles.invalide": "Each label has 1 to 120 characters.",
+      "pharmacie.ddd.voie-invalide": "Choose a route of administration.",
+      "pharmacie.ddd.quantite-invalide": "Enter a quantity greater than 0, at most 1,000,000, with at most 4 decimals.",
+      "pharmacie.ddd.unite-invalide": "Choose a unit.",
+      "pharmacie.ddd.deja-definie": "A DDD already exists for this route on this date. A revision takes another effective date.",
+      "pharmacie.surveillance.deja-active": "This antimicrobial is already under surveillance.",
+      "pharmacie.surveillance.absente": "This antimicrobial is not under surveillance.",
+      "pharmacie.surveillance.chevauchement": "Choose a date that does not precede the end of the previous surveillance period.",
+      "pharmacie.surveillance.fin-avant-debut": "Choose a removal date after the date surveillance began.",
+      "pharmacie.libelles.langue-non-prise-en-charge": "Only French and English labels are accepted.",
+      "pharmacie.date-effet.passee": "Choose today or a future date: an entry never rewrites the past.",
+      "pharmacie.parametres.incomplets": "First designate the route and unit catalogues in the pharmacy settings.",
+      "pharmacie.parametres.catalogue-inconnu": "Choose a catalogue of your organization.",
+      "pharmacie.ddd.voie-inconnue": "Choose a current route of the designated catalogue.",
+      "pharmacie.ddd.unite-inconnue": "Choose a current unit of the designated catalogue.",
       "commun.conflit.modification-concurrente": "This content was modified in the meantime by someone else.",
       "commun.conflit.version-requise": "The version read is unknown. Close and reopen the window before saving.",
       "identite.connexion.organisation-invalide": "Enter your organization code: lowercase letters, digits and hyphen.",
@@ -1889,6 +1911,20 @@
         "Readmission: an admission of the same patient, in any facility of the organization, no later than the end of the delay.",
         "Without a stay discharged in the period, no rate is computed."
       ]
+    },
+    "antimicrobiens": {
+      "titre": "Antimicrobials",
+      "objet": "Maintain the organization's antimicrobial reference list: names, abbreviations, ATC class, reference DDDs and molecules under surveillance.",
+      "etapes": [
+        "In the pharmacy settings, designate the route and unit catalogues.",
+        "Add an antimicrobial with its local code, labels, abbreviation and ATC code.",
+        "Define its reference DDD for each route, from today or a future date.",
+        "Place the molecule under surveillance, or remove it, on a given date."
+      ],
+      "notions": [
+        "DDD: WHO defined daily dose; a revision is added to the history without rewriting past consumption.",
+        "Under surveillance: the molecule triggers alerts while the period is ongoing."
+      ]
     }
   },
   "vitrine": {
@@ -1980,5 +2016,95 @@
       }
     },
     "pied": "VinaMedic, a Vina IT Solution inc. product"
+  },
+  "pharmacie": {
+    "titre": "Antimicrobials",
+    "explication": "Antimicrobial reference list of your organization: local abbreviations, ATC class, reference DDDs dated by route, and selection of the molecules under surveillance. A revised value is added to the history without rewriting the past.",
+    "nouveau": "New antimicrobial",
+    "aucun": "No antimicrobial is configured for your organization yet.",
+    "libelleTableau": "Antimicrobials of the organization",
+    "abreviee": "Abbreviation: {{abreviation}}",
+    "atc": "{{code}} (class {{classe}})",
+    "colonne": {
+      "antimicrobien": "Antimicrobial",
+      "atc": "ATC code",
+      "ddd": "Current DDD",
+      "surveillance": "Surveillance",
+      "actions": "Actions"
+    },
+    "ddd": {
+      "valeur": "{{voie}}: {{quantite}} {{unite}}",
+      "datee": "{{voie}}: {{quantite}} {{unite}}, effective from",
+      "aucune": "None"
+    },
+    "etat": {
+      "surveille": "Under surveillance",
+      "nonSurveille": "Not monitored"
+    },
+    "action": {
+      "modifier": "Edit {{code}}",
+      "ddd": "DDD of {{code}}",
+      "placement": "Place {{code}} under surveillance",
+      "retrait": "Remove {{code}} from surveillance"
+    },
+    "champ": {
+      "code": "Code",
+      "aideCode": "Capitals, digits, period, hyphen or underscore (e.g. PIP-TAZO); the code cannot change afterwards.",
+      "libelleFrancais": "French label",
+      "libelleAnglais": "English label (optional)",
+      "abreviation": "Local abbreviation",
+      "aideAbreviation": "1 to 20 characters, as shown in lists and reports.",
+      "codeAtc": "ATC code",
+      "aideCodeAtc": "WHO level 5 (e.g. J01CR05); the class is derived from it.",
+      "voie": "Route of administration",
+      "quantite": "Quantity",
+      "unite": "Unit",
+      "effetDu": "Effective from",
+      "date": "Date",
+      "aideEffetDu": "Today or later: an entry never rewrites the past."
+    },
+    "creation": {
+      "titre": "New antimicrobial",
+      "enregistrer": "Save the antimicrobial"
+    },
+    "modification": {
+      "titre": "Edit {{code}}",
+      "explication": "The code {{code}} does not change: only the labels, the abbreviation and the ATC code can be edited.",
+      "enregistrer": "Save the description",
+      "versionCourante": "Current version: “{{francais}}”, abbreviation {{abreviation}}, ATC code {{codeAtc}}."
+    },
+    "dddModale": {
+      "titre": "Reference DDD of {{code}}",
+      "explication": "A new DDD is added to the history: the previous one remains in effect for dates before the new one.",
+      "historique": "DDD history",
+      "aucune": "No DDD is defined.",
+      "ajouter": "Add the DDD",
+      "parametresIncomplets": "First designate the route and unit catalogues in the pharmacy settings."
+    },
+    "surveillanceModale": {
+      "titrePlacement": "Place {{code}} under surveillance",
+      "titreRetrait": "Remove {{code}} from surveillance",
+      "explicationPlacement": "The molecule is monitored from this date.",
+      "explicationRetrait": "The molecule stops being monitored on this date and no longer triggers alerts; the period stays in the history.",
+      "historique": "Surveillance periods",
+      "aucune": "Never under surveillance.",
+      "depuis": "Since",
+      "confirmerPlacement": "Place under surveillance",
+      "confirmerRetrait": "Remove from surveillance",
+      "du": "From",
+      "au": "until",
+      "exclu": "(excluded)"
+    },
+    "parametres": {
+      "titre": "Pharmacy settings",
+      "voies": "Route of administration catalogue",
+      "unites": "Dose unit catalogue",
+      "aucun": "None",
+      "modifier": "Edit settings",
+      "modification": "Pharmacy settings",
+      "explication": "DDD routes and units are chosen among the current values of the catalogues designated here.",
+      "enregistrer": "Save the settings",
+      "versionCourante": "Current version: routes {{voies}}, units {{unites}}."
+    }
   }
 }

@@ -119,6 +119,15 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/patients/{id}/resultats` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/laboratoire/parametres` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `POST /api/v1/laboratoire/parametres` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/pharmacie/antimicrobiens` | L2 | 300 ms | à mesurer (fin de semaine) — référentiel paginé, état et DDD en vigueur calculés au jour (VM-01) |
+| `POST /api/v1/pharmacie/antimicrobiens` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/pharmacie/antimicrobiens/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — un antimicrobien et sa version (`ETag`), relu après un conflit (ADR 0040) |
+| `PUT /api/v1/pharmacie/antimicrobiens/{id}` | E1 | 500 ms | à mesurer (fin de semaine) — `If-Match` exigé (ADR 0040) |
+| `POST /api/v1/pharmacie/antimicrobiens/{id}/ddd` | E1 | 500 ms | à mesurer (fin de semaine) — DDD datée par voie (EF-19) |
+| `POST /api/v1/pharmacie/antimicrobiens/{id}/surveillance` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/pharmacie/antimicrobiens/{id}/surveillance/retrait` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/pharmacie/parametres` | L2 | 300 ms | à mesurer (fin de semaine) — désignations et valeurs proposées (référentiels bornés, ≤ 200) |
+| `PUT /api/v1/pharmacie/parametres` | E1 | 500 ms | à mesurer (fin de semaine) — `If-Match` exigé (ADR 0040) |
 | `GET /api/v1/audit/configuration` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/audit/configuration/versions` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/audit/configuration/verification` | T1 | 2 s | à mesurer (fin de semaine) — chaîne entière, par pages de 100 |
@@ -198,6 +207,21 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 ## 4. Projet de performance
 
 Projet séparé [`perf/`](../../perf/README.md) : plans JMeter par lot d'opérations, données CSV, `verifier-slo` qui lit ce document.
+
+### 4.1 Volumétrie de référence
+
+Jeu « volume » (contexte Liquibase `volume`, profil `perf`) : trois tenants qui partagent les tables (le tenant mesuré et deux
+voisins), pour mesurer avec la RLS et des index réellement partagés.
+
+| Domaine | Par tenant | Ordre de grandeur visé (CISSS de la Côte-Nord) | Lot JMeter |
+|---|---|---|---|
+| Patients | ≈ 133 000 (400 000 au total) | population desservie | `st13` |
+| Catalogues `pathogene` / correspondances SIL-P | 300 valeurs / 5 000 correspondances | table de codes d'un laboratoire | `mt04` |
+| Antimicrobiens (VM-01) | 400 molécules, 3 DDD datées chacune (2 voies, une révision), 1 sur 4 sous surveillance (période close + période en cours) | formulaire d'un établissement : 150 à 300 molécules, révisions OMS annuelles | `vm01` |
+| Voies et unités (VM-01) | catalogues désignés de 4 voies et 4 unités | catalogues du tenant | `vm01` |
+
+La liste paginée des antimicrobiens lit quatre requêtes par page quel que soit le volume (total, page, DDD et périodes de la page,
+plans dans la [fiche VM-01](../stories/VM-01.md#7-plans-dexécution-explain)) ; le port publié répond par une requête indexée.
 
 ## 5. SLI par tenant
 

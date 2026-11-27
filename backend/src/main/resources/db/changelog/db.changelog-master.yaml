@@ -30,6 +30,9 @@ databaseChangeLog:
       file: laboratoire/laboratoire.changelog.yaml
       relativeToChangelogFile: true
   - include:
+      file: pharmacie/pharmacie.changelog.yaml
+      relativeToChangelogFile: true
+  - include:
       file: configuration/configuration.changelog.yaml
       relativeToChangelogFile: true
   - include:
