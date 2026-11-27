@@ -47,8 +47,14 @@ class VersionTraducteurTest {
         assertThatExceptionOfType(VersionRequise.class).isThrownBy(() -> VersionTraducteur.versionLue(Optional.of("  ")));
     }
 
+    @Test
+    void doitTenirLEtoilePourUneEcritureAveugle() {
+        // Act & Assert
+        assertThatExceptionOfType(VersionRequise.class).isThrownBy(() -> VersionTraducteur.versionLue(Optional.of("*")));
+    }
+
     @ParameterizedTest
-    @ValueSource(strings = {"*", "W/\"3\"", "3", "\"abc\"", "\"-1\"", "\"3\", \"4\"", "\"1234567890123456789\""})
+    @ValueSource(strings = {"W/\"3\"", "3", "\"abc\"", "\"-1\"", "\"3\", \"4\"", "\"1234567890123456789\""})
     void doitRefuserUneEtiquetteQuiNeDesignePasUneVersionPrecise(String siCorrespond) {
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> VersionTraducteur.versionLue(Optional.of(siCorrespond)))

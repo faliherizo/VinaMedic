@@ -143,9 +143,34 @@ class EditionConcurrenteControllerTest extends IntegrationPostgres {
         ResultActions reponse = modifier(sessionA, catalogue, "*", LIBELLES_A);
 
         // Assert
+        reponse.andExpect(status().isPreconditionRequired())
+                .andExpect(jsonPath("$.code").value("commun.conflit.version-requise"));
+    }
+
+    @Test
+    void doitRefuserUneEtiquetteFaible() throws Exception {
+        // Arrange
+        String catalogue = creerParA();
+
+        // Act
+        ResultActions reponse = modifier(sessionA, catalogue, "W/\"0\"", LIBELLES_A);
+
+        // Assert
         reponse.andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.erreurs[0].champ").value("If-Match"))
                 .andExpect(jsonPath("$.erreurs[0].code").value("commun.validation.format-invalide"));
+    }
+
+    @Test
+    void doitSignalerIntrouvableUnCatalogueDUnAutreTenantMemeAvecUneVersion() throws Exception {
+        // Arrange
+        String catalogue = creerParA();
+
+        // Act
+        ResultActions reponse = modifier(Jetons.porteur(UUID.randomUUID(), PERMISSIONS_A), catalogue, "\"0\"", LIBELLES_A);
+
+        // Assert
+        reponse.andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("referentiel.catalogue.introuvable"));
     }
 
     @Test

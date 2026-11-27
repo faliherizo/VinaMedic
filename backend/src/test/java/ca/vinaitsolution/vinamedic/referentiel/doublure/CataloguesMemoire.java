@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinamedic.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.entite.Catalogue;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.entite.Correspondance;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.entite.ValeurCatalogue;
+import ca.vinaitsolution.vinamedic.referentiel.domaine.exception.CatalogueIntrouvable;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.exception.CodeCatalogueDejaUtilise;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.exception.CollisionCorrespondance;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.exception.CorrespondanceRemplacee;
@@ -41,7 +42,7 @@ public final class CataloguesMemoire implements CatalogueRepository, ValeurCatal
         List<Object> cle = List.of(catalogue.locataire(), catalogue.id());
         Catalogue enregistre = catalogues.get(cle);
         if (enregistre == null) {
-            return;
+            throw new CatalogueIntrouvable();
         }
         if (!enregistre.revision().version().equals(versionLue)) {
             throw enregistre.revision().concurrente();

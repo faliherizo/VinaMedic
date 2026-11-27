@@ -15,7 +15,10 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -89,7 +92,9 @@ class JournalConfigurationControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.elements[0].entree.version").value(3))
                 .andExpect(jsonPath("$.elements[0].ecarts[?(@.chemin == 'libelles.fr-CA')].avant").value("Programmes v2"))
                 .andExpect(jsonPath("$.elements[0].ecarts[?(@.chemin == 'libelles.fr-CA')].apres").value("Programmes v3"))
-                .andExpect(jsonPath("$.elements[2].ecarts", hasSize(0)));
+                .andExpect(jsonPath("$.elements[2].ecarts", hasSize(0)))
+                .andExpect(jsonPath("$.elements[0].ecarts[*].chemin", not(hasItem(startsWith("versionLue")))))
+                .andExpect(jsonPath("$.elements[0].ecarts", hasSize(1)));
         lire(administrateur, JOURNAL + "/versions").andExpect(status().isBadRequest());
     }
 

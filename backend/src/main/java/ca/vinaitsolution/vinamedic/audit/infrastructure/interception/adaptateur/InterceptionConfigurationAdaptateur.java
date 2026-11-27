@@ -26,7 +26,8 @@ import java.util.stream.IntStream;
 /**
  * Journal de configuration par interception (MT-05, ADR 0013) : la commande annotée et l'écriture de son entrée s'exécutent dans
  * une même transaction ; une exception de l'une ou de l'autre annule tout. Le contenu journalisé est la commande aplatie, sans
- * tenant ni acteur.
+ * tenant ni acteur, ni la version lue d'une édition concurrente (ADR 0040) : donnée technique du verrou optimiste, elle n'est pas
+ * une configuration et ferait apparaître un écart à chaque version.
  */
 @Aspect
 @Component
@@ -34,7 +35,7 @@ public class InterceptionConfigurationAdaptateur {
 
     static final String PARAMETRES_DU_TENANT = "tenant";
     private static final List<String> ACTEURS = List.of("auteur", "acteur", "approbateur");
-    private static final Set<String> RETIRES = Set.of("locataire", "auteur", "acteur", "approbateur");
+    private static final Set<String> RETIRES = Set.of("locataire", "auteur", "acteur", "approbateur", "versionLue");
 
     private final TransactionTemplate transaction;
     private final ObjectProvider<JournaliserModificationGestionnaire> journal;

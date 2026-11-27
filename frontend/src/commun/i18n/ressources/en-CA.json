@@ -299,6 +299,7 @@
     "conflit": {
       "titre": "Modified in the meantime by someone else",
       "message": "{{auteur}} saved another version on {{instant}}.",
+      "messageSansInstant": "{{auteur}} saved another version.",
       "saisieConservee": "Your input is kept. Reload the current version, compare it, then save again.",
       "recharger": "Reload the current version",
       "recharge": "Current version reloaded. Your input is kept: save again to apply it."

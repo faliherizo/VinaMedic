@@ -9,6 +9,7 @@ import ca.vinaitsolution.vinamedic.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.entite.Catalogue;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.entite.Correspondance;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.entite.ValeurCatalogue;
+import ca.vinaitsolution.vinamedic.referentiel.domaine.exception.CatalogueIntrouvable;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.exception.CodeCatalogueDejaUtilise;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.exception.CollisionCorrespondance;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.exception.CorrespondanceRemplacee;
@@ -158,16 +159,17 @@ public interface CataloguesContrat {
     }
 
     @Test
-    default void doitIgnorerLaModificationDUnCatalogueInconnuDuTenant() {
+    default void doitRefuserLaModificationDUnCatalogueInconnuDuTenantSansToucherLOriginal() {
         // Arrange
         Catalogue catalogue = catalogue("type-precaution");
         Catalogue autreTenant = new Catalogue(catalogue.id(), new LocataireId(UUID.randomUUID()), catalogue.code(),
                 CatalogueFabrique.libelles("Détourné"), catalogue.revision());
 
         // Act
-        catalogues().mettreAJour(autreTenant, catalogue.revision().version());
+        Throwable refus = catchThrowable(() -> catalogues().mettreAJour(autreTenant, catalogue.revision().version()));
 
         // Assert
+        assertThat(refus).isInstanceOf(CatalogueIntrouvable.class);
         assertThat(catalogues().charger(catalogue.locataire(), catalogue.id())).contains(catalogue);
         assertThat(catalogues().charger(autreTenant.locataire(), catalogue.id())).isEmpty();
     }

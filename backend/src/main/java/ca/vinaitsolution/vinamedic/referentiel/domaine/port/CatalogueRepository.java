@@ -14,8 +14,9 @@ public interface CatalogueRepository {
 
     /**
      * Remplace les libellés et la révision du catalogue si sa version enregistrée est encore {@code versionLue} ; son code n'est
-     * jamais réécrit. Sans effet pour un catalogue inconnu du tenant.
+     * jamais réécrit.
      *
+     * @throws ca.vinaitsolution.vinamedic.referentiel.domaine.exception.CatalogueIntrouvable si le tenant n'a pas ce catalogue
      * @throws ca.vinaitsolution.vinamedic.commun.domaine.exception.ModificationConcurrente si une autre écriture l'a précédée,
      *                                                                                    avec la révision enregistrée
      */

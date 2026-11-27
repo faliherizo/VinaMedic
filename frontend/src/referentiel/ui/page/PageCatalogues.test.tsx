@@ -363,8 +363,9 @@ describe("PageCatalogues", () => {
     await utilisateur.click(await within(modale()).findByRole("button", { name: "Recharger la version courante" }));
 
     // Assert
-    expect(await within(modale()).findByRole("status")).toHaveTextContent(
-      "Version courante — libellé français : Pathogènes révisés ; libellé anglais : (aucun)");
+    const rappel = await within(modale()).findByText("Version courante — libellé français : Pathogènes révisés ; libellé anglais : (aucun)");
+    expect(within(modale()).getByRole("status")).toContainElement(rappel);
+    expect(rappel.parentElement).toHaveFocus();
     expect(within(modale()).queryByRole("alert")).not.toBeInTheDocument();
     expect(within(modale()).getByLabelText("Libellé anglais (facultatif)")).toHaveValue("Pathogens (mine)");
     expect(await violations(container)).toEqual([]);
@@ -379,7 +380,7 @@ describe("PageCatalogues", () => {
     await utilisateur.type(within(modale()).getByLabelText("Libellé français"), "Organismes");
     await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les libellés" }));
     await utilisateur.click(await within(modale()).findByRole("button", { name: "Recharger la version courante" }));
-    await within(modale()).findByRole("status");
+    await within(modale()).findByText(/Version courante rechargée/);
 
     // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les libellés" }));
@@ -387,6 +388,24 @@ describe("PageCatalogues", () => {
     // Assert
     expect(await screen.findByRole("cell", { name: "pathogene — Organismes" })).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("efface le rappel de la version rechargée lors d'un second conflit (EF-03)", async () => {
+    // Arrange
+    const catalogues = memoire();
+    const { utilisateur } = await ouvrir("Modifier pathogene", catalogues);
+    catalogues.modifierParAutrui(PATHOGENES.id, "Pathogènes révisés", "Dre Alice Tremblay", "2026-11-27T14:03:00Z");
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les libellés" }));
+    await utilisateur.click(await within(modale()).findByRole("button", { name: "Recharger la version courante" }));
+    await within(modale()).findByText(/Version courante rechargée/);
+    catalogues.modifierParAutrui(PATHOGENES.id, "Pathogènes encore révisés", "Bob Gagnon", "2026-11-27T15:10:00Z");
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les libellés" }));
+
+    // Assert
+    expect(await within(modale()).findByRole("alert")).toHaveTextContent(/Bob Gagnon a enregistré une autre version/);
+    expect(within(modale()).getByRole("status")).toBeEmptyDOMElement();
   });
 
   it("annonce l'échec de la relecture de la version courante (EF-03)", async () => {

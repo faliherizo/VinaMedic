@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Revision;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.entite.Catalogue;
+import ca.vinaitsolution.vinamedic.referentiel.domaine.exception.CatalogueIntrouvable;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.exception.CodeCatalogueDejaUtilise;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.port.CatalogueRepository;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.valeur.CatalogueId;
@@ -62,9 +63,8 @@ public class CatalogueRepositoryAdaptateur implements CatalogueRepository {
                 .update();
         if (modifiees == 0) {
             // Relue dans la même transaction : READ COMMITTED voit la version validée par l'écriture qui a précédé.
-            charger(catalogue.locataire(), catalogue.id()).ifPresent(courant -> {
-                throw courant.revision().concurrente();
-            });
+            throw charger(catalogue.locataire(), catalogue.id()).<RuntimeException>map(courant -> courant.revision().concurrente())
+                    .orElseGet(CatalogueIntrouvable::new);
         }
     }
 

@@ -30,8 +30,10 @@ listes de travail, règles de dépistage) auront le même besoin : le mécanisme
   ligne modifiée ⇒ relecture de la révision courante et `ModificationConcurrente`.
 - **HTTP** : la lecture d'une ressource rend `ETag: "<version>"` (et `version` dans le corps des listes) ; la modification exige
   `If-Match: "<version>"`. `VersionTraducteur` (commun) lit et écrit l'en-tête.
-- **Statuts** : `If-Match` absent ⇒ **428** `commun.conflit.version-requise` (RFC 6585 : toute modification aveugle est refusée) ;
-  en-tête illisible (dont `*` et étiquette faible `W/`) ⇒ **400** sur le champ `If-Match` ; version périmée ⇒ **409** (et non 412).
+- **Statuts** : `If-Match` absent, vide ou `*` (« n'importe quelle version ») ⇒ **428** `commun.conflit.version-requise`
+  (RFC 6585 : toute modification aveugle est refusée) ; en-tête illisible (étiquette faible `W/`, liste, texte) ⇒ **400** sur le
+  champ `If-Match` ; version périmée ⇒ **409** (et non 412) ; catalogue absent du tenant ⇒ 404, même si l'écriture conditionnelle
+  ne trouve aucune ligne.
   Le 412 de RFC 9110 suppose un échec de précondition sans corps métier ; le critère de l'appel d'offres (qui fait foi sur le
   besoin) exige 409 et un corps qui nomme l'auteur : il s'agit d'un **conflit d'état** au sens de RFC 9110 §15.5.10.
 - **Corps du 409** (RFC 9457) : `code`, `auteur` (nom affiché de l'auteur de la version courante, résolu par le port commun
@@ -39,6 +41,10 @@ listes de travail, règles de dépistage) auront le même besoin : le mécanisme
   ISO 8601). Ni sujet, ni contenu de la version courante, ni numéro de version : le client relit la ressource (permission de
   lecture vérifiée) pour comparer.
 - **Traduction centralisée** dans `TraitementErreursController` : aucun module n'écrit son propre traitement du conflit.
+- **Journal de configuration** (MT-05) : la version lue est retirée du contenu journalisé, comme le tenant et l'acteur ;
+  donnée technique du verrou, elle ferait apparaître un écart à chaque version. La version de l'agrégat reste lisible en base.
+- `ModificationConcurrente` porte des types neutres (sujet, instant) : les exceptions du domaine commun ne dépendent pas de ses
+  objets valeur (aucun cycle entre paquets).
 
 ## Conséquences
 - Un module qui rend un agrégat modifiable ajoute la `Revision` à l'agrégat, les trois colonnes, l'écriture conditionnelle,

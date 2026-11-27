@@ -13,7 +13,15 @@ import ca.vinaitsolution.vinamedic.referentiel.application.requete.LireCatalogue
 import ca.vinaitsolution.vinamedic.referentiel.application.requete.gestionnaire.LireCatalogueGestionnaire;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.exception.CatalogueIntrouvable;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.valeur.CatalogueId;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.headers.Header;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -34,6 +42,9 @@ import java.util.UUID;
 @RequestMapping(CatalogueController.CHEMIN + "/{id}")
 public class EditionCatalogueController {
 
+    /** Type des réponses d'erreur (RFC 9457). */
+    private static final String PROBLEME = "application/problem+json";
+
     private final ContexteLocataire contexte;
     private final ContexteUtilisateur utilisateur;
     private final LireCatalogueGestionnaire lecture;
@@ -48,6 +59,12 @@ public class EditionCatalogueController {
     }
 
     @GetMapping
+    @Operation(operationId = "lireCatalogue", summary = "Version courante d'un catalogue (EF-03)")
+    @ApiResponse(responseCode = "200", description = "Catalogue et sa version courante",
+            headers = @Header(name = HttpHeaders.ETAG, description = "Version courante, à renvoyer en If-Match",
+                    schema = @Schema(type = "string", example = "\"3\"")))
+    @ApiResponse(responseCode = "404", description = "Catalogue absent du tenant", content = @Content(
+            mediaType = PROBLEME, schema = @Schema(implementation = ProblemDetail.class)))
     public ResponseEntity<CatalogueReponse> lire(@PathVariable UUID id) {
         CatalogueReponse catalogue = lecture.traiter(new LireCatalogueRequete(contexte.locataireId(), new CatalogueId(id)))
                 .map(CatalogueMappeur::catalogue).orElseThrow(CatalogueIntrouvable::new);
@@ -55,7 +72,22 @@ public class EditionCatalogueController {
     }
 
     @PutMapping
+    @Operation(operationId = "modifierCatalogue", summary = "Libellés d'un catalogue, sur la version lue (MT-04 bis, EF-03)")
+    @ApiResponse(responseCode = "204", description = "Libellés enregistrés",
+            headers = @Header(name = HttpHeaders.ETAG, description = "Nouvelle version",
+                    schema = @Schema(type = "string", example = "\"4\"")))
+    @ApiResponse(responseCode = "400", description = "Libellés invalides ou If-Match illisible (W/, liste)", content = @Content(
+            mediaType = PROBLEME, schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "404", description = "Catalogue absent du tenant", content = @Content(
+            mediaType = PROBLEME, schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "409", description = "Version dépassée : problème portant auteur (nom affiché) et modifieLe",
+            content = @Content(mediaType = PROBLEME, schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "428", description = "If-Match absent ou « * » : aucune écriture aveugle", content = @Content(
+            mediaType = PROBLEME, schema = @Schema(implementation = ProblemDetail.class)))
     public ResponseEntity<Void> modifier(@PathVariable UUID id,
+                                         @Parameter(in = ParameterIn.HEADER, name = VersionTraducteur.SI_CORRESPOND, required = true,
+                                                 description = "Version lue (ETag), étiquette forte : \"3\"")
+                                         // Exigé par le contrat ; facultatif pour Spring afin que son absence soit un 428 métier.
                                          @RequestHeader(name = VersionTraducteur.SI_CORRESPOND, required = false) String siCorrespond,
                                          @RequestBody ModificationCatalogueDemande demande) {
         VersionAgregat versionLue = VersionTraducteur.versionLue(Optional.ofNullable(siCorrespond));
