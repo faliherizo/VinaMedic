@@ -4,6 +4,7 @@ import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.identite.application.port.EmetteurSessionLocale;
 import ca.vinaitsolution.vinamedic.identite.application.vue.SessionLocaleVue;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.PeriodeSession;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.SujetUtilisateur;
 
 import java.time.Duration;
@@ -21,8 +22,8 @@ public final class EmetteurSessionLocaleFactice implements EmetteurSessionLocale
     }
 
     @Override
-    public SessionLocaleVue emettre(LocataireId locataire, SujetUtilisateur sujet, int generation, Duration duree) {
-        Instant echeance = horloge.maintenant().plus(duree.compareTo(dureeMaximale) < 0 ? duree : dureeMaximale);
+    public SessionLocaleVue emettre(LocataireId locataire, SujetUtilisateur sujet, int generation, PeriodeSession periode) {
+        Instant echeance = periode.echeance(horloge.maintenant(), dureeMaximale);
         return new SessionLocaleVue(locataire.valeur() + "/" + sujet.valeur() + "/" + generation, echeance);
     }
 }

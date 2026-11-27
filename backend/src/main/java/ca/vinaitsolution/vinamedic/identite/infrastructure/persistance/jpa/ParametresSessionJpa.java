@@ -19,15 +19,23 @@ public class ParametresSessionJpa {
     @Column(name = "inactivite_minutes", nullable = false)
     private int inactiviteMinutes;
 
+    @Column(name = "duree_absolue_minutes")
+    private Integer dureeAbsolueMinutes;
+
     protected ParametresSessionJpa() {
     }
 
-    public ParametresSessionJpa(UUID locataireId, int inactiviteMinutes) {
+    public ParametresSessionJpa(UUID locataireId, int inactiviteMinutes, Integer dureeAbsolueMinutes) {
         this.locataireId = locataireId;
         this.inactiviteMinutes = inactiviteMinutes;
+        this.dureeAbsolueMinutes = dureeAbsolueMinutes;
     }
 
     public int inactiviteMinutes() {
         return inactiviteMinutes;
+    }
+
+    public Integer dureeAbsolueMinutes() {
+        return dureeAbsolueMinutes;
     }
 }

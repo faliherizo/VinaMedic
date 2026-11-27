@@ -165,6 +165,35 @@ run "connexion_locale_limitee_par_le_pare_feu" {
   }
 }
 
+run "sorties_etablissement_exemptees_de_la_limite_locale" {
+  command = plan
+  variables {
+    cidr_sorties_etablissement = ["203.0.113.0/28"]
+  }
+  assert {
+    condition     = contains(aws_wafv2_ip_set.sorties_etablissement.addresses, "203.0.113.0/28")
+    error_message = "Les sorties NAT déclarées de l'établissement doivent être exemptées de la limite de la connexion locale (VM-02b)."
+  }
+}
+
+run "repartiteur_ajoute_x_forwarded_for" {
+  command = plan
+  assert {
+    condition     = aws_lb.web.xff_header_processing_mode == "append"
+    error_message = "Le répartiteur doit ajouter l'adresse du client à X-Forwarded-For, lue par l'API pour ses quotas (VM-02b)."
+  }
+}
+
+run "aucune_donnee_de_demonstration_en_production" {
+  command = plan
+  assert {
+    condition = alltrue([for e in local.environnement_api :
+      !(e.name == "SPRING_PROFILES_ACTIVE" && can(regex("local", e.value)))
+    && !(e.name == "VINAMEDIC_LIQUIBASE_CONTEXTES" && can(regex("demo", e.value)))])
+    error_message = "Ni profil local ni contexte Liquibase demo dans la définition de tâche de l'API (VM-02b)."
+  }
+}
+
 run "region_hors_quebec_refusee" {
   command = plan
   variables {

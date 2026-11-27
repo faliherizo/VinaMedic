@@ -1,7 +1,6 @@
 import type { ConnexionLocaleGateway } from "../identite/application/port/ConnexionLocaleGateway";
 import type { DefinitionMotDePasse, DemandeReinitialisation, IdentifiantsLocaux, PolitiqueMotDePasse } from "../identite/domaine/modele/ConnexionLocale";
 import { ErreurApi, type ErreurDeChamp } from "../commun/domaine/erreur/ErreursApi";
-import { EMETTEUR_SESSION_LOCALE } from "../identite/domaine/regle/sessionLocale";
 import { jetonDeTest } from "./ConnexionMemoire";
 
 /** Jeton de lien accepté par la doublure ; tout autre est expiré, déjà utilisé ou inconnu. */
@@ -44,7 +43,7 @@ export class ConnexionLocaleMemoire implements ConnexionLocaleGateway {
     if (this.comptes.get(`${organisation}/${identifiant}`) !== motDePasse) {
       return Promise.reject(new ErreurApi(401, "identite.connexion.refusee", []));
     }
-    return Promise.resolve(jetonDeTest({ iss: EMETTEUR_SESSION_LOCALE, sub: identifiant, locataire: "tenant-a" }));
+    return Promise.resolve(jetonDeTest({ generation: 1, sub: identifiant, locataire: "tenant-a" }));
   }
 
   /** L'organisation « panne » simule une API indisponible. */

@@ -579,7 +579,24 @@ VM02 = plan("VM-02 — connexion par compte local (Argon2id), lien de réinitial
 ])
 
 
+# VM-02b : changement de quart derrière le NAT d'un établissement — toutes les requêtes partent d'une même origine (celle de
+# l'injecteur), chaque fil est une personne distincte (identifiant propre) qui consulte la politique puis ouvre sa session. Les quotas
+# par (origine, identifiant) et par organisation ne doivent refuser personne (aucun 429) ; 401 attendu (comptes inexistants : coût
+# Argon2id factice identique à celui d'un vrai compte). Tir avec les quotas de production (profil local, sans « perf ») :
+#   perf/outils/executer.sh vm02b-quart 200 900
+VM02B_QUART = plan("VM-02b — changement de quart derrière un NAT (une origine, ~200 personnes distinctes, quotas de production)", [
+    groupe("Personnel du quart (une personne par fil, une connexion chacune, même adresse de sortie)", "${__P(fils,200)}",
+           "${__P(duree,900)}",
+           une_fois("Arrivée de la personne",
+                    requete("GET /api/v1/connexion/locale/politique", LOCALE + "/politique?organisation=" + ORGANISATION, "200")
+                    + requete("POST /api/v1/connexion/locale/sessions", LOCALE + "/sessions", "401",
+                              '{"organisation": "' + ORGANISATION + '", "identifiant": "quart-${__threadNum}", '
+                              '"motDePasse": "Mesure-2026!"}'))),
+])
+
+
 if __name__ == "__main__":
+    (PLANS / "vm02b-quart.jmx").write_text(VM02B_QUART, encoding="utf-8")
     (PLANS / "vm02.jmx").write_text(VM02, encoding="utf-8")
     (PLANS / "st10.jmx").write_text(ST10, encoding="utf-8")
     (PLANS / "mt10c.jmx").write_text(MT10C, encoding="utf-8")

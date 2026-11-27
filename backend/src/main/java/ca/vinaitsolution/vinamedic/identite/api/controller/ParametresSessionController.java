@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinamedic.identite.application.commande.DefinirParametr
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.DefinirParametresSessionGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.application.requete.LireParametresSessionRequete;
 import ca.vinaitsolution.vinamedic.identite.application.requete.gestionnaire.LireParametresSessionGestionnaire;
+import ca.vinaitsolution.vinamedic.identite.application.vue.ParametresSessionVue;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -35,13 +36,14 @@ public class ParametresSessionController {
 
     @GetMapping({ADMINISTRATION, SESSION})
     public ParametresSessionReponse lire() {
-        return new ParametresSessionReponse(lecture.traiter(new LireParametresSessionRequete(contexte.locataireId())).orElseThrow()
-                .inactiviteMinutes());
+        ParametresSessionVue vue = lecture.traiter(new LireParametresSessionRequete(contexte.locataireId())).orElseThrow();
+        return new ParametresSessionReponse(vue.inactiviteMinutes(), vue.dureeAbsolueMinutes());
     }
 
     @PostMapping(ADMINISTRATION)
     public ResponseEntity<Void> definir(@RequestBody ParametresSessionDemande demande) {
-        definition.traiter(new DefinirParametresSessionCommande(contexte.locataireId(), demande.inactiviteMinutes()));
+        definition.traiter(new DefinirParametresSessionCommande(contexte.locataireId(), demande.inactiviteMinutes(),
+                demande.dureeAbsolueMinutes()));
         return ResponseEntity.noContent().build();
     }
 }

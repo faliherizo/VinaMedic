@@ -23,6 +23,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Optional;
+
 /**
  * Connexion par compte local (DV-4.3, DV-4.5, VM-02). Routes publiques : on s'y connecte ; chaque refus est une réponse unique qui ne
  * révèle ni l'existence d'un compte ni celle d'une organisation. Le débit est limité par origine réseau et par organisation (429).
@@ -48,16 +50,17 @@ public class ConnexionLocaleController {
     @ResponseStatus(HttpStatus.CREATED)
     public SessionLocaleReponse ouvrir(@RequestBody SessionLocaleDemande corps, HttpServletRequest requete) {
         CodeOrganisation organisation = new CodeOrganisation(corps.organisation());
-        debit.traiter(new ControlerDebitCommande(requete.getRemoteAddr(), organisation));
-        SessionLocaleVue session = ouverture.traiter(new OuvrirSessionLocaleCommande(organisation,
-                new SujetUtilisateur(corps.identifiant()), new MotDePasse(corps.motDePasse())));
+        SujetUtilisateur identifiant = new SujetUtilisateur(corps.identifiant());
+        debit.traiter(new ControlerDebitCommande(requete.getRemoteAddr(), organisation, Optional.of(identifiant)));
+        SessionLocaleVue session = ouverture.traiter(new OuvrirSessionLocaleCommande(organisation, identifiant,
+                new MotDePasse(corps.motDePasse())));
         return new SessionLocaleReponse(session.jeton(), session.expireLe());
     }
 
     @GetMapping("/politique")
     public ReglesMotDePasseReponse politique(@RequestParam String organisation, HttpServletRequest requete) {
         CodeOrganisation code = new CodeOrganisation(organisation);
-        debit.traiter(new ControlerDebitCommande(requete.getRemoteAddr(), code));
+        debit.traiter(new ControlerDebitCommande(requete.getRemoteAddr(), code, Optional.empty()));
         return new ReglesMotDePasseReponse(politique.traiter(new LirePolitiqueMotDePasseRequete(code)).orElseThrow().longueurMinimale());
     }
 }

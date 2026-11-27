@@ -10,6 +10,8 @@ resource "aws_lb" "web" {
   subnets                    = aws_subnet.public[*].id
   security_groups            = [aws_security_group.alb.id]
   drop_invalid_header_fields = true
+  # VM-02b : l'adresse du client est ajoutée à X-Forwarded-For (valeur par défaut rendue explicite) ; l'API la lit pour ses quotas.
+  xff_header_processing_mode = "append"
   enable_deletion_protection = local.production
   access_logs {
     bucket  = aws_s3_bucket.journaux_acces.id
@@ -89,6 +91,14 @@ resource "aws_lb_listener" "mllp_tls" {
   }
 }
 
+# Sorties NAT de l'établissement (VM-02b) : exemptées de la limite propre à la connexion locale, jamais de la limite générale.
+resource "aws_wafv2_ip_set" "sorties_etablissement" {
+  name               = "${local.prefixe}-sorties-etablissement"
+  scope              = "REGIONAL"
+  ip_address_version = "IPV4"
+  addresses          = var.cidr_sorties_etablissement
+}
+
 resource "aws_wafv2_web_acl" "web" {
   name  = local.prefixe
   scope = "REGIONAL"
@@ -139,7 +149,8 @@ resource "aws_wafv2_web_acl" "web" {
     }
   }
   # VM-02 (ADR 0039, API4:2023) : routes anonymes de la connexion locale, coûteuses (Argon2id, 19 Mio par calcul) : quota propre par
-  # adresse, plus strict que la limite générale ; l'API y ajoute ses quotas par origine et par organisation (429).
+  # adresse, plus strict que la limite générale ; l'API y ajoute ses quotas par (origine, identifiant) et par organisation (429).
+  # VM-02b : les sorties NAT déclarées de l'établissement en sont exemptées (tout le personnel d'un site partage une adresse).
   rule {
     name     = "limite-connexion-locale"
     priority = 35
@@ -152,15 +163,28 @@ resource "aws_wafv2_web_acl" "web" {
         aggregate_key_type    = "IP"
         evaluation_window_sec = 300
         scope_down_statement {
-          byte_match_statement {
-            search_string         = "/api/v1/connexion/locale/"
-            positional_constraint = "STARTS_WITH"
-            field_to_match {
-              uri_path {}
+          and_statement {
+            statement {
+              byte_match_statement {
+                search_string         = "/api/v1/connexion/locale/"
+                positional_constraint = "STARTS_WITH"
+                field_to_match {
+                  uri_path {}
+                }
+                text_transformation {
+                  priority = 0
+                  type     = "LOWERCASE"
+                }
+              }
             }
-            text_transformation {
-              priority = 0
-              type     = "LOWERCASE"
+            statement {
+              not_statement {
+                statement {
+                  ip_set_reference_statement {
+                    arn = aws_wafv2_ip_set.sorties_etablissement.arn
+                  }
+                }
+              }
             }
           }
         }

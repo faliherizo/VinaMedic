@@ -4,6 +4,7 @@ import ca.vinaitsolution.vinamedic.identite.application.requete.LireParametresSe
 import ca.vinaitsolution.vinamedic.identite.application.vue.ParametresSessionVue;
 import ca.vinaitsolution.vinamedic.identite.domaine.entite.ParametresSession;
 import ca.vinaitsolution.vinamedic.identite.domaine.port.ParametresSessionRepository;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.DureeAbsolueSession;
 
 import java.util.Optional;
 
@@ -19,6 +20,7 @@ public class LireParametresSessionGestionnaire {
     /** Toujours présent : un tenant sans réglage a le délai par défaut. */
     public Optional<ParametresSessionVue> traiter(LireParametresSessionRequete requete) {
         ParametresSession courants = parametres.charger(requete.locataire()).orElseGet(() -> ParametresSession.parDefaut(requete.locataire()));
-        return Optional.of(new ParametresSessionVue(courants.inactivite().minutes()));
+        return Optional.of(new ParametresSessionVue(courants.inactivite().minutes(),
+                courants.dureeAbsolue().map(DureeAbsolueSession::minutes).orElse(null)));
     }
 }

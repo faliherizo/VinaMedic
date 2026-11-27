@@ -5,14 +5,13 @@ import { ConnexionLocaleMemoire } from "../../../test/ConnexionLocaleMemoire";
 import { FournisseurIdentiteMemoire } from "../../../test/FournisseurIdentiteMemoire";
 import { rendreRoute } from "../../../test/rendu";
 import { sessionOnglet } from "../../../test/sessionOnglet";
-import { EMETTEUR_SESSION_LOCALE } from "../../domaine/regle/sessionLocale";
 import { INTERVALLE_CONTROLE } from "./RenouvellementSession";
 
 const ATTENTE = { timeout: 5000 };
 
 /** Session locale active dont le jeton échoit dans 30 s : le contrôle suivant décide de la renouveler (délai du tenant : 30 min). */
 async function sessionLocaleProcheEcheance(connexionLocale: ConnexionLocaleMemoire, fournisseurIdentite = new FournisseurIdentiteMemoire()) {
-  const jeton = jetonDeTest({ iss: EMETTEUR_SESSION_LOCALE, locataire: "tenant-a", exp: Math.floor((Date.now() + 30_000) / 1000) });
+  const jeton = jetonDeTest({ generation: 1, locataire: "tenant-a", exp: Math.floor((Date.now() + 30_000) / 1000) });
   const session = sessionOnglet(jeton);
   rendreRoute("/patients", { session, connexionLocale, fournisseurIdentite });
   await screen.findByRole("heading", { level: 1, name: "Recherche de patients" }, ATTENTE);
@@ -27,7 +26,7 @@ describe("Renouvellement d'une session locale (VM-02, B.8.3)", () => {
   it("renouvelle par l'API de la plateforme, et non par le fournisseur d'identité", async () => {
     // Arrange
     const connexionLocale = new ConnexionLocaleMemoire();
-    connexionLocale.jetonRenouvele = jetonDeTest({ iss: EMETTEUR_SESSION_LOCALE, locataire: "tenant-a",
+    connexionLocale.jetonRenouvele = jetonDeTest({ generation: 1, locataire: "tenant-a",
       exp: Math.floor((Date.now() + 1_800_000) / 1000) });
     const fournisseur = new FournisseurIdentiteMemoire();
     fournisseur.jetonRenouvele = "jeton-du-fournisseur";

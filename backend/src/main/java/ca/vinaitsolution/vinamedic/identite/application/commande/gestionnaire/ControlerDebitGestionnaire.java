@@ -6,8 +6,10 @@ import ca.vinaitsolution.vinamedic.identite.application.port.LimiteDebit;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.CleDebit;
 
 /**
- * Limite de débit des routes anonymes de la connexion locale (API4:2023, ASVS V2.2.1) : par origine réseau, puis par organisation
- * visée. Le refus (429) ne dépend que du nombre de demandes, jamais de l'existence d'un compte ou d'une organisation.
+ * Limite de débit des routes anonymes de la connexion locale (API4:2023, ASVS V2.2.1) : par couple (origine, identifiant) pour une
+ * demande qui vise un compte — un établissement derrière un NAT n'est pas bloqué parce qu'une personne s'acharne —, par origine pour
+ * les autres, puis par organisation (quota plus élevé). Le refus (429) ne dépend que du nombre de demandes, jamais de l'existence d'un
+ * compte ou d'une organisation.
  */
 public class ControlerDebitGestionnaire {
 
@@ -20,7 +22,9 @@ public class ControlerDebitGestionnaire {
     }
 
     public void traiter(ControlerDebitCommande commande) {
-        exiger(new CleDebit(CleDebit.Portee.ORIGINE, commande.origine()));
+        exiger(commande.identifiant()
+                .map(identifiant -> new CleDebit(CleDebit.Portee.ORIGINE_IDENTIFIANT, commande.origine() + "/" + identifiant.valeur()))
+                .orElseGet(() -> new CleDebit(CleDebit.Portee.ORIGINE, commande.origine())));
         exiger(new CleDebit(CleDebit.Portee.ORGANISATION, commande.organisation().valeur()));
     }
 

@@ -93,11 +93,20 @@ variable "oidc_cles" {
 }
 
 variable "limite_connexion_locale" {
-  type        = number
-  description = "Requêtes permises par adresse et par 5 minutes sur /api/v1/connexion/locale/* (pare-feu applicatif, VM-02)"
-  default     = 100
+  type = number
+  # Changement de quart derrière un NAT non déclaré : environ 200 personnes ouvrent une session en 15 minutes, soit ~3 requêtes chacune
+  # (politique, session, une erreur de saisie) sur trois fenêtres de 5 min : ~200 requêtes par fenêtre au pic, ~600 si tout le quart
+  # se connecte en 5 min. 1000 garde une marge du simple au double tout en restant moitié moins que la limite générale.
+  description = "Requêtes permises par adresse et par 5 minutes sur /api/v1/connexion/locale/* (pare-feu applicatif, VM-02b)"
+  default     = 1000
   validation {
     condition     = var.limite_connexion_locale >= 10 && var.limite_connexion_locale < 2000
     error_message = "La limite de la connexion locale doit être d'au moins 10 et plus stricte que la limite générale (2000)."
   }
+}
+
+variable "cidr_sorties_etablissement" {
+  type        = list(string)
+  description = "Adresses de sortie (NAT) du personnel de l'établissement, exemptées de la limite propre à la connexion locale"
+  default     = []
 }

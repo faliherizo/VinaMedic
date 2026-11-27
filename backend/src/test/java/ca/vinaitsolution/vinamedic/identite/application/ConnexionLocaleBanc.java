@@ -11,6 +11,7 @@ import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.Ou
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.OuvrirSessionLocaleGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.RenouvelerSessionLocaleGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.application.port.EnvoiLienReinitialisation;
+import ca.vinaitsolution.vinamedic.identite.application.port.HachageMotDePasse;
 import ca.vinaitsolution.vinamedic.identite.application.port.LimiteDebit;
 import ca.vinaitsolution.vinamedic.identite.application.port.UniteDeTravail;
 import ca.vinaitsolution.vinamedic.identite.application.requete.gestionnaire.LireParametresConnexionLocaleGestionnaire;
@@ -22,6 +23,7 @@ import ca.vinaitsolution.vinamedic.identite.domaine.service.RechercheCompteLocal
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.CleDebit;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.CodeOrganisation;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.CourrielCompte;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.EmpreinteMotDePasse;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.JetonReinitialisation;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.MotDePasse;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.SujetUtilisateur;
@@ -57,6 +59,10 @@ final class ConnexionLocaleBanc {
     final ParametresSessionMemoire sessions = new ParametresSessionMemoire();
     final HorlogeReglable horloge = new HorlogeReglable(Instant.parse("2026-11-27T15:00:00Z"));
     final HachageMotDePasseFactice hachage = new HachageMotDePasseFactice();
+    /** Calculs Argon2 faits pendant une unité de travail (verrou du compte tenu) : il n'en faut aucun (API4). */
+    int calculsSousVerrou;
+    /** Ce qu'une autre requête fait pendant la vérification d'un mot de passe (concurrence simulée). */
+    Runnable pendantLaVerification = () -> { };
     final GenerateurJetonReinitialisationFactice generateur = new GenerateurJetonReinitialisationFactice();
     final CodesLocatairesFixes codes = new CodesLocatairesFixes().inscrire(ORGANISATION.valeur(), TENANT, true);
     final List<String> envois = new ArrayList<>();
@@ -70,11 +76,17 @@ final class ConnexionLocaleBanc {
     static final class UniteComptee implements UniteDeTravail {
 
         int executions;
+        boolean estEnCours;
 
         @Override
         public <T> T executer(Supplier<T> traitement) {
             executions++;
-            return traitement.get();
+            estEnCours = true;
+            try {
+                return traitement.get();
+            } finally {
+                estEnCours = false;
+            }
         }
     }
 
@@ -87,7 +99,40 @@ final class ConnexionLocaleBanc {
         envois.add(courriel.reveler() + "|" + organisation.valeur() + "|" + jeton.reveler() + "|" + validite.toMinutes());
     };
 
+    /** Hachage qui note les calculs faits pendant une unité de travail. */
+    private final HachageMotDePasse hachageObserve = new HachageMotDePasse() {
+        @Override
+        public EmpreinteMotDePasse hacher(MotDePasse motDePasse) {
+            noter();
+            return hachage.hacher(motDePasse);
+        }
+
+        @Override
+        public boolean verifier(MotDePasse motDePasse, EmpreinteMotDePasse empreinte) {
+            noter();
+            pendantLaVerification.run();
+            return hachage.verifier(motDePasse, empreinte);
+        }
+
+        @Override
+        public void verifierFactice(MotDePasse motDePasse) {
+            noter();
+            hachage.verifierFactice(motDePasse);
+        }
+
+        private void noter() {
+            calculsSousVerrou += unite.estEnCours ? 1 : 0;
+        }
+    };
+
     private final EmetteurSessionLocaleFactice emetteur = new EmetteurSessionLocaleFactice(horloge, Duration.ofHours(8));
+
+    /** Mot de passe redéfini par une autre requête pendant un calcul (concurrence simulée) : le compte n'est plus celui vérifié. */
+    void redefinirLeMotDePasse(Utilisateur utilisateur, String motDePasse) {
+        CompteLocal compte = locale.charger(TENANT, utilisateur.id()).orElseThrow();
+        compte.definirMotDePasse(hachage.hacher(new MotDePasse(motDePasse)));
+        locale.enregistrer(compte);
+    }
 
     Utilisateur inscrire(String sujet) {
         Utilisateur utilisateur = IdentiteFabrique.utilisateur(TENANT, sujet);
@@ -131,7 +176,7 @@ final class ConnexionLocaleBanc {
 
     OuvrirSessionLocaleGestionnaire ouverture() {
         return new OuvrirSessionLocaleGestionnaire(codes, recherche(), locale,
-                new OuvrirSessionLocaleGestionnaire.Services(hachage, emetteur, sessions, unite, horloge));
+                new OuvrirSessionLocaleGestionnaire.Services(hachageObserve, emetteur, sessions, unite, horloge));
     }
 
     DemanderReinitialisationGestionnaire demande() {
@@ -141,7 +186,7 @@ final class ConnexionLocaleBanc {
 
     DefinirMotDePasseGestionnaire definition() {
         return new DefinirMotDePasseGestionnaire(new DefinirMotDePasseGestionnaire.Donnees(locale, identite, locale, locale),
-                new DefinirMotDePasseGestionnaire.Services(codes, generateur, hachage, unite, horloge));
+                new DefinirMotDePasseGestionnaire.Services(codes, generateur, hachageObserve, unite, horloge));
     }
 
     OuvrirCompteLocalGestionnaire ouvertureCompte() {
@@ -153,7 +198,7 @@ final class ConnexionLocaleBanc {
     }
 
     RenouvelerSessionLocaleGestionnaire renouvellement() {
-        return new RenouvelerSessionLocaleGestionnaire(recherche(), sessions, emetteur);
+        return new RenouvelerSessionLocaleGestionnaire(recherche(), sessions, emetteur, horloge);
     }
 
     ControlerDebitGestionnaire debit() {

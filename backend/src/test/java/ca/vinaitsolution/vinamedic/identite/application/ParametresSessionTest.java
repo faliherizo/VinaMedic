@@ -35,7 +35,7 @@ class ParametresSessionTest {
     @Test
     void doitRendreLeDelaiDefini() {
         // Arrange
-        definition.traiter(new DefinirParametresSessionCommande(locataire, 45));
+        definition.traiter(new DefinirParametresSessionCommande(locataire, 45, null));
 
         // Act
         ParametresSessionVue vue = lecture.traiter(new LireParametresSessionRequete(locataire)).orElseThrow();
@@ -47,7 +47,7 @@ class ParametresSessionTest {
     @Test
     void doitRefuserUnDelaiAbsent() {
         // Arrange
-        DefinirParametresSessionCommande commande = new DefinirParametresSessionCommande(locataire, null);
+        DefinirParametresSessionCommande commande = new DefinirParametresSessionCommande(locataire, null, null);
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> definition.traiter(commande));
