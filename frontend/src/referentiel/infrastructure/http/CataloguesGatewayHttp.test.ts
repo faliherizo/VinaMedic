@@ -20,6 +20,7 @@ function gateway() {
     [`${BASE}/c%2F1/valeurs?enVigueurLe=2026-11-10&taille=100`]: () => ({ ...page(VALEUR),
       elements: [VALEUR, { ...VALEUR, id: "s", estEnVigueur: false, estSuspendue: true }] }),
     [`PUT ${BASE}/c%2F1`]: () => undefined,
+    [`${BASE}/c%2F1`]: () => ({ id: "c/1", code: "pathogene", libelles: { "fr-CA": "Organismes" }, version: 4 }),
     [`PUT ${BASE}/c%2F1/valeurs/v%2F2`]: () => undefined,
     [`${BASE}/c%2F1/valeurs/v%2F2/suspension`]: () => undefined,
     [`${BASE}/c%2F1/valeurs/v%2F2/reactivation`]: () => undefined,
@@ -80,10 +81,22 @@ describe("CataloguesGatewayHttp", () => {
     const { http, catalogues } = gateway();
 
     // Act
-    await catalogues.modifierCatalogue("c/1", { francais: "Organismes", anglais: "Organisms" });
+    await catalogues.modifierCatalogue("c/1", { francais: "Organismes", anglais: "Organisms" }, 3);
 
     // Assert
-    expect(http.appels).toEqual([{ chemin: `PUT ${BASE}/c%2F1`, corps: { libelles: { "fr-CA": "Organismes", "en-CA": "Organisms" } } }]);
+    expect(http.appels).toEqual([{ chemin: `PUT ${BASE}/c%2F1`, corps: { libelles: { "fr-CA": "Organismes", "en-CA": "Organisms" } },
+      version: 3 }]);
+  });
+
+  it("relit la version courante d'un catalogue (EF-03)", async () => {
+    // Arrange
+    const { catalogues } = gateway();
+
+    // Act
+    const catalogue = await catalogues.lireCatalogue("c/1");
+
+    // Assert
+    expect(catalogue).toEqual({ id: "c/1", code: "pathogene", libelles: { "fr-CA": "Organismes" }, version: 4 });
   });
 
   it("modifie les libellés et l'ordre d'une valeur par un PUT", async () => {

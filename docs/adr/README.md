@@ -43,6 +43,7 @@ le faut, ce que la décision devient ici. Les nouvelles décisions de VinaMedic 
 | [0032](0032-profil-demographique-du-sejour.md) | Profil démographique du séjour figé à l'admission : code de sexe reçu et âge, jamais la naissance | Accepté |
 | [0036](0036-fournisseur-identite-par-tenant.md) | Fournisseur d'identité OIDC par tenant, tenant déduit de l'émetteur | Accepté |
 | [0037](0037-attribution-par-une-autre-personne.md) | Un rôle est attribué par une autre personne, sauf au démarrage du tenant | Accepté |
+| [0040](0040-edition-concurrente-verrou-optimiste.md) | Édition concurrente : verrou optimiste versionné, `ETag` / `If-Match`, 428 sans version, 409 nommant l'auteur | Accepté |
 | [0041](0041-referentiel-des-antimicrobiens-historique-en-ajout-seul.md) | Référentiel des antimicrobiens dans le module `pharmacie`, historique en ajout seul, verrou optimiste, dates au plus tôt aujourd'hui | Accepté |
 
 **Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes

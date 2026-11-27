@@ -1,11 +1,19 @@
 import type { ClientHttp } from "../../application/port/ClientHttp";
 import type { Session } from "../../application/port/Session";
 import type { FichierTelecharge } from "../../domaine/modele/FichierTelecharge";
-import { ErreurApi, type ErreurDeChamp } from "../../domaine/erreur/ErreursApi";
+import { ErreurApi, type ConflitVersion, type ErreurDeChamp } from "../../domaine/erreur/ErreursApi";
 
 interface ProblemeDto {
   readonly code?: string;
   readonly erreurs?: readonly ErreurDeChamp[];
+  readonly auteur?: string;
+  readonly modifieLe?: string;
+}
+
+/** Un 409 d'édition concurrente nomme l'auteur et l'instant de la version courante ; tout autre problème n'a pas de conflit. */
+function conflitDe(probleme: ProblemeDto): ConflitVersion | null {
+  return probleme.auteur === undefined || probleme.modifieLe === undefined ? null
+    : { auteur: probleme.auteur, modifieLe: probleme.modifieLe };
 }
 
 const CODE_INCONNU = "commun.erreur-interne";
@@ -40,8 +48,9 @@ export class ClientHttpFetch implements ClientHttp {
     return this.executer<T>(chemin, { method: "POST", body: JSON.stringify(corps ?? {}) });
   }
 
-  remplacer<T>(chemin: string, corps: unknown): Promise<T> {
-    return this.executer<T>(chemin, { method: "PUT", body: JSON.stringify(corps) });
+  remplacer<T>(chemin: string, corps: unknown, version?: number): Promise<T> {
+    return this.executer<T>(chemin, { method: "PUT", body: JSON.stringify(corps),
+      ...(version === undefined ? {} : { headers: { "If-Match": `"${String(version)}"` } }) });
   }
 
   async telecharger(chemin: string, corps?: unknown): Promise<FichierTelecharge> {
@@ -62,6 +71,7 @@ export class ClientHttpFetch implements ClientHttp {
     const reponse = await transport(chemin, {
       ...requete,
       headers: {
+        ...(requete.headers as Record<string, string> | undefined),
         ...(this.session.estOuverte() ? { Authorization: `Bearer ${this.session.jeton()}` } : {}),
         "Accept-Language": this.langue(),
         "Content-Type": "application/json",
@@ -74,6 +84,6 @@ export class ClientHttpFetch implements ClientHttp {
 
   private static async probleme(reponse: Response): Promise<ErreurApi> {
     const probleme = (await reponse.json().catch(() => ({}))) as ProblemeDto;
-    return new ErreurApi(reponse.status, probleme.code ?? CODE_INCONNU, probleme.erreurs ?? []);
+    return new ErreurApi(reponse.status, probleme.code ?? CODE_INCONNU, probleme.erreurs ?? [], conflitDe(probleme));
   }
 }

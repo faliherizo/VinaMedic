@@ -3,10 +3,15 @@ package ca.vinaitsolution.vinamedic.commun.api.controller;
 import ca.vinaitsolution.vinamedic.commun.api.traducteur.ProblemeTraducteur;
 import ca.vinaitsolution.vinamedic.commun.api.traducteur.ProblemeTraducteur.Contexte;
 import ca.vinaitsolution.vinamedic.commun.api.traducteur.ProblemeTraducteur.Erreur;
+import ca.vinaitsolution.vinamedic.commun.application.port.AnnuaireAuteurs;
+import ca.vinaitsolution.vinamedic.commun.application.port.ContexteLocataire;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ConflitMetier;
+import ca.vinaitsolution.vinamedic.commun.domaine.exception.ModificationConcurrente;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.RegleMetierViolee;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.RessourceIntrouvable;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ValidationEchouee;
+import ca.vinaitsolution.vinamedic.commun.domaine.exception.VersionRequise;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Acteur;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,6 +32,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+import java.util.Locale;
 import java.util.Optional;
 
 /**
@@ -44,13 +50,20 @@ public class TraitementErreursController {
     static final String ERREUR_INTERNE = "commun.erreur-interne";
     static final String PREFIXE_HTTP = "commun.http.";
     static final String ENTETE_CORRELATION = "X-Request-Id";
+    static final String AUTEUR_INCONNU = "commun.conflit.auteur-inconnu";
 
     private static final Logger JOURNAL = LoggerFactory.getLogger(TraitementErreursController.class);
 
     private final ProblemeTraducteur traducteur;
+    private final MessageSource messages;
+    private final ContexteLocataire locataires;
+    private final AnnuaireAuteurs annuaire;
 
-    public TraitementErreursController(MessageSource messages) {
+    public TraitementErreursController(MessageSource messages, ContexteLocataire locataires, AnnuaireAuteurs annuaire) {
         this.traducteur = new ProblemeTraducteur(messages);
+        this.messages = messages;
+        this.locataires = locataires;
+        this.annuaire = annuaire;
     }
 
     @ExceptionHandler(ValidationEchouee.class)
@@ -67,6 +80,24 @@ public class TraitementErreursController {
     @ExceptionHandler(ConflitMetier.class)
     ResponseEntity<ProblemDetail> conflit(ConflitMetier exception, HttpServletResponse reponse) {
         return traducteur.probleme(HttpStatus.CONFLICT, Erreur.simple(exception.code()), contexte(reponse));
+    }
+
+    /**
+     * Édition concurrente (EF-03, ADR 0040) : nomme l'auteur de la version courante et son instant, rien d'autre (ni sujet, ni
+     * contenu, ni numéro de version) ; le client relit la ressource pour comparer.
+     */
+    @ExceptionHandler(ModificationConcurrente.class)
+    ResponseEntity<ProblemDetail> modificationConcurrente(ModificationConcurrente exception, HttpServletResponse reponse) {
+        Contexte contexte = contexte(reponse);
+        ResponseEntity<ProblemDetail> probleme = traducteur.probleme(HttpStatus.CONFLICT, Erreur.simple(exception.code()), contexte);
+        probleme.getBody().setProperty("auteur", auteur(exception, contexte.langue()));
+        probleme.getBody().setProperty("modifieLe", exception.modifieLe().toString());
+        return probleme;
+    }
+
+    @ExceptionHandler(VersionRequise.class)
+    ResponseEntity<ProblemDetail> versionRequise(VersionRequise exception, HttpServletResponse reponse) {
+        return traducteur.probleme(HttpStatus.PRECONDITION_REQUIRED, Erreur.simple(exception.code()), contexte(reponse));
     }
 
     @ExceptionHandler(RegleMetierViolee.class)
@@ -125,6 +156,11 @@ public class TraitementErreursController {
         }
         JOURNAL.error("Erreur non prévue", exception);
         return traducteur.probleme(HttpStatus.INTERNAL_SERVER_ERROR, Erreur.simple(ERREUR_INTERNE), contexte(reponse));
+    }
+
+    private String auteur(ModificationConcurrente conflit, Locale langue) {
+        return conflit.sujetAuteur().flatMap(sujet -> annuaire.nomAffiche(locataires.locataireId(), new Acteur(sujet)))
+                .orElseGet(() -> messages.getMessage(AUTEUR_INCONNU, null, AUTEUR_INCONNU, langue));
     }
 
     private static Contexte contexte(HttpServletResponse reponse) {

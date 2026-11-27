@@ -1,9 +1,12 @@
 import type { ClientHttp } from "../commun/application/port/ClientHttp";
 import type { FichierTelecharge } from "../commun/domaine/modele/FichierTelecharge";
 
-/** Client HTTP factice : répond selon le chemin, mémorise les appels (chemin, corps) ; un remplacement (PUT) est préfixé « PUT ». */
+/**
+ * Client HTTP factice : répond selon le chemin, mémorise les appels (chemin, corps, version) ; un remplacement (PUT) est préfixé
+ * « PUT » et mémorise la version envoyée en `If-Match`.
+ */
 export class ClientHttpFactice implements ClientHttp {
-  readonly appels: { chemin: string; corps?: unknown }[] = [];
+  readonly appels: { chemin: string; corps?: unknown; version?: number }[] = [];
 
   constructor(private readonly reponses: Readonly<Record<string, (corps?: unknown) => unknown>>) {}
 
@@ -15,8 +18,8 @@ export class ClientHttpFactice implements ClientHttp {
     return this.repondre<T>(chemin, corps);
   }
 
-  remplacer<T>(chemin: string, corps: unknown): Promise<T> {
-    return this.repondre<T>(`PUT ${chemin}`, corps);
+  remplacer<T>(chemin: string, corps: unknown, version?: number): Promise<T> {
+    return this.repondre<T>(`PUT ${chemin}`, corps, version);
   }
 
   /** La réponse du chemin est le texte du fichier, nommé d'après le dernier segment du chemin. */
@@ -25,8 +28,8 @@ export class ClientHttpFactice implements ClientHttp {
     return { nom: chemin.split("/").at(-1) ?? chemin, contenu: new Blob([texte]) };
   }
 
-  private repondre<T>(chemin: string, corps?: unknown): Promise<T> {
-    this.appels.push({ chemin, corps });
+  private repondre<T>(chemin: string, corps?: unknown, version?: number): Promise<T> {
+    this.appels.push({ chemin, corps, ...(version === undefined ? {} : { version }) });
     const reponse = this.reponses[chemin];
     if (reponse === undefined) return Promise.reject(new Error(`Chemin inattendu : ${chemin}`));
     try {

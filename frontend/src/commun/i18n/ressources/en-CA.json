@@ -306,7 +306,9 @@
       "pharmacie.parametres.incomplets": "First designate the route and unit catalogues in the pharmacy settings.",
       "pharmacie.parametres.catalogue-inconnu": "Choose a catalogue of your organization.",
       "pharmacie.ddd.voie-inconnue": "Choose a current route of the designated catalogue.",
-      "pharmacie.ddd.unite-inconnue": "Choose a current unit of the designated catalogue."
+      "pharmacie.ddd.unite-inconnue": "Choose a current unit of the designated catalogue.",
+      "commun.conflit.modification-concurrente": "This content was modified in the meantime by someone else.",
+      "commun.conflit.version-requise": "The version read is unknown. Close and reopen the window before saving."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -315,6 +317,14 @@
     "indicateur": {
       "chargement": "…",
       "indisponible": "Not available"
+    },
+    "conflit": {
+      "titre": "Modified in the meantime by someone else",
+      "message": "{{auteur}} saved another version on {{instant}}.",
+      "messageSansInstant": "{{auteur}} saved another version.",
+      "saisieConservee": "Your input is kept. Reload the current version, compare it, then save again.",
+      "recharger": "Reload the current version",
+      "recharge": "Current version reloaded. Your input is kept: save again to apply it."
     }
   },
   "patient": {
@@ -434,7 +444,9 @@
       "modification": {
         "titre": "Edit catalogue {{code}}",
         "explication": "The code {{code}} does not change: only the labels can be edited.",
-        "enregistrer": "Save the labels"
+        "enregistrer": "Save the labels",
+        "versionCourante": "Current version — French label: {{francais}}; English label: {{anglais}}",
+        "aucunLibelle": "(none)"
       }
     },
     "valeurs": {

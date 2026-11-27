@@ -15,7 +15,10 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -78,10 +81,10 @@ class JournalConfigurationControllerTest extends IntegrationPostgres {
     void doitGarderToutesLesVersionsDUnCatalogueAvecLeursEcarts() throws Exception {
         // Arrange
         String programmes = catalogue("programmes");
-        modifier(programmes, "Programmes v2").andExpect(status().isNoContent());
+        modifier(programmes, 0, "Programmes v2").andExpect(status().isNoContent());
 
         // Act
-        modifier(programmes, "Programmes v3").andExpect(status().isNoContent());
+        modifier(programmes, 1, "Programmes v3").andExpect(status().isNoContent());
 
         // Assert
         lire(administrateur, JOURNAL + "/versions?famille=referentiel.catalogue&objet=" + programmes)
@@ -89,7 +92,9 @@ class JournalConfigurationControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.elements[0].entree.version").value(3))
                 .andExpect(jsonPath("$.elements[0].ecarts[?(@.chemin == 'libelles.fr-CA')].avant").value("Programmes v2"))
                 .andExpect(jsonPath("$.elements[0].ecarts[?(@.chemin == 'libelles.fr-CA')].apres").value("Programmes v3"))
-                .andExpect(jsonPath("$.elements[2].ecarts", hasSize(0)));
+                .andExpect(jsonPath("$.elements[2].ecarts", hasSize(0)))
+                .andExpect(jsonPath("$.elements[0].ecarts[*].chemin", not(hasItem(startsWith("versionLue")))))
+                .andExpect(jsonPath("$.elements[0].ecarts", hasSize(1)));
         lire(administrateur, JOURNAL + "/versions").andExpect(status().isBadRequest());
     }
 
@@ -150,8 +155,10 @@ class JournalConfigurationControllerTest extends IntegrationPostgres {
         return "{\"blocs\": {\"fr-CA\": [" + paragraphes + "], \"en-CA\": [" + paragraphes + "]}}";
     }
 
-    private ResultActions modifier(String catalogue, String libelle) throws Exception {
+    /** Modification sur la version lue (If-Match, VM-03). */
+    private ResultActions modifier(String catalogue, long versionLue, String libelle) throws Exception {
         return mvc.perform(put("/api/v1/referentiels/catalogues/" + catalogue).header(HttpHeaders.AUTHORIZATION, administrateur)
+                .header(HttpHeaders.IF_MATCH, "\"" + versionLue + "\"")
                 .contentType(MediaType.APPLICATION_JSON).content("{\"libelles\": {\"fr-CA\": \"" + libelle + "\"}}"));
     }
 

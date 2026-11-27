@@ -42,6 +42,7 @@ import ef023 from "../donnees/ef023-patient-refus.json" with { type: "json" };
 import ef004 from "../donnees/ef004-parcours-refus.json" with { type: "json" };
 import ef012r from "../donnees/ef012-referentiels-refus.json" with { type: "json" };
 import vm01 from "../donnees/vm01-antimicrobiens.json" with { type: "json" };
+import ef003 from "../donnees/ef003-edition-concurrente.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
 /** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
@@ -582,6 +583,12 @@ export const EF004 = { ...ef004, organisations: organisations(ef004), refus: ref
 
 /** EF-007, EF-012, EF-016 — structure, connecteurs et catalogues : refus et isolement. */
 export const EF012R = { ...ef012r, organisations: organisations(ef012r), refus: refusValides(ef012r.refus, "EF-012") };
+
+valeursAuGabarit(ef003.catalogue.gabaritCode);
+exiger(ef003.attendus.versionCourante.includes(ef003.autreSession.libelle), "EF-003 : le rappel montre le libellé de l'autre session");
+
+/** EF-003 — édition concurrente : l'autre session enregistre pendant que la modale est ouverte (VM-03, ADR 0040). */
+export const EF003 = { ...ef003, tenant: texte(ef003.tenant, "tenant") };
 
 valeursAuGabarit(vm01.antimicrobien.gabaritCode);
 exiger(/^[A-Z0-9][A-Z0-9_.#-]{0,39}$/.test(vm01.antimicrobien.gabaritCode), "VM-01 : gabaritCode conforme au code d'antimicrobien");

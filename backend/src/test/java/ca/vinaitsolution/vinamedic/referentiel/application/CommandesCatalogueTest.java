@@ -4,6 +4,7 @@ import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinamedic.referentiel.application.commande.CreerCatalogueCommande;
 import ca.vinaitsolution.vinamedic.referentiel.application.commande.CreerCorrespondanceCommande;
 import ca.vinaitsolution.vinamedic.referentiel.application.commande.CreerValeurCatalogueCommande;
@@ -50,7 +51,7 @@ class CommandesCatalogueTest {
             "type-precaution");
     private final LocataireId locataire = precautions.locataire();
     private final CreerCatalogueGestionnaire creationCatalogue = new CreerCatalogueGestionnaire(memoire,
-            UUID::randomUUID);
+            UUID::randomUUID, horloge());
     private final CreerValeurCatalogueGestionnaire creationValeur = new CreerValeurCatalogueGestionnaire(memoire, memoire,
             UUID::randomUUID, horloge());
     private final ModifierValeurCatalogueGestionnaire modification = new ModifierValeurCatalogueGestionnaire(memoire);
@@ -67,17 +68,23 @@ class CommandesCatalogueTest {
     @Test
     void doitCreerUnCatalogueDansLeTenant() {
         // Act
-        CatalogueId id = creationCatalogue.traiter(new CreerCatalogueCommande(locataire, "pathogene", LIBELLES));
+        CatalogueId id = creationCatalogue.traiter(new CreerCatalogueCommande(locataire, "pathogene", LIBELLES,
+                CatalogueFabrique.CREATRICE));
 
         // Assert
-        assertThat(memoire.charger(locataire, id)).get().extracting(catalogue -> catalogue.code().valeur())
-                .isEqualTo("pathogene");
+        assertThat(memoire.charger(locataire, id)).get().satisfies(catalogue -> {
+            assertThat(catalogue.code().valeur()).isEqualTo("pathogene");
+            assertThat(catalogue.revision().version()).isEqualTo(VersionAgregat.INITIALE);
+            assertThat(catalogue.revision().auteur()).contains(CatalogueFabrique.CREATRICE);
+            assertThat(catalogue.revision().le()).isEqualTo(horloge().maintenant());
+        });
     }
 
     @Test
     void doitRapporterLeCodeEtLesLibellesInvalidesDuCatalogueEnUnePasse() {
         // Arrange
-        CreerCatalogueCommande commande = new CreerCatalogueCommande(locataire, "Pathogène", Map.of());
+        CreerCatalogueCommande commande = new CreerCatalogueCommande(locataire, "Pathogène", Map.of(),
+                CatalogueFabrique.CREATRICE);
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> creationCatalogue.traiter(commande))
