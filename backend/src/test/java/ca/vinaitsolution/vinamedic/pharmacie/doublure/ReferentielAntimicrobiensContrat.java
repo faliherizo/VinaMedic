@@ -9,6 +9,8 @@ import ca.vinaitsolution.vinamedic.pharmacie.domaine.port.AntimicrobienRepositor
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -46,6 +48,20 @@ public interface ReferentielAntimicrobiensContrat {
         assertThat(publie).contains(new AntimicrobienPublieVue(antimicrobien.id().valeur(), "PIP-TAZO",
                 Map.of("fr-CA", "Pipéracilline-tazobactam", "en-CA", "Piperacillin-tazobactam"), "PIP-TAZO", "J01CR05", "J01CR"));
         assertThat(referentiel().parCode(new LocataireId(UUID.randomUUID()), "PIP-TAZO")).isEmpty();
+    }
+
+    @ParameterizedTest(name = "« {0} » : inconnu")
+    @NullSource
+    @ValueSource(strings = {"code invalide", "INCONNU"})
+    default void doitTenirPourInconnuUnCodeMalFormeOuAbsent(String code) {
+        // Arrange
+        Antimicrobien antimicrobien = enregistre(new LocataireId(UUID.randomUUID()), "PIP-TAZO");
+
+        // Act
+        Optional<AntimicrobienPublieVue> publie = referentiel().parCode(antimicrobien.locataire(), code);
+
+        // Assert
+        assertThat(publie).isEmpty();
     }
 
     @ParameterizedTest(name = "DDD IV le {0} : {1} g")

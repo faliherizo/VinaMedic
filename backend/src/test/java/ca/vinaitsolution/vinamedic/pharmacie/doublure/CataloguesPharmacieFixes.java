@@ -22,8 +22,8 @@ public final class CataloguesPharmacieFixes implements ValeursCatalogue {
 
     @Override
     public List<CatalogueVue> catalogues(LocataireId locataire) {
-        return List.of(new CatalogueVue(VOIES, "voie-administration", Map.of("fr-CA", "Voies")),
-                new CatalogueVue(UNITES, "unite-dose", Map.of("fr-CA", "Unités")));
+        return List.of(new CatalogueVue(VOIES, "voie-administration", Map.of("fr-CA", "Voies"), 0),
+                new CatalogueVue(UNITES, "unite-dose", Map.of("fr-CA", "Unités"), 0));
     }
 
     @Override

@@ -310,6 +310,19 @@ describe("PageAntimicrobiens", () => {
     expect(pharmacie.parametres).toEqual(expect.objectContaining({ catalogueVoiesId: "k-voies", catalogueUnitesId: null }));
   });
 
+  it("annonce une désignation refusée par le serveur", async () => {
+    // Arrange
+    const pharmacie = new PharmacieMemoire([VANCO]);
+    pharmacie.designerParametres = () => Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse"));
+    await ouvrir("Modifier les paramètres", pharmacie);
+
+    // Act
+    await soumettre("Enregistrer les paramètres");
+
+    // Assert
+    expect(await within(modale()).findByRole("alert")).toHaveTextContent("Vous n'avez pas la permission pour cette action.");
+  });
+
   it("place une molécule sous surveillance à une date", async () => {
     // Arrange
     const { utilisateur, pharmacie } = await ouvrir("Placer VANCO sous surveillance");

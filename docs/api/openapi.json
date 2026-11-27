@@ -51,7 +51,7 @@
         "tags" : [ "role-controller" ]
       },
       "post" : {
-        "operationId" : "creer_12",
+        "operationId" : "creer_11",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -95,7 +95,7 @@
         "tags" : [ "parametres-session-controller" ]
       },
       "post" : {
-        "operationId" : "definir_9",
+        "operationId" : "definir_8",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -116,7 +116,7 @@
     },
     "/api/v1/acces/utilisateurs" : {
       "get" : {
-        "operationId" : "lister_14",
+        "operationId" : "lister_13",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -179,7 +179,7 @@
     },
     "/api/v1/acces/utilisateurs/{id}/attributions" : {
       "get" : {
-        "operationId" : "lister_16",
+        "operationId" : "lister_15",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -244,7 +244,7 @@
     },
     "/api/v1/acces/utilisateurs/{id}/attributions/{attributionId}/retrait" : {
       "post" : {
-        "operationId" : "retirer_3",
+        "operationId" : "retirer_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -292,7 +292,7 @@
     },
     "/api/v1/acces/utilisateurs/{id}/identites" : {
       "get" : {
-        "operationId" : "lister_15",
+        "operationId" : "lister_14",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -432,7 +432,7 @@
     },
     "/api/v1/audit/configuration" : {
       "get" : {
-        "operationId" : "lister_33",
+        "operationId" : "lister_32",
         "parameters" : [ {
           "in" : "query",
           "name" : "famille",
@@ -592,7 +592,7 @@
     },
     "/api/v1/audit/consultations" : {
       "get" : {
-        "operationId" : "lister_32",
+        "operationId" : "lister_31",
         "parameters" : [ {
           "in" : "query",
           "name" : "acteur",
@@ -697,7 +697,7 @@
     },
     "/api/v1/configuration/aides" : {
       "get" : {
-        "operationId" : "lister_31",
+        "operationId" : "lister_30",
         "responses" : {
           "200" : {
             "content" : {
@@ -742,7 +742,7 @@
         "tags" : [ "complement-aide-controller" ]
       },
       "post" : {
-        "operationId" : "definir_8",
+        "operationId" : "definir_7",
         "parameters" : [ {
           "in" : "path",
           "name" : "cle",
@@ -771,7 +771,7 @@
     },
     "/api/v1/configuration/aides/{cle}/retrait" : {
       "post" : {
-        "operationId" : "retirer_2",
+        "operationId" : "retirer_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "cle",
@@ -790,7 +790,7 @@
     },
     "/api/v1/configuration/formulaires" : {
       "get" : {
-        "operationId" : "lister_13",
+        "operationId" : "lister_12",
         "responses" : {
           "200" : {
             "content" : {
@@ -809,7 +809,7 @@
         "tags" : [ "formulaire-controller" ]
       },
       "post" : {
-        "operationId" : "creer_11",
+        "operationId" : "creer_10",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -921,7 +921,7 @@
         "tags" : [ "tableau-de-bord-controller" ]
       },
       "post" : {
-        "operationId" : "definir_7",
+        "operationId" : "definir_6",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -981,7 +981,7 @@
     },
     "/api/v1/connexion/organisations" : {
       "get" : {
-        "operationId" : "lister_30",
+        "operationId" : "lister_29",
         "responses" : {
           "200" : {
             "content" : {
@@ -1095,7 +1095,7 @@
     },
     "/api/v1/installations" : {
       "get" : {
-        "operationId" : "lister_11",
+        "operationId" : "lister_10",
         "responses" : {
           "200" : {
             "content" : {
@@ -1114,7 +1114,7 @@
         "tags" : [ "installation-controller" ]
       },
       "post" : {
-        "operationId" : "creer_9",
+        "operationId" : "creer_8",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1179,7 +1179,7 @@
     },
     "/api/v1/installations/types" : {
       "get" : {
-        "operationId" : "lister_29",
+        "operationId" : "lister_28",
         "responses" : {
           "200" : {
             "content" : {
@@ -1230,7 +1230,7 @@
     },
     "/api/v1/installations/{id}/unites" : {
       "get" : {
-        "operationId" : "lister_12",
+        "operationId" : "lister_11",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1258,7 +1258,7 @@
         "tags" : [ "unite-controller" ]
       },
       "post" : {
-        "operationId" : "creer_10",
+        "operationId" : "creer_9",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1295,7 +1295,7 @@
     },
     "/api/v1/integration/connecteurs" : {
       "get" : {
-        "operationId" : "lister_10",
+        "operationId" : "lister_9",
         "responses" : {
           "200" : {
             "content" : {
@@ -1314,7 +1314,7 @@
         "tags" : [ "connecteur-controller" ]
       },
       "post" : {
-        "operationId" : "creer_8",
+        "operationId" : "creer_7",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1454,7 +1454,7 @@
     },
     "/api/v1/integration/ecouteurs" : {
       "get" : {
-        "operationId" : "lister_28",
+        "operationId" : "lister_27",
         "responses" : {
           "200" : {
             "content" : {
@@ -1475,7 +1475,7 @@
     },
     "/api/v1/integration/exceptions" : {
       "get" : {
-        "operationId" : "lister_27",
+        "operationId" : "lister_26",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -1512,7 +1512,7 @@
     },
     "/api/v1/integration/lots" : {
       "get" : {
-        "operationId" : "lister_26",
+        "operationId" : "lister_25",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -1586,7 +1586,7 @@
     },
     "/api/v1/notifications" : {
       "get" : {
-        "operationId" : "lister_25",
+        "operationId" : "lister_24",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -1639,7 +1639,7 @@
         "tags" : [ "destinataires-controller" ]
       },
       "post" : {
-        "operationId" : "definir_6",
+        "operationId" : "definir_5",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1727,7 +1727,7 @@
     },
     "/api/v1/parcours/sejours" : {
       "get" : {
-        "operationId" : "lister_24",
+        "operationId" : "lister_23",
         "parameters" : [ {
           "in" : "query",
           "name" : "installationId",
@@ -1775,7 +1775,7 @@
     },
     "/api/v1/patients" : {
       "post" : {
-        "operationId" : "creer_7",
+        "operationId" : "creer_6",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1920,7 +1920,7 @@
     },
     "/api/v1/patients/{id}/resultats" : {
       "get" : {
-        "operationId" : "lister_23",
+        "operationId" : "lister_22",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1965,7 +1965,7 @@
     },
     "/api/v1/patients/{id}/sejours" : {
       "get" : {
-        "operationId" : "lister_22",
+        "operationId" : "lister_21",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1995,7 +1995,7 @@
     },
     "/api/v1/pharmacie/antimicrobiens" : {
       "get" : {
-        "operationId" : "lister_9",
+        "operationId" : "listerAntimicrobiens",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -2030,7 +2030,7 @@
         "tags" : [ "antimicrobien-controller" ]
       },
       "post" : {
-        "operationId" : "creer_6",
+        "operationId" : "creerAntimicrobien",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -2058,7 +2058,7 @@
     },
     "/api/v1/pharmacie/antimicrobiens/{id}" : {
       "put" : {
-        "operationId" : "modifier_1",
+        "operationId" : "modifierAntimicrobien",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2088,7 +2088,7 @@
     },
     "/api/v1/pharmacie/antimicrobiens/{id}/ddd" : {
       "post" : {
-        "operationId" : "definir_5",
+        "operationId" : "definirDddAntimicrobien",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2118,7 +2118,7 @@
     },
     "/api/v1/pharmacie/antimicrobiens/{id}/surveillance" : {
       "post" : {
-        "operationId" : "placer",
+        "operationId" : "placerAntimicrobienSousSurveillance",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2148,7 +2148,7 @@
     },
     "/api/v1/pharmacie/antimicrobiens/{id}/surveillance/retrait" : {
       "post" : {
-        "operationId" : "retirer_1",
+        "operationId" : "retirerAntimicrobienDeLaSurveillance",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2174,6 +2174,43 @@
           }
         },
         "tags" : [ "surveillance-antimicrobien-controller" ]
+      }
+    },
+    "/api/v1/pharmacie/parametres" : {
+      "get" : {
+        "operationId" : "lireParametresPharmacie",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParametresPharmacieReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "parametres-pharmacie-controller" ]
+      },
+      "post" : {
+        "operationId" : "designerParametresPharmacie",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DesignationPharmacieDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "parametres-pharmacie-controller" ]
       }
     },
     "/api/v1/plateforme/locataires" : {
@@ -2568,7 +2605,7 @@
     },
     "/api/v1/plateforme/modules" : {
       "get" : {
-        "operationId" : "lister_21",
+        "operationId" : "lister_20",
         "responses" : {
           "200" : {
             "content" : {
@@ -2636,7 +2673,7 @@
     },
     "/api/v1/plateforme/offres/{id}" : {
       "post" : {
-        "operationId" : "modifier_3",
+        "operationId" : "modifier_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2696,7 +2733,7 @@
     },
     "/api/v1/plateforme/prefactures" : {
       "get" : {
-        "operationId" : "lister_20",
+        "operationId" : "lister_19",
         "parameters" : [ {
           "in" : "query",
           "name" : "periode",
@@ -2854,7 +2891,7 @@
     },
     "/api/v1/plateforme/taxes/{id}" : {
       "post" : {
-        "operationId" : "modifier_2",
+        "operationId" : "modifier_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3656,7 +3693,7 @@
     },
     "/api/v1/retention/archives" : {
       "get" : {
-        "operationId" : "lister_19",
+        "operationId" : "lister_18",
         "parameters" : [ {
           "in" : "query",
           "name" : "categorie",
@@ -3854,7 +3891,7 @@
     },
     "/api/v1/retention/purges" : {
       "get" : {
-        "operationId" : "lister_18",
+        "operationId" : "lister_17",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -3891,7 +3928,7 @@
     },
     "/api/v1/securite/evenements" : {
       "get" : {
-        "operationId" : "lister_17",
+        "operationId" : "lister_16",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -4710,6 +4747,19 @@
             "items" : {
               "type" : "string"
             }
+          }
+        }
+      },
+      "DesignationPharmacieDemande" : {
+        "type" : "object",
+        "properties" : {
+          "catalogueUnitesId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "catalogueVoiesId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -6614,6 +6664,37 @@
           }
         }
       },
+      "ParametresPharmacieReponse" : {
+        "type" : "object",
+        "properties" : {
+          "catalogueUnitesId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "catalogueVoiesId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "catalogues" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Catalogue"
+            }
+          },
+          "unites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Valeur"
+            }
+          },
+          "voies" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Valeur"
+            }
+          }
+        }
+      },
       "ParametresSessionDemande" : {
         "type" : "object",
         "properties" : {
@@ -7514,17 +7595,6 @@
         "properties" : {
           "code" : {
             "type" : "string"
-          },
-          "effetDu" : {
-            "type" : "string",
-            "format" : "date"
-          },
-          "estEnVigueur" : {
-            "type" : "boolean"
-          },
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
           },
           "libelles" : {
             "type" : "object",
