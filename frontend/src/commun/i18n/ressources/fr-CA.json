@@ -284,7 +284,9 @@
       "identite.externe.absente": "Connectez-vous avec le compte de votre organisation pour utiliser une invitation",
       "identite.invitation.invalide": "Invitation invalide, déjà utilisée ou expirée : demandez-en une nouvelle",
       "identite.attribution.auto-attribution": "Vous ne pouvez pas vous attribuer un rôle : demandez à une autre personne qui administre les accès",
-      "identite.session.inactivite-invalide": "Saisissez un délai d'inactivité de 5 à 480 minutes"
+      "identite.session.inactivite-invalide": "Saisissez un délai d'inactivité de 5 à 480 minutes",
+      "commun.conflit.modification-concurrente": "Ce contenu a été modifié entre-temps par une autre personne.",
+      "commun.conflit.version-requise": "La version lue est inconnue. Fermez puis rouvrez la fenêtre avant d'enregistrer."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -293,6 +295,13 @@
     "indicateur": {
       "chargement": "…",
       "indisponible": "Non disponible"
+    },
+    "conflit": {
+      "titre": "Modifié entre-temps par une autre personne",
+      "message": "{{auteur}} a enregistré une autre version le {{instant}}.",
+      "saisieConservee": "Votre saisie est conservée. Rechargez la version courante, comparez-la, puis enregistrez de nouveau.",
+      "recharger": "Recharger la version courante",
+      "recharge": "Version courante rechargée. Votre saisie est conservée : enregistrez de nouveau pour l'appliquer."
     }
   },
   "patient": {
@@ -412,7 +421,9 @@
       "modification": {
         "titre": "Modifier le catalogue {{code}}",
         "explication": "Le code {{code}} ne change pas : seuls les libellés se modifient.",
-        "enregistrer": "Enregistrer les libellés"
+        "enregistrer": "Enregistrer les libellés",
+        "versionCourante": "Version courante — libellé français : {{francais}} ; libellé anglais : {{anglais}}",
+        "aucunLibelle": "(aucun)"
       }
     },
     "valeurs": {

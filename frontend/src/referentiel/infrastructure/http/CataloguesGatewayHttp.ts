@@ -33,8 +33,12 @@ export class CataloguesGatewayHttp implements CataloguesGateway {
     return (await this.http.envoyer<IdentifiantCreeDto>(CATALOGUES, versDemandeCatalogue(nouveau))).id;
   }
 
-  async modifierCatalogue(catalogue: string, libelles: LibellesSaisis): Promise<void> {
-    await this.http.remplacer<unknown>(`${CATALOGUES}/${encodeURIComponent(catalogue)}`, { libelles: versLibelles(libelles) });
+  lireCatalogue(catalogue: string): Promise<Catalogue> {
+    return this.http.lire<CatalogueDto>(`${CATALOGUES}/${encodeURIComponent(catalogue)}`);
+  }
+
+  async modifierCatalogue(catalogue: string, libelles: LibellesSaisis, version: number): Promise<void> {
+    await this.http.remplacer<unknown>(`${CATALOGUES}/${encodeURIComponent(catalogue)}`, { libelles: versLibelles(libelles) }, version);
   }
 
   async listerValeurs(catalogue: string, page: number): Promise<PageDe<ValeurCatalogue>> {

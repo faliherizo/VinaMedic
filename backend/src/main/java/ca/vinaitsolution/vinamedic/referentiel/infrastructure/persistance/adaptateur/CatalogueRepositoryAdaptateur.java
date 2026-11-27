@@ -1,7 +1,10 @@
 package ca.vinaitsolution.vinamedic.referentiel.infrastructure.persistance.adaptateur;
 
 import ca.vinaitsolution.vinamedic.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Revision;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.entite.Catalogue;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.exception.CodeCatalogueDejaUtilise;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.port.CatalogueRepository;
@@ -13,6 +16,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Timestamp;
 import java.util.Optional;
 
 @Repository
@@ -36,6 +40,9 @@ public class CatalogueRepositoryAdaptateur implements CatalogueRepository {
             jdbc.sql(CatalogueSql.INSERTION_CATALOGUE).param("locataire", catalogue.locataire().valeur())
                     .param("id", catalogue.id().valeur()).param("code", catalogue.code().valeur())
                     .param("libelles", lignes.libelles(catalogue.libelles()))
+                    .param("version", catalogue.revision().version().numero())
+                    .param("auteur", auteur(catalogue.revision()))
+                    .param("le", Timestamp.from(catalogue.revision().le()))
                     .update();
         } catch (DuplicateKeyException exception) {
             throw new CodeCatalogueDejaUtilise(CodeCatalogueDejaUtilise.CATALOGUE);
@@ -44,11 +51,25 @@ public class CatalogueRepositoryAdaptateur implements CatalogueRepository {
 
     @Override
     @Transactional
-    public void mettreAJour(Catalogue catalogue) {
+    public void mettreAJour(Catalogue catalogue, VersionAgregat versionLue) {
         portee.appliquer(catalogue.locataire());
-        jdbc.sql(CatalogueSql.MISE_A_JOUR_CATALOGUE).param("libelles", lignes.libelles(catalogue.libelles()))
+        Revision revision = catalogue.revision();
+        int modifiees = jdbc.sql(CatalogueSql.MISE_A_JOUR_CATALOGUE).param("libelles", lignes.libelles(catalogue.libelles()))
+                .param("version", revision.version().numero()).param("auteur", auteur(revision))
+                .param("le", Timestamp.from(revision.le()))
                 .param("locataire", catalogue.locataire().valeur()).param("id", catalogue.id().valeur())
+                .param("versionLue", versionLue.numero())
                 .update();
+        if (modifiees == 0) {
+            // Relue dans la même transaction : READ COMMITTED voit la version validée par l'écriture qui a précédé.
+            charger(catalogue.locataire(), catalogue.id()).ifPresent(courant -> {
+                throw courant.revision().concurrente();
+            });
+        }
+    }
+
+    private static String auteur(Revision revision) {
+        return revision.auteur().map(Acteur::sujet).orElse(null);
     }
 
     @Override

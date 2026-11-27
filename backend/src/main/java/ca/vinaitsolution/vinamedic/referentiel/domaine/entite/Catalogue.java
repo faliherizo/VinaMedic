@@ -1,6 +1,8 @@
 package ca.vinaitsolution.vinamedic.referentiel.domaine.entite;
 
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Modification;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Revision;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.valeur.CatalogueId;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.valeur.CodeCatalogue;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.valeur.CodeValeur;
@@ -15,15 +17,16 @@ import java.util.Objects;
 /**
  * Liste de valeurs administrée par le tenant (ADR 0005) : aucune n'est définie par le logiciel. Ses valeurs sont des agrégats
  * distincts, créés par {@link #ajouterValeur} (un ajout ne charge pas toute la liste). Son code ne change jamais (il désigne le
- * catalogue dans les correspondances) ; ses libellés se modifient (MT-04 bis).
+ * catalogue dans les correspondances) ; ses libellés se modifient (MT-04 bis), sur la version lue seulement (EF-03, ADR 0040).
  */
-public record Catalogue(CatalogueId id, LocataireId locataire, CodeCatalogue code, Libelles libelles) {
+public record Catalogue(CatalogueId id, LocataireId locataire, CodeCatalogue code, Libelles libelles, Revision revision) {
 
     public Catalogue {
         Objects.requireNonNull(id, "id");
         Objects.requireNonNull(locataire, "locataire");
         Objects.requireNonNull(code, "code");
         Objects.requireNonNull(libelles, "libelles");
+        Objects.requireNonNull(revision, "revision");
     }
 
     public ValeurCatalogue ajouterValeur(ValeurCatalogueId valeur, CodeValeur codeValeur,
@@ -32,8 +35,13 @@ public record Catalogue(CatalogueId id, LocataireId locataire, CodeCatalogue cod
                 PeriodeEffet.ouverteLe(effetDu), Disponibilite.PROPOSEE);
     }
 
-    /** Le même catalogue, même identifiant et même code, avec ces libellés. */
-    public Catalogue renommer(Libelles nouveaux) {
-        return new Catalogue(id, locataire, code, nouveaux);
+    /**
+     * Le même catalogue, même identifiant et même code, avec ces libellés, dans la version suivante.
+     *
+     * @throws ca.vinaitsolution.vinamedic.commun.domaine.exception.ModificationConcurrente si la modification a été préparée sur
+     *                                                                                    une version dépassée
+     */
+    public Catalogue renommer(Libelles nouveaux, Modification modification) {
+        return new Catalogue(id, locataire, code, nouveaux, revision.succeder(modification));
     }
 }

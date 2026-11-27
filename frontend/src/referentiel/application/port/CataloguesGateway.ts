@@ -7,8 +7,10 @@ import type {
 export interface CataloguesGateway {
   listerCatalogues(): Promise<readonly Catalogue[]>;
   creerCatalogue(nouveau: NouveauCatalogue): Promise<string>;
-  /** Remplace les libellés d'un catalogue ; son code ne change pas (MT-04 bis). */
-  modifierCatalogue(catalogue: string, libelles: LibellesSaisis): Promise<void>;
+  /** Version courante d'un catalogue (EF-03) : relue après une édition concurrente. */
+  lireCatalogue(catalogue: string): Promise<Catalogue>;
+  /** Remplace les libellés d'un catalogue sur la version lue ; son code ne change pas (MT-04 bis, EF-03). */
+  modifierCatalogue(catalogue: string, libelles: LibellesSaisis, version: number): Promise<void>;
   listerValeurs(catalogue: string, page: number): Promise<PageDe<ValeurCatalogue>>;
   /** Valeurs proposées aujourd'hui (en vigueur, non suspendues ; 100 au plus) : cibles possibles d'une correspondance. */
   listerValeursEnVigueur(catalogue: string): Promise<readonly ValeurCatalogue[]>;

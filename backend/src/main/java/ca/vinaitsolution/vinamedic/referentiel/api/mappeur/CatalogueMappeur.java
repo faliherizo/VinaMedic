@@ -19,7 +19,7 @@ public final class CatalogueMappeur {
     }
 
     public static CatalogueReponse catalogue(CatalogueVue vue) {
-        return new CatalogueReponse(vue.id(), vue.code(), vue.libelles());
+        return new CatalogueReponse(vue.id(), vue.code(), vue.libelles(), vue.version());
     }
 
     public static ValeurCatalogueReponse valeur(ValeurCatalogueVue vue) {

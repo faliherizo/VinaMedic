@@ -8,7 +8,8 @@ import { rendreRoute } from "../../../test/rendu";
 import type { Catalogue, ValeurCatalogue } from "../../domaine/modele/Catalogue";
 
 const CHEMIN = "/administration/catalogues";
-const PATHOGENES: Catalogue = { id: "c-path", code: "pathogene", libelles: { "fr-CA": "Pathogènes", "en-CA": "Pathogens" } };
+const PATHOGENES: Catalogue = { id: "c-path", code: "pathogene", libelles: { "fr-CA": "Pathogènes", "en-CA": "Pathogens" },
+  version: 0 };
 
 function valeur(code: string, ordre: number, retrait: string | null = null, estSuspendue = false): ValeurCatalogue {
   return { id: `v-${code}`, catalogueId: PATHOGENES.id, code, libelles: { "fr-CA": `Libellé ${code}` }, ordre, effetDu: "2020-01-01",
@@ -328,6 +329,79 @@ describe("PageCatalogues", () => {
     expect(await within(modale()).findByRole("alert")).toHaveTextContent("Certaines valeurs sont invalides.");
     expect(within(modale()).getByLabelText("Libellé français")).toHaveAccessibleDescription("Saisissez le libellé français.");
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("nomme l'auteur et l'heure de la version courante lors d'une édition concurrente, sans violation (EF-03)", async () => {
+    // Arrange
+    const catalogues = memoire();
+    const { utilisateur, container } = await ouvrir("Modifier pathogene", catalogues);
+    catalogues.modifierParAutrui(PATHOGENES.id, "Pathogènes révisés", "Dre Alice Tremblay", "2026-11-27T14:03:00Z");
+    await utilisateur.clear(within(modale()).getByLabelText("Libellé français"));
+    await utilisateur.type(within(modale()).getByLabelText("Libellé français"), "Organismes");
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les libellés" }));
+
+    // Assert
+    const alerte = await within(modale()).findByRole("alert");
+    expect(alerte).toHaveTextContent("Modifié entre-temps par une autre personne");
+    expect(alerte).toHaveTextContent(/Dre Alice Tremblay a enregistré une autre version le 27 novembre 2026/);
+    expect(alerte).toHaveTextContent("Votre saisie est conservée.");
+    expect(within(modale()).getByLabelText("Libellé français")).toHaveValue("Organismes");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("recharge la version courante sans effacer la saisie, sans violation (EF-03)", async () => {
+    // Arrange
+    const catalogues = memoire();
+    const { utilisateur, container } = await ouvrir("Modifier pathogene", catalogues);
+    catalogues.modifierParAutrui(PATHOGENES.id, "Pathogènes révisés", "Dre Alice Tremblay", "2026-11-27T14:03:00Z");
+    await utilisateur.type(within(modale()).getByLabelText("Libellé anglais (facultatif)"), " (mine)");
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les libellés" }));
+
+    // Act
+    await utilisateur.click(await within(modale()).findByRole("button", { name: "Recharger la version courante" }));
+
+    // Assert
+    expect(await within(modale()).findByRole("status")).toHaveTextContent(
+      "Version courante — libellé français : Pathogènes révisés ; libellé anglais : (aucun)");
+    expect(within(modale()).queryByRole("alert")).not.toBeInTheDocument();
+    expect(within(modale()).getByLabelText("Libellé anglais (facultatif)")).toHaveValue("Pathogens (mine)");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("enregistre la saisie sur la version rechargée (EF-03)", async () => {
+    // Arrange
+    const catalogues = memoire();
+    const { utilisateur } = await ouvrir("Modifier pathogene", catalogues);
+    catalogues.modifierParAutrui(PATHOGENES.id, "Pathogènes révisés", "Dre Alice Tremblay", "2026-11-27T14:03:00Z");
+    await utilisateur.clear(within(modale()).getByLabelText("Libellé français"));
+    await utilisateur.type(within(modale()).getByLabelText("Libellé français"), "Organismes");
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les libellés" }));
+    await utilisateur.click(await within(modale()).findByRole("button", { name: "Recharger la version courante" }));
+    await within(modale()).findByRole("status");
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les libellés" }));
+
+    // Assert
+    expect(await screen.findByRole("cell", { name: "pathogene — Organismes" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("annonce l'échec de la relecture de la version courante (EF-03)", async () => {
+    // Arrange
+    const catalogues = memoire();
+    const { utilisateur } = await ouvrir("Modifier pathogene", catalogues);
+    catalogues.modifierParAutrui(PATHOGENES.id, "Pathogènes révisés", "Dre Alice Tremblay", "2026-11-27T14:03:00Z");
+    catalogues.echouerRelecture(new ErreurApi(403, "commun.securite.acces-refuse"));
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les libellés" }));
+
+    // Act
+    await utilisateur.click(await within(modale()).findByRole("button", { name: "Recharger la version courante" }));
+
+    // Assert
+    expect(await within(modale()).findByText("Vous n'avez pas la permission pour cette action.")).toBeInTheDocument();
   });
 
   it("préremplit l'ordre de la valeur à modifier, sans violation", async () => {

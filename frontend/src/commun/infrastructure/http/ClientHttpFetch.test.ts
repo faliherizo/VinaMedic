@@ -111,6 +111,38 @@ describe("ClientHttpFetch", () => {
       new ErreurApi(400, "commun.validation.invalide", [{ champ: "motif", code: "patient.demasquage.motif-requis" }]));
   });
 
+  it("envoie la version lue en If-Match lors d'un remplacement (EF-03)", async () => {
+    // Arrange
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(reponse(204));
+
+    // Act
+    await new ClientHttpFetch(SESSION, () => "fr-CA", transport).remplacer("/api/v1/x", {}, 7);
+
+    // Assert
+    expect(transport).toHaveBeenCalledWith("/api/v1/x", expect.objectContaining({
+      headers: { "If-Match": "\"7\"", Authorization: "Bearer jeton-abc", "Accept-Language": "fr-CA", "Content-Type": "application/json" },
+    }));
+  });
+
+  it("convertit un 409 d'édition concurrente en conflit nommant l'auteur et l'instant (EF-03)", async () => {
+    // Arrange
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(reponse(409, {
+      code: "commun.conflit.modification-concurrente", auteur: "Dre Alice Tremblay", modifieLe: "2026-11-27T14:03:00Z",
+    }));
+
+    // Act & Assert
+    await expect(new ClientHttpFetch(SESSION, () => "fr-CA", transport).remplacer("/api/v1/x", {}, 0)).rejects.toEqual(
+      new ErreurApi(409, "commun.conflit.modification-concurrente", [], { auteur: "Dre Alice Tremblay", modifieLe: "2026-11-27T14:03:00Z" }));
+  });
+
+  it("ne voit aucun conflit dans un 409 sans auteur", async () => {
+    // Arrange
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(reponse(409, { code: "referentiel.catalogue.code-deja-utilise" }));
+
+    // Act & Assert
+    await expect(new ClientHttpFetch(SESSION, () => "fr-CA", transport).lire("/api/v1/x")).rejects.toMatchObject({ conflit: null });
+  });
+
   it("donne un code générique à une erreur sans corps lisible", async () => {
     // Arrange
     const transport = vi.fn<typeof fetch>().mockResolvedValue(new Response("pas du json", { status: 502 }));

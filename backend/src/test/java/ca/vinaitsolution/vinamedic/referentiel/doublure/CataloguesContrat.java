@@ -1,6 +1,11 @@
 package ca.vinaitsolution.vinamedic.referentiel.doublure;
 
+import ca.vinaitsolution.vinamedic.commun.domaine.exception.ModificationConcurrente;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Modification;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Revision;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.entite.Catalogue;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.entite.Correspondance;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.entite.ValeurCatalogue;
@@ -19,6 +24,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /** Contrat des ports d'écriture des catalogues (MT-04), exécuté contre la doublure et contre PostgreSQL (LSP). */
 public interface CataloguesContrat {
@@ -109,13 +115,46 @@ public interface CataloguesContrat {
     default void doitModifierLesLibellesDUnCatalogueSansChangerSonCode() {
         // Arrange
         Catalogue catalogue = catalogue("type-precaution");
-        Catalogue renomme = catalogue.renommer(CatalogueFabrique.libelles("Précautions additionnelles"));
+        Catalogue renomme = catalogue.renommer(CatalogueFabrique.libelles("Précautions additionnelles"),
+                CatalogueFabrique.modificationSur(catalogue));
 
         // Act
-        catalogues().mettreAJour(renomme);
+        catalogues().mettreAJour(renomme, catalogue.revision().version());
 
         // Assert
         assertThat(catalogues().charger(catalogue.locataire(), catalogue.id())).contains(renomme);
+    }
+
+    @Test
+    default void doitRefuserLaSecondeModificationPrepareeSurLaMemeVersion() {
+        // Arrange
+        Catalogue catalogue = catalogue("type-precaution");
+        Catalogue premiere = catalogue.renommer(CatalogueFabrique.libelles("Première"),
+                CatalogueFabrique.modificationSur(catalogue));
+        Catalogue seconde = catalogue.renommer(CatalogueFabrique.libelles("Seconde"),
+                new Modification(catalogue.revision().version(), new Acteur("second-auteur"), CatalogueFabrique.MODIFIE_LE));
+        catalogues().mettreAJour(premiere, catalogue.revision().version());
+
+        // Act
+        Throwable refus = catchThrowable(() -> catalogues().mettreAJour(seconde, catalogue.revision().version()));
+
+        // Assert
+        assertThat(refus).isInstanceOfSatisfying(ModificationConcurrente.class,
+                conflit -> assertThat(conflit).usingRecursiveComparison().isEqualTo(premiere.revision().concurrente()));
+        assertThat(catalogues().charger(catalogue.locataire(), catalogue.id())).contains(premiere);
+    }
+
+    @Test
+    default void doitRelireLAuteurEtLInstantDeLaVersionCourante() {
+        // Arrange
+        Catalogue catalogue = catalogue("type-precaution");
+
+        // Act
+        Optional<Catalogue> relu = catalogues().charger(catalogue.locataire(), catalogue.id());
+
+        // Assert
+        assertThat(relu).get().extracting(Catalogue::revision).isEqualTo(
+                new Revision(VersionAgregat.INITIALE, Optional.of(CatalogueFabrique.CREATRICE), CatalogueFabrique.CREE_LE));
     }
 
     @Test
@@ -123,10 +162,10 @@ public interface CataloguesContrat {
         // Arrange
         Catalogue catalogue = catalogue("type-precaution");
         Catalogue autreTenant = new Catalogue(catalogue.id(), new LocataireId(UUID.randomUUID()), catalogue.code(),
-                CatalogueFabrique.libelles("Détourné"));
+                CatalogueFabrique.libelles("Détourné"), catalogue.revision());
 
         // Act
-        catalogues().mettreAJour(autreTenant);
+        catalogues().mettreAJour(autreTenant, catalogue.revision().version());
 
         // Assert
         assertThat(catalogues().charger(catalogue.locataire(), catalogue.id())).contains(catalogue);

@@ -78,10 +78,10 @@ class JournalConfigurationControllerTest extends IntegrationPostgres {
     void doitGarderToutesLesVersionsDUnCatalogueAvecLeursEcarts() throws Exception {
         // Arrange
         String programmes = catalogue("programmes");
-        modifier(programmes, "Programmes v2").andExpect(status().isNoContent());
+        modifier(programmes, 0, "Programmes v2").andExpect(status().isNoContent());
 
         // Act
-        modifier(programmes, "Programmes v3").andExpect(status().isNoContent());
+        modifier(programmes, 1, "Programmes v3").andExpect(status().isNoContent());
 
         // Assert
         lire(administrateur, JOURNAL + "/versions?famille=referentiel.catalogue&objet=" + programmes)
@@ -150,8 +150,10 @@ class JournalConfigurationControllerTest extends IntegrationPostgres {
         return "{\"blocs\": {\"fr-CA\": [" + paragraphes + "], \"en-CA\": [" + paragraphes + "]}}";
     }
 
-    private ResultActions modifier(String catalogue, String libelle) throws Exception {
+    /** Modification sur la version lue (If-Match, VM-03). */
+    private ResultActions modifier(String catalogue, long versionLue, String libelle) throws Exception {
         return mvc.perform(put("/api/v1/referentiels/catalogues/" + catalogue).header(HttpHeaders.AUTHORIZATION, administrateur)
+                .header(HttpHeaders.IF_MATCH, "\"" + versionLue + "\"")
                 .contentType(MediaType.APPLICATION_JSON).content("{\"libelles\": {\"fr-CA\": \"" + libelle + "\"}}"));
     }
 

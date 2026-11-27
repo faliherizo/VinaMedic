@@ -1,6 +1,7 @@
 package ca.vinaitsolution.vinamedic.referentiel.doublure;
 
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.entite.Catalogue;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.entite.Correspondance;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.entite.ValeurCatalogue;
@@ -36,8 +37,16 @@ public final class CataloguesMemoire implements CatalogueRepository, ValeurCatal
     }
 
     @Override
-    public void mettreAJour(Catalogue catalogue) {
-        catalogues.replace(List.of(catalogue.locataire(), catalogue.id()), catalogue);
+    public void mettreAJour(Catalogue catalogue, VersionAgregat versionLue) {
+        List<Object> cle = List.of(catalogue.locataire(), catalogue.id());
+        Catalogue enregistre = catalogues.get(cle);
+        if (enregistre == null) {
+            return;
+        }
+        if (!enregistre.revision().version().equals(versionLue)) {
+            throw enregistre.revision().concurrente();
+        }
+        catalogues.put(cle, catalogue);
     }
 
     @Override

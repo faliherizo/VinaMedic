@@ -36,7 +36,7 @@ class DonneesReferenceControllerTest extends IntegrationPostgres {
         String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
 
         // Act
-        ResultActions reponse = envoyer(put(CATALOGUES + "/" + catalogue), LIBELLES_MODIFIES);
+        ResultActions reponse = envoyer(put(CATALOGUES + "/" + catalogue).header(HttpHeaders.IF_MATCH, "\"0\""), LIBELLES_MODIFIES);
 
         // Assert
         reponse.andExpect(status().isNoContent());
@@ -51,7 +51,7 @@ class DonneesReferenceControllerTest extends IntegrationPostgres {
         String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
 
         // Act
-        ResultActions reponse = envoyer(put(CATALOGUES + "/" + catalogue), "{\"libelles\": {\"en-CA\": \"Precautions\"}}");
+        ResultActions reponse = envoyer(put(CATALOGUES + "/" + catalogue).header(HttpHeaders.IF_MATCH, "\"0\""), "{\"libelles\": {\"en-CA\": \"Precautions\"}}");
 
         // Assert
         reponse.andExpect(status().isBadRequest())
@@ -65,7 +65,7 @@ class DonneesReferenceControllerTest extends IntegrationPostgres {
         String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
 
         // Act
-        ResultActions reponse = mvc.perform(put(CATALOGUES + "/" + catalogue)
+        ResultActions reponse = mvc.perform(put(CATALOGUES + "/" + catalogue).header(HttpHeaders.IF_MATCH, "\"0\"")
                 .header(HttpHeaders.AUTHORIZATION, Jetons.porteur(UUID.randomUUID(), "referentiel.administrer"))
                 .contentType(MediaType.APPLICATION_JSON).content(LIBELLES_MODIFIES));
 
@@ -185,7 +185,7 @@ class DonneesReferenceControllerTest extends IntegrationPostgres {
         String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
 
         // Act
-        ResultActions reponse = mvc.perform(put(CATALOGUES + "/" + catalogue)
+        ResultActions reponse = mvc.perform(put(CATALOGUES + "/" + catalogue).header(HttpHeaders.IF_MATCH, "\"0\"")
                 .header(HttpHeaders.AUTHORIZATION, Jetons.porteur(locataire, "referentiel.lire"))
                 .contentType(MediaType.APPLICATION_JSON).content(LIBELLES_MODIFIES));
 

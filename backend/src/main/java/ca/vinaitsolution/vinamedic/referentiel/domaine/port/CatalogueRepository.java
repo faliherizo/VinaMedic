@@ -1,6 +1,7 @@
 package ca.vinaitsolution.vinamedic.referentiel.domaine.port;
 
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.entite.Catalogue;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.valeur.CatalogueId;
 
@@ -11,8 +12,14 @@ public interface CatalogueRepository {
     /** @throws ca.vinaitsolution.vinamedic.referentiel.domaine.exception.CodeCatalogueDejaUtilise si le code est pris dans le tenant */
     void ajouter(Catalogue catalogue);
 
-    /** Remplace les libellés du catalogue ; son code n'est jamais réécrit. */
-    void mettreAJour(Catalogue catalogue);
+    /**
+     * Remplace les libellés et la révision du catalogue si sa version enregistrée est encore {@code versionLue} ; son code n'est
+     * jamais réécrit. Sans effet pour un catalogue inconnu du tenant.
+     *
+     * @throws ca.vinaitsolution.vinamedic.commun.domaine.exception.ModificationConcurrente si une autre écriture l'a précédée,
+     *                                                                                    avec la révision enregistrée
+     */
+    void mettreAJour(Catalogue catalogue, VersionAgregat versionLue);
 
     Optional<Catalogue> charger(LocataireId locataire, CatalogueId id);
 }

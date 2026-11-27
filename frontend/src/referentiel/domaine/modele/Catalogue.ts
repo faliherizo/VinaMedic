@@ -1,10 +1,14 @@
 import type { Libelles } from "../../../commun/domaine/modele/Libelles";
 
-/** Liste de valeurs administrée par le tenant (MT-04) : aucune n'est définie par le logiciel. */
+/**
+ * Liste de valeurs administrée par le tenant (MT-04) : aucune n'est définie par le logiciel. `version` : version lue, renvoyée à
+ * la modification pour détecter une édition concurrente (EF-03).
+ */
 export interface Catalogue {
   readonly id: string;
   readonly code: string;
   readonly libelles: Libelles;
+  readonly version: number;
 }
 
 /**

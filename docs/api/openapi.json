@@ -79,7 +79,7 @@
     },
     "/api/v1/acces/session" : {
       "get" : {
-        "operationId" : "lire_11",
+        "operationId" : "lire_12",
         "responses" : {
           "200" : {
             "content" : {
@@ -718,7 +718,7 @@
     },
     "/api/v1/configuration/aides/{cle}" : {
       "get" : {
-        "operationId" : "lire_10",
+        "operationId" : "lire_11",
         "parameters" : [ {
           "in" : "path",
           "name" : "cle",
@@ -887,7 +887,7 @@
     },
     "/api/v1/configuration/session" : {
       "get" : {
-        "operationId" : "lire_17",
+        "operationId" : "lire_18",
         "responses" : {
           "200" : {
             "content" : {
@@ -905,7 +905,7 @@
     },
     "/api/v1/configuration/tableau-de-bord" : {
       "get" : {
-        "operationId" : "lire_9",
+        "operationId" : "lire_10",
         "responses" : {
           "200" : {
             "content" : {
@@ -1002,7 +1002,7 @@
     },
     "/api/v1/connexion/organisations/{code}" : {
       "get" : {
-        "operationId" : "lire_16",
+        "operationId" : "lire_17",
         "parameters" : [ {
           "in" : "path",
           "name" : "code",
@@ -1028,7 +1028,7 @@
     },
     "/api/v1/connexion/session" : {
       "get" : {
-        "operationId" : "lire_15",
+        "operationId" : "lire_16",
         "responses" : {
           "200" : {
             "content" : {
@@ -1142,7 +1142,7 @@
     },
     "/api/v1/installations/parametres" : {
       "get" : {
-        "operationId" : "lire_8",
+        "operationId" : "lire_9",
         "responses" : {
           "200" : {
             "content" : {
@@ -1549,7 +1549,7 @@
     },
     "/api/v1/laboratoire/parametres" : {
       "get" : {
-        "operationId" : "lire_7",
+        "operationId" : "lire_8",
         "responses" : {
           "200" : {
             "content" : {
@@ -1623,7 +1623,7 @@
     },
     "/api/v1/notifications/destinataires" : {
       "get" : {
-        "operationId" : "lire_6",
+        "operationId" : "lire_7",
         "responses" : {
           "200" : {
             "content" : {
@@ -1803,7 +1803,7 @@
     },
     "/api/v1/patients/parametres" : {
       "get" : {
-        "operationId" : "lire_14",
+        "operationId" : "lire_15",
         "responses" : {
           "200" : {
             "content" : {
@@ -2058,7 +2058,7 @@
     },
     "/api/v1/plateforme/locataires/{id}" : {
       "get" : {
-        "operationId" : "lire_13",
+        "operationId" : "lire_14",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2085,7 +2085,7 @@
     },
     "/api/v1/plateforme/locataires/{id}/abonnement" : {
       "get" : {
-        "operationId" : "lire_5",
+        "operationId" : "lire_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2140,7 +2140,7 @@
     },
     "/api/v1/plateforme/locataires/{id}/destruction" : {
       "get" : {
-        "operationId" : "lire_4",
+        "operationId" : "lire_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2222,7 +2222,7 @@
     },
     "/api/v1/plateforme/locataires/{id}/fournisseur-identite" : {
       "get" : {
-        "operationId" : "lire_3",
+        "operationId" : "lire_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2277,7 +2277,7 @@
     },
     "/api/v1/plateforme/locataires/{id}/modules" : {
       "get" : {
-        "operationId" : "lire_2",
+        "operationId" : "lire_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2453,7 +2453,7 @@
     },
     "/api/v1/plateforme/offres/{id}" : {
       "post" : {
-        "operationId" : "modifier_2",
+        "operationId" : "modifier_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2671,7 +2671,7 @@
     },
     "/api/v1/plateforme/taxes/{id}" : {
       "post" : {
-        "operationId" : "modifier_1",
+        "operationId" : "modifier_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2810,8 +2810,8 @@
       }
     },
     "/api/v1/referentiels/catalogues/{id}" : {
-      "put" : {
-        "operationId" : "modifierCatalogue",
+      "get" : {
+        "operationId" : "lire",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2819,6 +2819,38 @@
           "schema" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CatalogueReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "edition-catalogue-controller" ]
+      },
+      "put" : {
+        "operationId" : "modifier",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
           }
         } ],
         "requestBody" : {
@@ -2836,7 +2868,7 @@
             "description" : "OK"
           }
         },
-        "tags" : [ "catalogue-controller" ]
+        "tags" : [ "edition-catalogue-controller" ]
       }
     },
     "/api/v1/referentiels/catalogues/{id}/correspondances" : {
@@ -3062,7 +3094,7 @@
     },
     "/api/v1/referentiels/catalogues/{id}/valeurs/{valeurId}" : {
       "put" : {
-        "operationId" : "modifier",
+        "operationId" : "modifier_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3529,7 +3561,7 @@
     },
     "/api/v1/retention/politique" : {
       "get" : {
-        "operationId" : "lire_1",
+        "operationId" : "lire_2",
         "responses" : {
           "200" : {
             "content" : {
@@ -3640,7 +3672,7 @@
     },
     "/api/v1/securite/evenements/{id}" : {
       "get" : {
-        "operationId" : "lire_12",
+        "operationId" : "lire_13",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3727,7 +3759,7 @@
     },
     "/api/v1/securite/seuils" : {
       "get" : {
-        "operationId" : "lire",
+        "operationId" : "lire_1",
         "responses" : {
           "200" : {
             "content" : {
@@ -3999,6 +4031,10 @@
             "additionalProperties" : {
               "type" : "string"
             }
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },
