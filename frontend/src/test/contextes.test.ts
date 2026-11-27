@@ -1,0 +1,32 @@
+import { renderHook } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { useOrganisationGateway } from "../organisation/application/cas-utilisation/useOrganisationGateway";
+import { usePatientGateway } from "../patient/application/cas-utilisation/usePatientGateway";
+import { useIntegrationGateway } from "../integration/application/cas-utilisation/useIntegrationGateway";
+import { useLaboratoireGateway } from "../laboratoire/application/cas-utilisation/useLaboratoireGateway";
+import { useParcoursGateway } from "../parcours/application/cas-utilisation/useParcoursGateway";
+import { useConfigurationGateway } from "../configuration/application/cas-utilisation/useConfigurationGateway";
+import { useAuditGateway } from "../audit/application/cas-utilisation/useAuditGateway";
+import { useAccesGateway } from "../identite/application/cas-utilisation/useAccesGateway";
+import { useCataloguesGateway } from "../referentiel/application/cas-utilisation/useCataloguesGateway";
+import { useTypesIdentifiantGateway } from "../referentiel/application/cas-utilisation/useTypesIdentifiantGateway";
+import { useIncidentGateway } from "../incident/application/cas-utilisation/useIncidentGateway";
+import { usePlateformeGateway } from "../locataire/application/cas-utilisation/usePlateformeGateway";
+import { usePortabiliteGateway } from "../portabilite/application/cas-utilisation/usePortabiliteGateway";
+import { useRetentionGateway } from "../retention/application/cas-utilisation/useRetentionGateway";
+import { useConnexionGateway } from "../identite/application/cas-utilisation/useConnexionGateway";
+import { useFournisseurIdentite } from "../identite/application/cas-utilisation/useFournisseurIdentite";
+import { useNotificationGateway } from "../notification/application/cas-utilisation/useNotificationGateway";
+import { useSession } from "../commun/application/cas-utilisation/useSession";
+
+describe("contextes de composition", () => {
+  it.each([["session", useSession], ["patients", usePatientGateway], ["types d'identifiant", useTypesIdentifiantGateway],
+    ["organisation", useOrganisationGateway], ["catalogues", useCataloguesGateway], ["accès", useAccesGateway],
+    ["intégration", useIntegrationGateway], ["laboratoire", useLaboratoireGateway], ["parcours", useParcoursGateway], ["audit", useAuditGateway], ["configuration", useConfigurationGateway],
+    ["notification", useNotificationGateway], ["retention", useRetentionGateway], ["portabilite", usePortabiliteGateway], ["plateforme", usePlateformeGateway], ["incident", useIncidentGateway],
+    ["connexion", useConnexionGateway], ["fournisseur d'identité", useFournisseurIdentite]])(
+    "signale l'absence du fournisseur %s", (_nom, crochet: () => unknown) => {
+      // Act & Assert
+      expect(() => renderHook(crochet)).toThrow(/absent/);
+    });
+});

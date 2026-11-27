@@ -1,0 +1,70 @@
+# Reprise de session — VinaMedic
+
+Point d'entrée d'une session Claude Code ouverte dans VS Code sur `~/project/VinaMedic`. La mémoire du projet
+(`~/.claude/projects/-Users-faliherizo-project-VinaMedic/memory/`) se charge seule ; ce document dit où l'on en est.
+
+## Le produit
+
+VinaMedic répond à l'AO **SQCN-SRI-2026-5126-01** (Santé Québec, CISSS de la Côte-Nord) : logiciel d'antibiogouvernance.
+Dépôt SEAO le **17 décembre 2026, 13 h 30** ; questions à l'organisme au plus tard le **10 décembre 2026**.
+Tout part du [dossier d'analyse](SQCN-SRI-2026-5126-01_Dossier_Analyse/README.md) ; lire d'abord
+[la validation de l'appel d'offres](SQCN-SRI-2026-5126-01_Dossier_Analyse/01_analyse/03_validation_appel_offres.md) — deux
+critères bloquants (DV-1.2, DV-4.1) décident de la soumission.
+
+## Ce qui est fait (27 novembre 2026)
+
+| Bloc | État |
+|---|---|
+| PDF de l'AO → Markdown | `00_sources/` (4 documents, 85 critères), `scripts/convertir_pdf_ao.py` |
+| Analyse, exigences | EF-01..34, ENF-01..28, soumissionnaire, EC-01..16, matrice de traçabilité générée, opérations par rôle |
+| Architecture | Solution, C1–C4, MCD, séquences, BPMN 2.0 (P1–P6, `.bpmn` validés), déploiement, CI/CD-DevSecOps, référentiels dynamiques, HL7, sécurité |
+| Squelette | Repris de la plateforme PCI (`~/project/vina-si-pinf`, **à ne jamais modifier**) : console superadmin (`locataire`), identité, référentiel, organisation, configuration, audit, rétention, portabilité, notification, incident, intégration (HL7/MLLP), patient, parcours, laboratoire |
+| Persistance | Spring Data JPA (agrégats) + `JdbcClient` (lectures d'indicateurs), Liquibase par module, PostgreSQL 17 + RLS |
+| Interface | React 19 + Vite + TanStack Query + i18next ; site vitrine = route publique `/vitrine` du même client (`PageVitrine`), liée depuis `/connexion` |
+| Essais | JUnit/ArchUnit/BDD (`backend/src/bdd`), Vitest, Playwright (`e2e/`), JMeter (`perf/`), intrusion (`pentest/`) |
+| CI/CD | `.github/workflows` : `ci` (verify, interface, écrans, infra), `devsecops` (secrets, SAST, dépendances, IaC, images+SBOM, intrusion), `intrusion`, `perf`, `tls` |
+| Infrastructure | `infra/terraform` (AWS ca-central-1 : VPC 3 étages, RDS PG17 Multi-AZ, ECS Fargate, ALB+WAF, NLB MLLP/TLS, Backup verrouillé) + `terraform test` |
+
+## Ce qui reste — dans l'ordre
+
+1. **Décision de soumettre** : envoyer Q-01 à Q-08 ([questions](SQCN-SRI-2026-5126-01_Dossier_Analyse/06_questions_client/01_questions_ouvertes.md)) avant le 10 décembre.
+2. **Modules métier** à bâtir sur le squelette (`domaine` / `application` / `infrastructure`, ArchUnit les surveille) :
+   `pharmacie`, `microbiologie`, `consommation` (DDD/DOT/LOT), `decision` (règles de dépistage), `suivi` (listes de travail,
+   ligne du temps), `intervention` (notes, signature), `rapport`. Ordre et lots : [feuille de route](SQCN-SRI-2026-5126-01_Dossier_Analyse/04_roadmap/01_roadmap.md).
+3. **Référentiels dynamiques** : antibiotiques, pathogènes, unités, règles, listes déroulantes = tables gérées à l'écran, jamais
+   d'enum figé ni de liste en dur ([08_referentiels_dynamiques.md](SQCN-SRI-2026-5126-01_Dossier_Analyse/03_architecture/08_referentiels_dynamiques.md)).
+4. Vitrine : jouer son audit e2e (`ecrans.json`, 4 largeurs) contre la pile ; décider si elle devient la page d'accueil `/` des visiteurs sans session.
+5. Premier tir `pentest/` et `perf/` contre la pile locale ; la matrice `pentest/donnees/matrice-acces.json` s'enrichit à
+   chaque route nouvelle.
+
+## Pile locale
+
+`docker compose up -d --build --wait` publie des ports **distincts de la plateforme PCI**, qui tourne souvent en même temps sur ce
+poste : PostgreSQL 55436, API 8103, client web 5186 (vitrine : <http://localhost:5186/vitrine>), MLLP 127.0.0.1:25753,
+Keycloak 8105, bac à sable Entra 8106. Hors conteneur : API e2e 8092, client Vite 5181. Le `verify` ne charge pas les données
+de démonstration (contexte Liquibase `demo`) : les éprouver en démarrant l'API en profil `local`.
+
+## Dettes héritées du socle PCI (à solder avant ou avec les modules métier)
+
+| Dette | Où | Pourquoi elle reste |
+|---|---|---|
+| `IndicateurTableau` garde `CAS_SUIVIS`, `ALERTES_*`, `ECLOSIONS_OUVERTES`, `SIGNAUX` (permissions de modules retirés) | `backend/…/configuration/domaine/valeur/IndicateurTableau.java` et ses essais | Les remplacer par les indicateurs VinaMedic (DDD/DOT, interventions) quand `consommation` existera ; le front ne sait déjà plus les afficher |
+| `TypeNotification` : `ALERTE_PORTEUR` (→ `/alertes`), `COMPLICATION` (→ `/analytique/evenements`) ; sujets de courriel « alerte de porteur » | `notification`, `messages*.properties` | Routes retirées : à remplacer par les alertes d'antibiogouvernance (module `decision`) |
+| Permissions `analytique.exporter-nominatif`, `analytique.ventiler-medecin` encore déclarées | `backend` (règles d'accès) | L'essai pentest 09 attend qu'aucune permission ne reste sans route |
+| `FamilleConservation.SURVEILLANCE` | `retention` | À renommer (ADR 0031) |
+| Consigne d'aide de démonstration rattachée à la clé `cas` | `db/changelog/configuration/schema.sql` | Apparaît « orpheline » ; nouveau changeset requis (jamais modifier un changeset appliqué) |
+| Paramètres liés par `record` (`@ParameterObject`) : un 400 sans `erreurs[].champ` | `commun/api/controller/TraitementErreursController` | Gérer `BindException` comme `MethodArgumentTypeMismatchException` pour nommer le champ |
+| Preuve e2e EF-017 (portée par installation) supprimée avec les cas de surveillance | `e2e/` | Couverte côté Java (`ReadmissionsControllerTest`) ; à rejouer en e2e sur les listes de travail |
+| `.claude/settings.json` hérité : permissions d'autres projets | `.claude/` | Non modifié volontairement ; à épurer par l'utilisateur |
+| Chiffres gitnexus de `CLAUDE.md`/`AGENTS.md` (index d'origine) | racine | Relancer `gitnexus analyze .` dans VinaMedic |
+
+## Portes à passer avant de dire « fini »
+
+```bash
+rm -rf backend/target && (cd backend && mvn -o verify)          # ArchUnit, Checkstyle, BDD, JaCoCo ≥ 96 % par classe
+(cd frontend && npm run verifier)                                 # lint, types, Vitest + couverture
+docker compose up -d --build --wait && docker compose --profile e2e run --rm e2e
+(cd infra/terraform && terraform init -backend=false && terraform validate && terraform test)
+```
+
+Jamais Maven et navigateurs en même temps ; ne pas éditer `backend/` pendant un `verify`. Aucun push ni fusion sans demande.

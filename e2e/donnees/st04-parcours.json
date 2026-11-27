@@ -1,0 +1,87 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "installations": {
+    "hull": {
+      "gabaritCode": "E2E-HUL-######",
+      "nom": "Hôpital de Hull (E2E)"
+    },
+    "gatineau": {
+      "gabaritCode": "E2E-GAT-######",
+      "nom": "Hôpital de Gatineau (E2E)"
+    }
+  },
+  "unites": {
+    "urgence": {
+      "code": "URG",
+      "nom": "Urgence"
+    },
+    "medecine": {
+      "code": "MED",
+      "nom": "Médecine"
+    }
+  },
+  "connecteur": {
+    "gabaritCode": "E2E-ADT-######",
+    "nom": "Clinibase E2E (parcours)",
+    "systemeSource": "CLINIBASE",
+    "typeDossier": "DOSSIER",
+    "typeProvincial": "NAM"
+  },
+  "patient": {
+    "gabaritDossier": "E2E-P-######",
+    "gabaritNam": "PRCT########",
+    "nom": "Fictive",
+    "prenom": "Rose",
+    "naissance": "19790615"
+  },
+  "visite": {
+    "gabaritNumero": "V-######"
+  },
+  "messages": {
+    "admission": {
+      "evenement": "A01",
+      "segments": [
+        "MSH|^~\\&|CLINIBASE|E2E|VinaMedic|SQO|20261102083000||ADT^A01|{controle}|P|2.5",
+        "EVN|A01|{moment}",
+        "PID|1||{dossier}^^^E2E^MR~{nam}^^^RAMQ^JHN||{nom}^{prenom}||{naissance}|F",
+        "PV1|1|I|{unite}^^^E2E||||||||||||||||{visite}|||||||||||||||||||||||||{moment}"
+      ]
+    },
+    "transfert": {
+      "evenement": "A02",
+      "segments": [
+        "MSH|^~\\&|CLINIBASE|E2E|VinaMedic|SQO|20261103100000||ADT^A02|{controle}|P|2.5",
+        "EVN|A02|{moment}",
+        "PID|1||{dossier}^^^E2E^MR~{nam}^^^RAMQ^JHN||{nom}^{prenom}||{naissance}|F",
+        "PV1|1|I|{unite}^^^E2E||||||||||||||||{visite}"
+      ]
+    },
+    "annulationTransfert": {
+      "evenement": "A12",
+      "segments": [
+        "MSH|^~\\&|CLINIBASE|E2E|VinaMedic|SQO|20261103110000||ADT^A12|{controle}|P|2.5",
+        "EVN|A12|{moment}",
+        "PID|1||{dossier}^^^E2E^MR~{nam}^^^RAMQ^JHN||{nom}^{prenom}||{naissance}|F",
+        "PV1|1|I|||||||||||||||||{visite}"
+      ]
+    },
+    "sortie": {
+      "evenement": "A03",
+      "segments": [
+        "MSH|^~\\&|CLINIBASE|E2E|VinaMedic|SQO|20261105113000||ADT^A03|{controle}|P|2.5",
+        "PID|1||{dossier}^^^E2E^MR~{nam}^^^RAMQ^JHN||{nom}^{prenom}||{naissance}|F",
+        "PV1|1|I|||||||||||||||||{visite}||||||||||||||||||||||||||{moment}"
+      ]
+    }
+  },
+  "moments": {
+    "admissionHull": "202611020830",
+    "transfert": "202611031000",
+    "annulation": "202611031100",
+    "sortieHull": "202611051130",
+    "admissionGatineau": "202611051400"
+  },
+  "attendus": {
+    "traite": "TRAITE"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "patient": {
+    "cas": "patient recherché par EF-020 / EF-025",
+    "gabaritNom": "Recherche",
+    "prenom": "Alice",
+    "dateNaissance": "1977-07-21",
+    "identifiants": [ { "codeType": "NAM", "libelle": "Numéro d'assurance maladie", "gabaritValeur": "RECH########", "visibles": 3 } ]
+  },
+  "autreDateNaissance": "1977-07-22",
+  "attendus": { "aucun": "Aucun patient ne correspond à ces critères." }
+}

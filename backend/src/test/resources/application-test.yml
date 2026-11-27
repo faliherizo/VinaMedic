@@ -1,0 +1,51 @@
+# Profil des tests d'intégration : base fournie par Testcontainers (IntegrationPostgres), jetons HS256 signés par les tests.
+# Les secrets ci-dessous sont des valeurs de TEST, publiques par nature.
+spring:
+  liquibase:
+    contexts: test
+
+springdoc:
+  api-docs:
+    enabled: true
+
+vinamedic:
+  securite:
+    jeton:
+      secret-developpement: secret-de-test-vinamedic-non-confidentiel-de-32-octets
+    fournisseurs:
+      reseau-interne-admis: true
+  chiffrement:
+    cle-maitresse: dGVzdC1jbGUtbWFpdHJlc3NlLTMyLW9jdGV0cy0wMDA=
+    cle-empreinte: dGVzdC1jbGUtZW1wcmVpbnRlLTMyLW9jdGV0cy0wMDA=
+  # Expédition planifiée coupée : les tests la déclenchent eux-mêmes (MT-08 a).
+  notification:
+    adresse-application: https://vinamedic.exemple.test
+    expedition-active: false
+  # Purge planifiée coupée : les tests la déclenchent eux-mêmes (MT-08 b).
+  retention:
+    purge-active: false
+  # Distribution planifiée coupée : les tests la déclenchent eux-mêmes (ST-07 a).
+  transmission:
+    distribution-active: false
+  # Connexion de démonstration (ADR 0018) : un profil de tenant et un profil de plateforme, pour SessionDemonstrationControllerTest.
+  developpement:
+    connexion:
+      duree: PT1H
+      profils:
+        - code: tenant-test
+          sujet: demo-test
+          locataire: 0f3c2b1a-0000-4000-8000-0000000000de
+          libelles:
+            fr-CA: Utilisatrice de test
+            en-CA: Test user
+        - code: plateforme-test
+          sujet: operateur-demo-test
+          permissions-plateforme: [plateforme.locataires.lire]
+          libelles:
+            fr-CA: Opérateur de test
+
+# Journal en texte, lisible dans les rapports de test (le JSON structuré reste celui des environnements déployés).
+logging:
+  structured:
+    format:
+      console: ${VINAMEDIC_JOURNAL_FORMAT:}

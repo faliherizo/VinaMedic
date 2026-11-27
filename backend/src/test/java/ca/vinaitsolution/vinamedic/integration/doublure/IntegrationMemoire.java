@@ -1,0 +1,68 @@
+package ca.vinaitsolution.vinamedic.integration.doublure;
+
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.integration.domaine.entite.Connecteur;
+import ca.vinaitsolution.vinamedic.integration.domaine.entite.MessageEntrant;
+import ca.vinaitsolution.vinamedic.integration.domaine.exception.CodeConnecteurDejaUtilise;
+import ca.vinaitsolution.vinamedic.integration.domaine.port.ConnecteurRepository;
+import ca.vinaitsolution.vinamedic.integration.domaine.port.MessageRepository;
+import ca.vinaitsolution.vinamedic.integration.domaine.valeur.CodeConnecteur;
+import ca.vinaitsolution.vinamedic.integration.domaine.valeur.ConnecteurId;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/** Doublure des dépôts de l'intégration : même contrat que les adaptateurs JPA (unicité du code, idempotence du contrôle). */
+public class IntegrationMemoire implements ConnecteurRepository, MessageRepository {
+
+    private final List<Connecteur> connecteurs = new ArrayList<>();
+    private final List<MessageEntrant> messages = new ArrayList<>();
+
+    @Override
+    public void ajouter(Connecteur connecteur) {
+        if (parCode(connecteur.locataire(), connecteur.definition().code()).isPresent()) {
+            throw new CodeConnecteurDejaUtilise();
+        }
+        connecteurs.add(copie(connecteur));
+    }
+
+    @Override
+    public void mettreAJour(Connecteur connecteur) {
+        connecteurs.removeIf(existant -> existant.id().equals(connecteur.id()));
+        connecteurs.add(copie(connecteur));
+    }
+
+    @Override
+    public Optional<Connecteur> charger(LocataireId locataire, ConnecteurId id) {
+        return connecteurs.stream().filter(connecteur -> connecteur.locataire().equals(locataire)
+                && connecteur.id().equals(id)).findFirst().map(IntegrationMemoire::copie);
+    }
+
+    @Override
+    public Optional<Connecteur> parCode(LocataireId locataire, CodeConnecteur code) {
+        return connecteurs.stream().filter(connecteur -> connecteur.locataire().equals(locataire)
+                && connecteur.definition().code().equals(code)).findFirst().map(IntegrationMemoire::copie);
+    }
+
+    @Override
+    public void enregistrer(MessageEntrant message) {
+        messages.removeIf(existant -> existant.id().equals(message.id()));
+        messages.add(message);
+    }
+
+    @Override
+    public Optional<MessageEntrant> parControle(LocataireId locataire, ConnecteurId connecteur, String controle) {
+        return messages.stream().filter(message -> message.locataire().equals(locataire)
+                && message.connecteur().equals(connecteur) && message.reception().controle().equals(controle)).findFirst();
+    }
+
+    public List<MessageEntrant> messages() {
+        return List.copyOf(messages);
+    }
+
+    private static Connecteur copie(Connecteur connecteur) {
+        return new Connecteur(connecteur.id(), connecteur.locataire(), new Connecteur.Etat(connecteur.definition(),
+                connecteur.parametres(), connecteur.estActif()));
+    }
+}

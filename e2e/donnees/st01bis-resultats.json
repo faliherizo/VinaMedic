@@ -1,0 +1,78 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "installation": {
+    "gabaritCode": "E2E-LAB-######",
+    "nom": "Hôpital E2E (laboratoire)"
+  },
+  "connecteur": {
+    "gabaritCode": "E2E-SIL-######",
+    "nom": "SIL E2E",
+    "systemeSource": "SIL-E2E",
+    "typeDossier": "DOSSIER"
+  },
+  "catalogues": {
+    "specimens": {
+      "code": "e2e-type-specimen",
+      "libelle": "Types de spécimen (E2E)"
+    },
+    "organismes": {
+      "code": "e2e-organisme",
+      "libelle": "Organismes (E2E)"
+    }
+  },
+  "valeurs": {
+    "specimen": {
+      "code": "HEMOC",
+      "libelle": "Hémoculture",
+      "codeSource": "BC"
+    },
+    "organisme": {
+      "code": "SARM",
+      "libelle": "SARM",
+      "codeSource": "MRSA"
+    }
+  },
+  "codeObservation": "11475-1",
+  "organismeInconnu": "XYZ-E2E",
+  "patient": {
+    "gabaritDossier": "E2E-L-######",
+    "nom": "Fictive",
+    "prenom": "Lucie",
+    "naissance": "19720304"
+  },
+  "resultat": {
+    "gabaritIdentifiant": "E2E-R-######"
+  },
+  "message": {
+    "segments": [
+      "MSH|^~\\&|SIL|E2E|VinaMedic|SQO|20261102130000||ORU^R01|{controle}|P|2.5",
+      "PID|1||{dossier}^^^E2E^MR||{nom}^{prenom}||{naissance}|F",
+      "ORC|RE",
+      "OBR|1||{identifiant}^SIL|600-7^Culture sanguine^LN|||202611020700||||||||{specimen}||||||||||{statut}",
+      "OBX|1|CWE|11475-1^Microorganisme^LN||{organisme}^Organisme^L||||||F"
+    ]
+  },
+  "attendus": {
+    "traite": "TRAITE",
+    "statuts": [
+      "PRELIMINAIRE",
+      "CORRIGE"
+    ],
+    "motifOrganismeAbsent": "Organisme sans correspondance pour ce système source : ajoutez la correspondance, puis faites renvoyer le message."
+  },
+  "sexe": {
+    "catalogue": {
+      "code": "sexe",
+      "libelle": "Sexes"
+    },
+    "valeur": {
+      "code": "F",
+      "libelle": "Féminin",
+      "codeSource": "F"
+    }
+  },
+  "codesObservationOrganisme": [
+    "11475-1",
+    "94500-6"
+  ]
+}

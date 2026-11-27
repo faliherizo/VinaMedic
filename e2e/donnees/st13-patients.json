@@ -1,0 +1,71 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "patients": [
+    {
+      "cas": "patient avec NAM",
+      "gabaritNom": "Bouchard",
+      "prenom": "Lucie",
+      "dateNaissance": "1972-03-08",
+      "identifiants": [
+        {
+          "codeType": "NAM",
+          "libelle": "Numéro d'assurance maladie",
+          "gabaritValeur": "BOUL########",
+          "visibles": 3
+        }
+      ]
+    },
+    {
+      "cas": "patient avec numéro de dossier",
+      "gabaritNom": "Gauthier",
+      "prenom": "Éric",
+      "dateNaissance": "1958-11-23",
+      "identifiants": [
+        {
+          "codeType": "DOSSIER",
+          "libelle": "Numéro de dossier de l'installation",
+          "gabaritValeur": "H-######",
+          "installationId": "6b2e0d7c-0000-4000-8000-0000000000b1",
+          "visibles": 3
+        }
+      ]
+    }
+  ],
+  "demasquage": {
+    "motif": "Vérification E2E du démasquage audité"
+  },
+  "typesAttendus": [
+    {
+      "code": "NAM",
+      "libelle": "Numéro d'assurance maladie",
+      "sensibilite": "Modérée",
+      "etat": "Actif"
+    },
+    {
+      "code": "DOSSIER",
+      "libelle": "Numéro de dossier de l'installation",
+      "sensibilite": "Modérée",
+      "etat": "Actif"
+    },
+    {
+      "code": "NAS",
+      "libelle": "Numéro d'assurance sociale",
+      "sensibilite": "Élevée",
+      "etat": "Inactif"
+    }
+  ],
+  "tenantVoisin": "0f3c2b1a-0000-4000-8000-00000000e2e9",
+  "typeVoisin": {
+    "code": "NAM",
+    "libelles": {
+      "fr-CA": "Numéro d'assurance maladie"
+    },
+    "portee": "LOCATAIRE",
+    "algorithmeValidation": "MOTIF",
+    "parametreValidation": "[A-Z]{4}[0-9]{8}",
+    "sensibilite": "MODEREE",
+    "caracteresVisibles": 3,
+    "estUnique": true,
+    "exigeMotifDemasquage": false
+  }
+}

@@ -1,0 +1,187 @@
+{
+  "_description": "EF-023 à EF-027 — refus et cas limites de la fiche patient, des identifiants typés, de la recherche et du démasquage. Cibles « {cle} » préparées au tir : {patient}, {identifiant}, {valeur} (NAM du patient préparé), {demain}, {typeSensible} (NAS). Patient et NAM fictifs, uniques par tir.",
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "tenantVoisin": "0f3c2b1a-0000-4000-8000-00000000e2e9",
+  "codeTypeSensible": "NAS",
+  "patient": {
+    "cas": "patient de référence des refus (EF-023)",
+    "gabaritNom": "Refus",
+    "prenom": "Agathe",
+    "dateNaissance": "1964-05-17",
+    "identifiants": [ { "codeType": "NAM", "libelle": "Numéro d'assurance maladie", "gabaritValeur": "REFU########", "visibles": 3 } ]
+  },
+  "refus": [
+    {
+      "exigence": "EF-023", "action": "fiche sans nom, prénom ni date de naissance",
+      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "POST", "chemin": "/api/v1/patients",
+      "corps": { "identifiants": [] },
+      "statut": 400,
+      "attendu": { "erreurs": [
+        { "champ": "nom", "code": "patient.nom.invalide" },
+        { "champ": "prenom", "code": "patient.nom.invalide" },
+        { "champ": "dateNaissance", "code": "patient.date-naissance.requise" }
+      ] }
+    },
+    {
+      "exigence": "EF-023", "action": "date de naissance au lendemain (limite : jamais dans le futur)",
+      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "POST", "chemin": "/api/v1/patients",
+      "corps": { "nom": "Limite", "prenom": "Future", "dateNaissance": "{demain}", "identifiants": [] },
+      "statut": 400,
+      "attendu": { "erreurs": [ { "champ": "dateNaissance", "code": "patient.date-naissance.future" } ] }
+    },
+    {
+      "exigence": "EF-023", "action": "date de naissance impossible (13e mois)",
+      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "POST", "chemin": "/api/v1/patients",
+      "corps": { "nom": "Limite", "prenom": "Impossible", "dateNaissance": "1970-13-45", "identifiants": [] },
+      "statut": 400,
+      "attendu": { "code": "commun.requete.illisible" }
+    },
+    {
+      "exigence": "EF-023", "action": "fiche créée par l'approbateur, sans permission de création",
+      "organisation": "proprietaire", "sujet": "approbateur-surveillance", "methode": "POST", "chemin": "/api/v1/patients",
+      "corps": { "nom": "Refuse", "prenom": "Droit", "dateNaissance": "1970-01-01", "identifiants": [] },
+      "statut": 403,
+      "attendu": { "code": "commun.securite.acces-refuse" }
+    },
+    {
+      "exigence": "EF-023", "action": "fiche consultée par l'approbateur, sans permission de lecture",
+      "organisation": "proprietaire", "sujet": "approbateur-surveillance", "methode": "GET", "chemin": "/api/v1/patients/{patient}",
+      "statut": 403,
+      "attendu": { "code": "commun.securite.acces-refuse" }
+    },
+    {
+      "exigence": "EF-023", "action": "fiche consultée depuis l'organisation voisine",
+      "organisation": "voisine", "sujet": "developpeur-local", "methode": "GET", "chemin": "/api/v1/patients/{patient}",
+      "statut": 404,
+      "attendu": { "code": "patient.introuvable" }
+    },
+    {
+      "exigence": "EF-023", "action": "fiche inexistante",
+      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "GET", "chemin": "/api/v1/patients/00000000-0000-4000-8000-0000000ef023",
+      "statut": 404,
+      "attendu": { "code": "patient.introuvable" }
+    },
+    {
+      "exigence": "EF-024", "action": "identifiant d'un type que le tenant n'a pas créé",
+      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "POST", "chemin": "/api/v1/patients",
+      "corps": { "nom": "Refus", "prenom": "Type", "dateNaissance": "1970-01-01", "identifiants": [ { "codeType": "INCONNU-E2E", "valeur": "X-1" } ] },
+      "statut": 400,
+      "attendu": { "erreurs": [ { "champ": "identifiants[0].codeType", "code": "patient.identifiant.type-inconnu" } ] }
+    },
+    {
+      "exigence": "EF-024", "action": "NAM non conforme à la validation du type (quatre lettres, huit chiffres)",
+      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "POST", "chemin": "/api/v1/patients",
+      "corps": { "nom": "Refus", "prenom": "Format", "dateNaissance": "1970-01-01", "identifiants": [ { "codeType": "NAM", "valeur": "12" } ] },
+      "statut": 400,
+      "attendu": { "erreurs": [ { "champ": "identifiants[0].valeur", "code": "referentiel.identifiant.valeur-invalide" } ] }
+    },
+    {
+      "exigence": "EF-024", "action": "NAM unique déjà attribué à un autre patient",
+      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "POST", "chemin": "/api/v1/patients",
+      "corps": { "nom": "Doublon", "prenom": "Second", "dateNaissance": "1971-02-03", "identifiants": [ { "codeType": "NAM", "valeur": "{valeur}" } ] },
+      "statut": 409,
+      "attendu": { "code": "patient.identifiant.deja-attribue" }
+    },
+    {
+      "exigence": "EF-024", "action": "type d'identifiant créé sans aucun paramètre",
+      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "POST", "chemin": "/api/v1/referentiels/types-identifiant",
+      "corps": {},
+      "statut": 400,
+      "attendu": { "erreurs": [
+        { "champ": "code", "code": "referentiel.type-identifiant.code-invalide" },
+        { "champ": "libelles", "code": "referentiel.libelles.francais-requis" },
+        { "champ": "portee", "code": "commun.validation.valeur-inconnue" },
+        { "champ": "sensibilite", "code": "commun.validation.valeur-inconnue" },
+        { "champ": "caracteresVisibles", "code": "commun.validation.requis" },
+        { "champ": "algorithmeValidation", "code": "referentiel.type-identifiant.algorithme-inconnu" }
+      ] }
+    },
+    {
+      "exigence": "EF-024", "action": "types d'identifiant lus par l'approbateur, sans permission du référentiel",
+      "organisation": "proprietaire", "sujet": "approbateur-surveillance", "methode": "GET", "chemin": "/api/v1/referentiels/types-identifiant",
+      "statut": 403,
+      "attendu": { "code": "commun.securite.acces-refuse" }
+    },
+    {
+      "exigence": "EF-025", "action": "recherche par un nom d'une seule lettre (limite : deux caractères)",
+      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "POST", "chemin": "/api/v1/patients/recherches",
+      "corps": { "nom": "R" },
+      "statut": 400,
+      "attendu": { "erreurs": [ { "champ": "nom", "code": "patient.recherche.nom-trop-court" } ] }
+    },
+    {
+      "exigence": "EF-026", "action": "démasquage par l'approbateur, sans permission de démasquer",
+      "organisation": "proprietaire", "sujet": "approbateur-surveillance", "methode": "POST",
+      "chemin": "/api/v1/patients/{patient}/identifiants/{identifiant}/demasquage",
+      "corps": { "motif": "Vérification E2E d'un refus de droit" },
+      "statut": 403,
+      "attendu": { "code": "commun.securite.acces-refuse" }
+    },
+    {
+      "exigence": "EF-026", "action": "démasquage depuis l'organisation voisine",
+      "organisation": "voisine", "sujet": "developpeur-local", "methode": "POST",
+      "chemin": "/api/v1/patients/{patient}/identifiants/{identifiant}/demasquage",
+      "corps": { "motif": "Vérification E2E de l'isolement" },
+      "statut": 404,
+      "attendu": { "code": "patient.introuvable" }
+    },
+    {
+      "exigence": "EF-026", "action": "démasquage d'un identifiant que le patient ne porte pas",
+      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "POST",
+      "chemin": "/api/v1/patients/{patient}/identifiants/00000000-0000-4000-8000-0000000ef026/demasquage",
+      "corps": { "motif": "Vérification E2E d'un identifiant absent" },
+      "statut": 404,
+      "attendu": { "code": "patient.introuvable" }
+    },
+    {
+      "exigence": "EF-026", "action": "motif de quatre caractères (limite : cinq à cinq cents)",
+      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "POST",
+      "chemin": "/api/v1/patients/{patient}/identifiants/{identifiant}/demasquage",
+      "corps": { "motif": "abcd" },
+      "statut": 400,
+      "attendu": { "erreurs": [ { "champ": "motif", "code": "patient.demasquage.motif-invalide" } ] }
+    },
+    {
+      "exigence": "EF-027", "action": "NAS inactif employé pour un patient",
+      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "POST", "chemin": "/api/v1/patients",
+      "corps": { "nom": "Refus", "prenom": "Sensible", "dateNaissance": "1970-01-01", "identifiants": [ { "codeType": "NAS", "valeur": "046454286" } ] },
+      "statut": 400,
+      "attendu": { "erreurs": [ { "champ": "identifiants[0].codeType", "code": "patient.identifiant.type-inconnu" } ] }
+    },
+    {
+      "exigence": "EF-027", "action": "activation du NAS par l'approbateur, sans permission d'administrer le référentiel",
+      "organisation": "proprietaire", "sujet": "approbateur-surveillance", "methode": "POST",
+      "chemin": "/api/v1/referentiels/types-identifiant/{typeSensible}/activation",
+      "corps": { "justification": { "finalite": "Vérification E2E", "approbateur": "Comité E2E" } },
+      "statut": 403,
+      "attendu": { "code": "commun.securite.acces-refuse" }
+    }
+  ],
+  "motifObligatoire": {
+    "_description": "EF-026 — type de l'organisation voisine dont le démasquage exige un motif (créé au premier tir, réutilisé ensuite).",
+    "type": {
+      "code": "E2E-MOTIF",
+      "libelles": { "fr-CA": "Identifiant à motif obligatoire (E2E)" },
+      "portee": "LOCATAIRE",
+      "algorithmeValidation": "AUCUNE",
+      "sensibilite": "MODEREE",
+      "caracteresVisibles": 3,
+      "estUnique": true,
+      "exigeMotifDemasquage": true
+    },
+    "patient": {
+      "cas": "patient dont l'identifiant exige un motif (EF-026)",
+      "gabaritNom": "Motif",
+      "prenom": "Odile",
+      "dateNaissance": "1959-08-21",
+      "identifiants": [ { "codeType": "E2E-MOTIF", "libelle": "Identifiant à motif obligatoire (E2E)", "gabaritValeur": "M########", "visibles": 3 } ]
+    },
+    "motif": "Vérification E2E du motif obligatoire",
+    "attendus": { "champ": "motif", "code": "patient.demasquage.motif-requis", "nature": "DEMASQUAGE_IDENTIFIANT" }
+  },
+  "ecran": {
+    "introuvable": "Ce patient est introuvable.",
+    "motifCourt": "abcd",
+    "messageMotif": "Le motif doit compter de 5 à 500 caractères."
+  }
+}

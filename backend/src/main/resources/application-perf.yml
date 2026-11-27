@@ -1,0 +1,5 @@
+# Profil de MESURE (avec « local ») : ajoute le jeu de données « volume » (contexte Liquibase) sur lequel les SLO s'évaluent
+# (docs/performance/sli-slo-sla.md §2). Base dédiée recommandée : VINAMEDIC_DB_URL=jdbc:postgresql://localhost:55436/vinamedic_perf
+spring:
+  liquibase:
+    contexts: demo,volume

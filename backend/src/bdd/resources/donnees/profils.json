@@ -1,0 +1,57 @@
+{
+  "_description": "Profils des scénarios BDD : rôles VinaMedic du devis (licences par rôle) et leurs permissions. Chaque profil reçoit un rôle portant exactement ces permissions dans le tenant du scénario (MT-07 : permissions résolues côté serveur).",
+  "pharmacienne ATB": [
+    "patient.lire",
+    "patient.creer",
+    "parcours.lire",
+    "laboratoire.lire",
+    "referentiel.lire",
+    "organisation.lire",
+    "integration.lire"
+  ],
+  "pilote": [
+    "patient.lire",
+    "patient.creer",
+    "patient.identifiant.demasquer",
+    "parcours.lire",
+    "laboratoire.lire",
+    "laboratoire.administrer",
+    "referentiel.lire",
+    "referentiel.administrer",
+    "organisation.lire",
+    "organisation.administrer",
+    "integration.lire",
+    "integration.administrer",
+    "integration.migrer",
+    "identite.lire",
+    "identite.administrer",
+    "configuration.administrer",
+    "audit.configuration.lire",
+    "audit.configuration.exporter",
+    "audit.consultations.lire",
+    "audit.preuves.exporter",
+    "notification.administrer",
+    "retention.administrer",
+    "retention.archives.lire",
+    "portabilite.exporter",
+    "securite.evenements.gerer"
+  ],
+  "approbatrice": [
+    "configuration.formulaire.publier",
+    "referentiel.lire"
+  ],
+  "microbiologiste": [
+    "laboratoire.lire",
+    "patient.lire"
+  ],
+  "gestionnaire": [
+    "parcours.lire",
+    "organisation.lire"
+  ],
+  "moteur d'interface": [
+    "integration.recevoir"
+  ],
+  "pilote-approbatrice": [
+    "referentiel.lire"
+  ]
+}

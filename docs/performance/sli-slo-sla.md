@@ -1,0 +1,207 @@
+# SLI, SLO et SLA — plateforme VinaMedic
+
+> **Statut : proposition de l'éditeur, à valider par Santé Québec — CISSS de la Côte-Nord** (appel d'offres SQCN-SRI-2026-5126-01).
+> Le Devis fixe les délais du soutien (DV-3.4 à DV-3.7) et l'usage sur un réseau étendu à 25 ms de latence (DV-5.11, ENF-17 du
+> [dossier d'analyse](../SQCN-SRI-2026-5126-01_Dossier_Analyse/02_exigences/02_exigences_non_fonctionnelles.md)), mais aucun
+> objectif chiffré de temps de réponse ni de disponibilité : ceux-ci sont proposés par l'éditeur.
+>
+> Le tableau §3 couvre les opérations du **socle** hérité de la plateforme (modules conservés). Les opérations des modules
+> d'antibiogouvernance (`pharmacie`, `microbiologie`, `consommation`, `decision`, `suivi`, `intervention`, `rapport`) y entreront
+> avec leur code : `ContratApiDocumentationTest` exige une ligne par opération de l'OpenAPI. Les mesures consignées ont été
+> prises sur le socle avant la séparation ; les plans JMeter (`st13`, `mt03`…) sont décrits dans [`perf/`](../../perf/README.md).
+
+## 1. Indicateurs (SLI)
+
+| SLI | Mesure | Source |
+|---|---|---|
+| Latence | p95 et p99 de `http.server.requests` par route et par tenant | Micrometer (actuator, non exposé publiquement) |
+| Erreurs | Taux de réponses 5xx par route | Micrometer |
+| Disponibilité | Part des minutes où la sonde `/actuator/health` répond 200 | Supervision externe |
+
+## 2. Classes d'opération
+
+| Classe | Nature | SLO p95 | SLO p99 | SLA (contractuel proposé) |
+|---|---|---:|---:|---|
+| L1 | Lecture unitaire (fiche, démasquage) | 150 ms | 400 ms | p95 ≤ 300 ms |
+| L2 | Liste, recherche paginée, référentiel borné | 300 ms | 800 ms | p95 ≤ 600 ms |
+| E1 | Écriture (création, activation) | 500 ms | 1 s | p95 ≤ 1 s |
+| T1 | Traitement analytique borné (dossier de preuves, rapport ad hoc) | 5 s | 10 s | p95 ≤ 10 s |
+| T1 | Traitement lourd (export, calcul d'indicateurs) | 2 s | 5 s | p95 ≤ 4 s |
+| X1 | Export complet en flux (portabilité, plan `mt09`) : premier octet, puis débit proportionnel au volume | 2 s | 5 s | archive d'un tenant de 500 000 patients ≤ 15 min (à mesurer) |
+
+Disponibilité : SLO 99,9 % mensuel (heures 7 h–19 h), SLA proposé 99,5 %. Erreurs 5xx < 0,1 %.
+Les SLO s'évaluent sur un jeu de données de **volume** (≥ 500 000 patients par tenant, 3 tenants), jamais sur une base vide.
+
+## 3. Engagements par opération
+
+Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (backend) échoue sinon.
+
+| Opération | Classe | SLO p95 | Statut de mesure (p95 mesuré) |
+|---|---|---:|---|
+| `GET /api/v1/referentiels/types-identifiant` | L2 | 300 ms | 1 util. : 180 ms ✔ · nominal : 515 ms ✘ (poste saturé) |
+| `POST /api/v1/referentiels/types-identifiant` | E1 | 500 ms | 1 util. : 186 ms ✔ · nominal : 950 ms ✘ (poste saturé) |
+| `POST /api/v1/referentiels/types-identifiant/{id}/activation` | E1 | 500 ms | 1 util. : 241 ms ✔ · nominal : 910 ms ✘ (poste saturé) |
+| `POST /api/v1/referentiels/types-identifiant/{id}/desactivation` | E1 | 500 ms | 1 util. : 210 ms ✔ · nominal : 960 ms ✘ (poste saturé) |
+| `POST /api/v1/patients` | E1 | 500 ms | 1 util. : 266 ms ✔ · nominal : 1 387 ms ✘ (poste saturé) |
+| `GET /api/v1/patients/{id}` | L1 | 150 ms | 1 util. : 146 ms ✔ · nominal : 552 ms ✘ (poste saturé) |
+| `POST /api/v1/patients/recherches` | L2 | 300 ms | 1 util. : 172 ms ✔ · nominal : 642 ms ✘ (poste saturé) — était 22 s avant correctif |
+| `POST /api/v1/patients/{id}/identifiants/{identifiantId}/demasquage` | E1 | 500 ms | 1 util. : 265 ms ✔ · nominal : 982 ms ✘ (poste saturé) |
+| `GET /api/v1/parcours/sejours` | L2 | 300 ms | à mesurer (fin de semaine) — séjours d'une installation, filtres et tri par durée |
+| `GET /api/v1/patients/parametres` | L2 | 300 ms | à mesurer (fin de semaine) — catalogue des sexes et ses valeurs |
+| `POST /api/v1/referentiels/designations` | E1 | 500 ms | à mesurer (fin de semaine) — catalogue désigné pour un rôle d'un module |
+| `GET /api/v1/plateforme/locataires` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/plateforme/locataires/{id}` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/plateforme/locataires` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/plateforme/locataires/{id}/suspension` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/plateforme/locataires/{id}/reactivation` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/acces/permissions` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/acces/roles` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/acces/roles` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/acces/utilisateurs` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/acces/utilisateurs` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/acces/utilisateurs/{id}/desactivation` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/acces/utilisateurs/{id}/reactivation` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/acces/utilisateurs/{id}/attributions` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/acces/utilisateurs/{id}/attributions` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/acces/utilisateurs/{id}/attributions/{attributionId}/retrait` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/acces/utilisateurs/{id}/identites` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/acces/utilisateurs/{id}/identites` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/acces/utilisateurs/{id}/identites/{identiteId}/retrait` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/acces/utilisateurs/{id}/invitation` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/acces/session` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/acces/session` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/connexion/session` | L1 | 150 ms | à mesurer (fin de semaine) — à chaque ouverture de session |
+| `GET /api/v1/connexion/compte` | L1 | 150 ms | à mesurer (fin de semaine) — au retour du fournisseur d'identité |
+| `POST /api/v1/connexion/invitation` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/connexion/organisations` | L1 | 150 ms | à mesurer (fin de semaine) — public, débit limité par le client Web |
+| `GET /api/v1/connexion/organisations/{code}` | L1 | 150 ms | à mesurer (fin de semaine) — public, débit limité par le client Web |
+| `GET /api/v1/installations` | L2 | 300 ms | 1 util. : 18 ms ✔ · nominal : 41 ms ✔ |
+| `POST /api/v1/installations` | E1 | 500 ms | 1 util. : 20 ms ✔ · nominal : 45 ms ✔ |
+| `POST /api/v1/installations/{id}/fermeture` | E1 | 500 ms | 1 util. : 29 ms ✔ · nominal : 71 ms ✔ |
+| `GET /api/v1/installations/{id}/unites` | L2 | 300 ms | 1 util. : 27 ms ✔ · nominal : 68 ms ✔ |
+| `POST /api/v1/installations/{id}/unites` | E1 | 500 ms | 1 util. : 31 ms ✔ · nominal : 76 ms ✔ |
+| `GET /api/v1/installations/types` | L2 | 300 ms | 1 util. : 17 ms ✔ · nominal : 58 ms ✔ |
+| `GET /api/v1/installations/parametres` | L2 | 300 ms | 1 util. : 26 ms ✔ · nominal : 76 ms ✔ |
+| `POST /api/v1/installations/parametres` | E1 | 500 ms | 1 util. : 24 ms ✔ · nominal : 81 ms ✔ |
+| `GET /api/v1/referentiels/catalogues` | L2 | 300 ms | 1 util. : 14 ms ✔ · nominal : 37 ms ✔ |
+| `POST /api/v1/referentiels/catalogues` | E1 | 500 ms | 1 util. : 14 ms ✔ · nominal : 40 ms ✔ |
+| `PUT /api/v1/referentiels/catalogues/{id}` | E1 | 500 ms | à mesurer (fin de semaine) — libellés d'un catalogue |
+| `GET /api/v1/referentiels/catalogues/{id}/valeurs` | L2 | 300 ms | 1 util. : 21 ms ✔ · nominal : 63 ms ✔ |
+| `POST /api/v1/referentiels/catalogues/{id}/valeurs` | E1 | 500 ms | 1 util. : 20 ms ✔ · nominal : 66 ms ✔ |
+| `PUT /api/v1/referentiels/catalogues/{id}/valeurs/{valeurId}` | E1 | 500 ms | 1 util. : 21 ms ✔ · nominal : 63 ms ✔ |
+| `POST /api/v1/referentiels/catalogues/{id}/valeurs/{valeurId}/retrait` | E1 | 500 ms | 1 util. : 19 ms ✔ · nominal : 65 ms ✔ |
+| `POST /api/v1/referentiels/catalogues/{id}/valeurs/{valeurId}/suspension` | E1 | 500 ms | à mesurer (fin de semaine) — suspension d'une valeur |
+| `POST /api/v1/referentiels/catalogues/{id}/valeurs/{valeurId}/reactivation` | E1 | 500 ms | à mesurer (fin de semaine) — réactivation d'une valeur |
+| `GET /api/v1/referentiels/catalogues/{id}/correspondances` | L2 | 300 ms | 1 util. : 94 ms ✔ · nominal : 157 ms ✔ |
+| `POST /api/v1/referentiels/catalogues/{id}/correspondances` | E1 | 500 ms | 1 util. : 27 ms ✔ · nominal : 85 ms ✔ |
+| `POST /api/v1/referentiels/catalogues/{id}/correspondances/{correspondanceId}/remplacement` | E1 | 500 ms | 1 util. : 29 ms ✔ · nominal : 85 ms ✔ |
+| `GET /api/v1/referentiels/resolutions` | L1 | 150 ms | 1 util. : 11 ms ✔ · nominal : 37 ms ✔ |
+| `POST /api/v1/integration/connecteurs/{code}/messages` | E1 | 500 ms | à mesurer (fin de semaine) — chemin chaud de l’interface |
+| `GET /api/v1/integration/connecteurs` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/integration/connecteurs` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/integration/connecteurs/{id}/desactivation` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/integration/connecteurs/{id}/reactivation` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/integration/ecouteurs` | L1 | 150 ms | à mesurer (fin de semaine) — état en mémoire des écouteurs du tenant |
+| `GET /api/v1/parcours/readmissions` | L2 | 300 ms | à mesurer (fin de semaine) — séjours sortis d'une période d'au plus 366 jours, détail paginé |
+| `MLLP A01 → accusé` | E1 | 500 ms | à mesurer (plan `st15`) — réception MLLP, trame → accusé par écouteur ; métriques `vinamedic.mllp.messages` et `vinamedic.mllp.connexions` |
+| `GET /api/v1/integration/exceptions` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/patients/{id}/sejours` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/patients/{id}/resultats` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/laboratoire/parametres` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/laboratoire/parametres` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/audit/configuration` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/audit/configuration/versions` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/audit/configuration/verification` | T1 | 2 s | à mesurer (fin de semaine) — chaîne entière, par pages de 100 |
+| `POST /api/v1/audit/configuration/exports` | T1 | 2 s | à mesurer (fin de semaine) — au plus 10 000 entrées |
+| `GET /api/v1/configuration/session` | L1 | 150 ms | à mesurer (fin de semaine) — à chaque ouverture de l'application |
+| `GET /api/v1/configuration/aides/{cle}` | L1 | 150 ms | à mesurer (fin de semaine) — un complément par écran |
+| `GET /api/v1/configuration/aides` | L2 | 300 ms | à mesurer (fin de semaine) — au plus 200 compléments |
+| `POST /api/v1/configuration/aides/{cle}` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/configuration/aides/{cle}/retrait` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/configuration/tableau-de-bord` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/configuration/tableau-de-bord` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/configuration/formulaires` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/configuration/formulaires` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/configuration/formulaires/{id}/brouillon` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/configuration/formulaires/{id}/publication` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/notifications` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/notifications/destinataires` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/notifications/destinataires` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/retention/politique` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/retention/politique` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/retention/purges` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/retention/dispositions` | L2 | 300 ms | à mesurer (fin de semaine) — page de demandes |
+| `POST /api/v1/retention/dispositions` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/retention/dispositions/{id}/approbation` | T1 | 2 s | à mesurer (fin de semaine) — au plus 20 lots de 1 000 archives |
+| `GET /api/v1/retention/archives` | L2 | 300 ms | à mesurer (fin de semaine) — page sans contenu |
+| `GET /api/v1/retention/archives/{id}` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/portabilite/exports` | X1 | premier octet 2 s ; débit à mesurer | à mesurer (fin de semaine) |
+| `GET /api/v1/portabilite/exports` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/plateforme/locataires/{id}/destruction` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/plateforme/locataires/{id}/destruction/approbation` | X1 | transaction proportionnelle au volume du tenant | à mesurer hors heures |
+| `GET /api/v1/plateforme/locataires/{id}/destruction` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/audit/consultations` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/audit/isolement` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/audit/preuves` | T1 | 5 s | à mesurer (fin de semaine) |
+| `GET /api/v1/securite/seuils` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/securite/seuils` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/securite/evenements` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/securite/evenements/{id}` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/securite/evenements/{id}/rubriques` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/securite/evenements/{id}/cloture` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/plateforme/locataires/{id}/modules` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/plateforme/locataires/{id}/modules` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/plateforme/locataires/{id}/fournisseur-identite` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/plateforme/locataires/{id}/fournisseur-identite` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/plateforme/offres` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/plateforme/offres` · `POST /api/v1/plateforme/offres/{id}` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/plateforme/modules` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/plateforme/locataires/{id}/abonnement` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/plateforme/locataires/{id}/abonnement` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/acces/utilisateurs` (plafond de licences contrôlé) | E1 | 500 ms | à mesurer (MT-10 b : deux lectures de plus) |
+| `GET /api/v1/plateforme/taxes` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/plateforme/prefactures` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/plateforme/taxes` · `POST /api/v1/plateforme/taxes/{id}` · `POST /api/v1/plateforme/offres/{id}/tarif` | E1 | 500 ms | à mesurer |
+| `POST /api/v1/plateforme/prefactures/{id}/validation` | E1 | 500 ms | à mesurer |
+| `POST /api/v1/plateforme/prefactures/calcul` | Traitement | 30 s pour 200 tenants | à mesurer (MT-10 c : une lecture d'accès, d'offre et de licences par tenant) |
+| `GET /api/v1/plateforme/prefactures/export` | Export | 5 s | à mesurer |
+| `GET /api/v1/integration/lots` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/integration/connecteurs/{code}/lots` | Traitement | 5 000 messages en 10 min | à mesurer avec les volumes de Q-05 (ADR 0023) |
+| `GET /api/v1/developpement/profils` | L1 | 150 ms | profil local seulement (ADR 0018) : hors engagement de service |
+| `POST /api/v1/developpement/sessions` | E1 | 500 ms | profil local seulement (ADR 0018) : hors engagement de service |
+
+### Mesures du socle, 10 novembre 2026 (plan `st13`, jeu « volume » : 400 000 patients, 3 tenants)
+
+- **Correctif trouvé par le tir** : la recherche de patients durait 22 s au p95. En plan générique (requête préparée), les filtres
+  optionnels « `:x IS NULL OR …` » empêchaient tout usage d'index (16 s, `EXPLAIN ANALYZE`). Filtres assemblés selon les critères
+  présents et préfixe en bornes `~>=~`/`~<~` servies par l'index `text_pattern_ops`, ordre fourni par l'index : 0,3 ms (page),
+  5,5 ms (total).
+- **Démasquage reclassé de L1 en E1** : l'opération écrit de façon synchrone au journal de consultation avant de répondre
+  (traçabilité des consultations) ; ce n'est pas une lecture. Mesuré à 265 ms au p95 à 1 utilisateur. Piste : une seule transaction pour la lecture,
+  la vérification du type et la consignation (trois aujourd'hui).
+- **Profil nominal (10 utilisateurs, 120 s) non concluant** : le poste de mesure était saturé (charge moyenne 370 à 450, dont
+  l'indexation Java de l'IDE à 500 % de CPU) ; même la lecture triviale du référentiel dépassait 500 ms. Le verdict nominal
+  doit être refait sur un poste ou un environnement dédié avant d'être présenté au client. Aucune erreur 5xx, aucune assertion
+  en échec sur 6 000 requêtes.
+- Rapports : `perf/rapports/` (verdict, tableau de bord JMeter, résultats bruts).
+
+## 4. Projet de performance
+
+Projet séparé [`perf/`](../../perf/README.md) : plans JMeter par lot d'opérations, données CSV, `verifier-slo` qui lit ce document.
+
+## 5. SLI par tenant
+
+Les requêtes HTTP sont mesurées par Micrometer (`http.server.requests`) avec l'étiquette `locataire` (identifiant du tenant, `plateforme`
+pour la console, `aucun` avant authentification) et le gabarit de route (`uri`). Les seaux d'histogramme suivent les classes de SLO
+(150 ms, 300 ms, 500 ms, 1 s, 2 s, 5 s). Le collecteur de l'exploitation lit `/actuator/prometheus` avec un jeton de plateforme muni de
+`plateforme.sli.lire` ; toute autre demande est refusée.
+
+| SLI | Requête PromQL (fenêtre de 5 min, par tenant) |
+|---|---|
+| Latence p95 | `histogram_quantile(0.95, sum by (le, locataire) (rate(http_server_requests_seconds_bucket{uri!~"/actuator.*"}[5m])))` |
+| Part sous le SLO L2 (300 ms) | `sum by (locataire) (rate(http_server_requests_seconds_bucket{le="0.3"}[5m])) / sum by (locataire) (rate(http_server_requests_seconds_count[5m]))` |
+| Disponibilité (hors 5xx) | `1 - sum by (locataire) (rate(http_server_requests_seconds_count{status=~"5.."}[5m])) / sum by (locataire) (rate(http_server_requests_seconds_count[5m]))` |
+| Volume | `sum by (locataire) (rate(http_server_requests_seconds_count[5m]))` |
+
+Un tenant est **dégradé** si sa disponibilité passe sous 99,9 % sur la plage 7 h – 19 h, ou si son p95 dépasse le SLO de la classe de
+l'opération (tableau §3) ; l'alerte et le tableau de bord relèvent de l'exploitation (outil de supervision du fournisseur).

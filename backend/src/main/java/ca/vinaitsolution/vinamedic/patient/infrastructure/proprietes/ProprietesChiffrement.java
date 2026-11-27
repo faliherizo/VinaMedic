@@ -1,0 +1,34 @@
+package ca.vinaitsolution.vinamedic.patient.infrastructure.proprietes;
+
+import org.springframework.boot.context.properties.ConfigurationProperties;
+
+import java.util.Base64;
+
+/**
+ * Clés maîtresses (256 bits, Base64) des identifiants patient : une pour le chiffrement, une pour l'empreinte. Fournies par le
+ * coffre de secrets en production ; jamais dans le dépôt hors des valeurs de développement du profil local et des tests.
+ */
+@ConfigurationProperties("vinamedic.chiffrement")
+public record ProprietesChiffrement(String cleMaitresse, String cleEmpreinte) {
+
+    static final int OCTETS = 32;
+
+    public ProprietesChiffrement {
+        verifier(cleMaitresse, "vinamedic.chiffrement.cle-maitresse");
+        verifier(cleEmpreinte, "vinamedic.chiffrement.cle-empreinte");
+    }
+
+    public byte[] octetsCleMaitresse() {
+        return Base64.getDecoder().decode(cleMaitresse);
+    }
+
+    public byte[] octetsCleEmpreinte() {
+        return Base64.getDecoder().decode(cleEmpreinte);
+    }
+
+    private static void verifier(String cle, String propriete) {
+        if (cle == null || Base64.getDecoder().decode(cle).length != OCTETS) {
+            throw new IllegalArgumentException(propriete + " doit contenir 32 octets encodés en Base64");
+        }
+    }
+}

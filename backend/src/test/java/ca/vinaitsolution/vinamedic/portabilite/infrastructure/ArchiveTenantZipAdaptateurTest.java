@@ -1,0 +1,87 @@
+package ca.vinaitsolution.vinamedic.portabilite.infrastructure;
+
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.portabilite.infrastructure.archive.adaptateur.ArchiveTenantZipAdaptateur;
+import ca.vinaitsolution.vinamedic.portabilite.support.TenantExporte;
+import ca.vinaitsolution.vinamedic.support.IntegrationPostgres;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+import java.io.ByteArrayOutputStream;
+import java.security.MessageDigest;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeSet;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * Archive du tenant sur PostgreSQL réel (ADR 0016) : toute table à {@code locataire_id} exportée ou exclue nommément (CA-T), identifiants
+ * en clair sans colonne chiffrée (CA-2), aucune ligne d'un autre tenant, empreintes du manifeste exactes (CA-1).
+ */
+class ArchiveTenantZipAdaptateurTest extends IntegrationPostgres {
+
+    private static final String NAM = "TREJ85041299";
+
+    @Autowired
+    private ArchiveTenantZipAdaptateur archive;
+
+    @Autowired
+    private JsonMapper json;
+
+    @Test
+    void doitCouvrirToutesLesTablesDuTenantDuCatalogue() {
+        // Arrange
+        List<String> catalogue = proprietaire().sql("SELECT DISTINCT c.table_schema || '.' || c.table_name FROM information_schema.columns c "
+                + "JOIN information_schema.tables t ON t.table_schema = c.table_schema AND t.table_name = c.table_name "
+                + "WHERE c.column_name = 'locataire_id' AND t.table_type = 'BASE TABLE' AND c.table_schema NOT IN ('public', 'locataire')")
+                .query(String.class).list();
+
+        // Act
+        List<String> exportees = archive.tables();
+
+        // Assert
+        TreeSet<String> couvertes = new TreeSet<>(exportees);
+        couvertes.addAll(ArchiveTenantZipAdaptateur.EXCLUSIONS.keySet());
+        assertThat(couvertes).containsAll(catalogue).contains("patient.patient", "notification.notification", "retention.purge");
+    }
+
+    @Test
+    void doitRemettreLesDonneesDuTenantSeulementAvecLesIdentifiantsEnClair() throws Exception {
+        // Arrange
+        TenantExporte tenant = TenantExporte.preparer(mvc, UUID.randomUUID(), NAM);
+        TenantExporte autre = TenantExporte.preparer(mvc, UUID.randomUUID(), "AUTR90010199");
+        ByteArrayOutputStream sortie = new ByteArrayOutputStream();
+
+        // Act
+        archive.ecrire(new LocataireId(tenant.locataire()), sortie);
+
+        // Assert
+        Map<String, byte[]> fichiers = TenantExporte.fichiers(sortie.toByteArray());
+        String patients = new String(fichiers.get("patient.patient.csv"), java.nio.charset.StandardCharsets.UTF_8);
+        String identifiants = new String(fichiers.get("patient.identifiant_patient.csv"), java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(patients).contains(tenant.patient()).doesNotContain(autre.patient()).doesNotContain(autre.locataire().toString());
+        assertThat(identifiants).startsWith("id,patient_id,type_identifiant_id,installation_id,valeur,cree_le\r\n").contains(NAM)
+                .doesNotContain("AUTR90010199");
+        assertThat(fichiers).containsKey("notification.notification.csv");
+        assertThat(new String(fichiers.get("notification.notification.csv"), java.nio.charset.StandardCharsets.UTF_8))
+                .startsWith("locataire_id,id,type,destinataire,statut,tentatives,motif,preparee,traitee\r\n");
+        JsonNode manifeste = json.readTree(fichiers.get("manifeste.json"));
+        assertThat(manifeste.get("tenant").asString()).isEqualTo(tenant.locataire().toString());
+        assertThat(manifeste.get("avertissement").asString()).contains("aucune valeur n'est neutralisée");
+        manifeste.get("fichiers").forEach(fichier -> assertThat(fichier.get("sha256").asString()).isEqualTo(sha256(fichiers.get(
+                fichier.get("fichier").asString()))));
+    }
+
+    private static String sha256(byte[] contenu) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(contenu));
+        } catch (java.security.NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException(impossible);
+        }
+    }
+}

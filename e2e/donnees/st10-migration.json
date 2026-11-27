@@ -1,0 +1,12 @@
+{
+  "enveloppe": { "debut": "FHS|^~\\&|CLINIBASE|HULL|VinaMedic|SQO|20201231", "fin": "FTS|2" },
+  "fichier": "historique-2020.hl7",
+  "attendus": {
+    "lus": "2",
+    "traites": "1",
+    "rejetes": "1",
+    "tauxRejet": "50 %",
+    "causeUniteInconnue": "Le code d'unité reçu ne correspond à aucune unité de l'installation : créez l'unité, puis faites renvoyer le message.",
+    "doublons": "1"
+  }
+}

@@ -1,0 +1,94 @@
+import { sha256 } from "../../commun/domaine/regle/sha256";
+import type { IncidentGateway } from "../../incident/application/port/IncidentGateway";
+import { IncidentGatewayHttp } from "../../incident/infrastructure/http/IncidentGatewayHttp";
+import type { PlateformeGateway } from "../../locataire/application/port/PlateformeGateway";
+import { PlateformeGatewayHttp } from "../../locataire/infrastructure/http/PlateformeGatewayHttp";
+import type { PortabiliteGateway } from "../../portabilite/application/port/PortabiliteGateway";
+import { PortabiliteGatewayHttp } from "../../portabilite/infrastructure/http/PortabiliteGatewayHttp";
+import type { RetentionGateway } from "../../retention/application/port/RetentionGateway";
+import { RetentionGatewayHttp } from "../../retention/infrastructure/http/RetentionGatewayHttp";
+import type { NotificationGateway } from "../../notification/application/port/NotificationGateway";
+import { NotificationGatewayHttp } from "../../notification/infrastructure/http/NotificationGatewayHttp";
+import type { ConfigurationGateway } from "../../configuration/application/port/ConfigurationGateway";
+import { ConfigurationGatewayHttp } from "../../configuration/infrastructure/http/ConfigurationGatewayHttp";
+import type { AuditGateway } from "../../audit/application/port/AuditGateway";
+import { AuditGatewayHttp } from "../../audit/infrastructure/http/AuditGatewayHttp";
+import type { Session } from "../../commun/application/port/Session";
+import { ClientHttpFetch } from "../../commun/infrastructure/http/ClientHttpFetch";
+import type { AccesGateway } from "../../identite/application/port/AccesGateway";
+import type { ConnexionGateway } from "../../identite/application/port/ConnexionGateway";
+import { ConnexionGatewayHttp } from "../../identite/infrastructure/http/ConnexionGatewayHttp";
+import type { FournisseurIdentite } from "../../identite/application/port/FournisseurIdentite";
+import { FournisseurIdentiteHttp } from "../../identite/infrastructure/http/FournisseurIdentiteHttp";
+import { AccesGatewayHttp } from "../../identite/infrastructure/http/AccesGatewayHttp";
+import type { IntegrationGateway } from "../../integration/application/port/IntegrationGateway";
+import { IntegrationGatewayHttp } from "../../integration/infrastructure/http/IntegrationGatewayHttp";
+import type { LaboratoireGateway } from "../../laboratoire/application/port/LaboratoireGateway";
+import { LaboratoireGatewayHttp } from "../../laboratoire/infrastructure/http/LaboratoireGatewayHttp";
+import type { ParcoursGateway } from "../../parcours/application/port/ParcoursGateway";
+import { ParcoursGatewayHttp } from "../../parcours/infrastructure/http/ParcoursGatewayHttp";
+import type { OrganisationGateway } from "../../organisation/application/port/OrganisationGateway";
+import { OrganisationGatewayHttp } from "../../organisation/infrastructure/http/OrganisationGatewayHttp";
+import type { PatientGateway } from "../../patient/application/port/PatientGateway";
+import { PatientGatewayHttp } from "../../patient/infrastructure/http/PatientGatewayHttp";
+import type { CataloguesGateway } from "../../referentiel/application/port/CataloguesGateway";
+import type { TypesIdentifiantGateway } from "../../referentiel/application/port/TypesIdentifiantGateway";
+import { CataloguesGatewayHttp } from "../../referentiel/infrastructure/http/CataloguesGatewayHttp";
+import { TypesIdentifiantGatewayHttp } from "../../referentiel/infrastructure/http/TypesIdentifiantGatewayHttp";
+
+/** Ports dont dépend l'interface ; seule la racine de composition choisit leurs adaptateurs (normes §2, D). */
+export interface Dependances {
+  readonly session: Session;
+  readonly connexion: ConnexionGateway;
+  /** Fournisseur d'identité de l'organisation (ST-14, ADR 0026). */
+  readonly fournisseurIdentite: FournisseurIdentite;
+  readonly patients: PatientGateway;
+  readonly typesIdentifiant: TypesIdentifiantGateway;
+  readonly organisation: OrganisationGateway;
+  readonly catalogues: CataloguesGateway;
+  readonly acces: AccesGateway;
+  readonly integration: IntegrationGateway;
+  readonly laboratoire: LaboratoireGateway;
+  readonly parcours: ParcoursGateway;
+  readonly audit: AuditGateway;
+  readonly configuration: ConfigurationGateway;
+  readonly notification: NotificationGateway;
+  readonly retention: RetentionGateway;
+  readonly portabilite: PortabiliteGateway;
+  readonly plateforme: PlateformeGateway;
+  readonly incident: IncidentGateway;
+}
+
+export function creerDependances(session: Session, langue: () => string, transport: typeof fetch = fetch): Dependances {
+  const http = new ClientHttpFetch(session, langue, transport);
+  return {
+    session,
+    patients: new PatientGatewayHttp(http),
+    typesIdentifiant: new TypesIdentifiantGatewayHttp(http),
+    organisation: new OrganisationGatewayHttp(http),
+    catalogues: new CataloguesGatewayHttp(http),
+    acces: new AccesGatewayHttp(http),
+    connexion: new ConnexionGatewayHttp(http),
+    fournisseurIdentite: fournisseurIdentite(),
+    integration: new IntegrationGatewayHttp(http),
+    laboratoire: new LaboratoireGatewayHttp(http),
+    parcours: new ParcoursGatewayHttp(http),
+    audit: new AuditGatewayHttp(http),
+    configuration: new ConfigurationGatewayHttp(http),
+    notification: new NotificationGatewayHttp(http),
+    retention: new RetentionGatewayHttp(http),
+    portabilite: new PortabiliteGatewayHttp(http),
+    plateforme: new PlateformeGatewayHttp(http),
+    incident: new IncidentGatewayHttp(http),
+  };
+}
+
+/** Royaume et client du fournisseur d'identité (ST-14), servis sous /oidc par la même origine ; valeurs de construction du client. */
+function fournisseurIdentite(): FournisseurIdentite {
+  const royaume: unknown = import.meta.env["VITE_OIDC_ROYAUME"];
+  const client: unknown = import.meta.env["VITE_OIDC_CLIENT"];
+  return new FournisseurIdentiteHttp(window.location.origin, typeof royaume === "string" ? royaume : "vinamedic-demo",
+    typeof client === "string" ? client : "vinamedic-web", { stockage: sessionStorage, transport: (adresse, options) => fetch(adresse, options),
+      crypto: { aleatoire: (octets) => crypto.getRandomValues(new Uint8Array(octets)),
+        sha256: (texte) => Promise.resolve(sha256(texte)) } });
+}

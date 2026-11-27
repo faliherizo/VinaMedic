@@ -1,0 +1,9 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "typeSensible": { "code": "NAS", "sensibilite": "ELEVEE" },
+  "attendus": {
+    "statut": 400,
+    "champ": "justification",
+    "code": "referentiel.type-identifiant.justification-requise"
+  }
+}

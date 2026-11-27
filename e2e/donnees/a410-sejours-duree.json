@@ -1,0 +1,62 @@
+{
+  "_description": "A.4.10, A.7.1, A.7.2 — séjours d'une installation filtrés par durée d'hospitalisation et par médecin traitant. Deux séjours fictifs, admis et clos par ADT (CLINIBASE) ; patients et code de médecin uniques par tir, pour ne retenir que les séjours du tir.",
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "installation": {
+    "code": "E2E-DUR",
+    "nom": "Hôpital E2E (durées de séjour)"
+  },
+  "connecteur": {
+    "code": "E2E-ADT-DUR"
+  },
+  "patient": {
+    "gabaritDossier": "E2E-D-######",
+    "nom": "Duree",
+    "prenom": "Rita",
+    "naissance": "19580412"
+  },
+  "visite": {
+    "gabaritNumero": "V-######"
+  },
+  "sejours": {
+    "court": {
+      "admission": "202610050800",
+      "sortie": "202610070800",
+      "duree": "2 jours"
+    },
+    "long": {
+      "admission": "202610050800",
+      "sortie": "202610140800",
+      "duree": "9 jours"
+    }
+  },
+  "messages": {
+    "admission": {
+      "evenement": "A01",
+      "segments": [
+        "MSH|^~\\&|CLINIBASE|E2E|VinaMedic|SQO|20261005080000||ADT^A01|{controle}|P|2.5",
+        "EVN|A01|{admission}",
+        "PID|1||{dossier}^^^E2E^MR||{nom}^{prenom}||{naissance}|F",
+        "PV1|1|I|URG^^^E2E||||{medecin}|||MED|||||||||{visite}|||||||||||||||||||||||||{admission}",
+        "PV2|||ORTHO^Orthopedie"
+      ]
+    },
+    "sortie": {
+      "evenement": "A03",
+      "segments": [
+        "MSH|^~\\&|CLINIBASE|E2E|VinaMedic|SQO|20261014080000||ADT^A03|{controle}|P|2.5",
+        "PID|1||{dossier}^^^E2E^MR||{nom}^{prenom}||{naissance}|F",
+        "PV1|1|I|||||||||||||||||{visite}||||||||||||||||||||||||||{sortie}"
+      ]
+    }
+  },
+  "periode": {
+    "debut": "2026-10-01",
+    "fin": "2026-10-31"
+  },
+  "seuilJours": "5",
+  "medecin": {
+    "gabaritCode": "MD######",
+    "nom": "Roy",
+    "prenom": "Anne"
+  }
+}

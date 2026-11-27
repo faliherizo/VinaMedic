@@ -1,0 +1,113 @@
+package ca.vinaitsolution.vinamedic.integration.doublure;
+
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.integration.domaine.entite.Connecteur;
+import ca.vinaitsolution.vinamedic.integration.domaine.entite.MessageEntrant;
+import ca.vinaitsolution.vinamedic.integration.domaine.exception.CodeConnecteurDejaUtilise;
+import ca.vinaitsolution.vinamedic.integration.domaine.port.ConnecteurRepository;
+import ca.vinaitsolution.vinamedic.integration.domaine.port.MessageRepository;
+import ca.vinaitsolution.vinamedic.integration.domaine.valeur.StatutMessage;
+import org.junit.jupiter.api.Test;
+
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+
+/** Contrat des dépôts de l'intégration, exécuté contre la doublure et contre Spring Data JPA / Hibernate (LSP, ADR 0009). */
+public interface IntegrationRepositoryContrat {
+
+    ConnecteurRepository connecteurs();
+
+    MessageRepository messages();
+
+    @Test
+    default void doitRelireUnConnecteurParIdentifiantDansSonTenantSeulement() {
+        // Arrange
+        Connecteur connecteur = connecteurAjoute("CLINIBASE-HULL");
+
+        // Act
+        Optional<Connecteur> autreTenant = connecteurs().charger(new LocataireId(UUID.randomUUID()), connecteur.id());
+
+        // Assert
+        assertThat(connecteurs().charger(connecteur.locataire(), connecteur.id())).get().usingRecursiveComparison()
+                .isEqualTo(connecteur);
+        assertThat(autreTenant).isEmpty();
+    }
+
+    @Test
+    default void doitRetrouverUnConnecteurParSonCodeDansSonTenantSeulement() {
+        // Arrange
+        Connecteur connecteur = connecteurAjoute("CLINIBASE-HULL");
+
+        // Act
+        Optional<Connecteur> trouve = connecteurs().parCode(connecteur.locataire(), connecteur.definition().code());
+
+        // Assert
+        assertThat(trouve).get().extracting(Connecteur::id).isEqualTo(connecteur.id());
+        assertThat(connecteurs().parCode(new LocataireId(UUID.randomUUID()), connecteur.definition().code())).isEmpty();
+    }
+
+    @Test
+    default void doitRefuserUnCodeDejaUtiliseDansLeTenant() {
+        // Arrange
+        Connecteur connecteur = connecteurAjoute("CLINIBASE-HULL");
+        Connecteur doublon = IntegrationFabrique.connecteur(connecteur.locataire(), "CLINIBASE-HULL", UUID.randomUUID());
+
+        // Act & Assert
+        assertThatExceptionOfType(CodeConnecteurDejaUtilise.class).isThrownBy(() -> connecteurs().ajouter(doublon));
+    }
+
+    @Test
+    default void doitConserverLaDesactivation() {
+        // Arrange
+        Connecteur connecteur = connecteurAjoute("CLINIBASE-HULL");
+        connecteur.desactiver();
+
+        // Act
+        connecteurs().mettreAJour(connecteur);
+
+        // Assert
+        assertThat(connecteurs().charger(connecteur.locataire(), connecteur.id())).get()
+                .extracting(Connecteur::estActif).isEqualTo(false);
+    }
+
+    @Test
+    default void doitRelireLaTraceDUnMessageParSonIdentifiantDeControle() {
+        // Arrange
+        Connecteur connecteur = connecteurAjoute("CLINIBASE-HULL");
+        MessageEntrant message = IntegrationFabrique.message(connecteur, "MSG-0001", StatutMessage.EXCEPTION);
+        messages().enregistrer(message);
+
+        // Act
+        Optional<MessageEntrant> relu = messages().parControle(connecteur.locataire(), connecteur.id(), "MSG-0001");
+
+        // Assert
+        assertThat(relu).contains(message);
+        assertThat(messages().parControle(new LocataireId(UUID.randomUUID()), connecteur.id(), "MSG-0001")).isEmpty();
+    }
+
+    @Test
+    default void doitRemplacerLaTraceDuMemeMessage() {
+        // Arrange
+        Connecteur connecteur = connecteurAjoute("CLINIBASE-HULL");
+        MessageEntrant enException = IntegrationFabrique.message(connecteur, "MSG-0001", StatutMessage.EXCEPTION);
+        messages().enregistrer(enException);
+        MessageEntrant traite = new MessageEntrant(enException.id(), connecteur.locataire(), connecteur.id(),
+                new MessageEntrant.Reception("MSG-0001", "A01", StatutMessage.TRAITE, Optional.empty(),
+                        IntegrationFabrique.RECU.plusSeconds(60)));
+
+        // Act
+        messages().enregistrer(traite);
+
+        // Assert
+        assertThat(messages().parControle(connecteur.locataire(), connecteur.id(), "MSG-0001")).contains(traite);
+    }
+
+    private Connecteur connecteurAjoute(String code) {
+        Connecteur connecteur = IntegrationFabrique.connecteur(new LocataireId(UUID.randomUUID()), code, UUID.randomUUID());
+        connecteurs().ajouter(connecteur);
+        return connecteur;
+    }
+}

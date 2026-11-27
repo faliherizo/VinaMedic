@@ -1,0 +1,50 @@
+# Registre des décisions d'architecture (ADR)
+
+Format **MADR** : contexte, options considérées, décision, conséquences. Un ADR accepté n'est jamais réécrit : une décision
+qui change produit un nouvel ADR qui **remplace** l'ancien (statut « Remplacé par ADR NNNN »).
+
+**Héritage du socle.** Les ADR 0001 à 0037 viennent du socle de la plateforme d'origine dont VinaMedic est issu (27 novembre 2026).
+Les décisions propres aux modules non repris (canal SI-SPIN, contacts suivis comme portages, contexte clinique des cas, ventilation
+par intervention, mortalité, alerte sur complication, statut de porteur : 0022, 0025, 0027, 0033, 0034, 0035, 0038) ont été retirées ;
+leurs numéros ne sont pas réattribués. Les références aux récits et aux exigences de l'appel d'offres d'origine ont été retirées ou
+remplacées par les critères `DV-x.y` de l'appel d'offres SQCN-SRI-2026-5126-01 ; une section « Reprise dans VinaMedic » dit, quand il
+le faut, ce que la décision devient ici. Les nouvelles décisions de VinaMedic commencent à **0039**.
+
+| N° | Décision | Statut |
+|---|---|---|
+| [0001](0001-monolithe-modulaire.md) | Monolithe modulaire Java / React, un module par contexte métier | Accepté |
+| [0002](0002-ddd-clean-architecture-paquets.md) | DDD + Clean Architecture ; une responsabilité = un paquet | Accepté |
+| [0003](0003-cqrs-sans-event-sourcing.md) | CQRS sans event sourcing | Accepté |
+| [0004](0004-multi-locataire-base-partagee-rls.md) | Multi-tenant : base partagée, schéma par module, RLS forcée | Accepté |
+| [0005](0005-configuration-dynamique-par-catalogues.md) | Aucune référence fonctionnelle figée : catalogues et configurations versionnés par tenant | Accepté |
+| [0006](0006-identifiants-patient-configurables.md) | Identifiants patient configurables (NAS, NAM, dossier) chiffrés, empreinte, démasquage audité | Accepté |
+| [0007](0007-permissions-codees-roles-configurables.md) | Permissions définies par le code, rôles et portées définis par le tenant | Accepté |
+| [0008](0008-persistance-jdbc-liquibase.md) | Persistance `JdbcClient` + Liquibase, sans ORM | Accepté |
+| [0009](0009-spring-data-jpa-pour-les-nouveaux-adaptateurs.md) | Spring Data JPA (Hibernate 7) pour les nouveaux adaptateurs (entités `…Jpa`, dépôts `…Depot`) | Accepté |
+| [0010](0010-images-conteneurs.md) | Images de conteneur : API, client (production / démo), E2E, performance | Accepté |
+| [0011](0011-portee-plateforme-et-registre-des-tenants.md) | Portée « plateforme », registre des tenants sous RLS forcée, contrôle du tenant actif | Accepté |
+| [0012](0012-unite-de-travail-pour-les-commandes-inter-modules.md) | Unité de travail (port d'application) pour une commande qui écrit dans plusieurs modules | Accepté |
+| [0013](0013-journal-de-configuration-par-interception.md) | Journal de configuration : annotation des commandes, aspect transactionnel, chaîne d'empreintes par tenant | Accepté |
+| [0014](0014-notifications-par-boite-d-envoi.md) | Notifications courriel : boîte d'envoi préparée dans la transaction de l'événement, expédition planifiée verrouillée, SMTP de l'exploitation | Accepté |
+| [0015](0015-purge-par-fonction-de-base-a-liste-blanche.md) | Rétention : purge par fonction `SECURITY DEFINER` à liste blanche, registre des purges en ajout seul | Accepté |
+| [0016](0016-export-de-portabilite-par-catalogue.md) | Export de portabilité : lecture générique du catalogue sous la RLS du tenant, identifiants en clair par le module patient | Accepté |
+| [0017](0017-destruction-d-un-tenant-par-fonction-de-plateforme.md) | Destruction d'un tenant : fonction de plateforme à double validation, attestation, sauvegardes en rotation bornée | Accepté |
+| [0018](0018-connexion-de-demonstration-en-profil-local.md) | Connexion de démonstration en profil local (profils configurés), garde de session côté client | Accepté |
+| [0019](0019-modules-activables-par-tenant.md) | Modules activables par tenant : permissions du module retirées à la résolution | Accepté |
+| [0020](0020-catalogue-commercial-de-la-plateforme.md) | Catalogue commercial de la plateforme : schéma `plateforme`, offres, licences nommées | Accepté |
+| [0021](0021-prefacturation-des-tenants.md) | Préfacturation des tenants : utilisation relevée au calcul, pièce conservée hors des données du tenant | Accepté |
+| [0023](0023-lots-de-migration-hl7.md) | Migration des données historiques par lots HL7 rejoués dans la réception courante (à réviser avec Q-05 de SQCN) | Accepté |
+| [0024](0024-modes-d-installation.md) | Deux modes d'installation (SaaS au Québec ou installation dédiée) ; choix ouvert pour SQCN (D-03, Q-07) | Accepté |
+| [0026](0026-authentification-par-annuaire-ldap.md) | Authentification par l'annuaire Active Directory via Keycloak fédéré en LDAP (OIDC) | Accepté |
+| [0028](0028-bibliotheque-pdf-pdfbox.md) | Export PDF balisé (PDF/UA visé) produit par Apache PDFBox 3.0.8, police Noto Sans incorporée ; notes évolutives et rapports | Accepté |
+| [0029](0029-aide-contextuelle-contenu-editeur-et-complement-du-tenant.md) | Aide contextuelle : contenu de l'éditeur dans les ressources du client, complément du tenant en configuration | Accepté |
+| [0030](0030-reception-hl7-par-mllp.md) | Réception HL7 par MLLP : un écouteur par connecteur, tenant fixé par l'exploitant, accusés en mode original | Accepté |
+| [0031](0031-archivage-dans-un-schema-dedie.md) | Archivage des données échues dans un schéma dédié, disposition clinique approuvée | Accepté |
+| [0032](0032-profil-demographique-du-sejour.md) | Profil démographique du séjour figé à l'admission : code de sexe reçu et âge, jamais la naissance | Accepté |
+| [0036](0036-fournisseur-identite-par-tenant.md) | Fournisseur d'identité OIDC par tenant, tenant déduit de l'émetteur | Accepté |
+| [0037](0037-attribution-par-une-autre-personne.md) | Un rôle est attribué par une autre personne, sauf au démarrage du tenant | Accepté |
+
+**Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
+aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à
+l'[ADR 0002](0002-ddd-clean-architecture-paquets.md) ; « ADR 0048 » (journalisation) et « ADR 0011 » (journal d'audit) sont
+appliqués tels que décrits dans les normes §3.4 et dans l'[architecture logicielle §8](../architecture/02-architecture-logicielle.md#8-journalisation-audit-et-erreurs).

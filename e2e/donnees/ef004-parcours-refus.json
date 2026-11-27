@@ -1,0 +1,67 @@
+{
+  "_description": "EF-004 — refus et isolement des séjours d'un patient et des vues du parcours. Cible « {patient} » préparée au tir (patient fictif, NAM unique par tir).",
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "tenantVoisin": "0f3c2b1a-0000-4000-8000-00000000e2e9",
+  "patient": {
+    "cas": "patient de référence des refus du parcours (EF-004)",
+    "gabaritNom": "Parcours",
+    "prenom": "Hélène",
+    "dateNaissance": "1948-10-30",
+    "identifiants": [
+      {
+        "codeType": "NAM",
+        "libelle": "Numéro d'assurance maladie",
+        "gabaritValeur": "PARC########",
+        "visibles": 3
+      }
+    ]
+  },
+  "refus": [
+    {
+      "exigence": "EF-004",
+      "action": "séjours lus depuis l'organisation voisine",
+      "organisation": "voisine",
+      "sujet": "developpeur-local",
+      "methode": "GET",
+      "chemin": "/api/v1/patients/{patient}/sejours",
+      "statut": 404,
+      "attendu": {
+        "code": "parcours.patient-introuvable"
+      }
+    },
+    {
+      "exigence": "EF-004",
+      "action": "séjours d'une installation demandés sans installation (D-02 corrigé)",
+      "organisation": "proprietaire",
+      "sujet": "developpeur-local",
+      "methode": "GET",
+      "chemin": "/api/v1/parcours/sejours?page=1&taille=20",
+      "statut": 400,
+      "attendu": {
+        "erreurs": [
+          {
+            "champ": "installationId",
+            "code": "commun.validation.requis"
+          }
+        ]
+      }
+    },
+    {
+      "exigence": "EF-004",
+      "action": "réadmissions demandées sans installation (D-02 corrigé)",
+      "organisation": "proprietaire",
+      "sujet": "developpeur-local",
+      "methode": "GET",
+      "chemin": "/api/v1/parcours/readmissions?debut=2026-10-01&fin=2026-11-01",
+      "statut": 400,
+      "attendu": {
+        "erreurs": [
+          {
+            "champ": "installationId",
+            "code": "commun.validation.requis"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+# Glossaire
+
+> Langage métier de VinaMedic ; le code l'emploie tel quel (normes §3.1). Besoin et indicateurs détaillés :
+> [synthèse des besoins](SQCN-SRI-2026-5126-01_Dossier_Analyse/01_analyse/01_synthese_besoins_metier.md) ; acteurs et rôles :
+> [périmètre, acteurs, processus](SQCN-SRI-2026-5126-01_Dossier_Analyse/01_analyse/02_perimetre_acteurs_processus.md).
+
+## Antibiogouvernance (modules à bâtir)
+
+| Terme | Définition | Dans le code |
+|---|---|---|
+| Antibiogouvernance | Ensemble des interventions qui visent l'usage optimal des antimicrobiens (molécule, dose, voie, durée) | — |
+| Pharmacienne ATB | Pharmacienne en infectiologie / antibiogouvernance : revoit les alertes, intervient, rédige et signe les notes | rôle `PHARMACIEN_ATB` |
+| Antimicrobien | Molécule de la classe des anti-infectieux suivie (classe ATC, DDD de référence, voies) ; donnée configurable du tenant | catalogue (référentiel) |
+| Administration | Dose d'un antimicrobien donnée à un usager (molécule, dose, voie, fréquence, jour), reçue du système de pharmacie | module `pharmacie` |
+| DDD | *Defined Daily Dose* : quantité administrée ÷ DDD de l'OMS pour la molécule et la voie, rapportée à 1 000 jours-présence | module `consommation` |
+| DOT | *Days of Therapy* : jours où **chaque** antimicrobien a été administré (deux molécules le même jour = 2 DOT) | module `consommation` |
+| LOT | *Length of Therapy* : jours où **au moins un** antimicrobien a été administré | module `consommation` |
+| Jours-présence | Dénominateur des taux : jours de présence des usagers d'une unité ou d'une installation sur la période | port `PresenceSejours` (`parcours`) |
+| Culture, isolat | Prélèvement analysé et organisme isolé, reçus du laboratoire de microbiologie | module `microbiologie` |
+| Antibiogramme | Sensibilité d'un isolat à chaque antibiotique : S, I ou R | module `microbiologie` |
+| Antibiogramme cumulé | Pourcentage d'isolats sensibles par organisme et antibiotique, premier isolat par usager et par période (CLSI M39) | module `microbiologie` |
+| Règle (d'aide à la décision) | Condition versionnée de l'organisme qui détecte une opportunité d'intervention (désescalade, passage IV → PO, durée, dosage) | module `decision` |
+| Alerte | Opportunité d'intervention détectée par une règle ; priorité, nouveauté, suppression, report | module `decision` |
+| Liste de travail | Alertes et suivis présentés par portée (unité, installation) à la personne qui les traite | module `suivi` |
+| Intervention | Action de la pharmacienne ATB sur une alerte (recommandation, résultat : acceptée, refusée…) | module `intervention` |
+| Note évolutive | Note générée d'un modèle, éditable, signée, rendue en PDF et déposée au dossier de l'usager | module `intervention` |
+
+## Socle (modules livrés)
+
+| Terme | Définition | Dans le code |
+|---|---|---|
+| Patient (usager) | Personne suivie par VinaMedic, unique dans un tenant | `Patient` |
+| Identifiant patient | Valeur qui désigne un patient dans un système (NAM, n° de dossier, NAS…), typée par un type d'identifiant | `IdentifiantPatient` |
+| Type d'identifiant | Définition, par le tenant, d'une sorte d'identifiant : portée, validation, sensibilité, masque, unicité | `TypeIdentifiant` |
+| NAM | Numéro d'assurance maladie (RAMQ) | type configuré, code `NAM` |
+| NAS | Numéro d'assurance sociale ; renseignement sensible, type inactif par défaut | type configuré, code `NAS` |
+| Numéro de dossier | Identifiant attribué par l'ADT d'une installation (portée installation) | type configuré, portée `INSTALLATION` |
+| Démasquage | Affichage en clair d'un identifiant masqué, soumis à permission et motif, consigné | `DemasquerIdentifiantRequete`, `IdentifiantDemasque` |
+| Consultation sensible | Entrée du journal de consultation (preuve) | `ConsultationSensible` |
+| État d'identité | Provisoire, confirmée ou fusionnée selon le rapprochement des sources | `EtatIdentite` |
+| Séjour index | Séjour sorti dans la période étudiée, point de départ du calcul de réadmission | `ReadmissionVue.sejourIndex` |
+| Réadmission | Première admission ultérieure du même patient, dans toute installation du tenant, dans le délai de réadmission suivant la sortie d'un séjour index | `ReadmissionVue`, `MesureReadmissions` |
+| Délai de réadmission | Nombre de jours après la sortie (1 à 365, 30 par défaut) dans lequel une admission compte comme réadmission | `DelaiReadmission` |
+| Taux de réadmission | Réadmissions ÷ séjours index × 100, à deux décimales ; absent sans séjour index | `TauxReadmission` |
+| Installation | Établissement du tenant (hôpital, CHSLD, MDAA…), type configurable | `INSTALLATION` (MCD) |
+
+## Plateforme
+
+| Terme | Définition | Dans le code |
+|---|---|---|
+| Tenant | Organisation cliente, frontière de sécurité et de configuration (ex. Santé Québec — CISSS de la Côte-Nord) | `Locataire`, `LocataireId` |
+| Permission | Capacité élémentaire définie par le logiciel (`patient.lire`) | chaînes déclarées dans `ReglesAcces…` |
+| Rôle | Ensemble de permissions défini par le tenant | `ROLE` (MCD) |
+| Catalogue | Liste de valeurs administrable et versionnée par tenant | `CATALOGUE`, `VALEUR_CATALOGUE` (MCD) |
+| Retrait (d'une valeur) | Fin définitive et datée de la période d'effet d'une valeur de catalogue ; la valeur reste dans l'historique | `ValeurCatalogue.retirer` |
+| Suspension (d'une valeur) | Mise de côté réversible et non datée d'une valeur : elle n'est plus proposée dans les listes de choix, les données existantes restent intactes ; contraire : réactivation | `ValeurCatalogue.suspendre`, `reactiver` |
+| Disponibilité | État d'une valeur pour les nouvelles saisies : proposée ou suspendue | `Disponibilite` (`PROPOSEE`, `SUSPENDUE`) |
+| Politique (de validation) | Stratégie du code choisie par la configuration d'un type | `Politique…` |
+| Empreinte | HMAC de la valeur normalisée, pour rechercher sans déchiffrer | `Empreinte` |
+| Masque | Affichage partiel d'une valeur (`••••••286`) | `ValeurMasquee` |
+| Gabarit d'amorçage | Valeurs de départ appliquées à la création d'un tenant, modifiables | contexte Liquibase `demo` en local |
+| Portée du tenant | Déclaration `app.locataire_id` par transaction, comparée par la RLS | `PorteeLocataire` |

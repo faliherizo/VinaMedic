@@ -1,0 +1,25 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "unite": { "code": "URG", "nom": "Urgence" },
+  "patient": { "gabaritDossier": "E2E-S-######", "gabaritNam": "SRCE########", "nom": "Fictive", "prenom": "Agathe", "naissance": "19660304" },
+  "gabaritVisite": "V-######",
+  "moment": "202611021030",
+  "admission": {
+    "evenement": "A01",
+    "segments": [
+      "MSH|^~\\&|{systeme}|E2E|VinaMedic|SQO|20261102103000||ADT^A01|{controle}|P|2.5",
+      "EVN|A01|{moment}",
+      "PID|1||{dossier}^^^E2E^MR~{nam}^^^RAMQ^JHN||{nom}^{prenom}||{naissance}|F",
+      "PV1|1|I|{unite}^^^E2E||||||||||||||||{visite}|||||||||||||||||||||||||{moment}"
+    ]
+  },
+  "systemes": [
+    { "systeme": "CLINIBASE-CI", "description": "Clinibase CI (ADT, volet hospitalier)", "connecteur": "E2E-ADT-CI",
+      "installation": { "code": "E2E-SRC-CI", "nom": "Hôpital E2E (Clinibase CI)" } },
+    { "systeme": "CLINIBASE-MDAA", "description": "Clinibase (ADT, volet hébergement MDAA)", "connecteur": "E2E-ADT-MDAA",
+      "installation": { "code": "E2E-SRC-MDAA", "nom": "Maison des aînés E2E (Clinibase)" } },
+    { "systeme": "SICHELD", "description": "SICHELD (ADT, volet CHSLD)", "connecteur": "E2E-ADT-CHSLD",
+      "installation": { "code": "E2E-SRC-CHSLD", "nom": "CHSLD E2E (SICHELD)" } }
+  ],
+  "attendus": { "traite": "TRAITE" }
+}

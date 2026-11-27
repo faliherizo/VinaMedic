@@ -1,0 +1,107 @@
+spring:
+  application:
+    name: vinamedic-api
+  threads:
+    virtual:
+      enabled: true
+  # L'API se connecte avec un rôle non propriétaire (RLS appliquée) ; Liquibase migre avec le propriétaire (ADR 0004, 0008).
+  datasource:
+    url: ${VINAMEDIC_DB_URL:jdbc:postgresql://localhost:55436/vinamedic}
+    username: ${VINAMEDIC_DB_UTILISATEUR:vinamedic_application}
+    password: ${VINAMEDIC_DB_MOT_DE_PASSE:}
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    user: ${VINAMEDIC_DB_PROPRIETAIRE:vinamedic_proprietaire}
+    password: ${VINAMEDIC_DB_PROPRIETAIRE_MOT_DE_PASSE:}
+    # Le contexte par défaut ne sélectionne aucune donnée d'exemple : seul le schéma s'applique.
+    contexts: ${VINAMEDIC_LIQUIBASE_CONTEXTES:production}
+    parameters:
+      role_application: ${VINAMEDIC_DB_UTILISATEUR:vinamedic_application}
+  # ADR 0009 : Hibernate ne crée ni ne modifie jamais le schéma (Liquibase en est seul maître) ; aucune session ouverte
+  # pendant le rendu de la réponse (chargements paresseux limités à la transaction de l'adaptateur).
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  messages:
+    basename: messages
+    fallback-to-system-locale: false
+  mvc:
+    problemdetails:
+      enabled: false
+
+server:
+  port: 8091
+  error:
+    include-stacktrace: never
+    include-message: never
+
+springdoc:
+  api-docs:
+    enabled: false
+  writer-with-order-by-keys: true
+  # Page d'erreur du conteneur (ErreurConteneurController, répartition ERROR seulement) : pas une opération de l'API.
+  paths-to-exclude: /error
+
+vinamedic:
+  # Fuseau de la plateforme ; le fuseau propre à chaque tenant arrive avec MT-01.
+  fuseau-horaire: America/Toronto
+  securite:
+    jeton:
+      # Émetteur de la console de l'éditeur (ADR 0036) : aucune valeur dans le dépôt. Le fournisseur de chaque tenant est au registre.
+      emetteur: ${VINAMEDIC_JETON_EMETTEUR:}
+      cles-publiques: ${VINAMEDIC_JETON_CLES_PUBLIQUES:}
+      audience: ${VINAMEDIC_JETON_AUDIENCE:}
+      # Revendication portant le sujet de l'opérateur : sub par défaut.
+      revendication-sujet: ${VINAMEDIC_JETON_REVENDICATION_SUJET:sub}
+    # Réseau interne refusé aux fournisseurs d'identité (SSRF) ; admis seulement en profil local et de test.
+    fournisseurs:
+      reseau-interne-admis: false
+  # Clés maîtresses des identifiants patient (ADR 0006) : fournies par le coffre de secrets. Absentes = démarrage refusé.
+  chiffrement:
+    cle-maitresse: ${VINAMEDIC_CHIFFREMENT_CLE_MAITRESSE:}
+    cle-empreinte: ${VINAMEDIC_CHIFFREMENT_CLE_EMPREINTE:}
+  # Notifications courriel (MT-08 a) : adresse publique de l'application (liens des courriels), expéditeur, cadence. Le canal SMTP
+  # s'active par spring.mail.host (fourni par l'exploitation, secrets au coffre) ; sans hôte, les notifications échouent motivées.
+  notification:
+    adresse-application: ${VINAMEDIC_ADRESSE_APPLICATION:}
+    expediteur: ${VINAMEDIC_COURRIEL_EXPEDITEUR:}
+    expedition-active: ${VINAMEDIC_NOTIFICATION_EXPEDITION_ACTIVE:true}
+    intervalle: ${VINAMEDIC_NOTIFICATION_INTERVALLE:PT1M}
+  # Purge des catégories dont le tenant a fixé la durée (MT-08 b, ADR 0015) ; sans durée, rien n'est détruit.
+  retention:
+    purge-active: ${VINAMEDIC_RETENTION_PURGE_ACTIVE:true}
+    intervalle: ${VINAMEDIC_RETENTION_INTERVALLE:PT1H}
+  # Rétention des sauvegardes déclarée par l'exploitation : annoncée dans l'attestation de destruction d'un tenant (MT-09 b, ADR 0017).
+  # MT-10 a (ADR 0019) : modules jamais désactivables par la console, et modules dont chacun a besoin pour rester actif.
+  modules:
+    socle: [identite, patient, referentiel, organisation, audit, configuration, portabilite, retention, incident]
+    dependances:
+      laboratoire: [integration]
+      parcours: [integration]
+  sauvegardes:
+    retention: ${VINAMEDIC_SAUVEGARDES_RETENTION:P35D}
+
+# Journal applicatif (MT-02 bis, règle 5) : JSON structuré ECS avec le contexte (correlation, locataire, utilisateur, operation).
+logging:
+  structured:
+    format:
+      console: ${VINAMEDIC_JOURNAL_FORMAT:ecs}
+
+# Détection d'accès anormal (ST-12 a) : seuils de la plateforme, remplacés par ceux que fixe le tenant.
+vinamedic.securite.detection:
+  seuil: ${VINAMEDIC_DETECTION_SEUIL:20}
+  fenetre: ${VINAMEDIC_DETECTION_FENETRE:PT1H}
+
+# SLI par tenant (ST-12 b) : métriques HTTP étiquetées par tenant, seaux alignés sur les classes de SLO, exposition Prometheus réservée
+# au jeton de plateforme muni de plateforme.sli.lire (ReglesAccesTechniques).
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  metrics:
+    distribution:
+      slo:
+        http.server.requests: 150ms,300ms,500ms,1s,2s,5s
+

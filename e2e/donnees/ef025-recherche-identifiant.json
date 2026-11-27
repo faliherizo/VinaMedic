@@ -1,0 +1,16 @@
+{
+  "_description": "EF-025 — recherche d'un patient par la valeur exacte d'un identifiant dans l'écran UI-31. Patient fictif, NAM fictif unique par tir.",
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "patient": {
+    "cas": "patient recherché par son NAM (EF-025)",
+    "gabaritNom": "Identifiant",
+    "prenom": "Béatrice",
+    "dateNaissance": "1981-03-14",
+    "identifiants": [ { "codeType": "NAM", "libelle": "Numéro d'assurance maladie", "gabaritValeur": "IDEN########", "visibles": 3 } ]
+  },
+  "attendus": {
+    "resultats": "Résultats de la recherche par identifiant",
+    "aucun": "Aucun patient ne correspond à ces critères.",
+    "incomplet": "Choisissez un type d'identifiant et saisissez sa valeur exacte."
+  }
+}

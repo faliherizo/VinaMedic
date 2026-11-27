@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3"><hashTree><TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="ST-15 — réception HL7 par MLLP : A01 en trame sur une connexion persistante par fil, accusé AA attendu (p95 ≤ 500 ms) ; écouteur de la pile déclaré pour le tenant mesuré, connecteur et unité URG configurés" enabled="true"><boolProp name="TestPlan.functional_mode">false</boolProp><boolProp name="TestPlan.serialize_threadgroups">false</boolProp></TestPlan><hashTree><HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="En-têtes" enabled="true"><collectionProp name="HeaderManager.headers"><elementProp name="" elementType="Header"><stringProp name="Header.name">Authorization</stringProp><stringProp name="Header.value">Bearer ${__P(jeton)}</stringProp></elementProp><elementProp name="" elementType="Header"><stringProp name="Header.name">Content-Type</stringProp><stringProp name="Header.value">application/json</stringProp></elementProp><elementProp name="" elementType="Header"><stringProp name="Header.name">Accept-Language</stringProp><stringProp name="Header.value">fr-CA</stringProp></elementProp></collectionProp></HeaderManager><hashTree/><ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Moteur d'interface (une connexion MLLP par fil, messages un à un)" enabled="true"><stringProp name="ThreadGroup.on_sample_error">continue</stringProp><elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController"><boolProp name="LoopController.continue_forever">false</boolProp><stringProp name="LoopController.loops">-1</stringProp></elementProp><stringProp name="ThreadGroup.num_threads">${__P(fils,1)}</stringProp><stringProp name="ThreadGroup.ramp_time">10</stringProp><boolProp name="ThreadGroup.scheduler">true</boolProp><stringProp name="ThreadGroup.duration">${__P(duree,120)}</stringProp><stringProp name="ThreadGroup.delay"></stringProp></ThreadGroup><hashTree><JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="MLLP A01 → accusé" enabled="true"><stringProp name="scriptLanguage">groovy</stringProp><stringProp name="parameters"></stringProp><stringProp name="filename"></stringProp><stringProp name="cacheKey">true</stringProp><stringProp name="script">import java.net.Socket
+def socket = vars.getObject('mllp')
+if (socket == null || socket.isClosed()) {
+    socket = new Socket(props.getProperty('hoteMllp', 'localhost'), props.getProperty('portMllp', '25753') as int)
+    socket.soTimeout = 10000
+    vars.putObject('mllp', socket)
+}
+def controle = 'PERF-' + ctx.threadNum + '-' + System.nanoTime()
+def message = ['MSH|^~\\&amp;|CLINIBASE|PERF|VinaMedic|SQCN|20261102083000||ADT^A01|' + controle + '|P|2.5', 'EVN|A01|202611020830',
+    'PID|1||D' + controle + '^^^PERF^MR||Mesure^Perf||19800101|F',
+    'PV1|1|I|URG^^^PERF||||||||||||||||V' + controle + '|||||||||||||||||||||||||202611020830'].join('\r')
+def sortie = socket.outputStream
+sortie.write(0x0B); sortie.write(message.getBytes('ISO-8859-1')); sortie.write(0x1C); sortie.write(0x0D); sortie.flush()
+def entree = socket.inputStream
+def accuse = new ByteArrayOutputStream()
+int octet = entree.read()
+while (octet != -1 &amp;&amp; octet != 0x1C) { if (octet != 0x0B) { accuse.write(octet) }; octet = entree.read() }
+entree.read()
+def texte = accuse.toString('ISO-8859-1')
+SampleResult.setResponseData(texte, 'ISO-8859-1')
+SampleResult.setResponseCode(texte.contains('MSA|AA|') ? 'AA' : 'AR')
+SampleResult.setSuccessful(texte.contains('MSA|AA|'))
+</stringProp></JSR223Sampler><hashTree/><HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="GET /api/v1/integration/ecouteurs" enabled="true"><stringProp name="HTTPSampler.domain">${__P(hote,localhost)}</stringProp><stringProp name="HTTPSampler.port">${__P(port,8091)}</stringProp><stringProp name="HTTPSampler.protocol">http</stringProp><stringProp name="HTTPSampler.path">/api/v1/integration/ecouteurs</stringProp><stringProp name="HTTPSampler.method">GET</stringProp><boolProp name="HTTPSampler.follow_redirects">false</boolProp><boolProp name="HTTPSampler.use_keepalive">true</boolProp></HTTPSamplerProxy><hashTree><ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Code 200" enabled="true"><collectionProp name="Asserion.test_strings"><stringProp name="0">200</stringProp></collectionProp><stringProp name="Assertion.custom_message"></stringProp><stringProp name="Assertion.test_field">Assertion.response_code</stringProp><boolProp name="Assertion.assume_success">false</boolProp><intProp name="Assertion.test_type">8</intProp></ResponseAssertion><hashTree/></hashTree></hashTree></hashTree></hashTree></jmeterTestPlan>

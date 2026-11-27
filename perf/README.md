@@ -1,0 +1,84 @@
+# Tests de performance (JMeter) — plateforme VinaMedic
+
+Projet **indépendant** (PERF-01) : aucun code applicatif, rien d'importé de `backend/` ni de `frontend/` ; il ne parle à l'API
+que par HTTP. Les cibles (classes, SLO par opération) viennent **uniquement** de
+[`docs/performance/sli-slo-sla.md`](../docs/performance/sli-slo-sla.md) : `verifier-slo` les y lit, rien n'est recopié ici.
+
+```
+perf/
+├── plans/      un plan par lot d'opérations (st13.jmx…) — générés par outils/generer-plans (catalogue déclaratif)
+├── donnees/    CSV d'entrée (séparateur « ; », en-tête) — générés par outils/generer-donnees (graine fixe)
+├── outils/     generer-donnees · generer-plans · executer.sh · verifier-slo
+└── rapports/<date>_<plan>/   verdict.md, tableau-de-bord/ (HTML JMeter), resultats.jtl, jmeter.log
+```
+
+Prérequis : JMeter 5.6 (`jmeter` dans le `PATH`), Python ≥ 3.10, `curl`, `openssl`.
+
+## 1. Environnement de mesure
+
+Base dédiée `vinamedic_perf` et API en profils `local,perf` (le profil `perf` ajoute le contexte Liquibase `volume` :
+400 000 patients répartis sur trois tenants qui partagent les tables — le tenant mesuré et deux voisins).
+
+```bash
+docker compose up -d --wait postgres
+docker exec vinamedic-postgres psql -U vinamedic_proprietaire -d postgres -c "CREATE DATABASE vinamedic_perf OWNER vinamedic_proprietaire"
+cd backend && ./mvnw -q package -DskipTests
+VINAMEDIC_DB_URL=jdbc:postgresql://localhost:55436/vinamedic_perf java -Xmx2g -jar target/vinamedic-api-0.1.0-SNAPSHOT.jar \
+  --spring.profiles.active=local,perf          # premier démarrage ≈ 13 min (chargement du volume), ensuite ≈ 30 s
+```
+
+## 2. Exécuter
+
+```bash
+perf/outils/generer-donnees                   # si les CSV doivent être régénérés
+perf/outils/generer-plans                     # après toute modification du catalogue
+perf/outils/executer.sh st13 10 120           # plan, utilisateurs simultanés, durée (s) ; code 1 si un SLO échoue
+```
+
+Unicité par tir : les NAM créés valent `PERF` + code de tir (minute courante) + compteur ; les types d'identifiant créés,
+`PERF-<tir>-<n>`. Rejouer le même tir dans la même minute provoquerait des 409 : attendre la minute suivante.
+
+### Variante conteneurisée (sans JMeter ni Python sur le poste — ADR 0010)
+
+```bash
+VINAMEDIC_PROFILS=local,perf VINAMEDIC_BASE=vinamedic_perf docker compose --profile perf run --rm perf mt04 10 120
+```
+
+L'image `perf` (JMeter 5.6.3, empreinte vérifiée) monte le dépôt et vise l'API conteneurisée (`HOTE=api`) ; les rapports
+restent dans `perf/rapports/`.
+
+## 3. Plans disponibles
+
+Les plans couvrent le **socle** conservé de la plateforme ; leurs identifiants (`st13`, `mt03`…) sont hérités du socle et ne
+renvoient à aucun récit de l'appel d'offres SQCN-SRI-2026-5126-01. Les plans des modules d'antibiogouvernance (`pharmacie`,
+`microbiologie`, `consommation`, `decision`, `suivi`, `intervention`, `rapport`) s'ajoutent avec leur code (§4).
+
+| Plan | Module | Opérations mesurées |
+|---|---|---|
+| `mt01` | `locataire` | Console de la plateforme : tenants, suspension, réactivation ; contrôle du tenant actif |
+| `mt03` | `organisation` | Installations et unités |
+| `mt04` | `referentiel`, `organisation` | Catalogues, valeurs, correspondances, résolution des codes source |
+| `mt05` | `audit` | Journal de configuration, versions, vérification de la chaîne, export de preuve |
+| `mt06` | `configuration` | Session et composition du tableau de bord |
+| `mt07` | `identite` | Rôles, utilisateurs, attributions |
+| `mt08`, `mt08b` | `notification`, `retention` | Destinataires et boîte d'envoi ; durées de conservation et registre des purges |
+| `mt09`, `mt09c` | `portabilite`, `audit` | Export complet en flux ; journal des consultations, isolement, dossier de preuves |
+| `mt10a`, `mt10b`, `mt10c` | `locataire` | Modules par tenant ; offres et abonnements ; taxes et préfactures |
+| `mt11` | `configuration` | Aide contextuelle |
+| `st01`, `st01bis`, `st15` | `integration`, `laboratoire` | Réception ADT et ORU^R01 par HTTP ; réception MLLP |
+| `st10` | `integration` | Rapports des lots de migration |
+| `st12a` | `incident` | Seuils de détection et registre des événements de sécurité |
+| `st13` | `patient`, `referentiel` | Patients, recherche, démasquage ; types d'identifiant |
+| `st18` | `parcours` | Taux de réadmission |
+
+Vérification sans API (à faire après toute modification du catalogue) : `outils/generer-donnees && outils/generer-plans`, puis
+s'assurer que chaque échantillon des plans a sa ligne au §3 de `docs/performance/sli-slo-sla.md` (sinon `verifier-slo` rend
+« opération sans engagement »).
+
+## 4. Ajouter un lot d'opérations
+
+1. Ajouter ses opérations au §3 de `docs/performance/sli-slo-sla.md` (`ContratApiDocumentationTest` l'exige pour toute
+   opération de l'OpenAPI).
+2. Ajouter ses CSV dans `outils/generer-donnees` et ses requêtes dans le catalogue de `outils/generer-plans`.
+3. Étendre le contexte Liquibase `volume` si le module crée une table.
+4. Exécuter le profil nominal et consigner le statut dans le document des SLO.

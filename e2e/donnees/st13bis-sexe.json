@@ -1,0 +1,18 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "installation": { "code": "E2E-SEX", "nom": "Hôpital E2E (sexe)" },
+  "connecteur": { "code": "E2E-ADT-SEX" },
+  "admission": { "evenement": "A01", "segments": [
+    "MSH|^~\\&|CLINIBASE|E2E|VinaMedic|SQO|20261102083000||ADT^A01|{controle}|P|2.5",
+    "EVN|A01|202611020830",
+    "PID|1||{dossier}^^^E2E^MR||{nom}^{prenom}||{naissance}|{sexe}",
+    "PV1|1|I|URG^^^E2E||||||||||||||||{visite}|||||||||||||||||||||||||202611020830"
+  ] },
+  "sexes": { "traduit": "F", "sansCorrespondance": "Q" },
+  "catalogueDesigne": "sexe — Sexes",
+  "attendus": {
+    "fiche": "Sexe : F — Féminin",
+    "exception": "EXCEPTION",
+    "motif": "patient.sexe-sans-correspondance"
+  }
+}
