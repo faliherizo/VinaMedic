@@ -2,7 +2,9 @@ package ca.vinaitsolution.vinamedic.pharmacie.application.commande.gestionnaire;
 
 import ca.vinaitsolution.vinamedic.commun.application.annotation.ModificationConfiguration;
 import ca.vinaitsolution.vinamedic.commun.application.port.GenerateurIdentifiant;
+import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
 import ca.vinaitsolution.vinamedic.commun.application.validator.ErreursValidation;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Revision;
 import ca.vinaitsolution.vinamedic.pharmacie.application.commande.CreerAntimicrobienCommande;
 import ca.vinaitsolution.vinamedic.pharmacie.application.validator.DescriptionAntimicrobienValidator;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.entite.Antimicrobien;
@@ -17,10 +19,12 @@ public class CreerAntimicrobienGestionnaire {
 
     private final AntimicrobienRepository antimicrobiens;
     private final GenerateurIdentifiant generateur;
+    private final Horloge horloge;
 
-    public CreerAntimicrobienGestionnaire(AntimicrobienRepository antimicrobiens, GenerateurIdentifiant generateur) {
+    public CreerAntimicrobienGestionnaire(AntimicrobienRepository antimicrobiens, GenerateurIdentifiant generateur, Horloge horloge) {
         this.antimicrobiens = antimicrobiens;
         this.generateur = generateur;
+        this.horloge = horloge;
     }
 
     @ModificationConfiguration(domaine = "pharmacie.antimicrobien.creer")
@@ -31,7 +35,8 @@ public class CreerAntimicrobienGestionnaire {
                 commande.libelles(), commande.abreviation(), commande.codeAtc());
         erreurs.verifier();
         Antimicrobien antimicrobien = Antimicrobien.nouveau(new Antimicrobien.Identite(new AntimicrobienId(generateur.nouveau()),
-                commande.locataire(), code.orElseThrow()), description.orElseThrow());
+                commande.locataire(), code.orElseThrow()), description.orElseThrow(),
+                Revision.initiale(commande.auteur(), horloge.maintenant()));
         antimicrobiens.ajouter(antimicrobien);
         return antimicrobien.id();
     }

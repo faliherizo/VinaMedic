@@ -26,20 +26,22 @@ public final class PharmacieMappeur {
     }
 
     public static AntimicrobienReponse antimicrobien(AntimicrobienVue vue) {
+        AntimicrobienVue.Etat etat = vue.etat();
         return new AntimicrobienReponse(vue.id(), vue.code(), vue.libelles(), vue.abreviation(), vue.codeAtc(), vue.classeAtc(),
-                vue.estSousSurveillance(), vue.dddEnVigueur().stream().map(PharmacieMappeur::ddd).toList(),
-                vue.historiqueDdd().stream().map(PharmacieMappeur::ddd).toList(),
-                vue.surveillances().stream().map(PharmacieMappeur::periode).toList());
+                etat.estSousSurveillance(), etat.dddEnVigueur().stream().map(PharmacieMappeur::ddd).toList(),
+                etat.historiqueDdd().stream().map(PharmacieMappeur::ddd).toList(),
+                etat.surveillances().stream().map(PharmacieMappeur::periode).toList(), vue.version());
     }
 
     public static ParametresPharmacieReponse parametres(ParametresPharmacieVue vue) {
         return new ParametresPharmacieReponse(vue.catalogueVoiesId().orElse(null), vue.catalogueUnitesId().orElse(null),
-                vue.catalogues().stream().map(catalogue -> new ParametresPharmacieReponse.Catalogue(catalogue.id(), catalogue.code(),
-                        catalogue.libelles())).toList(), valeurs(vue.choix().voies()), valeurs(vue.choix().unites()));
+                vue.catalogues().stream().map(catalogue -> new ParametresPharmacieReponse.CatalogueDesignable(catalogue.id(),
+                        catalogue.code(), catalogue.libelles())).toList(), valeurs(vue.choix().voies()), valeurs(vue.choix().unites()),
+                vue.version());
     }
 
-    private static List<ParametresPharmacieReponse.Valeur> valeurs(List<ValeurCatalogueVue> valeurs) {
-        return valeurs.stream().map(valeur -> new ParametresPharmacieReponse.Valeur(valeur.code(), valeur.libelles())).toList();
+    private static List<ParametresPharmacieReponse.ValeurDesignee> valeurs(List<ValeurCatalogueVue> valeurs) {
+        return valeurs.stream().map(valeur -> new ParametresPharmacieReponse.ValeurDesignee(valeur.code(), valeur.libelles())).toList();
     }
 
     private static DddReponse ddd(DddVue vue) {

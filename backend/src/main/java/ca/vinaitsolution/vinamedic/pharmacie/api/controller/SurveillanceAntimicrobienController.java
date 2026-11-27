@@ -1,6 +1,7 @@
 package ca.vinaitsolution.vinamedic.pharmacie.api.controller;
 
 import ca.vinaitsolution.vinamedic.commun.application.port.ContexteLocataire;
+import ca.vinaitsolution.vinamedic.commun.application.port.ContexteUtilisateur;
 import ca.vinaitsolution.vinamedic.pharmacie.api.dto.DateEffetDemande;
 import ca.vinaitsolution.vinamedic.pharmacie.application.commande.PlacerSousSurveillanceCommande;
 import ca.vinaitsolution.vinamedic.pharmacie.application.commande.RetirerDeLaSurveillanceCommande;
@@ -23,12 +24,15 @@ import java.util.UUID;
 public class SurveillanceAntimicrobienController {
 
     private final ContexteLocataire contexte;
+    private final ContexteUtilisateur utilisateur;
     private final PlacerSousSurveillanceGestionnaire placement;
     private final RetirerDeLaSurveillanceGestionnaire retrait;
 
-    public SurveillanceAntimicrobienController(ContexteLocataire contexte, PlacerSousSurveillanceGestionnaire placement,
+    public SurveillanceAntimicrobienController(ContexteLocataire contexte, ContexteUtilisateur utilisateur,
+                                               PlacerSousSurveillanceGestionnaire placement,
                                                RetirerDeLaSurveillanceGestionnaire retrait) {
         this.contexte = contexte;
+        this.utilisateur = utilisateur;
         this.placement = placement;
         this.retrait = retrait;
     }
@@ -36,14 +40,16 @@ public class SurveillanceAntimicrobienController {
     @PostMapping
     @Operation(operationId = "placerAntimicrobienSousSurveillance")
     public ResponseEntity<Void> placer(@PathVariable UUID id, @RequestBody DateEffetDemande demande) {
-        placement.traiter(new PlacerSousSurveillanceCommande(contexte.locataireId(), new AntimicrobienId(id), demande.effetDu()));
+        placement.traiter(new PlacerSousSurveillanceCommande(contexte.locataireId(), new AntimicrobienId(id), demande.effetDu(),
+                utilisateur.acteur()));
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/retrait")
     @Operation(operationId = "retirerAntimicrobienDeLaSurveillance")
     public ResponseEntity<Void> retirer(@PathVariable UUID id, @RequestBody DateEffetDemande demande) {
-        retrait.traiter(new RetirerDeLaSurveillanceCommande(contexte.locataireId(), new AntimicrobienId(id), demande.effetDu()));
+        retrait.traiter(new RetirerDeLaSurveillanceCommande(contexte.locataireId(), new AntimicrobienId(id), demande.effetDu(),
+                utilisateur.acteur()));
         return ResponseEntity.noContent().build();
     }
 }

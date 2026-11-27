@@ -65,7 +65,7 @@ public interface ReferentielAntimicrobiensContrat {
     }
 
     @ParameterizedTest(name = "DDD IV le {0} : {1} g")
-    @CsvSource({"2019-01-01,14", "2025-12-31,14", "2026-01-01,12.5", "2030-06-30,12.5"})
+    @CsvSource({"2089-01-01,14", "2095-12-31,14", "2096-01-01,12.5", "2100-06-30,12.5"})
     default void doitRendreLaDddDeLaVoieEnVigueurALaDate(LocalDate jour, BigDecimal quantite) {
         // Arrange
         Antimicrobien antimicrobien = enregistre(new LocataireId(UUID.randomUUID()), "AMOX");
@@ -78,8 +78,8 @@ public interface ReferentielAntimicrobiensContrat {
     }
 
     @ParameterizedTest(name = "« {0} », voie « {1} » le {2} : aucune DDD")
-    @CsvSource({"AMOX,IV,2018-12-31", "AMOX,SC,2026-06-30", "INCONNU,IV,2026-06-30", "amox minuscule,IV,2026-06-30",
-            "AMOX,voie invalide,2026-06-30"})
+    @CsvSource({"AMOX,IV,2088-12-31", "AMOX,SC,2096-06-30", "INCONNU,IV,2096-06-30", "amox minuscule,IV,2096-06-30",
+            "AMOX,voie invalide,2096-06-30"})
     default void doitNeRendreAucuneDddSansValeurEnVigueur(String code, String voie, LocalDate jour) {
         // Arrange
         Antimicrobien antimicrobien = enregistre(new LocataireId(UUID.randomUUID()), "AMOX");
@@ -92,8 +92,8 @@ public interface ReferentielAntimicrobiensContrat {
     }
 
     @ParameterizedTest(name = "{0} le {1} : sous surveillance = {2}")
-    @CsvSource({"VANCO,2023-12-31,false", "VANCO,2024-01-01,true", "VANCO,2024-12-31,true", "VANCO,2025-01-01,false",
-            "VANCO,2026-03-01,true", "INCONNU,2026-03-01,false", "code invalide,2026-03-01,false"})
+    @CsvSource({"VANCO,2093-12-31,false", "VANCO,2094-01-01,true", "VANCO,2094-12-31,true", "VANCO,2095-01-01,false",
+            "VANCO,2096-03-01,true", "INCONNU,2096-03-01,false", "code invalide,2096-03-01,false"})
     default void doitDireSiLaMoleculeEstSousSurveillanceALaDate(String code, LocalDate jour, boolean attendu) {
         // Arrange
         Antimicrobien antimicrobien = enregistre(new LocataireId(UUID.randomUUID()), "VANCO");

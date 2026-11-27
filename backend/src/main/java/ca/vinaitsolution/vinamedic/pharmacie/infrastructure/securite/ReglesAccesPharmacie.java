@@ -25,9 +25,9 @@ public class ReglesAccesPharmacie implements ReglesAcces {
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
-        autorisations.requestMatchers(HttpMethod.GET, ANTIMICROBIENS, PARAMETRES).hasAuthority(LIRE)
-                .requestMatchers(HttpMethod.POST, ANTIMICROBIENS, PARAMETRES, ANTIMICROBIENS + "/*/ddd", ANTIMICROBIENS + "/*/surveillance",
+        autorisations.requestMatchers(HttpMethod.GET, ANTIMICROBIENS, ANTIMICROBIENS + "/*", PARAMETRES).hasAuthority(LIRE)
+                .requestMatchers(HttpMethod.POST, ANTIMICROBIENS, ANTIMICROBIENS + "/*/ddd", ANTIMICROBIENS + "/*/surveillance",
                         ANTIMICROBIENS + "/*/surveillance/retrait").hasAuthority(ADMINISTRER)
-                .requestMatchers(HttpMethod.PUT, ANTIMICROBIENS + "/*").hasAuthority(ADMINISTRER);
+                .requestMatchers(HttpMethod.PUT, ANTIMICROBIENS + "/*", PARAMETRES).hasAuthority(ADMINISTRER);
     }
 }

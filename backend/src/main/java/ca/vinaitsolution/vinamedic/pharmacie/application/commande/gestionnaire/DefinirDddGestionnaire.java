@@ -3,6 +3,8 @@ package ca.vinaitsolution.vinamedic.pharmacie.application.commande.gestionnaire;
 import ca.vinaitsolution.vinamedic.commun.application.annotation.ModificationConfiguration;
 import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
 import ca.vinaitsolution.vinamedic.commun.application.validator.ErreursValidation;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Modification;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinamedic.pharmacie.application.commande.DefinirDddCommande;
 import ca.vinaitsolution.vinamedic.pharmacie.application.validator.DoseDesigneeValidator;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.entite.Antimicrobien;
@@ -19,7 +21,8 @@ import java.util.Optional;
 
 /**
  * Ajoute une DDD datée à une voie (VM-01, CA-3 ; EF-19) : voie et unité prises dans les catalogues désignés, date d'effet au plus
- * tôt aujourd'hui ; les DDD antérieures restent en vigueur pour le passé, et rien n'est réécrit (ajout seul, ADR 0041).
+ * tôt aujourd'hui ; les DDD antérieures restent en vigueur pour le passé, et rien n'est réécrit (ajout seul, ADR 0041). Préparée
+ * sur la version lue par ce gestionnaire : une écriture concurrente validée avant répond 409 (ADR 0040).
  */
 public class DefinirDddGestionnaire {
 
@@ -45,8 +48,9 @@ public class DefinirDddGestionnaire {
         erreurs.verifier();
         Antimicrobien antimicrobien = antimicrobiens.parId(commande.locataire(), commande.id())
                 .orElseThrow(AntimicrobienIntrouvable::new);
+        VersionAgregat lue = antimicrobien.revision().version();
         DddReference ddd = new DddReference(voie.orElseThrow(), quantite.orElseThrow(), unite.orElseThrow(), commande.effetDu());
-        antimicrobien.definirDdd(ddd, aujourdhui);
-        antimicrobiens.ajouterDdd(antimicrobien, ddd);
+        antimicrobien.definirDdd(ddd, aujourdhui, new Modification(lue, commande.auteur(), horloge.maintenant()));
+        antimicrobiens.ajouterDdd(antimicrobien, lue, ddd);
     }
 }

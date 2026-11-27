@@ -3,6 +3,8 @@ package ca.vinaitsolution.vinamedic.pharmacie.doublure;
 import ca.vinaitsolution.vinamedic.commun.application.pagination.Page;
 import ca.vinaitsolution.vinamedic.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Revision;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinamedic.pharmacie.application.port.AntimicrobienLecture;
 import ca.vinaitsolution.vinamedic.pharmacie.application.port.ReferentielAntimicrobiens;
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.AntimicrobienPublieVue;
@@ -11,7 +13,6 @@ import ca.vinaitsolution.vinamedic.pharmacie.application.vue.DddVue;
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.PeriodeSurveillanceVue;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.entite.Antimicrobien;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.AntimicrobienIntrouvable;
-import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.AntimicrobienModifieEntreTemps;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.CodeAntimicrobienDejaUtilise;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.DddDejaDefinie;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.DejaSousSurveillance;
@@ -34,7 +35,7 @@ import java.util.stream.Stream;
 
 /**
  * Doublure en mémoire des ports de la pharmacie ; mêmes contrats que les adaptateurs (AntimicrobienRepositoryContrat,
- * ReferentielAntimicrobiensContrat) : verrou optimiste par version, historique en ajout seul, lectures triées comme en SQL.
+ * ReferentielAntimicrobiensContrat) : verrou optimiste commun (ModificationConcurrente, +1 par écriture), historique en ajout seul, lectures triées comme en SQL.
  */
 public final class AntimicrobiensMemoire implements AntimicrobienRepository, AntimicrobienLecture, ReferentielAntimicrobiens {
 
@@ -48,47 +49,48 @@ public final class AntimicrobiensMemoire implements AntimicrobienRepository, Ant
         if (du(antimicrobien.locataire()).anyMatch(existant -> existant.identite().code().equals(antimicrobien.identite().code()))) {
             throw new CodeAntimicrobienDejaUtilise();
         }
-        antimicrobiens.put(antimicrobien.id(), version(antimicrobien, antimicrobien.historique(), antimicrobien.version()));
+        antimicrobiens.put(antimicrobien.id(), copie(antimicrobien));
     }
 
     @Override
-    public void decrire(Antimicrobien antimicrobien) {
-        Antimicrobien courant = verifier(antimicrobien);
+    public void decrire(Antimicrobien antimicrobien, VersionAgregat versionLue) {
+        Antimicrobien courant = verifier(antimicrobien, versionLue);
         antimicrobiens.put(antimicrobien.id(), new Antimicrobien(courant.identite(), antimicrobien.description(),
-                courant.historique(), courant.version() + 1));
+                courant.historique(), antimicrobien.revision()));
     }
 
     @Override
-    public void ajouterDdd(Antimicrobien antimicrobien, DddReference ddd) {
-        Antimicrobien courant = verifier(antimicrobien);
+    public void ajouterDdd(Antimicrobien antimicrobien, VersionAgregat versionLue, DddReference ddd) {
+        Antimicrobien courant = verifier(antimicrobien, versionLue);
         if (courant.historique().ddd().stream().anyMatch(ddd::memeEcheanceQue)) {
             throw new DddDejaDefinie();
         }
         List<DddReference> historique = new ArrayList<>(courant.historique().ddd());
         historique.add(ddd);
-        enregistrer(courant, new Antimicrobien.Historique(historique, courant.historique().surveillances()));
+        enregistrer(courant, new Antimicrobien.Historique(historique, courant.historique().surveillances()), antimicrobien.revision());
     }
 
     @Override
-    public void ouvrirSurveillance(Antimicrobien antimicrobien, PeriodeSurveillance ouverte) {
-        Antimicrobien courant = verifier(antimicrobien);
+    public void ouvrirSurveillance(Antimicrobien antimicrobien, VersionAgregat versionLue, PeriodeSurveillance ouverte) {
+        Antimicrobien courant = verifier(antimicrobien, versionLue);
         if (courant.historique().surveillances().stream().anyMatch(PeriodeSurveillance::estEnCours)) {
             throw new DejaSousSurveillance();
         }
         List<PeriodeSurveillance> periodes = new ArrayList<>(courant.historique().surveillances());
         periodes.add(ouverte);
-        enregistrer(courant, new Antimicrobien.Historique(courant.historique().ddd(), periodes));
+        enregistrer(courant, new Antimicrobien.Historique(courant.historique().ddd(), periodes), antimicrobien.revision());
     }
 
     @Override
-    public void cloreSurveillance(Antimicrobien antimicrobien, PeriodeSurveillance close) {
-        Antimicrobien courant = verifier(antimicrobien);
+    public void cloreSurveillance(Antimicrobien antimicrobien, VersionAgregat versionLue, PeriodeSurveillance close) {
+        Antimicrobien courant = verifier(antimicrobien, versionLue);
         List<PeriodeSurveillance> periodes = courant.historique().surveillances();
         if (periodes.stream().noneMatch(PeriodeSurveillance::estEnCours)) {
             throw new HorsSurveillance();
         }
         enregistrer(courant, new Antimicrobien.Historique(courant.historique().ddd(), periodes.stream()
-                .map(periode -> periode.estEnCours() ? periode.closeLe(close.fin().orElseThrow()) : periode).toList()));
+                .map(periode -> periode.estEnCours() ? periode.closeLe(close.fin().orElseThrow()) : periode).toList()),
+                antimicrobien.revision());
     }
 
     @Override
@@ -117,6 +119,11 @@ public final class AntimicrobiensMemoire implements AntimicrobienRepository, Ant
     }
 
     @Override
+    public Optional<AntimicrobienVue> lire(LocataireId locataire, AntimicrobienId id, LocalDate reference) {
+        return parId(locataire, id).map(antimicrobien -> vue(antimicrobien, reference));
+    }
+
+    @Override
     public Optional<DddVue> dddEnVigueur(LocataireId locataire, String code, String voie, LocalDate jour) {
         return VoieAdministration.estValide(voie) ? charger(locataire, code)
                 .flatMap(antimicrobien -> antimicrobien.dddEnVigueurLe(new VoieAdministration(voie), jour))
@@ -132,25 +139,22 @@ public final class AntimicrobiensMemoire implements AntimicrobienRepository, Ant
         return CodeAntimicrobien.estValide(code) ? parCode(locataire, new CodeAntimicrobien(code)) : Optional.empty();
     }
 
-    private Antimicrobien verifier(Antimicrobien antimicrobien) {
+    /** Comme l'écriture conditionnelle de l'adaptateur : introuvable, ou version lue dépassée nommant l'auteur courant. */
+    private Antimicrobien verifier(Antimicrobien antimicrobien, VersionAgregat versionLue) {
         Antimicrobien courant = parId(antimicrobien.locataire(), antimicrobien.id()).orElseThrow(AntimicrobienIntrouvable::new);
-        if (courant.version() != antimicrobien.version()) {
-            throw new AntimicrobienModifieEntreTemps();
+        if (!courant.revision().version().equals(versionLue)) {
+            throw courant.revision().concurrente();
         }
         return courant;
     }
 
-    private void enregistrer(Antimicrobien courant, Antimicrobien.Historique historique) {
-        antimicrobiens.put(courant.id(), version(courant, historique, courant.version() + 1));
+    private void enregistrer(Antimicrobien courant, Antimicrobien.Historique historique, Revision revision) {
+        antimicrobiens.put(courant.id(), new Antimicrobien(courant.identite(), courant.description(), historique, revision));
     }
 
     /** Copie : modifier l'agrégat lu ne touche pas la doublure avant l'écriture (comme une relecture en base). */
     private static Antimicrobien copie(Antimicrobien source) {
-        return version(source, source.historique(), source.version());
-    }
-
-    private static Antimicrobien version(Antimicrobien source, Antimicrobien.Historique historique, long version) {
-        return new Antimicrobien(source.identite(), source.description(), historique, version);
+        return new Antimicrobien(source.identite(), source.description(), source.historique(), source.revision());
     }
 
     private Stream<Antimicrobien> du(LocataireId locataire) {
@@ -163,9 +167,10 @@ public final class AntimicrobiensMemoire implements AntimicrobienRepository, Ant
         List<DddVue> enVigueur = historique.stream().map(DddReference::voie).distinct()
                 .flatMap(voie -> antimicrobien.dddEnVigueurLe(voie, reference).stream()).map(AntimicrobiensMemoire::ddd).toList();
         return new AntimicrobienVue(publie.id(), publie.code(), publie.libelles(), publie.abreviation(), publie.codeAtc(),
-                publie.classeAtc(), antimicrobien.estSousSurveillanceLe(reference), enVigueur,
+                publie.classeAtc(), new AntimicrobienVue.Etat(antimicrobien.estSousSurveillanceLe(reference), enVigueur,
                 historique.stream().map(AntimicrobiensMemoire::ddd).toList(), antimicrobien.historique().surveillances().stream()
-                .map(periode -> new PeriodeSurveillanceVue(periode.debut(), periode.fin())).toList());
+                .map(periode -> new PeriodeSurveillanceVue(periode.debut(), periode.fin())).toList()),
+                antimicrobien.revision().version().numero());
     }
 
     private static AntimicrobienPublieVue publie(Antimicrobien antimicrobien) {

@@ -299,8 +299,8 @@
       "pharmacie.ddd.deja-definie": "Une DDD existe déjà pour cette voie à cette date. Une révision prend une autre date d'effet.",
       "pharmacie.surveillance.deja-active": "Cet antimicrobien est déjà sous surveillance.",
       "pharmacie.surveillance.absente": "Cet antimicrobien n'est pas sous surveillance.",
-      "pharmacie.surveillance.date-invalide": "Choisissez une date qui ne précède pas la période de surveillance précédente.",
-      "pharmacie.antimicrobien.modifie-entretemps": "Cet antimicrobien a été modifié entre-temps. Fermez la fenêtre, puis recommencez.",
+      "pharmacie.surveillance.chevauchement": "Choisissez une date qui ne précède pas la fin de la période de surveillance précédente.",
+      "pharmacie.surveillance.fin-avant-debut": "Choisissez une date de retrait postérieure à la date de mise sous surveillance.",
       "pharmacie.libelles.langue-non-prise-en-charge": "Seuls les libellés français et anglais sont acceptés.",
       "pharmacie.date-effet.passee": "Choisissez aujourd'hui ou une date future : une saisie ne réécrit jamais le passé.",
       "pharmacie.parametres.incomplets": "Désignez d'abord les catalogues des voies et des unités dans les paramètres de la pharmacie.",
@@ -2011,7 +2011,8 @@
     "modification": {
       "titre": "Modifier {{code}}",
       "explication": "Le code {{code}} ne change pas : seuls les libellés, l'abréviation et le code ATC se modifient.",
-      "enregistrer": "Enregistrer la description"
+      "enregistrer": "Enregistrer la description",
+      "versionCourante": "Version courante : « {{francais}} », abréviation {{abreviation}}, code ATC {{codeAtc}}."
     },
     "dddModale": {
       "titre": "DDD de référence de {{code}}",
@@ -2043,7 +2044,8 @@
       "modifier": "Modifier les paramètres",
       "modification": "Paramètres de la pharmacie",
       "explication": "Les voies et les unités des DDD sont choisies parmi les valeurs en vigueur des catalogues désignés ici.",
-      "enregistrer": "Enregistrer les paramètres"
+      "enregistrer": "Enregistrer les paramètres",
+      "versionCourante": "Version courante : voies {{voies}}, unités {{unites}}."
     }
   }
 }

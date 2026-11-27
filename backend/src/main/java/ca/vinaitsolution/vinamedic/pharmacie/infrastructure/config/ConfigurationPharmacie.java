@@ -9,6 +9,7 @@ import ca.vinaitsolution.vinamedic.pharmacie.application.commande.gestionnaire.M
 import ca.vinaitsolution.vinamedic.pharmacie.application.commande.gestionnaire.PlacerSousSurveillanceGestionnaire;
 import ca.vinaitsolution.vinamedic.pharmacie.application.commande.gestionnaire.RetirerDeLaSurveillanceGestionnaire;
 import ca.vinaitsolution.vinamedic.pharmacie.application.port.AntimicrobienLecture;
+import ca.vinaitsolution.vinamedic.pharmacie.application.requete.gestionnaire.LireAntimicrobienGestionnaire;
 import ca.vinaitsolution.vinamedic.pharmacie.application.requete.gestionnaire.LireParametresPharmacieGestionnaire;
 import ca.vinaitsolution.vinamedic.pharmacie.application.requete.gestionnaire.ListerAntimicrobiensGestionnaire;
 import ca.vinaitsolution.vinamedic.pharmacie.application.validator.DoseDesigneeValidator;
@@ -24,13 +25,14 @@ public class ConfigurationPharmacie {
 
     @Bean
     CreerAntimicrobienGestionnaire creerAntimicrobienGestionnaire(AntimicrobienRepository antimicrobiens,
-                                                                  GenerateurIdentifiant generateur) {
-        return new CreerAntimicrobienGestionnaire(antimicrobiens, generateur);
+                                                                  GenerateurIdentifiant generateur, Horloge horloge) {
+        return new CreerAntimicrobienGestionnaire(antimicrobiens, generateur, horloge);
     }
 
     @Bean
-    ModifierAntimicrobienGestionnaire modifierAntimicrobienGestionnaire(AntimicrobienRepository antimicrobiens) {
-        return new ModifierAntimicrobienGestionnaire(antimicrobiens);
+    ModifierAntimicrobienGestionnaire modifierAntimicrobienGestionnaire(AntimicrobienRepository antimicrobiens,
+                                                                        Horloge horloge) {
+        return new ModifierAntimicrobienGestionnaire(antimicrobiens, horloge);
     }
 
     @Bean
@@ -61,6 +63,11 @@ public class ConfigurationPharmacie {
     }
 
     @Bean
+    LireAntimicrobienGestionnaire lireAntimicrobienGestionnaire(AntimicrobienLecture lecture, Horloge horloge) {
+        return new LireAntimicrobienGestionnaire(lecture, horloge);
+    }
+
+    @Bean
     LireParametresPharmacieGestionnaire lireParametresPharmacieGestionnaire(ParametresPharmacieRepository parametres,
                                                                             ValeursCatalogue catalogues) {
         return new LireParametresPharmacieGestionnaire(parametres, catalogues);
@@ -68,7 +75,8 @@ public class ConfigurationPharmacie {
 
     @Bean
     DesignerParametresPharmacieGestionnaire designerParametresPharmacieGestionnaire(ParametresPharmacieRepository parametres,
-                                                                                    ValeursCatalogue catalogues) {
-        return new DesignerParametresPharmacieGestionnaire(parametres, catalogues);
+                                                                                    ValeursCatalogue catalogues,
+                                                                                    Horloge horloge) {
+        return new DesignerParametresPharmacieGestionnaire(parametres, catalogues, horloge);
     }
 }

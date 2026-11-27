@@ -27,11 +27,12 @@ public class LireParametresPharmacieGestionnaire {
     @ReferentielBorne
     public ParametresPharmacieVue traiter(LireParametresPharmacieRequete requete) {
         LocataireId locataire = requete.locataire();
-        ParametresPharmacie.Designation designation = parametres.charger(locataire).designation();
+        ParametresPharmacie courants = parametres.charger(locataire);
+        ParametresPharmacie.Designation designation = courants.designation();
         return new ParametresPharmacieVue(designation.voies().map(CatalogueRef::valeur),
                 designation.unites().map(CatalogueRef::valeur), catalogues.catalogues(locataire),
                 new ParametresPharmacieVue.Choix(proposees(locataire, designation.voies()),
-                        proposees(locataire, designation.unites())));
+                        proposees(locataire, designation.unites())), courants.revision().version().numero());
     }
 
     private List<ValeurCatalogueVue> proposees(LocataireId locataire, Optional<CatalogueRef> catalogue) {

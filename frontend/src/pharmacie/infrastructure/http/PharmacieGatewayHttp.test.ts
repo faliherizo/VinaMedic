@@ -9,7 +9,7 @@ const DTO = {
   id: "a-1", code: "PIP-TAZO", libelles: { "fr-CA": "Pipéracilline-tazobactam" }, abreviation: "PIP-TAZO", codeAtc: "J01CR05",
   classeAtc: "J01CR", estSousSurveillance: true, dddEnVigueur: [{ voie: "IV", quantite: 14, unite: "g", effetDu: "2019-01-01" }],
   historiqueDdd: [{ voie: "IV", quantite: 14, unite: "g", effetDu: "2019-01-01" }],
-  surveillances: [{ debut: "2024-01-01", fin: "2025-01-01" }, { debut: "2026-01-01" }],
+  surveillances: [{ debut: "2024-01-01", fin: "2025-01-01" }, { debut: "2026-01-01" }], version: 3,
 };
 
 function gateway() {
@@ -17,11 +17,12 @@ function gateway() {
     [`${ANTIMICROBIENS}?page=2&taille=10`]: () => ({ elements: [DTO], page: 2, taille: 10, total: 11, totalPages: 2 }),
     [ANTIMICROBIENS]: () => ({ id: "a-2" }),
     [`PUT ${ANTIMICROBIENS}/a-1`]: () => undefined,
+    [`${ANTIMICROBIENS}/a-1`]: () => DTO,
     [`${ANTIMICROBIENS}/a-1/ddd`]: () => undefined,
     [`${ANTIMICROBIENS}/a-1/surveillance`]: () => undefined,
     [`${ANTIMICROBIENS}/a-1/surveillance/retrait`]: () => undefined,
-    [PARAMETRES]: (corps?: unknown) => (corps === undefined ? { catalogueVoiesId: "k-voies", catalogues: [], voies: [VOIE], unites: [] }
-      : undefined),
+    [PARAMETRES]: () => ({ catalogueVoiesId: "k-voies", catalogues: [], voies: [VOIE], unites: [], version: 2 }),
+    [`PUT ${PARAMETRES}`]: () => undefined,
   });
   return { http, pharmacie: new PharmacieGatewayHttp(http) };
 }
@@ -55,17 +56,29 @@ describe("PharmacieGatewayHttp", () => {
       abreviation: "VAN", codeAtc: "J01XA01" } });
   });
 
-  it("remplace la description avec les deux libellés", async () => {
+  it("remplace la description avec les deux libellés sur la version lue", async () => {
     // Arrange
     const { http, pharmacie } = gateway();
 
     // Act
     await pharmacie.modifierAntimicrobien("a-1", { libelleFrancais: "Vancomycine", libelleAnglais: "Vancomycin",
-      abreviation: "VAN", codeAtc: "J01XA01" });
+      abreviation: "VAN", codeAtc: "J01XA01" }, 3);
 
     // Assert
     expect(http.appels.at(-1)).toEqual({ chemin: `PUT ${ANTIMICROBIENS}/a-1`, corps: {
-      libelles: { "fr-CA": "Vancomycine", "en-CA": "Vancomycin" }, abreviation: "VAN", codeAtc: "J01XA01" } });
+      libelles: { "fr-CA": "Vancomycine", "en-CA": "Vancomycin" }, abreviation: "VAN", codeAtc: "J01XA01" }, version: 3 });
+  });
+
+  it("lit un antimicrobien et sa version", async () => {
+    // Arrange
+    const { pharmacie } = gateway();
+
+    // Act
+    const antimicrobien = await pharmacie.lireAntimicrobien("a-1");
+
+    // Assert
+    expect(antimicrobien.version).toBe(3);
+    expect(antimicrobien.surveillances.at(-1)).toEqual({ debut: "2026-01-01", fin: null });
   });
 
   it("envoie une DDD à virgule décimale comme un nombre", async () => {
@@ -110,7 +123,8 @@ describe("PharmacieGatewayHttp", () => {
     const parametres = await pharmacie.lireParametres();
 
     // Assert
-    expect(parametres).toEqual({ catalogueVoiesId: "k-voies", catalogueUnitesId: null, catalogues: [], voies: [VOIE], unites: [] });
+    expect(parametres).toEqual({ catalogueVoiesId: "k-voies", catalogueUnitesId: null, catalogues: [], voies: [VOIE], unites: [],
+      version: 2 });
   });
 
   it("désigne en omettant les catalogues non désignés", async () => {
@@ -118,10 +132,10 @@ describe("PharmacieGatewayHttp", () => {
     const { http, pharmacie } = gateway();
 
     // Act
-    await pharmacie.designerParametres({ catalogueVoiesId: null, catalogueUnitesId: "k-unites" });
+    await pharmacie.designerParametres({ catalogueVoiesId: null, catalogueUnitesId: "k-unites" }, 2);
 
     // Assert
-    expect(http.appels.at(-1)).toEqual({ chemin: PARAMETRES, corps: { catalogueUnitesId: "k-unites" } });
+    expect(http.appels.at(-1)).toEqual({ chemin: `PUT ${PARAMETRES}`, corps: { catalogueUnitesId: "k-unites" }, version: 2 });
   });
 
   it("désigne les deux catalogues", async () => {
@@ -129,7 +143,7 @@ describe("PharmacieGatewayHttp", () => {
     const { http, pharmacie } = gateway();
 
     // Act
-    await pharmacie.designerParametres({ catalogueVoiesId: "k-voies", catalogueUnitesId: "k-unites" });
+    await pharmacie.designerParametres({ catalogueVoiesId: "k-voies", catalogueUnitesId: "k-unites" }, 0);
 
     // Assert
     expect(http.appels.at(-1)?.corps).toEqual({ catalogueVoiesId: "k-voies", catalogueUnitesId: "k-unites" });

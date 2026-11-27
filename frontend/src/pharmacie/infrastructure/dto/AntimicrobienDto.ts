@@ -11,7 +11,7 @@ export interface PeriodeSurveillanceDto {
   readonly fin?: string | null;
 }
 
-/** Élément de `GET /api/v1/pharmacie/antimicrobiens`. */
+/** Élément de `GET /api/v1/pharmacie/antimicrobiens`, et réponse de `GET /api/v1/pharmacie/antimicrobiens/{id}`. */
 export interface AntimicrobienDto {
   readonly id: string;
   readonly code: string;
@@ -23,6 +23,7 @@ export interface AntimicrobienDto {
   readonly dddEnVigueur: readonly DddDto[];
   readonly historiqueDdd: readonly DddDto[];
   readonly surveillances: readonly PeriodeSurveillanceDto[];
+  readonly version: number;
 }
 
 /** Forme commune des collections paginées de l'API : `{elements, page, taille, total, totalPages}`. */
@@ -50,4 +51,5 @@ export interface ParametresPharmacieDto {
   readonly catalogues: readonly (ValeurDto & { readonly id: string })[];
   readonly voies: readonly ValeurDto[];
   readonly unites: readonly ValeurDto[];
+  readonly version: number;
 }

@@ -112,12 +112,13 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `POST /api/v1/laboratoire/parametres` | E1 | 500 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/pharmacie/antimicrobiens` | L2 | 300 ms | à mesurer (fin de semaine) — référentiel paginé, état et DDD en vigueur calculés au jour (VM-01) |
 | `POST /api/v1/pharmacie/antimicrobiens` | E1 | 500 ms | à mesurer (fin de semaine) |
-| `PUT /api/v1/pharmacie/antimicrobiens/{id}` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/pharmacie/antimicrobiens/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — un antimicrobien et sa version (`ETag`), relu après un conflit (ADR 0040) |
+| `PUT /api/v1/pharmacie/antimicrobiens/{id}` | E1 | 500 ms | à mesurer (fin de semaine) — `If-Match` exigé (ADR 0040) |
 | `POST /api/v1/pharmacie/antimicrobiens/{id}/ddd` | E1 | 500 ms | à mesurer (fin de semaine) — DDD datée par voie (EF-19) |
 | `POST /api/v1/pharmacie/antimicrobiens/{id}/surveillance` | E1 | 500 ms | à mesurer (fin de semaine) |
 | `POST /api/v1/pharmacie/antimicrobiens/{id}/surveillance/retrait` | E1 | 500 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/pharmacie/parametres` | L2 | 300 ms | à mesurer (fin de semaine) — désignations et valeurs proposées (référentiels bornés, ≤ 200) |
-| `POST /api/v1/pharmacie/parametres` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `PUT /api/v1/pharmacie/parametres` | E1 | 500 ms | à mesurer (fin de semaine) — `If-Match` exigé (ADR 0040) |
 | `GET /api/v1/audit/configuration` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/audit/configuration/versions` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/audit/configuration/verification` | T1 | 2 s | à mesurer (fin de semaine) — chaîne entière, par pages de 100 |

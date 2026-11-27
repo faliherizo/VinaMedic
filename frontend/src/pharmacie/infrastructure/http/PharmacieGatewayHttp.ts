@@ -5,10 +5,12 @@ import type {
   Antimicrobien, ChangementSurveillance, DddSaisie, DescriptionSaisie, DesignationPharmacie, NouvelAntimicrobien, PageDe,
   ParametresPharmacie,
 } from "../../domaine/modele/Antimicrobien";
-import type { AntimicrobienCreeDto, PageAntimicrobiensDto, ParametresPharmacieDto } from "../dto/AntimicrobienDto";
+import type {
+  AntimicrobienCreeDto, AntimicrobienDto, PageAntimicrobiensDto, ParametresPharmacieDto,
+} from "../dto/AntimicrobienDto";
 import {
-  versDemandeAntimicrobien, versDemandeDate, versDemandeDdd, versDemandeDescription, versDemandeDesignation, versPage,
-  versParametres,
+  versAntimicrobien, versDemandeAntimicrobien, versDemandeDate, versDemandeDdd, versDemandeDescription, versDemandeDesignation,
+  versPage, versParametres,
 } from "../mappeur/mappeurPharmacie";
 
 const ANTIMICROBIENS = "/api/v1/pharmacie/antimicrobiens";
@@ -30,12 +32,16 @@ export class PharmacieGatewayHttp implements PharmacieGateway {
       `${ANTIMICROBIENS}?page=${String(page)}&taille=${String(TAILLE_PAGE)}`));
   }
 
+  async lireAntimicrobien(id: string): Promise<Antimicrobien> {
+    return versAntimicrobien(await this.http.lire<AntimicrobienDto>(chemin(id)));
+  }
+
   async creerAntimicrobien(nouvel: NouvelAntimicrobien): Promise<string> {
     return (await this.http.envoyer<AntimicrobienCreeDto>(ANTIMICROBIENS, versDemandeAntimicrobien(nouvel))).id;
   }
 
-  async modifierAntimicrobien(id: string, description: DescriptionSaisie): Promise<void> {
-    await this.http.remplacer<unknown>(chemin(id), versDemandeDescription(description));
+  async modifierAntimicrobien(id: string, description: DescriptionSaisie, version: number): Promise<void> {
+    await this.http.remplacer<unknown>(chemin(id), versDemandeDescription(description), version);
   }
 
   async definirDdd(id: string, ddd: DddSaisie): Promise<void> {
@@ -50,7 +56,7 @@ export class PharmacieGatewayHttp implements PharmacieGateway {
     return versParametres(await this.http.lire<ParametresPharmacieDto>(PARAMETRES));
   }
 
-  async designerParametres(designation: DesignationPharmacie): Promise<void> {
-    await this.http.envoyer<unknown>(PARAMETRES, versDemandeDesignation(designation));
+  async designerParametres(designation: DesignationPharmacie, version: number): Promise<void> {
+    await this.http.remplacer<unknown>(PARAMETRES, versDemandeDesignation(designation), version);
   }
 }

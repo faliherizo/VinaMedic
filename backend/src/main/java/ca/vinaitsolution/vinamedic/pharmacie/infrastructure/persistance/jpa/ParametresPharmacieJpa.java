@@ -1,15 +1,17 @@
 package ca.vinaitsolution.vinamedic.pharmacie.infrastructure.persistance.jpa;
 
-import ca.vinaitsolution.vinamedic.pharmacie.domaine.entite.ParametresPharmacie;
-import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.CatalogueRef;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import java.time.Instant;
 import java.util.UUID;
 
-/** Entité JPA de {@code pharmacie.parametres} : une ligne par tenant, clé = tenant. */
+/**
+ * Entité JPA de {@code pharmacie.parametres} : une ligne par tenant, clé = tenant, révision comprise (ADR 0040). Créée vide par
+ * l'adaptateur puis mise à jour par écriture conditionnelle sur la version lue : l'entité n'est que lue.
+ */
 @Entity
 @Table(schema = "pharmacie", name = "parametres")
 public class ParametresPharmacieJpa {
@@ -18,20 +20,22 @@ public class ParametresPharmacieJpa {
     @Column(name = "locataire_id")
     private UUID locataireId;
 
-    @Column(name = "catalogue_voies_id")
+    @Column(name = "catalogue_voies_id", updatable = false)
     private UUID catalogueVoiesId;
 
-    @Column(name = "catalogue_unites_id")
+    @Column(name = "catalogue_unites_id", updatable = false)
     private UUID catalogueUnitesId;
 
-    protected ParametresPharmacieJpa() {
-    }
+    @Column(nullable = false, updatable = false)
+    private long version;
 
-    public ParametresPharmacieJpa(ParametresPharmacie parametres) {
-        ParametresPharmacie.Designation designation = parametres.designation();
-        this.locataireId = parametres.locataire().valeur();
-        this.catalogueVoiesId = designation.voies().map(CatalogueRef::valeur).orElse(null);
-        this.catalogueUnitesId = designation.unites().map(CatalogueRef::valeur).orElse(null);
+    @Column(name = "modifie_par", updatable = false)
+    private String modifiePar;
+
+    @Column(name = "modifie_le", nullable = false, updatable = false)
+    private Instant modifieLe;
+
+    protected ParametresPharmacieJpa() {
     }
 
     public UUID locataireId() {
@@ -44,5 +48,17 @@ public class ParametresPharmacieJpa {
 
     public UUID catalogueUnitesId() {
         return catalogueUnitesId;
+    }
+
+    public long version() {
+        return version;
+    }
+
+    public String modifiePar() {
+        return modifiePar;
+    }
+
+    public Instant modifieLe() {
+        return modifieLe;
     }
 }

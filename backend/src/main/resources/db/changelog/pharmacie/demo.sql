@@ -5,6 +5,8 @@
 -- demo-006) et quatre antimicrobiens fictifs avec DDD et surveillance, pour que l'écran ait un état « tableau ». En production,
 -- ces valeurs viennent du gabarit d'amorçage du tenant (ADR 0005) ; aucune donnée de client n'est versionnée.
 SELECT set_config('app.locataire_id', '0f3c2b1a-0000-4000-8000-00000000d3a0', true);
+-- Amorçage d'un historique passé : portée plateforme, seule admise par le déclencheur d'ajout seul (ADR 0041).
+SELECT set_config('app.portee', 'plateforme', true);
 INSERT INTO pharmacie.parametres (locataire_id, catalogue_voies_id, catalogue_unites_id)
 VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', '7c3f1e8d-0000-4000-8000-0000000007a0', '7c3f1e8d-0000-4000-8000-0000000007b0');
 INSERT INTO pharmacie.antimicrobien (locataire_id, id, code, libelle_fr, libelle_en, abreviation, code_atc)

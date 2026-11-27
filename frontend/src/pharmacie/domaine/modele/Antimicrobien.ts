@@ -17,6 +17,7 @@ export interface PeriodeSurveillance {
 /**
  * Antimicrobien du référentiel du tenant (VM-01) : aucune molécule, classe ni voie n'est définie par le logiciel. L'état
  * « sous surveillance » et les DDD en vigueur sont calculés par le serveur à la date du jour ; l'historique est complet.
+ * `version` : version lue, renvoyée à la modification (édition concurrente, EF-03, ADR 0040).
  */
 export interface Antimicrobien {
   readonly id: string;
@@ -29,6 +30,7 @@ export interface Antimicrobien {
   readonly dddEnVigueur: readonly Ddd[];
   readonly historiqueDdd: readonly Ddd[];
   readonly surveillances: readonly PeriodeSurveillance[];
+  readonly version: number;
 }
 
 /** Description saisie : libellé français obligatoire, anglais facultatif (vide = absent), abréviation locale, code ATC. */
@@ -79,9 +81,10 @@ export interface ChoixDose {
   readonly unites: readonly OptionCatalogue[];
 }
 
-/** Paramètres de la pharmacie du tenant (VM-01, ADR 0041). */
+/** Paramètres de la pharmacie du tenant (VM-01, ADR 0041) et leur version lue (ADR 0040). */
 export interface ParametresPharmacie extends DesignationPharmacie, ChoixDose {
   readonly catalogues: readonly CataloguePharmacie[];
+  readonly version: number;
 }
 
 /** Une page d'une liste paginée côté serveur (normes §5). */

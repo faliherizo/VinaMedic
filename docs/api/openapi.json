@@ -2057,6 +2057,32 @@
       }
     },
     "/api/v1/pharmacie/antimicrobiens/{id}" : {
+      "get" : {
+        "operationId" : "lireAntimicrobien",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AntimicrobienReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Antimicrobien et sa version courante (ETag)",
+        "tags" : [ "edition-antimicrobien-controller" ]
+      },
       "put" : {
         "operationId" : "modifierAntimicrobien",
         "parameters" : [ {
@@ -2066,6 +2092,14 @@
           "schema" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
           }
         } ],
         "requestBody" : {
@@ -2083,7 +2117,8 @@
             "description" : "OK"
           }
         },
-        "tags" : [ "antimicrobien-controller" ]
+        "summary" : "Description d'un antimicrobien, sur la version lue (If-Match)",
+        "tags" : [ "edition-antimicrobien-controller" ]
       }
     },
     "/api/v1/pharmacie/antimicrobiens/{id}/ddd" : {
@@ -2193,8 +2228,17 @@
         },
         "tags" : [ "parametres-pharmacie-controller" ]
       },
-      "post" : {
+      "put" : {
         "operationId" : "designerParametresPharmacie",
+        "parameters" : [ {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -2210,6 +2254,7 @@
             "description" : "OK"
           }
         },
+        "summary" : "Catalogues désignés, sur la version lue (If-Match)",
         "tags" : [ "parametres-pharmacie-controller" ]
       }
     },
@@ -4197,6 +4242,10 @@
             "items" : {
               "$ref" : "#/components/schemas/PeriodeSurveillanceReponse"
             }
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },
@@ -4313,6 +4362,24 @@
         }
       },
       "Catalogue" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "CatalogueDesignablePharmacie" : {
         "type" : "object",
         "properties" : {
           "code" : {
@@ -5412,7 +5479,7 @@
           }
         }
       },
-      "Ligne" : {
+      "LignePrefacture" : {
         "type" : "object",
         "properties" : {
           "montant" : {
@@ -5429,6 +5496,42 @@
             "type" : "string"
           },
           "type" : {
+            "type" : "string"
+          }
+        }
+      },
+      "LigneReadmission" : {
+        "type" : "object",
+        "properties" : {
+          "installationReadmission" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "joursEcart" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "patientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "readmisLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "sejourIndex" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sejourReadmission" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sortiLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "visiteIndex" : {
             "type" : "string"
           }
         }
@@ -6678,19 +6781,23 @@
           "catalogues" : {
             "type" : "array",
             "items" : {
-              "$ref" : "#/components/schemas/Catalogue"
+              "$ref" : "#/components/schemas/CatalogueDesignablePharmacie"
             }
           },
           "unites" : {
             "type" : "array",
             "items" : {
-              "$ref" : "#/components/schemas/Valeur"
+              "$ref" : "#/components/schemas/ValeurDesigneePharmacie"
             }
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
           },
           "voies" : {
             "type" : "array",
             "items" : {
-              "$ref" : "#/components/schemas/Valeur"
+              "$ref" : "#/components/schemas/ValeurDesigneePharmacie"
             }
           }
         }
@@ -6815,7 +6922,7 @@
           "lignes" : {
             "type" : "array",
             "items" : {
-              "$ref" : "#/components/schemas/Ligne"
+              "$ref" : "#/components/schemas/LignePrefacture"
             }
           },
           "locataire" : {
@@ -6970,7 +7077,7 @@
           "elements" : {
             "type" : "array",
             "items" : {
-              "$ref" : "#/components/schemas/Ligne"
+              "$ref" : "#/components/schemas/LigneReadmission"
             }
           },
           "page" : {
@@ -7596,6 +7703,17 @@
           "code" : {
             "type" : "string"
           },
+          "effetDu" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "estEnVigueur" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
           "libelles" : {
             "type" : "object",
             "additionalProperties" : {
@@ -7649,6 +7767,20 @@
         "properties" : {
           "valeur" : {
             "type" : "string"
+          }
+        }
+      },
+      "ValeurDesigneePharmacie" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
           }
         }
       },

@@ -2,7 +2,11 @@ package ca.vinaitsolution.vinamedic.pharmacie.domaine;
 
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ValidationEchouee;
+import ca.vinaitsolution.vinamedic.commun.domaine.exception.ModificationConcurrente;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Modification;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Revision;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.entite.Antimicrobien;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.DddDejaDefinie;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.DejaSousSurveillance;
@@ -17,6 +21,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullSource;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -35,17 +40,22 @@ class AntimicrobienTest {
     private static final VoieAdministration IV = new VoieAdministration("IV");
     private static final LocalDate AUJOURDHUI = LocalDate.parse("2026-02-01");
     private static final LocalDate RETRAIT = LocalDate.parse("2026-05-01");
+    private static final Revision REVISION_7 = new Revision(new VersionAgregat(7), Optional.empty(), Instant.EPOCH);
 
     private static Antimicrobien surveille() {
         Antimicrobien antimicrobien = AntimicrobienFabrique.antimicrobien(LOCATAIRE, "MERO");
-        antimicrobien.placerSousSurveillance(AUJOURDHUI, AUJOURDHUI);
+        antimicrobien.placerSousSurveillance(AUJOURDHUI, AUJOURDHUI, modification(antimicrobien));
         return antimicrobien;
     }
 
     private static Antimicrobien retire() {
         Antimicrobien antimicrobien = surveille();
-        antimicrobien.retirerDeLaSurveillance(RETRAIT, AUJOURDHUI);
+        antimicrobien.retirerDeLaSurveillance(RETRAIT, AUJOURDHUI, modification(antimicrobien));
         return antimicrobien;
+    }
+
+    private static Modification modification(Antimicrobien antimicrobien) {
+        return AntimicrobienFabrique.modification(antimicrobien);
     }
 
     private static ErreurChamp surLaDate(String code) {
@@ -59,7 +69,7 @@ class AntimicrobienTest {
 
         // Assert
         assertThat(antimicrobien.historique()).isEqualTo(Antimicrobien.Historique.VIDE);
-        assertThat(antimicrobien.version()).isZero();
+        assertThat(antimicrobien.revision()).isEqualTo(Revision.initiale(AntimicrobienFabrique.AUTEUR, AntimicrobienFabrique.CREE_LE));
         assertThat(antimicrobien.estSousSurveillanceLe(AUJOURDHUI)).isFalse();
         assertThat(antimicrobien.locataire()).isEqualTo(LOCATAIRE);
         assertThat(antimicrobien.id()).isEqualTo(antimicrobien.identite().id());
@@ -72,24 +82,27 @@ class AntimicrobienTest {
         Antimicrobien.Description nouvelle = AntimicrobienFabrique.description("VAN", "J01XA01");
 
         // Act
-        antimicrobien.decrire(nouvelle);
+        antimicrobien.decrire(nouvelle, modification(antimicrobien));
 
         // Assert
         assertThat(antimicrobien.description()).isEqualTo(nouvelle);
         assertThat(antimicrobien.identite().code().valeur()).isEqualTo("VANCO");
+        assertThat(antimicrobien.revision()).isEqualTo(new Revision(new VersionAgregat(1),
+                Optional.of(AntimicrobienFabrique.AUTRE_AUTEUR), AntimicrobienFabrique.MODIFIE_LE));
     }
 
     @Test
     void doitGarderLaDddEnVigueurAvantUneRevisionFuture() {
         // Arrange
         Antimicrobien antimicrobien = AntimicrobienFabrique.antimicrobien(LOCATAIRE, "PIP-TAZO");
-        antimicrobien.definirDdd(AntimicrobienFabrique.ddd("IV", "14", AUJOURDHUI), AUJOURDHUI);
+        antimicrobien.definirDdd(AntimicrobienFabrique.ddd("IV", "14", AUJOURDHUI), AUJOURDHUI, modification(antimicrobien));
 
         // Act
-        antimicrobien.definirDdd(AntimicrobienFabrique.ddd("IV", "12.5", RETRAIT), AUJOURDHUI);
+        antimicrobien.definirDdd(AntimicrobienFabrique.ddd("IV", "12.5", RETRAIT), AUJOURDHUI, modification(antimicrobien));
 
         // Assert
         assertThat(antimicrobien.historique().ddd()).hasSize(2);
+        assertThat(antimicrobien.revision().version()).isEqualTo(new VersionAgregat(2));
         assertThat(antimicrobien.dddEnVigueurLe(IV, RETRAIT.minusDays(1))).get()
                 .extracting(reference -> reference.quantite().valeur().toPlainString()).isEqualTo("14");
         assertThat(antimicrobien.dddEnVigueurLe(IV, RETRAIT)).get()
@@ -103,7 +116,7 @@ class AntimicrobienTest {
         DddReference passee = AntimicrobienFabrique.ddd("IV", "14", AUJOURDHUI.minusDays(1));
 
         // Act & Assert
-        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> antimicrobien.definirDdd(passee, AUJOURDHUI))
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> antimicrobien.definirDdd(passee, AUJOURDHUI, modification(antimicrobien)))
                 .satisfies(refus -> assertThat(refus.erreurs()).containsExactly(surLaDate(DateEffet.PASSEE)));
     }
 
@@ -111,15 +124,15 @@ class AntimicrobienTest {
     void doitRefuserDeuxDddDeLaMemeVoieALaMemeDate() {
         // Arrange
         Antimicrobien antimicrobien = AntimicrobienFabrique.antimicrobien(LOCATAIRE, "PIP-TAZO");
-        antimicrobien.definirDdd(AntimicrobienFabrique.ddd("IV", "14", AUJOURDHUI), AUJOURDHUI);
+        antimicrobien.definirDdd(AntimicrobienFabrique.ddd("IV", "14", AUJOURDHUI), AUJOURDHUI, modification(antimicrobien));
         DddReference doublon = AntimicrobienFabrique.ddd("IV", "16", AUJOURDHUI);
 
         // Act & Assert
-        assertThatExceptionOfType(DddDejaDefinie.class).isThrownBy(() -> antimicrobien.definirDdd(doublon, AUJOURDHUI));
+        assertThatExceptionOfType(DddDejaDefinie.class).isThrownBy(() -> antimicrobien.definirDdd(doublon, AUJOURDHUI, modification(antimicrobien)));
     }
 
     @ParameterizedTest(name = "voie {0} le {1} : aucune DDD")
-    @CsvSource({"IV,2018-12-31", "SC,2026-06-30"})
+    @CsvSource({"IV,2088-12-31", "SC,2096-06-30"})
     void doitNeRendreAucuneDddAvantLaPremiereOuPourUneAutreVoie(String voie, LocalDate jour) {
         // Arrange
         Antimicrobien antimicrobien = AntimicrobienFabrique.historise(LOCATAIRE, "PIP-TAZO");
@@ -137,7 +150,7 @@ class AntimicrobienTest {
         Antimicrobien antimicrobien = AntimicrobienFabrique.antimicrobien(LOCATAIRE, "MERO");
 
         // Act
-        PeriodeSurveillance ouverte = antimicrobien.placerSousSurveillance(AUJOURDHUI, AUJOURDHUI);
+        PeriodeSurveillance ouverte = antimicrobien.placerSousSurveillance(AUJOURDHUI, AUJOURDHUI, modification(antimicrobien));
 
         // Assert
         assertThat(ouverte).isEqualTo(PeriodeSurveillance.ouverteLe(AUJOURDHUI));
@@ -153,7 +166,7 @@ class AntimicrobienTest {
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class)
-                .isThrownBy(() -> antimicrobien.placerSousSurveillance(AUJOURDHUI.minusDays(1), AUJOURDHUI))
+                .isThrownBy(() -> antimicrobien.placerSousSurveillance(AUJOURDHUI.minusDays(1), AUJOURDHUI, modification(antimicrobien)))
                 .satisfies(refus -> assertThat(refus.erreurs()).containsExactly(surLaDate(DateEffet.PASSEE)));
     }
 
@@ -163,7 +176,7 @@ class AntimicrobienTest {
         Antimicrobien antimicrobien = surveille();
 
         // Act
-        PeriodeSurveillance close = antimicrobien.retirerDeLaSurveillance(RETRAIT, AUJOURDHUI);
+        PeriodeSurveillance close = antimicrobien.retirerDeLaSurveillance(RETRAIT, AUJOURDHUI, modification(antimicrobien));
 
         // Assert
         assertThat(close).isEqualTo(new PeriodeSurveillance(AUJOURDHUI, Optional.of(RETRAIT)));
@@ -178,7 +191,7 @@ class AntimicrobienTest {
         Antimicrobien antimicrobien = retire();
 
         // Act
-        antimicrobien.placerSousSurveillance(RETRAIT, AUJOURDHUI);
+        antimicrobien.placerSousSurveillance(RETRAIT, AUJOURDHUI, modification(antimicrobien));
 
         // Assert
         assertThat(antimicrobien.historique().surveillances()).hasSize(2);
@@ -192,7 +205,7 @@ class AntimicrobienTest {
 
         // Act & Assert
         assertThatExceptionOfType(DejaSousSurveillance.class)
-                .isThrownBy(() -> antimicrobien.placerSousSurveillance(AUJOURDHUI.plusDays(10), AUJOURDHUI));
+                .isThrownBy(() -> antimicrobien.placerSousSurveillance(AUJOURDHUI.plusDays(10), AUJOURDHUI, modification(antimicrobien)));
     }
 
     @Test
@@ -202,9 +215,9 @@ class AntimicrobienTest {
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class)
-                .isThrownBy(() -> antimicrobien.placerSousSurveillance(RETRAIT.minusDays(1), AUJOURDHUI))
+                .isThrownBy(() -> antimicrobien.placerSousSurveillance(RETRAIT.minusDays(1), AUJOURDHUI, modification(antimicrobien)))
                 .satisfies(refus -> assertThat(refus.erreurs()).containsExactly(
-                        surLaDate(Antimicrobien.DATE_SURVEILLANCE_INVALIDE)));
+                        surLaDate(Antimicrobien.CHEVAUCHEMENT)));
     }
 
     @Test
@@ -214,7 +227,7 @@ class AntimicrobienTest {
 
         // Act & Assert
         assertThatExceptionOfType(HorsSurveillance.class)
-                .isThrownBy(() -> antimicrobien.retirerDeLaSurveillance(RETRAIT, AUJOURDHUI));
+                .isThrownBy(() -> antimicrobien.retirerDeLaSurveillance(RETRAIT, AUJOURDHUI, modification(antimicrobien)));
     }
 
     @Test
@@ -224,10 +237,10 @@ class AntimicrobienTest {
 
         // Act & Assert
         assertThatExceptionOfType(HorsSurveillance.class)
-                .isThrownBy(() -> antimicrobien.retirerDeLaSurveillance(RETRAIT.plusDays(1), AUJOURDHUI));
+                .isThrownBy(() -> antimicrobien.retirerDeLaSurveillance(RETRAIT.plusDays(1), AUJOURDHUI, modification(antimicrobien)));
     }
 
-    @ParameterizedTest(name = "retrait le {0}, période ouverte le 2026-02-01")
+    @ParameterizedTest(name = "retrait le {0}, période ouverte le 2026-02-01 : fin non postérieure au début")
     @CsvSource({"2026-02-01", "2026-01-31"})
     void doitExigerUnRetraitPosterieurAuDebutDeLaPeriode(LocalDate fin) {
         // Arrange
@@ -235,9 +248,9 @@ class AntimicrobienTest {
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class)
-                .isThrownBy(() -> antimicrobien.retirerDeLaSurveillance(fin, fin))
+                .isThrownBy(() -> antimicrobien.retirerDeLaSurveillance(fin, fin, modification(antimicrobien)))
                 .satisfies(refus -> assertThat(refus.erreurs()).containsExactly(
-                        surLaDate(Antimicrobien.DATE_SURVEILLANCE_INVALIDE)));
+                        surLaDate(Antimicrobien.FIN_AVANT_DEBUT)));
     }
 
     @Test
@@ -247,7 +260,7 @@ class AntimicrobienTest {
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class)
-                .isThrownBy(() -> antimicrobien.retirerDeLaSurveillance(RETRAIT, RETRAIT.plusDays(1)))
+                .isThrownBy(() -> antimicrobien.retirerDeLaSurveillance(RETRAIT, RETRAIT.plusDays(1), modification(antimicrobien)))
                 .satisfies(refus -> assertThat(refus.erreurs()).containsExactly(surLaDate(DateEffet.PASSEE)));
     }
 
@@ -258,7 +271,7 @@ class AntimicrobienTest {
         Antimicrobien antimicrobien = AntimicrobienFabrique.antimicrobien(LOCATAIRE, "MERO");
 
         // Act & Assert
-        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> antimicrobien.placerSousSurveillance(date, AUJOURDHUI))
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> antimicrobien.placerSousSurveillance(date, AUJOURDHUI, modification(antimicrobien)))
                 .satisfies(refus -> assertThat(refus.erreurs()).containsExactly(surLaDate(DateEffet.REQUISE)));
     }
 
@@ -269,7 +282,7 @@ class AntimicrobienTest {
         Antimicrobien antimicrobien = surveille();
 
         // Act & Assert
-        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> antimicrobien.retirerDeLaSurveillance(date, AUJOURDHUI))
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> antimicrobien.retirerDeLaSurveillance(date, AUJOURDHUI, modification(antimicrobien)))
                 .satisfies(refus -> assertThat(refus.erreurs()).containsExactly(surLaDate(DateEffet.REQUISE)));
     }
 
@@ -283,10 +296,90 @@ class AntimicrobienTest {
 
         // Act
         Antimicrobien reconstitue = new Antimicrobien(source.identite(), source.description(),
-                new Antimicrobien.Historique(List.of(), List.of(recente, ancienne)), 7);
+                new Antimicrobien.Historique(List.of(), List.of(recente, ancienne)), REVISION_7);
 
         // Assert
         assertThat(reconstitue.historique().surveillances()).containsExactly(ancienne, recente);
-        assertThat(reconstitue.version()).isEqualTo(7);
+        assertThat(reconstitue.revision()).isEqualTo(REVISION_7);
+    }
+
+    @Test
+    void doitRefuserUneModificationPrepareeSurUneVersionDepasseeSansRienChanger() {
+        // Arrange
+        Antimicrobien antimicrobien = AntimicrobienFabrique.antimicrobien(LOCATAIRE, "VANCO");
+        Modification depassee = modification(antimicrobien);
+        antimicrobien.decrire(AntimicrobienFabrique.description("VAN", "J01XA01"), modification(antimicrobien));
+        Antimicrobien.Description avant = antimicrobien.description();
+
+        // Act & Assert
+        assertThatExceptionOfType(ModificationConcurrente.class)
+                .isThrownBy(() -> antimicrobien.decrire(AntimicrobienFabrique.description("V", "J01XA02"), depassee))
+                .satisfies(refus -> assertThat(refus.sujetAuteur()).contains(AntimicrobienFabrique.AUTRE_AUTEUR.sujet()))
+                .satisfies(refus -> assertThat(antimicrobien.description()).isEqualTo(avant));
+    }
+
+    @Test
+    void doitRefuserUnAjoutPrepareSurUneVersionDepasseeSansLeGarder() {
+        // Arrange
+        Antimicrobien antimicrobien = AntimicrobienFabrique.antimicrobien(LOCATAIRE, "MERO");
+        Modification depassee = modification(antimicrobien);
+        antimicrobien.definirDdd(AntimicrobienFabrique.ddd("IV", "2", AUJOURDHUI), AUJOURDHUI, modification(antimicrobien));
+        DddReference ajout = AntimicrobienFabrique.ddd("PO", "3", AUJOURDHUI);
+
+        // Act & Assert
+        assertThatExceptionOfType(ModificationConcurrente.class)
+                .isThrownBy(() -> antimicrobien.definirDdd(ajout, AUJOURDHUI, depassee))
+                .satisfies(refus -> assertThat(antimicrobien.historique().ddd()).hasSize(1));
+    }
+
+    @Test
+    void doitRefuserUneSurveillancePrepareeSurUneVersionDepassee() {
+        // Arrange
+        Antimicrobien antimicrobien = AntimicrobienFabrique.antimicrobien(LOCATAIRE, "MERO");
+        Modification depassee = modification(antimicrobien);
+        antimicrobien.decrire(antimicrobien.description(), modification(antimicrobien));
+
+        // Act & Assert
+        assertThatExceptionOfType(ModificationConcurrente.class)
+                .isThrownBy(() -> antimicrobien.placerSousSurveillance(AUJOURDHUI, AUJOURDHUI, depassee))
+                .satisfies(refus -> assertThat(antimicrobien.historique().surveillances()).isEmpty());
+    }
+
+    @Test
+    void doitRefuserUnRetraitPrepareSurUneVersionDepassee() {
+        // Arrange
+        Antimicrobien antimicrobien = AntimicrobienFabrique.antimicrobien(LOCATAIRE, "MERO");
+        Modification depassee = modification(antimicrobien);
+        antimicrobien.placerSousSurveillance(AUJOURDHUI, AUJOURDHUI, modification(antimicrobien));
+
+        // Act & Assert
+        assertThatExceptionOfType(ModificationConcurrente.class)
+                .isThrownBy(() -> antimicrobien.retirerDeLaSurveillance(RETRAIT, AUJOURDHUI, depassee))
+                .satisfies(refus -> assertThat(antimicrobien.estSousSurveillanceLe(RETRAIT)).isTrue());
+    }
+
+    @Test
+    void doitAvancerLaVersionDeUnAChaqueEcritureAuNomDeSonAuteur() {
+        // Arrange
+        Antimicrobien antimicrobien = surveille();
+
+        // Act
+        antimicrobien.retirerDeLaSurveillance(RETRAIT, AUJOURDHUI, modification(antimicrobien));
+
+        // Assert
+        assertThat(antimicrobien.revision()).isEqualTo(new Revision(new VersionAgregat(2),
+                Optional.of(AntimicrobienFabrique.AUTRE_AUTEUR), AntimicrobienFabrique.MODIFIE_LE));
+    }
+
+    @Test
+    void doitNePasAvancerLaVersionDUneSaisieRefusee() {
+        // Arrange
+        Antimicrobien antimicrobien = AntimicrobienFabrique.antimicrobien(LOCATAIRE, "MERO");
+        DddReference passee = AntimicrobienFabrique.ddd("IV", "14", AUJOURDHUI.minusDays(1));
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class)
+                .isThrownBy(() -> antimicrobien.definirDdd(passee, AUJOURDHUI, modification(antimicrobien)))
+                .satisfies(refus -> assertThat(antimicrobien.revision().version()).isEqualTo(VersionAgregat.INITIALE));
     }
 }

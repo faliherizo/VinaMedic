@@ -9,12 +9,17 @@ public final class PharmacieSql {
     /** Total du tenant, pour la pagination. */
     public static final String TOTAL = "SELECT count(*) FROM pharmacie.antimicrobien WHERE locataire_id = :locataire";
 
-    /** Une page triée par code (index unique (locataire_id, code)), avec l'état « sous surveillance » à la date de référence. */
-    public static final String PAGE = "SELECT a.id, a.code, a.libelle_fr, a.libelle_en, a.abreviation, a.code_atc, "
-            + "EXISTS (SELECT 1 FROM pharmacie.periode_surveillance p WHERE p.locataire_id = a.locataire_id "
+    /** Colonnes d'un antimicrobien lu, avec sa version et son état « sous surveillance » à la date de référence. */
+    private static final String ANTIMICROBIEN_A_LA_REFERENCE = "SELECT a.id, a.code, a.libelle_fr, a.libelle_en, a.abreviation, "
+            + "a.code_atc, a.version, EXISTS (SELECT 1 FROM pharmacie.periode_surveillance p WHERE p.locataire_id = a.locataire_id "
             + "AND p.antimicrobien_id = a.id AND p.debut <= :reference AND (p.fin IS NULL OR p.fin > :reference)) "
-            + "AS sous_surveillance FROM pharmacie.antimicrobien a WHERE a.locataire_id = :locataire "
-            + "ORDER BY a.code LIMIT :taille OFFSET :decalage";
+            + "AS sous_surveillance FROM pharmacie.antimicrobien a WHERE a.locataire_id = :locataire ";
+
+    /** Une page triée par code (index unique (locataire_id, code)). */
+    public static final String PAGE = ANTIMICROBIEN_A_LA_REFERENCE + "ORDER BY a.code LIMIT :taille OFFSET :decalage";
+
+    /** Un antimicrobien (clé primaire). */
+    public static final String UN = ANTIMICROBIEN_A_LA_REFERENCE + "AND a.id = :id";
 
     /**
      * Historique des DDD des antimicrobiens de la page ; {@code en_vigueur} marque, par voie, la DDD de date d'effet la plus récente

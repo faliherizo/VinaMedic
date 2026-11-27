@@ -1,6 +1,7 @@
 package ca.vinaitsolution.vinamedic.pharmacie.api.controller;
 
 import ca.vinaitsolution.vinamedic.commun.application.port.ContexteLocataire;
+import ca.vinaitsolution.vinamedic.commun.application.port.ContexteUtilisateur;
 import ca.vinaitsolution.vinamedic.pharmacie.api.dto.NouvelleDddDemande;
 import ca.vinaitsolution.vinamedic.pharmacie.application.commande.DefinirDddCommande;
 import ca.vinaitsolution.vinamedic.pharmacie.application.commande.gestionnaire.DefinirDddGestionnaire;
@@ -19,10 +20,12 @@ import java.util.UUID;
 public class DddAntimicrobienController {
 
     private final ContexteLocataire contexte;
+    private final ContexteUtilisateur utilisateur;
     private final DefinirDddGestionnaire definition;
 
-    public DddAntimicrobienController(ContexteLocataire contexte, DefinirDddGestionnaire definition) {
+    public DddAntimicrobienController(ContexteLocataire contexte, ContexteUtilisateur utilisateur, DefinirDddGestionnaire definition) {
         this.contexte = contexte;
+        this.utilisateur = utilisateur;
         this.definition = definition;
     }
 
@@ -30,7 +33,7 @@ public class DddAntimicrobienController {
     @Operation(operationId = "definirDddAntimicrobien")
     public ResponseEntity<Void> definir(@PathVariable UUID id, @RequestBody NouvelleDddDemande demande) {
         definition.traiter(new DefinirDddCommande(contexte.locataireId(), new AntimicrobienId(id), demande.voie(),
-                demande.quantite(), demande.unite(), demande.effetDu()));
+                demande.quantite(), demande.unite(), demande.effetDu(), utilisateur.acteur()));
         return ResponseEntity.noContent().build();
     }
 }

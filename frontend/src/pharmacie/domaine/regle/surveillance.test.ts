@@ -4,7 +4,7 @@ import { changementPropose } from "./surveillance";
 
 const BASE: Antimicrobien = {
   id: "a-1", code: "VANCO", libelles: { "fr-CA": "Vancomycine" }, abreviation: "VAN", codeAtc: "J01XA01", classeAtc: "J01XA",
-  estSousSurveillance: false, dddEnVigueur: [], historiqueDdd: [], surveillances: [],
+  estSousSurveillance: false, dddEnVigueur: [], historiqueDdd: [], surveillances: [], version: 0,
 };
 
 describe("changementPropose", () => {

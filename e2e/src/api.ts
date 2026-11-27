@@ -271,10 +271,37 @@ export async function creerPatientAuNam(api: APIRequestContext, tenant: string,
   return ((await reponse.json()) as { id: string }).id;
 }
 
+const ANTIMICROBIENS = "/api/v1/pharmacie/antimicrobiens";
+
+/** Antimicrobien relu par l'API : historique des DDD (vérification d'un ajout). */
+export interface AntimicrobienLu { readonly historiqueDdd: readonly { readonly voie: string; readonly effetDu: string }[] }
+
+/** Relit un antimicrobien par l'API (Assert, VM-01). */
+export async function lireAntimicrobien(api: APIRequestContext, tenant: string, id: string): Promise<AntimicrobienLu> {
+  const reponse = await api.get(`${ADRESSE_API}${ANTIMICROBIENS}/${id}`, { headers: { Authorization: `Bearer ${jeton(tenant)}` } });
+  if (reponse.status() !== 200) throw new Error(`Lecture de l'antimicrobien refusée : ${String(reponse.status())}`);
+  return (await reponse.json()) as AntimicrobienLu;
+}
+
+/**
+ * Modifie l'abréviation d'un antimicrobien par l'API, comme une autre session (VM-01, CA-5) : version lue en ETag, renvoyée en
+ * If-Match (ADR 0040). L'auteur est le sujet du jeton de développement.
+ */
+export async function modifierAntimicrobienParAutreSession(api: APIRequestContext, tenant: string, id: string,
+  antimicrobien: { readonly libelle: string; readonly abreviation: string; readonly codeAtc: string }): Promise<void> {
+  const autorisation = { Authorization: `Bearer ${jeton(tenant)}` };
+  const lecture = await api.get(`${ADRESSE_API}${ANTIMICROBIENS}/${id}`, { headers: autorisation });
+  const version = lecture.headers()["etag"];
+  if (lecture.status() !== 200 || version === undefined) throw new Error(`Lecture refusée : ${String(lecture.status())}`);
+  const reponse = await api.put(`${ADRESSE_API}${ANTIMICROBIENS}/${id}`, { headers: { ...autorisation, "If-Match": version },
+    data: { libelles: { "fr-CA": antimicrobien.libelle }, abreviation: antimicrobien.abreviation, codeAtc: antimicrobien.codeAtc } });
+  if (reponse.status() !== 204) throw new Error(`Modification refusée : ${String(reponse.status())} ${await reponse.text()}`);
+}
+
 /** Prépare un antimicrobien par l'API (Arrange, VM-01) ; rend son identifiant. */
 export async function creerAntimicrobien(api: APIRequestContext, tenant: string,
   antimicrobien: { readonly code: string; readonly libelle: string; readonly abreviation: string; readonly codeAtc: string }): Promise<string> {
-  const reponse = await api.post(`${ADRESSE_API}/api/v1/pharmacie/antimicrobiens`, {
+  const reponse = await api.post(`${ADRESSE_API}${ANTIMICROBIENS}`, {
     headers: { Authorization: `Bearer ${jeton(tenant)}` },
     data: { code: antimicrobien.code, libelles: { "fr-CA": antimicrobien.libelle }, abreviation: antimicrobien.abreviation,
       codeAtc: antimicrobien.codeAtc },

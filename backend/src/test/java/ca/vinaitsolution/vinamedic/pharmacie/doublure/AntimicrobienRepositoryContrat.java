@@ -2,14 +2,17 @@ package ca.vinaitsolution.vinamedic.pharmacie.doublure;
 
 import ca.vinaitsolution.vinamedic.commun.application.pagination.Page;
 import ca.vinaitsolution.vinamedic.commun.application.pagination.Pagination;
+import ca.vinaitsolution.vinamedic.commun.domaine.exception.ModificationConcurrente;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Modification;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Revision;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinamedic.pharmacie.application.port.AntimicrobienLecture;
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.AntimicrobienVue;
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.DddVue;
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.PeriodeSurveillanceVue;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.entite.Antimicrobien;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.AntimicrobienIntrouvable;
-import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.AntimicrobienModifieEntreTemps;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.CodeAntimicrobienDejaUtilise;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.DddDejaDefinie;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.DejaSousSurveillance;
@@ -30,7 +33,8 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 /**
  * Contrat des ports de la pharmacie, exécuté contre la doublure et contre Spring Data JPA / SQL sur PostgreSQL réel (LSP,
- * ADR 0009) : historique en ajout seul et verrou optimiste (ADR 0041), lecture paginée à une date de référence.
+ * ADR 0009) : historique en ajout seul (ADR 0041), verrou optimiste commun — une écriture sur la version lue avance la version
+ * de 1, sur une version dépassée elle est refusée en nommant l'auteur (ADR 0040) —, lecture paginée à une date de référence.
  */
 public interface AntimicrobienRepositoryContrat {
 
@@ -44,6 +48,13 @@ public interface AntimicrobienRepositoryContrat {
         Antimicrobien antimicrobien = AntimicrobienFabrique.historise(new LocataireId(UUID.randomUUID()), code);
         antimicrobiens().ajouter(antimicrobien);
         return antimicrobiens().parId(antimicrobien.locataire(), antimicrobien.id()).orElseThrow();
+    }
+
+    /** Fait succéder la révision de l'antimicrobien lu (même description) et rend la version lue, comme un gestionnaire. */
+    private static VersionAgregat reviser(Antimicrobien lu) {
+        VersionAgregat versionLue = lu.revision().version();
+        lu.decrire(lu.description(), AntimicrobienFabrique.modification(lu));
+        return versionLue;
     }
 
     @Test
@@ -100,80 +111,98 @@ public interface AntimicrobienRepositoryContrat {
     }
 
     @Test
-    default void doitRemplacerLaDescriptionEtAvancerLaVersion() {
+    default void doitRemplacerLaDescriptionEtAvancerLaVersionDeUnAuNomDeLAuteur() {
         // Arrange
         Antimicrobien lu = enregistre("CEFAZ");
-        lu.decrire(AntimicrobienFabrique.description("CFZ", "J01DB04"));
+        VersionAgregat versionLue = lu.revision().version();
+        lu.decrire(AntimicrobienFabrique.description("CFZ", "J01DB04"), AntimicrobienFabrique.modification(lu));
 
         // Act
-        antimicrobiens().decrire(lu);
+        antimicrobiens().decrire(lu, versionLue);
 
         // Assert
         Antimicrobien relu = antimicrobiens().parId(lu.locataire(), lu.id()).orElseThrow();
         assertThat(relu.description()).isEqualTo(lu.description());
-        assertThat(relu.version()).isGreaterThan(lu.version());
+        assertThat(relu.revision()).isEqualTo(new Revision(new VersionAgregat(1), Optional.of(AntimicrobienFabrique.AUTRE_AUTEUR),
+                AntimicrobienFabrique.MODIFIE_LE));
         assertThat(relu.historique().ddd()).hasSize(3);
     }
 
     @Test
-    default void doitAjouterUneDddSansToucherAuxPrecedentes() {
+    default void doitAjouterUneDddSansToucherAuxPrecedentesEnAvancantLaVersion() {
         // Arrange
         Antimicrobien lu = enregistre("CEFAZ");
         DddReference revision = AntimicrobienFabrique.ddd("IV", "3", FUTUR);
+        VersionAgregat versionLue = reviser(lu);
 
         // Act
-        antimicrobiens().ajouterDdd(lu, revision);
+        antimicrobiens().ajouterDdd(lu, versionLue, revision);
 
         // Assert
         Antimicrobien relu = antimicrobiens().parId(lu.locataire(), lu.id()).orElseThrow();
-        assertThat(relu.historique().ddd()).hasSize(4).contains(revision)
-                .containsAll(lu.historique().ddd());
+        assertThat(relu.historique().ddd()).hasSize(4).contains(revision).containsAll(lu.historique().ddd());
+        assertThat(relu.revision().version()).isEqualTo(new VersionAgregat(1));
     }
 
     @Test
     default void doitRefuserUneDddDejaDefiniePourLaVoieEtLaDate() {
         // Arrange
         Antimicrobien lu = enregistre("CEFAZ");
-        DddReference doublon = AntimicrobienFabrique.ddd("IV", "99", AntimicrobienFabrique.REVISION_2019);
+        DddReference doublon = AntimicrobienFabrique.ddd("IV", "99", AntimicrobienFabrique.DDD_INITIALE);
+        VersionAgregat versionLue = reviser(lu);
 
         // Act & Assert
-        assertThatExceptionOfType(DddDejaDefinie.class).isThrownBy(() -> antimicrobiens().ajouterDdd(lu, doublon));
+        assertThatExceptionOfType(DddDejaDefinie.class).isThrownBy(() -> antimicrobiens().ajouterDdd(lu, versionLue, doublon));
     }
 
     @Test
-    default void doitRefuserUneEcritureFondeeSurUneVersionDepassee() {
+    default void doitRefuserUneEcritureFondeeSurUneVersionDepasseeEnNommantLAuteurCourant() {
         // Arrange
-        Antimicrobien lu = enregistre("CEFAZ");
-        antimicrobiens().ajouterDdd(lu, AntimicrobienFabrique.ddd("IV", "3", FUTUR));
+        Antimicrobien premier = enregistre("CEFAZ");
+        Antimicrobien second = antimicrobiens().parId(premier.locataire(), premier.id()).orElseThrow();
+        antimicrobiens().ajouterDdd(premier, reviser(premier), AntimicrobienFabrique.ddd("IV", "3", FUTUR));
+        VersionAgregat depassee = second.revision().version();
+        second.decrire(second.description(), new Modification(depassee, AntimicrobienFabrique.AUTEUR,
+                AntimicrobienFabrique.MODIFIE_LE));
         DddReference autre = AntimicrobienFabrique.ddd("PO", "4", FUTUR);
 
         // Act & Assert
-        assertThatExceptionOfType(AntimicrobienModifieEntreTemps.class).isThrownBy(() -> antimicrobiens().ajouterDdd(lu, autre));
+        assertThatExceptionOfType(ModificationConcurrente.class)
+                .isThrownBy(() -> antimicrobiens().ajouterDdd(second, depassee, autre))
+                .satisfies(refus -> assertThat(refus.sujetAuteur()).contains(AntimicrobienFabrique.AUTRE_AUTEUR.sujet()))
+                .satisfies(refus -> assertThat(refus.modifieLe()).isEqualTo(AntimicrobienFabrique.MODIFIE_LE));
     }
 
     @Test
     default void doitTenirPourIntrouvableUnAntimicrobienAbsentALEcriture() {
         // Arrange
         Antimicrobien absent = AntimicrobienFabrique.antimicrobien(new LocataireId(UUID.randomUUID()), "ABSENT");
+        VersionAgregat versionLue = reviser(absent);
 
         // Act & Assert
-        assertThatExceptionOfType(AntimicrobienIntrouvable.class).isThrownBy(() -> antimicrobiens().decrire(absent));
+        assertThatExceptionOfType(AntimicrobienIntrouvable.class).isThrownBy(() -> antimicrobiens().decrire(absent, versionLue));
     }
 
     @Test
     default void doitClorePuisRouvrirUneSurveillanceEnGardantLesPeriodes() {
         // Arrange
         Antimicrobien lu = enregistre("CEFAZ");
-        antimicrobiens().cloreSurveillance(lu, PeriodeSurveillance.ouverteLe(LocalDate.parse("2026-03-01")).closeLe(FUTUR));
+        antimicrobiens().cloreSurveillance(lu, reviser(lu),
+                PeriodeSurveillance.ouverteLe(AntimicrobienFabrique.SURVEILLANCE_EN_COURS).closeLe(FUTUR));
         Antimicrobien relu = antimicrobiens().parId(lu.locataire(), lu.id()).orElseThrow();
+        VersionAgregat versionLue = reviser(relu);
 
         // Act
-        antimicrobiens().ouvrirSurveillance(relu, PeriodeSurveillance.ouverteLe(FUTUR));
+        antimicrobiens().ouvrirSurveillance(relu, versionLue, PeriodeSurveillance.ouverteLe(FUTUR));
 
         // Assert
-        assertThat(antimicrobiens().parId(lu.locataire(), lu.id()).orElseThrow().historique().surveillances()).containsExactly(
-                new PeriodeSurveillance(LocalDate.parse("2024-01-01"), Optional.of(LocalDate.parse("2025-01-01"))),
-                new PeriodeSurveillance(LocalDate.parse("2026-03-01"), Optional.of(FUTUR)), PeriodeSurveillance.ouverteLe(FUTUR));
+        Antimicrobien apres = antimicrobiens().parId(lu.locataire(), lu.id()).orElseThrow();
+        assertThat(apres.historique().surveillances()).containsExactly(
+                new PeriodeSurveillance(AntimicrobienFabrique.SURVEILLANCE_CLOSE_DEBUT,
+                        Optional.of(AntimicrobienFabrique.SURVEILLANCE_CLOSE_FIN)),
+                new PeriodeSurveillance(AntimicrobienFabrique.SURVEILLANCE_EN_COURS, Optional.of(FUTUR)),
+                PeriodeSurveillance.ouverteLe(FUTUR));
+        assertThat(apres.revision().version()).isEqualTo(new VersionAgregat(2));
     }
 
     @Test
@@ -181,9 +210,11 @@ public interface AntimicrobienRepositoryContrat {
         // Arrange
         Antimicrobien lu = enregistre("CEFAZ");
         PeriodeSurveillance seconde = PeriodeSurveillance.ouverteLe(FUTUR);
+        VersionAgregat versionLue = reviser(lu);
 
         // Act & Assert
-        assertThatExceptionOfType(DejaSousSurveillance.class).isThrownBy(() -> antimicrobiens().ouvrirSurveillance(lu, seconde));
+        assertThatExceptionOfType(DejaSousSurveillance.class)
+                .isThrownBy(() -> antimicrobiens().ouvrirSurveillance(lu, versionLue, seconde));
     }
 
     @Test
@@ -191,11 +222,12 @@ public interface AntimicrobienRepositoryContrat {
         // Arrange
         Antimicrobien sansSurveillance = AntimicrobienFabrique.antimicrobien(new LocataireId(UUID.randomUUID()), "AMIKA");
         antimicrobiens().ajouter(sansSurveillance);
-        PeriodeSurveillance close = PeriodeSurveillance.ouverteLe(LocalDate.parse("2026-01-01")).closeLe(FUTUR);
+        PeriodeSurveillance close = PeriodeSurveillance.ouverteLe(AntimicrobienFabrique.SURVEILLANCE_EN_COURS).closeLe(FUTUR);
+        VersionAgregat versionLue = reviser(sansSurveillance);
 
         // Act & Assert
         assertThatExceptionOfType(HorsSurveillance.class)
-                .isThrownBy(() -> antimicrobiens().cloreSurveillance(sansSurveillance, close));
+                .isThrownBy(() -> antimicrobiens().cloreSurveillance(sansSurveillance, versionLue, close));
     }
 
     @Test
@@ -208,24 +240,26 @@ public interface AntimicrobienRepositoryContrat {
         antimicrobiens().ajouter(AntimicrobienFabrique.antimicrobien(new LocataireId(UUID.randomUUID()), "AAA"));
 
         // Act
-        Page<AntimicrobienVue> page = lecture().lister(locataire, LocalDate.parse("2024-06-30"), new Pagination(1, 2));
+        Page<AntimicrobienVue> page = lecture().lister(locataire, LocalDate.parse("2094-06-30"), new Pagination(1, 2));
 
         // Assert
         assertThat(page.total()).isEqualTo(3);
         assertThat(page.elements()).extracting(AntimicrobienVue::code).containsExactly("AMOX", "MERO");
         AntimicrobienVue amox = page.elements().getFirst();
-        assertThat(amox.estSousSurveillance()).isTrue();
+        assertThat(amox.etat().estSousSurveillance()).isTrue();
+        assertThat(amox.version()).isZero();
         assertThat(amox.classeAtc()).isEqualTo("J01CR");
         assertThat(amox.libelles()).containsEntry("en-CA", "Piperacillin-tazobactam");
-        assertThat(amox.dddEnVigueur()).containsExactly(
-                new DddVue("IV", new BigDecimal("14"), "G", AntimicrobienFabrique.REVISION_2019),
-                new DddVue("PO", new BigDecimal("2"), "G", AntimicrobienFabrique.REVISION_2019));
-        assertThat(amox.historiqueDdd()).extracting(DddVue::effetDu).containsExactly(AntimicrobienFabrique.REVISION_2019,
-                AntimicrobienFabrique.REVISION_2026, AntimicrobienFabrique.REVISION_2019);
-        assertThat(amox.surveillances()).containsExactly(
-                new PeriodeSurveillanceVue(LocalDate.parse("2024-01-01"), Optional.of(LocalDate.parse("2025-01-01"))),
-                new PeriodeSurveillanceVue(LocalDate.parse("2026-03-01"), Optional.empty()));
-        assertThat(page.elements().get(1).dddEnVigueur()).isEmpty();
+        assertThat(amox.etat().dddEnVigueur()).containsExactly(
+                new DddVue("IV", new BigDecimal("14"), "G", AntimicrobienFabrique.DDD_INITIALE),
+                new DddVue("PO", new BigDecimal("2"), "G", AntimicrobienFabrique.DDD_INITIALE));
+        assertThat(amox.etat().historiqueDdd()).extracting(DddVue::effetDu).containsExactly(AntimicrobienFabrique.DDD_INITIALE,
+                AntimicrobienFabrique.DDD_REVISEE, AntimicrobienFabrique.DDD_INITIALE);
+        assertThat(amox.etat().surveillances()).containsExactly(
+                new PeriodeSurveillanceVue(AntimicrobienFabrique.SURVEILLANCE_CLOSE_DEBUT,
+                        Optional.of(AntimicrobienFabrique.SURVEILLANCE_CLOSE_FIN)),
+                new PeriodeSurveillanceVue(AntimicrobienFabrique.SURVEILLANCE_EN_COURS, Optional.empty()));
+        assertThat(page.elements().get(1).etat().dddEnVigueur()).isEmpty();
     }
 
     @Test
@@ -240,5 +274,20 @@ public interface AntimicrobienRepositoryContrat {
         // Assert
         assertThat(page.elements()).isEmpty();
         assertThat(page.total()).isEqualTo(1);
+    }
+
+    @Test
+    default void doitLireUnAntimicrobienEtSaVersionDansSonTenantSeulement() {
+        // Arrange
+        Antimicrobien lu = enregistre("CEFAZ");
+        antimicrobiens().ajouterDdd(lu, reviser(lu), AntimicrobienFabrique.ddd("IV", "3", FUTUR));
+
+        // Act
+        Optional<AntimicrobienVue> vue = lecture().lire(lu.locataire(), lu.id(), FUTUR);
+
+        // Assert
+        assertThat(vue).get().extracting(AntimicrobienVue::code, AntimicrobienVue::version).containsExactly("CEFAZ", 1L);
+        assertThat(vue.orElseThrow().etat().dddEnVigueur()).extracting(DddVue::effetDu).contains(FUTUR);
+        assertThat(lecture().lire(new LocataireId(UUID.randomUUID()), lu.id(), FUTUR)).isEmpty();
     }
 }

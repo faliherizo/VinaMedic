@@ -6,13 +6,30 @@
     "abreviation": "E2E",
     "codeAtc": "J01DH02"
   },
-  "ddd": { "voie": "Intraveineuse", "quantite": "2,5", "unite": "g", "effetDu": "2099-01-01", "effetDuPasse": "2020-01-01" },
-  "surveillance": { "effetDu": "2099-01-01" },
+  "ddd": {
+    "voie": "Intraveineuse",
+    "quantite": "2,5",
+    "unite": "g",
+    "effetDu": "2099-01-01",
+    "effetDuPasse": "2020-01-01"
+  },
+  "surveillance": {
+    "effetDu": "2099-01-01"
+  },
   "attendus": {
     "codeDejaUtilise": "Ce code d'antimicrobien est déjà utilisé.",
     "dateDEffetPassee": "Choisissez aujourd'hui ou une date future",
-    "historiqueDdd": "Intraveineuse : 2,5 g, en vigueur dès le",
-    "dateDdd": "1 janvier 2099",
-    "nonSurveille": "Non surveillé"
+    "nonSurveille": "Non surveillé",
+    "conflit": {
+      "titre": "Modifié entre-temps par une autre personne",
+      "auteur": "Développeur local a enregistré une autre version le",
+      "saisieConservee": "Votre saisie est conservée.",
+      "recharger": "Recharger la version courante",
+      "versionCourante": "abréviation E2E-B"
+    }
+  },
+  "concurrence": {
+    "saisie": "E2E-A",
+    "autreSession": "E2E-B"
   }
 }

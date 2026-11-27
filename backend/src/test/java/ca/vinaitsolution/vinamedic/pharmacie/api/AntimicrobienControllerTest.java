@@ -23,7 +23,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** VM-01 de bout en bout sur PostgreSQL réel : critères CA-1 à CA-6 de la fiche (docs/stories/VM-01.md). */
+/**
+ * VM-01 de bout en bout sur PostgreSQL réel : critères CA-1 à CA-6 de la fiche (docs/stories/VM-01.md), dont le verrou optimiste
+ * commun (CA-5, ADR 0040) : ETag à la lecture, If-Match exigé à la modification, 409 nommant l'auteur de la version courante.
+ */
 class AntimicrobienControllerTest extends IntegrationPostgres {
 
     private static final String ANTIMICROBIENS = "/api/v1/pharmacie/antimicrobiens";
@@ -33,12 +36,15 @@ class AntimicrobienControllerTest extends IntegrationPostgres {
             + "\"en-CA\": \"Piperacillin-tazobactam\"}, \"abreviation\": \"PIP-TAZO\", \"codeAtc\": \"J01CR05\"}";
     private static final String DESCRIPTION = "{\"libelles\": {\"fr-CA\": \"Pipé-tazo\"}, \"abreviation\": \"P/T\", "
             + "\"codeAtc\": \"J01CR05\"}";
+    private static final String VERSION_INITIALE = "\"0\"";
+    private static final String[] PERMISSIONS_COLLEGUE = {"pharmacie.lire", "pharmacie.administrer", "identite.lire"};
 
     private final UUID locataire = UUID.randomUUID();
     private final String administrateur = Jetons.porteur(locataire, "pharmacie.lire", "pharmacie.administrer",
             "referentiel.lire", "referentiel.administrer", "audit.configuration.lire");
     private final String lecteur = Jetons.porteur(locataire, "pharmacie.lire");
     private final String voisin = Jetons.porteur(UUID.randomUUID(), "pharmacie.lire", "pharmacie.administrer");
+    private final String collegue = Jetons.porteur(locataire, PERMISSIONS_COLLEGUE);
 
     private static String date(LocalDate jour) {
         return "{\"effetDu\": \"" + jour + "\"}";
@@ -62,7 +68,8 @@ class AntimicrobienControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.elements[0].libelles['en-CA']").value("Piperacillin-tazobactam"))
                 .andExpect(jsonPath("$.elements[0].classeAtc").value("J01CR"))
                 .andExpect(jsonPath("$.elements[0].estSousSurveillance").value(false))
-                .andExpect(jsonPath("$.elements[0].dddEnVigueur", hasSize(0)));
+                .andExpect(jsonPath("$.elements[0].dddEnVigueur", hasSize(0)))
+                .andExpect(jsonPath("$.elements[0].version").value(0));
     }
 
     @Test
@@ -88,7 +95,71 @@ class AntimicrobienControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitModifierLaDescription() throws Exception {
+    void doitModifierLaDescriptionSurLaVersionLueEtRendreLaNouvelleEtiquette() throws Exception {
+        // Arrange
+        String id = cree();
+
+        // Act
+        ResultActions reponse = modifier(administrateur, id, VERSION_INITIALE);
+
+        // Assert
+        reponse.andExpect(status().isNoContent()).andExpect(header().string(HttpHeaders.ETAG, "\"1\""));
+        lire(lecteur, ANTIMICROBIENS).andExpect(jsonPath("$.elements[0].abreviation").value("P/T"))
+                .andExpect(jsonPath("$.elements[0].libelles['en-CA']").doesNotExist());
+    }
+
+    @Test
+    void doitLireUnAntimicrobienAvecSonEtiquette() throws Exception {
+        // Arrange
+        String id = cree();
+
+        // Act
+        ResultActions reponse = lire(lecteur, ANTIMICROBIENS + "/" + id);
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(header().string(HttpHeaders.ETAG, VERSION_INITIALE))
+                .andExpect(jsonPath("$.code").value("PIP-TAZO")).andExpect(jsonPath("$.version").value(0));
+    }
+
+    @Test
+    void doitRefuserLaModificationPrepareeAvantUnAjoutDUnCollegueEnLeNommant() throws Exception {
+        // Arrange
+        String id = cree();
+        lire(collegue, ANTIMICROBIENS);
+        nommer(PERMISSIONS_COLLEGUE, "Pharm. Bruno Gagnon");
+        envoyer(collegue, post(ANTIMICROBIENS + "/" + id + "/surveillance"), date(AUJOURDHUI)).andExpect(status().isNoContent());
+
+        // Act
+        ResultActions reponse = modifier(administrateur, id, VERSION_INITIALE);
+
+        // Assert
+        reponse.andExpect(status().isConflict())
+                .andExpect(header().string(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_PROBLEM_JSON_VALUE))
+                .andExpect(jsonPath("$.code").value("commun.conflit.modification-concurrente"))
+                .andExpect(jsonPath("$.auteur").value("Pharm. Bruno Gagnon"))
+                .andExpect(jsonPath("$.modifieLe").isString())
+                .andExpect(jsonPath("$.abreviation").doesNotExist());
+        lire(lecteur, ANTIMICROBIENS + "/" + id).andExpect(header().string(HttpHeaders.ETAG, "\"1\""))
+                .andExpect(jsonPath("$.abreviation").value("PIP-TAZO"));
+    }
+
+    @Test
+    void doitAccepterLaSaisieSurLaVersionRelueApresLeConflit() throws Exception {
+        // Arrange
+        String id = cree();
+        modifier(collegue, id, VERSION_INITIALE).andExpect(status().isNoContent());
+        modifier(administrateur, id, VERSION_INITIALE).andExpect(status().isConflict());
+        String relue = lire(administrateur, ANTIMICROBIENS + "/" + id).andReturn().getResponse().getHeader(HttpHeaders.ETAG);
+
+        // Act
+        ResultActions reponse = modifier(administrateur, id, relue);
+
+        // Assert
+        reponse.andExpect(status().isNoContent()).andExpect(header().string(HttpHeaders.ETAG, "\"2\""));
+    }
+
+    @Test
+    void doitExigerLaVersionLueParUn428() throws Exception {
         // Arrange
         String id = cree();
 
@@ -96,16 +167,39 @@ class AntimicrobienControllerTest extends IntegrationPostgres {
         ResultActions reponse = envoyer(administrateur, put(ANTIMICROBIENS + "/" + id), DESCRIPTION);
 
         // Assert
-        reponse.andExpect(status().isNoContent());
-        lire(lecteur, ANTIMICROBIENS).andExpect(jsonPath("$.elements[0].abreviation").value("P/T"))
-                .andExpect(jsonPath("$.elements[0].libelles['en-CA']").doesNotExist());
+        reponse.andExpect(status().isPreconditionRequired()).andExpect(jsonPath("$.code").value("commun.conflit.version-requise"));
+    }
+
+    @Test
+    void doitRefuserUneEtiquetteIllisible() throws Exception {
+        // Arrange
+        String id = cree();
+
+        // Act
+        ResultActions reponse = modifier(administrateur, id, "W/\"0\"");
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("If-Match"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("commun.validation.format-invalide"));
+    }
+
+    @Test
+    void doitTenirPourIntrouvableALaLectureLAntimicrobienDUnAutreTenant() throws Exception {
+        // Arrange
+        String id = cree();
+
+        // Act
+        ResultActions reponse = lire(voisin, ANTIMICROBIENS + "/" + id);
+
+        // Assert
+        reponse.andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("pharmacie.antimicrobien.introuvable"));
     }
 
     @Test
     void doitJournaliserLaCreationEtLaModification() throws Exception {
         // Arrange
         String id = cree();
-        envoyer(administrateur, put(ANTIMICROBIENS + "/" + id), DESCRIPTION);
+        modifier(administrateur, id, VERSION_INITIALE);
 
         // Act
         ResultActions journal = lire(administrateur, "/api/v1/audit/configuration");
@@ -190,6 +284,22 @@ class AntimicrobienControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitRefuserUneSurveillanceQuiChevaucheraitLaPeriodeClose() throws Exception {
+        // Arrange
+        String id = cree();
+        envoyer(administrateur, post(ANTIMICROBIENS + "/" + id + "/surveillance"), date(AUJOURDHUI));
+        envoyer(administrateur, post(ANTIMICROBIENS + "/" + id + "/surveillance/retrait"), date(AUJOURDHUI.plusDays(5)));
+
+        // Act
+        ResultActions reponse = envoyer(administrateur, post(ANTIMICROBIENS + "/" + id + "/surveillance"),
+                date(AUJOURDHUI.plusDays(2)));
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("effetDu"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("pharmacie.surveillance.chevauchement"));
+    }
+
+    @Test
     void doitRefuserUnRetraitLeJourMemeDeLaMiseSousSurveillance() throws Exception {
         // Arrange
         String id = cree();
@@ -201,7 +311,7 @@ class AntimicrobienControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("effetDu"))
-                .andExpect(jsonPath("$.erreurs[0].code").value("pharmacie.surveillance.date-invalide"));
+                .andExpect(jsonPath("$.erreurs[0].code").value("pharmacie.surveillance.fin-avant-debut"));
     }
 
     @Test
@@ -286,7 +396,7 @@ class AntimicrobienControllerTest extends IntegrationPostgres {
         String id = cree();
 
         // Act
-        ResultActions reponse = envoyer(voisin, put(ANTIMICROBIENS + "/" + id), DESCRIPTION);
+        ResultActions reponse = modifier(voisin, id, VERSION_INITIALE);
 
         // Assert
         reponse.andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("pharmacie.antimicrobien.introuvable"));
@@ -348,7 +458,7 @@ class AntimicrobienControllerTest extends IntegrationPostgres {
     private String creeAvecCataloguesDesignes() throws Exception {
         String voies = catalogue("voies", "IV", "PO");
         String unites = catalogue("unites", "G");
-        envoyer(administrateur, post("/api/v1/pharmacie/parametres"),
+        envoyer(administrateur, put("/api/v1/pharmacie/parametres").header(HttpHeaders.IF_MATCH, VERSION_INITIALE),
                 "{\"catalogueVoiesId\": \"" + voies + "\", \"catalogueUnitesId\": \"" + unites + "\"}");
         return cree();
     }
@@ -369,6 +479,15 @@ class AntimicrobienControllerTest extends IntegrationPostgres {
 
     private ResultActions envoyer(String jeton, MockHttpServletRequestBuilder requete, String corps) throws Exception {
         return mvc.perform(requete.header(HttpHeaders.AUTHORIZATION, jeton).contentType(MediaType.APPLICATION_JSON).content(corps));
+    }
+
+    private ResultActions modifier(String jeton, String id, String siCorrespond) throws Exception {
+        return envoyer(jeton, put(ANTIMICROBIENS + "/" + id).header(HttpHeaders.IF_MATCH, siCorrespond), DESCRIPTION);
+    }
+
+    private void nommer(String[] permissions, String nom) {
+        proprietaire().sql("UPDATE identite.utilisateur SET nom_affiche = :nom WHERE locataire_id = :locataire AND sujet = :sujet")
+                .param("nom", nom).param("locataire", locataire).param("sujet", Jetons.sujet(permissions)).update();
     }
 
     private ResultActions lire(String jeton, String chemin) throws Exception {

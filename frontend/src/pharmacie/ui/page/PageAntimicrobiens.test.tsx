@@ -14,12 +14,13 @@ const PIP_TAZO: Antimicrobien = {
   abreviation: "P/T", codeAtc: "J01CR05", classeAtc: "J01CR", estSousSurveillance: true,
   dddEnVigueur: [{ voie: "IV", quantite: 14, unite: "G", effetDu: "2019-01-01" }],
   historiqueDdd: [{ voie: "IV", quantite: 14, unite: "G", effetDu: "2019-01-01" }],
-  surveillances: [{ debut: "2024-01-01", fin: "2025-01-01" }, { debut: "2026-01-01", fin: null }],
+  surveillances: [{ debut: "2024-01-01", fin: "2025-01-01" }, { debut: "2026-01-01", fin: null }], version: 0,
 };
 const VANCO: Antimicrobien = {
   id: "a-van", code: "VANCO", libelles: { "fr-CA": "Vancomycine" }, abreviation: "VAN", codeAtc: "J01XA01", classeAtc: "J01XA",
-  estSousSurveillance: false, dddEnVigueur: [], historiqueDdd: [], surveillances: [],
+  estSousSurveillance: false, dddEnVigueur: [], historiqueDdd: [], surveillances: [], version: 0,
 };
+const BRUNO = { auteur: "Pharm. Bruno Gagnon", modifieLe: "2026-11-10T14:00:00Z" };
 const SANS_DESIGNATION = { ...PARAMETRES_DESIGNES, catalogueVoiesId: null, catalogueUnitesId: null, voies: [], unites: [] };
 
 function administrateur(): ConfigurationMemoire {
@@ -69,6 +70,28 @@ const ETATS: readonly (readonly [string, () => Promise<{ container: HTMLElement 
   ["modale de mise sous surveillance", () => ouvrir("Placer VANCO sous surveillance")],
   ["modale de retrait de la surveillance", () => ouvrir("Retirer PIP-TAZO de la surveillance")],
   ["modale des paramètres", () => ouvrir("Modifier les paramètres")],
+  ["conflit de version à la modification", async () => {
+    const rendu = await ouvrir("Modifier PIP-TAZO");
+    rendu.pharmacie.modifierParAutrui("a-pip", "PTZ-B", BRUNO);
+    await soumettre("Enregistrer la description");
+    await within(modale()).findByRole("button", { name: "Recharger la version courante" });
+    return rendu;
+  }],
+  ["version courante rechargée", async () => {
+    const rendu = await ouvrir("Modifier PIP-TAZO");
+    rendu.pharmacie.modifierParAutrui("a-pip", "PTZ-B", BRUNO);
+    await soumettre("Enregistrer la description");
+    await soumettre("Recharger la version courante");
+    await within(modale()).findByText(/abréviation PTZ-B/);
+    return rendu;
+  }],
+  ["conflit de version des paramètres", async () => {
+    const rendu = await ouvrir("Modifier les paramètres");
+    rendu.pharmacie.designerParAutrui({ catalogueVoiesId: null, catalogueUnitesId: null }, BRUNO);
+    await soumettre("Enregistrer les paramètres");
+    await within(modale()).findByRole("button", { name: "Recharger la version courante" });
+    return rendu;
+  }],
 ];
 
 describe("PageAntimicrobiens", () => {
@@ -368,6 +391,90 @@ describe("PageAntimicrobiens", () => {
 
     // Assert
     await waitFor(() => { expect(within(modale()).getByLabelText("Date")).toHaveAccessibleDescription(/Ce champ est requis/); });
+  });
+
+  it("nomme l'auteur de la version courante lors d'une modification concurrente (CA-5, EF-03)", async () => {
+    // Arrange
+    const { pharmacie } = await ouvrir("Modifier PIP-TAZO");
+    pharmacie.modifierParAutrui("a-pip", "PTZ-B", BRUNO);
+
+    // Act
+    await soumettre("Enregistrer la description");
+
+    // Assert
+    const alerte = await within(modale()).findByRole("alert");
+    expect(alerte).toHaveTextContent("Pharm. Bruno Gagnon");
+    expect(alerte).toHaveTextContent("Votre saisie est conservée");
+    expect(pharmacie.antimicrobiens[0]?.abreviation).toBe("PTZ-B");
+  });
+
+  it("recharge la version courante sans effacer la saisie et lui donne le focus (CA-5, EF-03)", async () => {
+    // Arrange
+    const { utilisateur, pharmacie } = await ouvrir("Modifier PIP-TAZO");
+    await utilisateur.clear(within(modale()).getByLabelText("Abréviation locale"));
+    await utilisateur.type(within(modale()).getByLabelText("Abréviation locale"), "PTZ-A");
+    pharmacie.modifierParAutrui("a-pip", "PTZ-B", BRUNO);
+    await soumettre("Enregistrer la description");
+    await within(modale()).findByRole("alert");
+
+    // Act
+    await soumettre("Recharger la version courante");
+
+    // Assert
+    const rappel = await within(modale()).findByText(/abréviation PTZ-B/);
+    expect(within(modale()).getByLabelText("Abréviation locale")).toHaveValue("PTZ-A");
+    expect(rappel.parentElement).toHaveFocus();
+    expect(within(modale()).queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("enregistre la saisie sur la version rechargée (CA-5, EF-03)", async () => {
+    // Arrange
+    const { utilisateur, pharmacie } = await ouvrir("Modifier PIP-TAZO");
+    await utilisateur.clear(within(modale()).getByLabelText("Abréviation locale"));
+    await utilisateur.type(within(modale()).getByLabelText("Abréviation locale"), "PTZ-A");
+    pharmacie.modifierParAutrui("a-pip", "PTZ-B", BRUNO);
+    await soumettre("Enregistrer la description");
+    await soumettre("Recharger la version courante");
+    await within(modale()).findByText(/abréviation PTZ-B/);
+
+    // Act
+    await soumettre("Enregistrer la description");
+
+    // Assert
+    await fermeture();
+    expect(pharmacie.antimicrobiens[0]).toEqual(expect.objectContaining({ abreviation: "PTZ-A", version: 2 }));
+  });
+
+  it("annonce l'échec de la relecture de la version courante (EF-03)", async () => {
+    // Arrange
+    const { pharmacie } = await ouvrir("Modifier PIP-TAZO");
+    pharmacie.modifierParAutrui("a-pip", "PTZ-B", BRUNO);
+    await soumettre("Enregistrer la description");
+    await within(modale()).findByRole("alert");
+    pharmacie.echouerRelecture(new ErreurApi(403, "commun.securite.acces-refuse"));
+
+    // Act
+    await soumettre("Recharger la version courante");
+
+    // Assert
+    expect(await within(modale()).findByText("Vous n'avez pas la permission pour cette action.")).toBeInTheDocument();
+  });
+
+  it("désigne sur la version rechargée après une désignation concurrente (EF-03)", async () => {
+    // Arrange
+    const { pharmacie } = await ouvrir("Modifier les paramètres");
+    pharmacie.designerParAutrui({ catalogueVoiesId: "k-voies", catalogueUnitesId: null }, BRUNO);
+    await soumettre("Enregistrer les paramètres");
+    await within(modale()).findByRole("alert");
+    await soumettre("Recharger la version courante");
+    await within(modale()).findByText("Version courante : voies voie-administration, unités Aucun.");
+
+    // Act
+    await soumettre("Enregistrer les paramètres");
+
+    // Assert
+    await fermeture();
+    expect(pharmacie.parametres).toEqual(expect.objectContaining({ catalogueUnitesId: "k-unites", version: 2 }));
   });
 
   it("ferme une modale sans rien enregistrer", async () => {

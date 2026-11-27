@@ -2,7 +2,11 @@ package ca.vinaitsolution.vinamedic.pharmacie.domaine;
 
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ValidationEchouee;
+import ca.vinaitsolution.vinamedic.commun.domaine.exception.ModificationConcurrente;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Modification;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Revision;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.entite.ParametresPharmacie;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.Abreviation;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.CatalogueRef;
@@ -272,6 +276,8 @@ class PharmacieValeursTest {
         // Assert
         assertThat(parametres.locataire()).isEqualTo(locataire);
         assertThat(parametres.designation()).isEqualTo(new ParametresPharmacie.Designation(Optional.empty(), Optional.empty()));
+        assertThat(parametres.revision().version()).isEqualTo(VersionAgregat.INITIALE);
+        assertThat(parametres.revision().auteur()).isEmpty();
     }
 
     @Test
@@ -282,9 +288,25 @@ class PharmacieValeursTest {
                 Optional.of(new CatalogueRef(UUID.randomUUID())), Optional.empty());
 
         // Act
-        parametres.designer(designation);
+        parametres.designer(designation, new Modification(VersionAgregat.INITIALE, AntimicrobienFabrique.AUTEUR,
+                AntimicrobienFabrique.MODIFIE_LE));
 
         // Assert
         assertThat(parametres.designation()).isEqualTo(designation);
+        assertThat(parametres.revision()).isEqualTo(new Revision(new VersionAgregat(1), Optional.of(AntimicrobienFabrique.AUTEUR),
+                AntimicrobienFabrique.MODIFIE_LE));
+    }
+
+    @Test
+    void doitRefuserUneDesignationSurUneVersionDepassee() {
+        // Arrange
+        ParametresPharmacie parametres = ParametresPharmacie.initiaux(new LocataireId(UUID.randomUUID()));
+        Modification depassee = new Modification(new VersionAgregat(3), AntimicrobienFabrique.AUTEUR,
+                AntimicrobienFabrique.MODIFIE_LE);
+
+        // Act & Assert
+        assertThatExceptionOfType(ModificationConcurrente.class)
+                .isThrownBy(() -> parametres.designer(ParametresPharmacie.Designation.AUCUNE, depassee))
+                .satisfies(refus -> assertThat(refus.sujetAuteur()).isEmpty());
     }
 }

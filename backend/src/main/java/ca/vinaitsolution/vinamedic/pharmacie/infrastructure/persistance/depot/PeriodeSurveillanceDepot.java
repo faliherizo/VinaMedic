@@ -1,17 +1,20 @@
 package ca.vinaitsolution.vinamedic.pharmacie.infrastructure.persistance.depot;
 
 import ca.vinaitsolution.vinamedic.pharmacie.infrastructure.persistance.jpa.PeriodeSurveillanceJpa;
-import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
-/** Périodes de surveillance d'un antimicrobien ; la seule mise à jour admise pose la fin de la période en cours (ADR 0041). */
-public interface PeriodeSurveillanceDepot extends JpaRepository<PeriodeSurveillanceJpa, PeriodeSurveillanceJpa.Cle> {
+/**
+ * Périodes de surveillance d'un antimicrobien (ajout seul, ADR 0041) : aucune suppression exposée ; la seule mise à jour admise pose
+ * la fin de la période en cours.
+ */
+public interface PeriodeSurveillanceDepot extends Repository<PeriodeSurveillanceJpa, PeriodeSurveillanceJpa.Cle> {
 
     List<PeriodeSurveillanceJpa> findByLocataireIdAndAntimicrobienIdOrderByDebutAsc(UUID locataireId, UUID antimicrobienId);
 

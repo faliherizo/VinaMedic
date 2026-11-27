@@ -1,11 +1,13 @@
 package ca.vinaitsolution.vinamedic.pharmacie.infrastructure.persistance.adaptateur;
 
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Revision;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.persistance.ViolationUnicite;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.entite.Antimicrobien;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.AntimicrobienIntrouvable;
-import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.AntimicrobienModifieEntreTemps;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.CodeAntimicrobienDejaUtilise;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.DddDejaDefinie;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.DejaSousSurveillance;
@@ -22,25 +24,29 @@ import ca.vinaitsolution.vinamedic.pharmacie.infrastructure.persistance.jpa.Anti
 import ca.vinaitsolution.vinamedic.pharmacie.infrastructure.persistance.jpa.DddReferenceJpa;
 import ca.vinaitsolution.vinamedic.pharmacie.infrastructure.persistance.jpa.PeriodeSurveillanceJpa;
 import ca.vinaitsolution.vinamedic.pharmacie.infrastructure.persistance.mappeur.PharmaciePersistanceMappeur;
+import ca.vinaitsolution.vinamedic.pharmacie.infrastructure.persistance.sql.PharmacieEcritureSql;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.OptimisticLockException;
 import jakarta.persistence.PersistenceContext;
-import org.hibernate.StaleStateException;
-import org.springframework.dao.OptimisticLockingFailureException;
+import jakarta.persistence.Query;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.SQLException;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
 
 /**
- * Spring Data JPA / Hibernate (ADR 0009) dans la portée du tenant. Historique en ajout seul (ADR 0041) : chaque écriture fait
- * d'abord avancer la version lue de l'antimicrobien (mise à jour conditionnelle, qui verrouille la ligne) puis insère sa ligne ;
- * une version dépassée, ou une écriture concurrente validée avant, annule tout et répond 409.
+ * Spring Data JPA / Hibernate (ADR 0009) dans la portée du tenant. Historique en ajout seul (ADR 0041). Verrou optimiste commun
+ * (ADR 0040) : chaque écriture enregistre la révision de l'agrégat par une mise à jour conditionnelle sur la version lue, qui
+ * verrouille la ligne jusqu'à la fin de la transaction ; 0 ligne ⇒ la révision courante est relue et
+ * {@link ca.vinaitsolution.vinamedic.commun.domaine.exception.ModificationConcurrente} nomme son auteur, rien n'est écrit.
  */
 @Repository
 public class AntimicrobienRepositoryAdaptateur implements AntimicrobienRepository {
+
+    /** SQLSTATE d'une contrainte d'exclusion : période de surveillance qui en chevaucherait une autre. */
+    static final String CHEVAUCHEMENT = "23P01";
 
     private final AntimicrobienDepot antimicrobiens;
     private final DddReferenceDepot ddd;
@@ -74,41 +80,39 @@ public class AntimicrobienRepositoryAdaptateur implements AntimicrobienRepositor
 
     @Override
     @Transactional
-    public void decrire(Antimicrobien antimicrobien) {
-        verrouiller(antimicrobien);
-        AntimicrobienJpa ligne = antimicrobiens.findByLocataireIdAndId(antimicrobien.locataire().valeur(),
-                antimicrobien.id().valeur()).orElseThrow(AntimicrobienIntrouvable::new);
-        entites.refresh(ligne);
-        ecrire(() -> ligne.decrire(antimicrobien.description()), AntimicrobienModifieEntreTemps::new);
+    public void decrire(Antimicrobien antimicrobien, VersionAgregat versionLue) {
+        Antimicrobien.Description description = antimicrobien.description();
+        reviser(antimicrobien, versionLue, entites.createNativeQuery(PharmacieEcritureSql.DESCRIPTION)
+                .setParameter("libelleFr", description.libelles().francais())
+                .setParameter("libelleEn", description.libelles().anglais().orElse(null))
+                .setParameter("abreviation", description.abreviation().valeur())
+                .setParameter("codeAtc", description.codeAtc().valeur()));
     }
 
     @Override
     @Transactional
-    public void ajouterDdd(Antimicrobien antimicrobien, DddReference reference) {
-        verrouiller(antimicrobien);
+    public void ajouterDdd(Antimicrobien antimicrobien, VersionAgregat versionLue, DddReference reference) {
+        reviser(antimicrobien, versionLue, entites.createNativeQuery(PharmacieEcritureSql.REVISION));
         ecrire(() -> entites.persist(new DddReferenceJpa(antimicrobien.locataire().valeur(), antimicrobien.id().valeur(),
                 reference)), DddDejaDefinie::new);
     }
 
     @Override
     @Transactional
-    public void ouvrirSurveillance(Antimicrobien antimicrobien, PeriodeSurveillance ouverte) {
-        verrouiller(antimicrobien);
+    public void ouvrirSurveillance(Antimicrobien antimicrobien, VersionAgregat versionLue, PeriodeSurveillance ouverte) {
+        reviser(antimicrobien, versionLue, entites.createNativeQuery(PharmacieEcritureSql.REVISION));
         ecrire(() -> entites.persist(new PeriodeSurveillanceJpa(antimicrobien.locataire().valeur(), antimicrobien.id().valeur(),
                 ouverte)), DejaSousSurveillance::new);
     }
 
     @Override
     @Transactional
-    public void cloreSurveillance(Antimicrobien antimicrobien, PeriodeSurveillance close) {
-        verrouiller(antimicrobien);
-        ecrire(() -> {
-            int closes = periodes.cloreEnCours(antimicrobien.locataire().valeur(), antimicrobien.id().valeur(),
-                    close.fin().orElseThrow());
-            if (closes == 0) {
-                throw new HorsSurveillance();
-            }
-        }, HorsSurveillance::new);
+    public void cloreSurveillance(Antimicrobien antimicrobien, VersionAgregat versionLue, PeriodeSurveillance close) {
+        reviser(antimicrobien, versionLue, entites.createNativeQuery(PharmacieEcritureSql.REVISION));
+        int closes = periodes.cloreEnCours(antimicrobien.locataire().valeur(), antimicrobien.id().valeur(), close.fin().orElseThrow());
+        if (closes == 0) {
+            throw new HorsSurveillance();
+        }
     }
 
     @Override
@@ -132,33 +136,42 @@ public class AntimicrobienRepositoryAdaptateur implements AntimicrobienRepositor
     }
 
     /**
-     * Fait avancer la version lue par l'agrégat (verrou de la ligne jusqu'à la fin de la transaction) ; une version dépassée,
-     * ou une écriture concurrente validée avant, répond 409 ; un antimicrobien absent, 404.
+     * Enregistre la révision de l'agrégat si la version en base est encore celle lue ; sinon relit la révision courante (READ
+     * COMMITTED : celle de l'écriture validée avant) et refuse en nommant son auteur, ou 404 si l'antimicrobien n'existe pas.
      */
-    private void verrouiller(Antimicrobien antimicrobien) {
+    private void reviser(Antimicrobien antimicrobien, VersionAgregat versionLue, Query ecriture) {
         portee.appliquer(antimicrobien.locataire());
-        UUID locataire = antimicrobien.locataire().valeur();
-        UUID id = antimicrobien.id().valeur();
-        if (antimicrobiens.avancerVersion(locataire, id, antimicrobien.version()) == 0) {
-            throw antimicrobiens.findByLocataireIdAndId(locataire, id).isPresent() ? new AntimicrobienModifieEntreTemps()
-                    : new AntimicrobienIntrouvable();
+        Revision revision = antimicrobien.revision();
+        int modifiees = ecriture.setParameter("version", revision.version().numero())
+                .setParameter("auteur", revision.auteur().map(Acteur::sujet).orElse(null))
+                .setParameter("le", revision.le())
+                .setParameter("locataire", antimicrobien.locataire().valeur()).setParameter("id", antimicrobien.id().valeur())
+                .setParameter("versionLue", versionLue.numero()).executeUpdate();
+        if (modifiees == 0) {
+            throw revisionCourante(antimicrobien).<RuntimeException>map(Revision::concurrente)
+                    .orElseGet(AntimicrobienIntrouvable::new);
         }
     }
 
-    /** Exécute puis écrit en base ; une version dépassée devient 409, un doublon l'exception métier du doublon. */
+    private Optional<Revision> revisionCourante(Antimicrobien antimicrobien) {
+        return entites.createNativeQuery(PharmacieEcritureSql.REVISION_COURANTE)
+                .setParameter("locataire", antimicrobien.locataire().valeur()).setParameter("id", antimicrobien.id().valeur())
+                .getResultStream().findFirst().map(ligne -> PharmaciePersistanceMappeur.revision((Object[]) ligne));
+    }
+
+    /** Exécute puis écrit en base ; un doublon ou un chevauchement devient l'exception métier du doublon. */
     private void ecrire(Runnable ecriture, Supplier<? extends RuntimeException> doublon) {
         try {
             ecriture.run();
             entites.flush();
         } catch (RuntimeException erreur) {
-            throw estConcurrente(erreur) ? new AntimicrobienModifieEntreTemps() : ViolationUnicite.traduire(erreur, doublon);
+            throw ViolationUnicite.estEnCause(erreur) || estUnChevauchement(erreur) ? doublon.get() : erreur;
         }
     }
 
-    static boolean estConcurrente(Throwable erreur) {
+    private static boolean estUnChevauchement(Throwable erreur) {
         for (Throwable cause = erreur; cause != null; cause = cause.getCause()) {
-            if (cause instanceof OptimisticLockException || cause instanceof StaleStateException
-                    || cause instanceof OptimisticLockingFailureException) {
+            if (cause instanceof SQLException sql && CHEVAUCHEMENT.equals(sql.getSQLState())) {
                 return true;
             }
         }

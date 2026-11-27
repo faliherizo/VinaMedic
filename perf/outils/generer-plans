@@ -564,15 +564,20 @@ VM01 = plan("VM-01 — référentiel des antimicrobiens : liste paginée (état 
            + requete("GET /api/v1/pharmacie/parametres", PARAMETRES_PHARMACIE, "200")),
     groupe("Administrateur du référentiel", "1", "${__P(duree,120)}",
            csv("Pages et saisies du jeu volume", "vm01-antimicrobiens.csv") + compteur("compteurAntimicrobien")
+           # ADR 0040 : version lue en ETag, renvoyée en If-Match ; 204 attendu (un seul administrateur, aucune écriture concurrente).
            + requete("GET /api/v1/pharmacie/parametres", PARAMETRES_PHARMACIE, "200",
-                     enfants=extraire("catalogueVoies", "$.catalogueVoiesId") + extraire("catalogueUnites", "$.catalogueUnitesId"))
-           + requete("POST /api/v1/pharmacie/parametres", PARAMETRES_PHARMACIE, "204",
-                     '{"catalogueVoiesId": "${catalogueVoies}", "catalogueUnitesId": "${catalogueUnites}"}')
+                     enfants=extraire("catalogueVoies", "$.catalogueVoiesId") + extraire("catalogueUnites", "$.catalogueUnitesId")
+                     + extraire_entete("versionParametres", "ETag"))
+           + requete("PUT /api/v1/pharmacie/parametres", PARAMETRES_PHARMACIE, "204",
+                     '{"catalogueVoiesId": "${catalogueVoies}", "catalogueUnitesId": "${catalogueUnites}"}',
+                     entete("If-Match", "${versionParametres}"))
            + requete("POST /api/v1/pharmacie/antimicrobiens", ANTIMICROBIENS, "201", NOUVEL_ANTIMICROBIEN,
                      extraire("antimicrobienId", "$.id"))
+           + requete("GET /api/v1/pharmacie/antimicrobiens/{id}", ANTIMICROBIENS + "/${antimicrobienId}", "200",
+                     enfants=extraire_entete("versionAntimicrobien", "ETag"))
            + requete("PUT /api/v1/pharmacie/antimicrobiens/{id}", ANTIMICROBIENS + "/${antimicrobienId}", "204",
                      '{"libelles": {"fr-CA": "Antimicrobien de mesure", "en-CA": "Measurement antimicrobial"}, '
-                     '"abreviation": "${abreviation}", "codeAtc": "${codeAtc}"}')
+                     '"abreviation": "${abreviation}", "codeAtc": "${codeAtc}"}', entete("If-Match", "${versionAntimicrobien}"))
            + requete("POST /api/v1/pharmacie/antimicrobiens/{id}/ddd", ANTIMICROBIENS + "/${antimicrobienId}/ddd", "204",
                      '{"voie": "IV", "quantite": 2, "unite": "G", "effetDu": "2099-01-01"}')
            + requete("POST /api/v1/pharmacie/antimicrobiens/{id}/surveillance",

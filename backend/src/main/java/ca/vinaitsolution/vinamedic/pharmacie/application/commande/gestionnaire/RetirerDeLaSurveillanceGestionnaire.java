@@ -2,6 +2,8 @@ package ca.vinaitsolution.vinamedic.pharmacie.application.commande.gestionnaire;
 
 import ca.vinaitsolution.vinamedic.commun.application.annotation.ModificationConfiguration;
 import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Modification;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinamedic.pharmacie.application.commande.RetirerDeLaSurveillanceCommande;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.entite.Antimicrobien;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.AntimicrobienIntrouvable;
@@ -26,7 +28,9 @@ public class RetirerDeLaSurveillanceGestionnaire {
     public void traiter(RetirerDeLaSurveillanceCommande commande) {
         Antimicrobien antimicrobien = antimicrobiens.parId(commande.locataire(), commande.id())
                 .orElseThrow(AntimicrobienIntrouvable::new);
-        PeriodeSurveillance close = antimicrobien.retirerDeLaSurveillance(commande.effetDu(), horloge.aujourdhui());
-        antimicrobiens.cloreSurveillance(antimicrobien, close);
+        VersionAgregat lue = antimicrobien.revision().version();
+        PeriodeSurveillance close = antimicrobien.retirerDeLaSurveillance(commande.effetDu(), horloge.aujourdhui(),
+                new Modification(lue, commande.auteur(), horloge.maintenant()));
+        antimicrobiens.cloreSurveillance(antimicrobien, lue, close);
     }
 }

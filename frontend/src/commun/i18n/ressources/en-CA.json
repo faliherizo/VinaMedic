@@ -299,8 +299,8 @@
       "pharmacie.ddd.deja-definie": "A DDD already exists for this route on this date. A revision takes another effective date.",
       "pharmacie.surveillance.deja-active": "This antimicrobial is already under surveillance.",
       "pharmacie.surveillance.absente": "This antimicrobial is not under surveillance.",
-      "pharmacie.surveillance.date-invalide": "Choose a date that does not precede the previous surveillance period.",
-      "pharmacie.antimicrobien.modifie-entretemps": "This antimicrobial was modified in the meantime. Close the window, then try again.",
+      "pharmacie.surveillance.chevauchement": "Choose a date that does not precede the end of the previous surveillance period.",
+      "pharmacie.surveillance.fin-avant-debut": "Choose a removal date after the date surveillance began.",
       "pharmacie.libelles.langue-non-prise-en-charge": "Only French and English labels are accepted.",
       "pharmacie.date-effet.passee": "Choose today or a future date: an entry never rewrites the past.",
       "pharmacie.parametres.incomplets": "First designate the route and unit catalogues in the pharmacy settings.",
@@ -2011,7 +2011,8 @@
     "modification": {
       "titre": "Edit {{code}}",
       "explication": "The code {{code}} does not change: only the labels, the abbreviation and the ATC code can be edited.",
-      "enregistrer": "Save the description"
+      "enregistrer": "Save the description",
+      "versionCourante": "Current version: “{{francais}}”, abbreviation {{abreviation}}, ATC code {{codeAtc}}."
     },
     "dddModale": {
       "titre": "Reference DDD of {{code}}",
@@ -2043,7 +2044,8 @@
       "modifier": "Edit settings",
       "modification": "Pharmacy settings",
       "explication": "DDD routes and units are chosen among the current values of the catalogues designated here.",
-      "enregistrer": "Save the settings"
+      "enregistrer": "Save the settings",
+      "versionCourante": "Current version: routes {{voies}}, units {{unites}}."
     }
   }
 }

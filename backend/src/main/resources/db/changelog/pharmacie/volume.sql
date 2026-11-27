@@ -5,6 +5,8 @@
 -- (referentiel volume-003), 400 antimicrobiens fictifs, 3 DDD datées chacun (IV 2019 et sa révision 2026, PO 2019), et un sur
 -- quatre sous surveillance (une période close, une en cours). Identifiants : md5(tenant || 'ATB' || n), que
 -- perf/outils/generer-donnees recalcule sans lire la base.
+-- Amorçage d'un historique passé : portée plateforme, seule admise par le déclencheur d'ajout seul (ADR 0041).
+SELECT set_config('app.portee', 'plateforme', true);
 INSERT INTO pharmacie.parametres (locataire_id, catalogue_voies_id, catalogue_unites_id)
 SELECT l.locataire::uuid, md5(l.locataire || 'K' || 'voie-administration')::uuid, md5(l.locataire || 'K' || 'unite-dose')::uuid
 FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'),

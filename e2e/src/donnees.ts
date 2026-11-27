@@ -602,11 +602,12 @@ export const VM01 = {
   antimicrobien: { ...vm01.antimicrobien, libelle: texte(vm01.antimicrobien.libelle, "antimicrobien.libelle") },
   ddd: vm01.ddd,
   surveillance: vm01.surveillance,
+  concurrence: { saisie: texte(vm01.concurrence.saisie, "concurrence.saisie"),
+    autreSession: texte(vm01.concurrence.autreSession, "concurrence.autreSession") },
   attendus: {
     codeDejaUtilise: texte(vm01.attendus.codeDejaUtilise, "attendus.codeDejaUtilise"),
     dateDEffetPassee: texte(vm01.attendus.dateDEffetPassee, "attendus.dateDEffetPassee"),
-    historiqueDdd: texte(vm01.attendus.historiqueDdd, "attendus.historiqueDdd"),
-    dateDdd: texte(vm01.attendus.dateDdd, "attendus.dateDdd"),
     nonSurveille: texte(vm01.attendus.nonSurveille, "attendus.nonSurveille"),
+    conflit: vm01.attendus.conflit,
   },
 };
