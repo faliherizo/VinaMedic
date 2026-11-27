@@ -55,7 +55,8 @@
     "archives": "Archives",
     "aide": "Help",
     "aidesTenant": "Organization help",
-    "readmissions": "Readmissions"
+    "readmissions": "Readmissions",
+    "antimicrobiens": "Antimicrobials"
   },
   "commun": {
     "chargement": "Loading…",
@@ -284,7 +285,21 @@
       "identite.externe.absente": "Sign in with your organization account to use an invitation",
       "identite.invitation.invalide": "Invalid, used or expired invitation: ask for a new one",
       "identite.attribution.auto-attribution": "You cannot assign a role to yourself: ask another access administrator",
-      "identite.session.inactivite-invalide": "Enter an inactivity timeout from 5 to 480 minutes"
+      "identite.session.inactivite-invalide": "Enter an inactivity timeout from 5 to 480 minutes",
+      "pharmacie.antimicrobien.introuvable": "This antimicrobial cannot be found.",
+      "pharmacie.antimicrobien.code-invalide": "Enter a code of 1 to 40 characters: capitals, digits, period, hyphen or underscore.",
+      "pharmacie.antimicrobien.code-deja-utilise": "This antimicrobial code is already in use. Choose another one.",
+      "pharmacie.antimicrobien.abreviation-invalide": "Enter an abbreviation of 1 to 20 characters, without a line break.",
+      "pharmacie.antimicrobien.atc-invalide": "Enter a level 5 ATC code: a letter, two digits, two letters, two digits (e.g. J01CR05).",
+      "pharmacie.libelles.francais-requis": "Enter the French label.",
+      "pharmacie.libelles.invalide": "Each label has 1 to 120 characters.",
+      "pharmacie.ddd.voie-invalide": "Enter a route of 1 to 20 characters: capitals, digits, period, hyphen or underscore.",
+      "pharmacie.ddd.quantite-invalide": "Enter a quantity greater than 0, at most 1,000,000, with at most 4 decimals.",
+      "pharmacie.ddd.unite-invalide": "Enter a unit of 1 to 10 characters starting with a letter (e.g. g, mg).",
+      "pharmacie.ddd.deja-definie": "A DDD already exists for this route on this date. A revision takes another effective date.",
+      "pharmacie.surveillance.deja-active": "This antimicrobial is already under surveillance.",
+      "pharmacie.surveillance.absente": "This antimicrobial is not under surveillance.",
+      "pharmacie.surveillance.date-invalide": "Choose a date that does not precede the previous surveillance period."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -1818,6 +1833,19 @@
         "Readmission: an admission of the same patient, in any facility of the organization, no later than the end of the delay.",
         "Without a stay discharged in the period, no rate is computed."
       ]
+    },
+    "antimicrobiens": {
+      "titre": "Antimicrobials",
+      "objet": "Maintain the organization's antimicrobial reference list: names, abbreviations, ATC class, reference DDDs and molecules under surveillance.",
+      "etapes": [
+        "Add an antimicrobial with its local code, labels, abbreviation and ATC code.",
+        "Define its reference DDD for each route, from an effective date.",
+        "Place the molecule under surveillance, or remove it, on a given date."
+      ],
+      "notions": [
+        "DDD: WHO defined daily dose; a revision is added to the history without rewriting past consumption.",
+        "Under surveillance: the molecule triggers alerts while the period is ongoing."
+      ]
     }
   },
   "vitrine": {
@@ -1909,5 +1937,81 @@
       }
     },
     "pied": "VinaMedic, a Vina IT Solution inc. product"
+  },
+  "pharmacie": {
+    "titre": "Antimicrobials",
+    "explication": "Antimicrobial reference list of your organization: local abbreviations, ATC class, reference DDDs dated by route, and selection of the molecules under surveillance. A revised value is added to the history without rewriting the past.",
+    "nouveau": "New antimicrobial",
+    "aucun": "No antimicrobial is configured for your organization yet.",
+    "libelleTableau": "Antimicrobials of the organization",
+    "abreviee": "Abbreviation: {{abreviation}}",
+    "atc": "{{code}} (class {{classe}})",
+    "colonne": {
+      "antimicrobien": "Antimicrobial",
+      "atc": "ATC code",
+      "ddd": "Current DDD",
+      "surveillance": "Surveillance",
+      "actions": "Actions"
+    },
+    "ddd": {
+      "valeur": "{{voie}}: {{quantite}} {{unite}}",
+      "datee": "{{voie}}: {{quantite}} {{unite}}, effective from {{date}}",
+      "aucune": "None"
+    },
+    "etat": {
+      "surveille": "Under surveillance",
+      "nonSurveille": "Not monitored"
+    },
+    "action": {
+      "modifier": "Edit {{code}}",
+      "ddd": "DDD of {{code}}",
+      "placement": "Place {{code}} under surveillance",
+      "retrait": "Remove {{code}} from surveillance"
+    },
+    "champ": {
+      "code": "Code",
+      "aideCode": "Capitals, digits, period, hyphen or underscore (e.g. PIP-TAZO); the code cannot change afterwards.",
+      "libelleFrancais": "French label",
+      "libelleAnglais": "English label (optional)",
+      "abreviation": "Local abbreviation",
+      "aideAbreviation": "1 to 20 characters, as shown in lists and reports.",
+      "codeAtc": "ATC code",
+      "aideCodeAtc": "WHO level 5 (e.g. J01CR05); the class is derived from it.",
+      "voie": "Route of administration",
+      "aideVoie": "Route code in your organization (e.g. IV, PO).",
+      "quantite": "Quantity",
+      "unite": "Unit",
+      "aideUnite": "WHO unit (e.g. g, mg, MU).",
+      "effetDu": "Effective from",
+      "date": "Date"
+    },
+    "creation": {
+      "titre": "New antimicrobial",
+      "enregistrer": "Save the antimicrobial"
+    },
+    "modification": {
+      "titre": "Edit {{code}}",
+      "explication": "The code {{code}} does not change: only the labels, the abbreviation and the ATC code can be edited.",
+      "enregistrer": "Save the description"
+    },
+    "dddModale": {
+      "titre": "Reference DDD of {{code}}",
+      "explication": "A new DDD is added to the history: the previous one remains in effect for dates before the new one.",
+      "historique": "DDD history",
+      "aucune": "No DDD is defined.",
+      "ajouter": "Add the DDD"
+    },
+    "surveillanceModale": {
+      "titrePlacement": "Place {{code}} under surveillance",
+      "titreRetrait": "Remove {{code}} from surveillance",
+      "explicationPlacement": "The molecule is monitored from this date.",
+      "explicationRetrait": "The molecule stops being monitored on this date and no longer triggers alerts; the period stays in the history.",
+      "historique": "Surveillance periods",
+      "aucune": "Never under surveillance.",
+      "depuis": "Since {{debut}}",
+      "bornee": "From {{debut}} until {{fin}} (excluded)",
+      "confirmerPlacement": "Place under surveillance",
+      "confirmerRetrait": "Remove from surveillance"
+    }
   }
 }

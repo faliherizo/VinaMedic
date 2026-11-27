@@ -109,6 +109,12 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/patients/{id}/resultats` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/laboratoire/parametres` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `POST /api/v1/laboratoire/parametres` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/pharmacie/antimicrobiens` | L2 | 300 ms | à mesurer (fin de semaine) — référentiel paginé, état et DDD en vigueur calculés au jour (VM-01) |
+| `POST /api/v1/pharmacie/antimicrobiens` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `PUT /api/v1/pharmacie/antimicrobiens/{id}` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/pharmacie/antimicrobiens/{id}/ddd` | E1 | 500 ms | à mesurer (fin de semaine) — DDD datée par voie (EF-19) |
+| `POST /api/v1/pharmacie/antimicrobiens/{id}/surveillance` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/pharmacie/antimicrobiens/{id}/surveillance/retrait` | E1 | 500 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/audit/configuration` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/audit/configuration/versions` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/audit/configuration/verification` | T1 | 2 s | à mesurer (fin de semaine) — chaîne entière, par pages de 100 |

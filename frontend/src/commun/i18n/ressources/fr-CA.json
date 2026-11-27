@@ -55,7 +55,8 @@
     "archives": "Archives",
     "aide": "Aide",
     "aidesTenant": "Aides de l'organisation",
-    "readmissions": "Réadmissions"
+    "readmissions": "Réadmissions",
+    "antimicrobiens": "Antimicrobiens"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -284,7 +285,21 @@
       "identite.externe.absente": "Connectez-vous avec le compte de votre organisation pour utiliser une invitation",
       "identite.invitation.invalide": "Invitation invalide, déjà utilisée ou expirée : demandez-en une nouvelle",
       "identite.attribution.auto-attribution": "Vous ne pouvez pas vous attribuer un rôle : demandez à une autre personne qui administre les accès",
-      "identite.session.inactivite-invalide": "Saisissez un délai d'inactivité de 5 à 480 minutes"
+      "identite.session.inactivite-invalide": "Saisissez un délai d'inactivité de 5 à 480 minutes",
+      "pharmacie.antimicrobien.introuvable": "Cet antimicrobien est introuvable.",
+      "pharmacie.antimicrobien.code-invalide": "Saisissez un code de 1 à 40 caractères : majuscules, chiffres, point, trait d'union ou soulignement.",
+      "pharmacie.antimicrobien.code-deja-utilise": "Ce code d'antimicrobien est déjà utilisé. Choisissez-en un autre.",
+      "pharmacie.antimicrobien.abreviation-invalide": "Saisissez une abréviation de 1 à 20 caractères, sans saut de ligne.",
+      "pharmacie.antimicrobien.atc-invalide": "Saisissez un code ATC de niveau 5 : une lettre, deux chiffres, deux lettres, deux chiffres (ex. J01CR05).",
+      "pharmacie.libelles.francais-requis": "Saisissez le libellé français.",
+      "pharmacie.libelles.invalide": "Chaque libellé compte de 1 à 120 caractères.",
+      "pharmacie.ddd.voie-invalide": "Saisissez une voie de 1 à 20 caractères : majuscules, chiffres, point, trait d'union ou soulignement.",
+      "pharmacie.ddd.quantite-invalide": "Saisissez une quantité supérieure à 0, d'au plus 1 000 000, avec au plus 4 décimales.",
+      "pharmacie.ddd.unite-invalide": "Saisissez une unité de 1 à 10 caractères commençant par une lettre (ex. g, mg).",
+      "pharmacie.ddd.deja-definie": "Une DDD existe déjà pour cette voie à cette date. Une révision prend une autre date d'effet.",
+      "pharmacie.surveillance.deja-active": "Cet antimicrobien est déjà sous surveillance.",
+      "pharmacie.surveillance.absente": "Cet antimicrobien n'est pas sous surveillance.",
+      "pharmacie.surveillance.date-invalide": "Choisissez une date qui ne précède pas la période de surveillance précédente."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -1818,6 +1833,19 @@
         "Réadmission : admission du même patient, dans toute installation de l'organisation, au plus tard au terme du délai.",
         "Sans séjour sorti dans la période, aucun taux n'est calculé."
       ]
+    },
+    "antimicrobiens": {
+      "titre": "Antimicrobiens",
+      "objet": "Tenir le référentiel des antimicrobiens de l'organisation : noms, abréviations, classe ATC, DDD de référence et molécules sous surveillance.",
+      "etapes": [
+        "Ajoutez un antimicrobien avec son code local, ses libellés, son abréviation et son code ATC.",
+        "Définissez sa DDD de référence pour chaque voie, à partir d'une date d'effet.",
+        "Placez la molécule sous surveillance, ou retirez-la, à une date donnée."
+      ],
+      "notions": [
+        "DDD : dose définie journalière de l'OMS ; une révision s'ajoute à l'historique sans réécrire la consommation passée.",
+        "Sous surveillance : la molécule fait l'objet d'alertes tant que la période est en cours."
+      ]
     }
   },
   "vitrine": {
@@ -1909,5 +1937,81 @@
       }
     },
     "pied": "VinaMedic, une solution de Vina IT Solution inc."
+  },
+  "pharmacie": {
+    "titre": "Antimicrobiens",
+    "explication": "Référentiel des antimicrobiens de votre organisation : abréviations locales, classe ATC, DDD de référence datées par voie et sélection des molécules sous surveillance. Une valeur révisée s'ajoute à l'historique sans réécrire le passé.",
+    "nouveau": "Nouvel antimicrobien",
+    "aucun": "Aucun antimicrobien n'est encore configuré pour votre organisation.",
+    "libelleTableau": "Antimicrobiens de l'organisation",
+    "abreviee": "Abréviation : {{abreviation}}",
+    "atc": "{{code}} (classe {{classe}})",
+    "colonne": {
+      "antimicrobien": "Antimicrobien",
+      "atc": "Code ATC",
+      "ddd": "DDD en vigueur",
+      "surveillance": "Surveillance",
+      "actions": "Actions"
+    },
+    "ddd": {
+      "valeur": "{{voie}} : {{quantite}} {{unite}}",
+      "datee": "{{voie}} : {{quantite}} {{unite}}, en vigueur dès le {{date}}",
+      "aucune": "Aucune"
+    },
+    "etat": {
+      "surveille": "Sous surveillance",
+      "nonSurveille": "Non surveillé"
+    },
+    "action": {
+      "modifier": "Modifier {{code}}",
+      "ddd": "DDD de {{code}}",
+      "placement": "Placer {{code}} sous surveillance",
+      "retrait": "Retirer {{code}} de la surveillance"
+    },
+    "champ": {
+      "code": "Code",
+      "aideCode": "Majuscules, chiffres, point, trait d'union ou soulignement (ex. PIP-TAZO) ; le code ne change plus ensuite.",
+      "libelleFrancais": "Libellé français",
+      "libelleAnglais": "Libellé anglais (facultatif)",
+      "abreviation": "Abréviation locale",
+      "aideAbreviation": "De 1 à 20 caractères, telle qu'elle s'affiche dans les listes et les rapports.",
+      "codeAtc": "Code ATC",
+      "aideCodeAtc": "Niveau 5 de l'OMS (ex. J01CR05) ; la classe en est déduite.",
+      "voie": "Voie d'administration",
+      "aideVoie": "Code de la voie dans votre organisation (ex. IV, PO).",
+      "quantite": "Quantité",
+      "unite": "Unité",
+      "aideUnite": "Unité de l'OMS (ex. g, mg, MU).",
+      "effetDu": "En vigueur à partir du",
+      "date": "Date"
+    },
+    "creation": {
+      "titre": "Nouvel antimicrobien",
+      "enregistrer": "Enregistrer l'antimicrobien"
+    },
+    "modification": {
+      "titre": "Modifier {{code}}",
+      "explication": "Le code {{code}} ne change pas : seuls les libellés, l'abréviation et le code ATC se modifient.",
+      "enregistrer": "Enregistrer la description"
+    },
+    "dddModale": {
+      "titre": "DDD de référence de {{code}}",
+      "explication": "Une nouvelle DDD s'ajoute à l'historique : la précédente reste en vigueur pour les dates antérieures à la nouvelle.",
+      "historique": "Historique des DDD",
+      "aucune": "Aucune DDD n'est définie.",
+      "ajouter": "Ajouter la DDD"
+    },
+    "surveillanceModale": {
+      "titrePlacement": "Placer {{code}} sous surveillance",
+      "titreRetrait": "Retirer {{code}} de la surveillance",
+      "explicationPlacement": "La molécule est surveillée à partir de cette date.",
+      "explicationRetrait": "La molécule cesse d'être surveillée à cette date et n'alerte plus ; la période reste dans l'historique.",
+      "historique": "Périodes de surveillance",
+      "aucune": "Jamais sous surveillance.",
+      "depuis": "Depuis le {{debut}}",
+      "bornee": "Du {{debut}} jusqu'au {{fin}} (exclu)",
+      "confirmerPlacement": "Placer sous surveillance",
+      "confirmerRetrait": "Retirer de la surveillance"
+    }
   }
 }

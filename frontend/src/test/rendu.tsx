@@ -20,6 +20,8 @@ import type { IntegrationGateway } from "../integration/application/port/Integra
 import { IntegrationMemoire } from "./IntegrationMemoire";
 import type { LaboratoireGateway } from "../laboratoire/application/port/LaboratoireGateway";
 import { LaboratoireMemoire } from "./LaboratoireMemoire";
+import type { PharmacieGateway } from "../pharmacie/application/port/PharmacieGateway";
+import { PharmacieMemoire } from "./PharmacieMemoire";
 import type { ParcoursGateway } from "../parcours/application/port/ParcoursGateway";
 import { ParcoursMemoire } from "./ParcoursMemoire";
 import type { ConfigurationGateway } from "../configuration/application/port/ConfigurationGateway";
@@ -65,6 +67,7 @@ interface Options {
   readonly acces?: AccesGateway;
   readonly integration?: IntegrationGateway;
   readonly laboratoire?: LaboratoireGateway;
+  readonly pharmacie?: PharmacieGateway;
   readonly parcours?: ParcoursGateway;
   readonly audit?: AuditGateway;
   readonly configuration?: ConfigurationGateway;
@@ -81,7 +84,7 @@ function defauts() {
   return {
     session: sessionLocataire(), connexion: new ConnexionMemoire(), fournisseurIdentite: new FournisseurIdentiteMemoire(), patients: new PatientMemoire([]), typesIdentifiant: new TypesIdentifiantMemoire([]),
     organisation: new OrganisationMemoire(), catalogues: new CataloguesMemoire(), acces: new AccesMemoire(),
-    integration: new IntegrationMemoire(), laboratoire: new LaboratoireMemoire(), parcours: new ParcoursMemoire(),
+    integration: new IntegrationMemoire(), laboratoire: new LaboratoireMemoire(), pharmacie: new PharmacieMemoire(), parcours: new ParcoursMemoire(),
     audit: new AuditMemoire(),
     configuration: new ConfigurationMemoire(),
     notification: new NotificationMemoire(),

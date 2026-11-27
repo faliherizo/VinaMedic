@@ -24,7 +24,7 @@ parallèle.
 
 | Story | Titre | Exigences | Module(s) | Dépend de | Vague | État |
 |---|---|---|---|---|---|---|
-| VM-01 | Référentiel des antimicrobiens : molécules, classe ATC, voies, DDD de référence datée, sélection « sous surveillance » | EF-02, EF-19, EF-24 | `pharmacie` (nouveau) | — | A | À faire |
+| VM-01 | Référentiel des antimicrobiens : molécules, classe ATC, voies, DDD de référence datée, sélection « sous surveillance » | EF-02, EF-19, EF-24 | `pharmacie` (nouveau) | — | A | Livrée (branche) — [fiche](VM-01.md) |
 | VM-02 | Authentification locale et politique de mot de passe ; réinitialisation en libre-service | EF-30 (local), EF-32 | `identite` | — | A | À faire |
 | VM-03 | Édition concurrente : lecture libre, seconde écriture refusée (409 nommant l'auteur de la version courante) | EF-03 | `commun`, un agrégat pilote | — | A | À faire |
 | VM-04 | Administrations d'antibiotiques reçues de GespharX (HL7 RAS/RDE) au jour près | EF-21, EF-22, EF-25 | `pharmacie`, `integration` | VM-01 | B | À faire |

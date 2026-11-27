@@ -25,6 +25,7 @@ import { PageAcces } from "../../identite/ui/page/PageAcces";
 import { PageIntegration } from "../../integration/ui/page/PageIntegration";
 import { PageMigration } from "../../integration/ui/page/PageMigration";
 import { PageLaboratoire } from "../../laboratoire/ui/page/PageLaboratoire";
+import { PageAntimicrobiens } from "../../pharmacie/ui/page/PageAntimicrobiens";
 import { SectionParcours } from "../../parcours/ui/composant/SectionParcours";
 import { PageInstallations } from "../../organisation/ui/page/PageInstallations";
 import { PageFichePatient } from "../../patient/ui/page/PageFichePatient";
@@ -61,6 +62,7 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/administration/migration", libelle: "migration", permission: "integration.migrer" }] },
   { cle: "configuration", liens: [{ chemin: "/administration/catalogues", libelle: "catalogues", permission: "referentiel.lire" },
     { chemin: "/administration/types-identifiant", libelle: "typesIdentifiant", permission: "referentiel.lire" },
+    { chemin: "/administration/antimicrobiens", libelle: "antimicrobiens", permission: "pharmacie.lire" },
     { chemin: "/administration/patients", libelle: "parametresPatients", permission: "patient.lire" },
     { chemin: "/administration/formulaires", libelle: "formulaires", permission: "configuration.administrer" },
     { chemin: "/administration/aides", libelle: "aidesTenant", permission: "configuration.administrer" }] },
@@ -205,6 +207,7 @@ export const routes: RouteObject[] = [
       { path: "/administration/types-identifiant", element: <PageTypesIdentifiant />, handle: reperes("configuration", "typesIdentifiant") },
       { path: "/administration/installations", element: <PageInstallations />, handle: reperes("administration", "installations") },
       { path: "/administration/catalogues", element: <PageCatalogues />, handle: reperes("configuration", "catalogues") },
+      { path: "/administration/antimicrobiens", element: <PageAntimicrobiens />, handle: reperes("configuration", "antimicrobiens") },
       { path: "/administration/acces", element: <PageAcces />, handle: reperes("administration", "acces") },
       { path: "/administration/integration", element: <PageIntegration />, handle: reperes("interoperabilite", "integration") },
       { path: "/administration/laboratoire", element: <PageLaboratoire />, handle: reperes("interoperabilite", "laboratoire") },

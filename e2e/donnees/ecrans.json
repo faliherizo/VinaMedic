@@ -36,6 +36,11 @@
       "titre": "Catalogues et correspondances"
     },
     {
+      "nom": "Antimicrobiens",
+      "chemin": "/administration/antimicrobiens",
+      "titre": "Antimicrobiens"
+    },
+    {
       "nom": "Accès et rôles",
       "chemin": "/administration/acces",
       "titre": "Accès et rôles"
