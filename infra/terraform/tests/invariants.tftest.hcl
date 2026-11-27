@@ -148,6 +148,14 @@ run "secrets_hors_definition_de_tache" {
   }
 }
 
+run "cle_des_sessions_locales_partagee_par_le_coffre" {
+  command = plan
+  assert {
+    condition     = contains([for s in local.secrets_api : s.name], "VINAMEDIC_SESSION_LOCALE_CLE_PRIVEE")
+    error_message = "Toutes les instances de l'API doivent lire la même clé des sessions locales dans le coffre (ADR 0039)."
+  }
+}
+
 run "region_hors_quebec_refusee" {
   command = plan
   variables {

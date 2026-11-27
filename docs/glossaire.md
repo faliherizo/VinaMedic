@@ -43,6 +43,12 @@
 | Délai de réadmission | Nombre de jours après la sortie (1 à 365, 30 par défaut) dans lequel une admission compte comme réadmission | `DelaiReadmission` |
 | Taux de réadmission | Réadmissions ÷ séjours index × 100, à deux décimales ; absent sans séjour index | `TauxReadmission` |
 | Installation | Établissement du tenant (hôpital, CHSLD, MDAA…), type configurable | `INSTALLATION` (MCD) |
+| Connexion locale | Mode de connexion par code utilisateur et mot de passe gérés par la solution (DV-4.3), activé et réglé par tenant | `ParametresConnexionLocale` |
+| Compte local | Mot de passe (empreinte Argon2id), adresse courriel, échecs et verrouillage d'un utilisateur en connexion locale | `CompteLocal` |
+| Politique de mot de passe | Règles qu'un nouveau mot de passe doit respecter, chacune nommée en cas de refus (DV-4.6) | `PolitiqueMotDePasse`, `RegleMotDePasse` |
+| Lien de réinitialisation | Lien envoyé par courriel pour définir le mot de passe : usage unique, expirant, conservé par l'empreinte de son jeton (DV-4.7) | `LienReinitialisation` |
+| Session locale | Session ouverte par compte local : jeton RS256 signé par la plateforme, sans permission (ADR 0039) | `SessionLocaleVue`, `DecodeurSessionLocale` |
+| Génération (de session) | Compteur du compte local incrémenté à chaque définition du mot de passe ; une session d'une génération antérieure est refusée | `EtatCompteLocal.generation` |
 
 ## Plateforme
 

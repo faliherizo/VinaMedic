@@ -12,6 +12,7 @@ import ca.vinaitsolution.vinamedic.identite.domaine.port.RoleRepository;
 import ca.vinaitsolution.vinamedic.identite.domaine.port.UtilisateurRepository;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.AttributionId;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.RoleId;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.SujetUtilisateur;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.UtilisateurId;
 
 import java.util.HashMap;
@@ -63,6 +64,12 @@ public final class IdentiteMemoire implements RoleRepository, UtilisateurReposit
     @Override
     public Optional<Utilisateur> charger(LocataireId locataire, UtilisateurId id) {
         return Optional.ofNullable(utilisateurs.get(List.of(locataire, id))).map(IdentiteMemoire::copie);
+    }
+
+    @Override
+    public Optional<Utilisateur> parSujet(LocataireId locataire, SujetUtilisateur sujet) {
+        return utilisateurs.values().stream().filter(utilisateur -> utilisateur.locataire().equals(locataire)
+                && utilisateur.identite().sujet().equals(sujet)).findFirst().map(IdentiteMemoire::copie);
     }
 
     @Override

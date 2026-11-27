@@ -5,7 +5,7 @@ import ca.vinaitsolution.vinamedic.commun.application.vue.FournisseurIdentiteVue
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.proprietes.ProprietesEmetteurPlateforme;
 import ca.vinaitsolution.vinamedic.support.FournisseurOidcEssai;
-import ca.vinaitsolution.vinamedic.support.RegistreLocatairesFixe;
+import ca.vinaitsolution.vinamedic.support.ChaineDecodageEssai;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.oauth2.jwt.BadJwtException;
@@ -45,7 +45,7 @@ class ConfigurationJetonOidcTest {
 
     private static JwtDecoder decodeur(ProprietesEmetteurPlateforme plateforme) {
         return new ConfigurationJetonOidc().decodeurJeton(plateforme, AUCUN, (tenant, identite) -> Optional.empty(),
-                new RegistreLocatairesFixe(Set.of()));
+                ChaineDecodageEssai.avecActifs(Set.of()));
     }
 
     @Test

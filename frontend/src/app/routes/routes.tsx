@@ -8,6 +8,8 @@ import { PageAidesTenant } from "../../configuration/ui/page/PageAidesTenant";
 import { GardeSession } from "../../commun/ui/composant/GardeSession";
 import { PageConnexion } from "../../identite/ui/page/PageConnexion";
 import { PageRetourOrganisation } from "../../identite/ui/page/PageRetourOrganisation";
+import { PageMotDePasseOublie } from "../../identite/ui/page/PageMotDePasseOublie";
+import { PageReinitialisationMotDePasse } from "../../identite/ui/page/PageReinitialisationMotDePasse";
 import { RenouvellementSession } from "../../identite/ui/composant/RenouvellementSession";
 import { useTranslation } from "react-i18next";
 import { NavigationPrincipale, type GroupeNavigation } from "../../commun/ui/composant/NavigationPrincipale";
@@ -192,6 +194,8 @@ export const routes: RouteObject[] = [
   { path: "/vitrine", element: <PageVitrine />, errorElement: <PageErreurInattendue /> },
   { path: "/connexion", element: <PageConnexion />, errorElement: <PageErreurInattendue /> },
   { path: "/connexion/organisation", element: <PageRetourOrganisation />, errorElement: <PageErreurInattendue /> },
+  { path: "/connexion/mot-de-passe-oublie", element: <PageMotDePasseOublie />, errorElement: <PageErreurInattendue /> },
+  { path: "/connexion/reinitialisation", element: <PageReinitialisationMotDePasse />, errorElement: <PageErreurInattendue /> },
   {
     element: <GardeSession><Gabarit /></GardeSession>,
     errorElement: <PageErreurInattendue />,

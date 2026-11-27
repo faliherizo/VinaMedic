@@ -1,0 +1,33 @@
+package ca.vinaitsolution.vinamedic.commun.infrastructure.proprietes;
+
+import org.springframework.boot.context.properties.ConfigurationProperties;
+
+import java.time.Duration;
+import java.util.Objects;
+
+/**
+ * Sessions par compte local (ADR 0039) : émetteur et audience propres, durée, clé privée RSA (PKCS#8, PEM) fournie par le coffre.
+ * Clé absente : une paire éphémère est générée au démarrage (une seule instance ; sessions fermées au redémarrage).
+ */
+@ConfigurationProperties("vinamedic.securite.session-locale")
+public record ProprietesSessionLocale(String emetteur, String audience, Duration duree, String clePrivee) {
+
+    public static final String EMETTEUR_DEFAUT = "urn:vinamedic:session-locale";
+    public static final String AUDIENCE_DEFAUT = "vinamedic-api";
+
+    public ProprietesSessionLocale {
+        emetteur = estVide(emetteur) ? EMETTEUR_DEFAUT : emetteur;
+        audience = estVide(audience) ? AUDIENCE_DEFAUT : audience;
+        duree = Objects.requireNonNullElse(duree, Duration.ofHours(8));
+        clePrivee = Objects.requireNonNullElse(clePrivee, "");
+    }
+
+    private static boolean estVide(String valeur) {
+        return valeur == null || valeur.isBlank();
+    }
+
+    @Override
+    public String toString() {
+        return "ProprietesSessionLocale[emetteur=" + emetteur + ", audience=" + audience + ", duree=" + duree + ", clePrivee=***]";
+    }
+}

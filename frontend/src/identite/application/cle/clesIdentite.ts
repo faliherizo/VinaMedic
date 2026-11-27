@@ -1,10 +1,11 @@
-/** Clés de cache, toujours préfixées du tenant ; seuls les profils de connexion, lus avant toute session, n'en ont pas. */
+/** Clés de cache, toujours préfixées du tenant ; seules les lectures de la connexion, faites avant toute session, n'en ont pas. */
 export const clesIdentite = {
   profilsConnexion: () => ["identite", "connexion", "profils"] as const,
   fournisseurIdentite: () => ["identite", "connexion", "fournisseur"] as const,
   retourOrganisation: (code: string) => ["identite", "connexion", "retour", code] as const,
   organisations: () => ["identite", "connexion", "organisations"] as const,
   organisation: (code: string) => ["identite", "connexion", "organisation", code] as const,
+  politiqueMotDePasse: (organisation: string) => ["identite", "connexion", "politique", organisation] as const,
   sessionTenant: (locataire: string) => ["identite", locataire, "session-tenant"] as const,
   delaiInactivite: (locataire: string) => ["identite", locataire, "delai-inactivite"] as const,
   compte: (locataire: string) => ["identite", locataire, "compte"] as const,

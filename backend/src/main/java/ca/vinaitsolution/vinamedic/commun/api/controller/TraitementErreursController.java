@@ -3,6 +3,7 @@ package ca.vinaitsolution.vinamedic.commun.api.controller;
 import ca.vinaitsolution.vinamedic.commun.api.traducteur.ProblemeTraducteur;
 import ca.vinaitsolution.vinamedic.commun.api.traducteur.ProblemeTraducteur.Contexte;
 import ca.vinaitsolution.vinamedic.commun.api.traducteur.ProblemeTraducteur.Erreur;
+import ca.vinaitsolution.vinamedic.commun.domaine.exception.AuthentificationRefusee;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ConflitMetier;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.RegleMetierViolee;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.RessourceIntrouvable;
@@ -72,6 +73,12 @@ public class TraitementErreursController {
     @ExceptionHandler(RegleMetierViolee.class)
     ResponseEntity<ProblemDetail> regleViolee(RegleMetierViolee exception, HttpServletResponse reponse) {
         return traducteur.probleme(HttpStatus.UNPROCESSABLE_CONTENT, Erreur.simple(exception.code()), contexte(reponse));
+    }
+
+    /** Identifiants refusés (connexion locale, ADR 0039) : 401 à code stable, sans indiquer lequel était faux. */
+    @ExceptionHandler(AuthentificationRefusee.class)
+    ResponseEntity<ProblemDetail> authentificationRefusee(AuthentificationRefusee exception, HttpServletResponse reponse) {
+        return traducteur.probleme(HttpStatus.UNAUTHORIZED, Erreur.simple(exception.code()), contexte(reponse));
     }
 
     @ExceptionHandler(AuthenticationException.class)

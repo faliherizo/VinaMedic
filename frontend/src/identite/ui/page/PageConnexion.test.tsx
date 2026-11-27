@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { violations } from "../../../test/accessibilite";
 import { ConnexionMemoire, jetonDeTest } from "../../../test/ConnexionMemoire";
+import { ConnexionLocaleMemoire } from "../../../test/ConnexionLocaleMemoire";
 import { FournisseurIdentiteMemoire } from "../../../test/FournisseurIdentiteMemoire";
 import { rendreRoute } from "../../../test/rendu";
 import { sessionOnglet } from "../../../test/sessionOnglet";
@@ -141,5 +142,63 @@ describe("Connexion par le lien direct d'une organisation (MT-12 a)", () => {
     // Assert
     expect(await screen.findByRole("alert", undefined, ATTENTE)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Se connecter avec le compte de l'organisation" })).not.toBeInTheDocument();
+  });
+});
+
+describe("Connexion par compte local (VM-02, CA-1, CA-2, CA-9)", () => {
+  it("ouvre la session du compte local, mot de passe collé, puis revient à la page demandée", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute("/connexion?retour=%2Fpatients", { session: sessionOnglet(""), connexion: new ConnexionMemoire(),
+      connexionLocale: new ConnexionLocaleMemoire(), fournisseurIdentite: new FournisseurIdentiteMemoire() });
+    const section = (await screen.findByRole("heading", { level: 2, name: "Compte local" }, ATTENTE)).closest("section") ?? document.body;
+    const motDePasse = within(section).getByLabelText("Mot de passe");
+    expect(motDePasse).toHaveAttribute("type", "password");
+    expect(motDePasse).toHaveAttribute("autocomplete", "current-password");
+    expect(within(section).getByLabelText("Identifiant")).toHaveAttribute("autocomplete", "username");
+    expect(await violations(container)).toEqual([]);
+    await utilisateur.type(within(section).getByLabelText("Code de l'organisation"), "cisss");
+    await utilisateur.type(within(section).getByLabelText("Identifiant"), "mtremblay");
+    await utilisateur.click(motDePasse);
+    await utilisateur.paste("Secret-123");
+
+    // Act
+    await utilisateur.click(within(section).getByRole("button", { name: "Se connecter avec le compte local" }));
+
+    // Assert
+    expect(await screen.findByRole("heading", { level: 1, name: "Recherche de patients" }, ATTENTE)).toBeInTheDocument();
+  });
+
+  it("refuse d'un message unique, sans dire si le compte existe", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute("/connexion?organisation=cisss", { session: sessionOnglet(""), connexion: new ConnexionMemoire(),
+      connexionLocale: new ConnexionLocaleMemoire(), fournisseurIdentite: new FournisseurIdentiteMemoire() });
+    const section = (await screen.findByRole("heading", { level: 2, name: "Compte local" }, ATTENTE)).closest("section") ?? document.body;
+    await utilisateur.type(within(section).getByLabelText("Identifiant"), "mtremblay");
+    await utilisateur.type(within(section).getByLabelText("Mot de passe"), "Mauvais-123");
+
+    // Act
+    await utilisateur.click(within(section).getByRole("button", { name: "Se connecter avec le compte local" }));
+
+    // Assert
+    expect(await within(section).findByRole("alert")).toHaveTextContent("Connexion refusée : vérifiez l'organisation, l'identifiant et le mot de passe.");
+    expect(within(section).getByRole("button", { name: "Se connecter avec le compte local" })).toBeEnabled();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("reprend l'organisation du lien direct et la conserve vers « Mot de passe oublié ? »", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute("/connexion?organisation=cisss", { session: sessionOnglet(""), connexion: new ConnexionMemoire(),
+      connexionLocale: new ConnexionLocaleMemoire(), fournisseurIdentite: new FournisseurIdentiteMemoire() });
+    expect(await screen.findByLabelText("Code de l'organisation", {}, ATTENTE)).toHaveValue("cisss");
+
+    // Act
+    await utilisateur.click(screen.getByRole("link", { name: "Mot de passe oublié ?" }));
+
+    // Assert
+    expect(await screen.findByRole("heading", { level: 1, name: "Mot de passe oublié" }, ATTENTE)).toBeInTheDocument();
+    expect(screen.getByLabelText("Code de l'organisation")).toHaveValue("cisss");
   });
 });

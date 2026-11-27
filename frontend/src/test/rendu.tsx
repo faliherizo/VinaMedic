@@ -9,6 +9,8 @@ import { routes } from "../app/routes/routes";
 import type { Session } from "../commun/application/port/Session";
 import type { ConnexionGateway } from "../identite/application/port/ConnexionGateway";
 import { ConnexionMemoire } from "./ConnexionMemoire";
+import type { ConnexionLocaleGateway } from "../identite/application/port/ConnexionLocaleGateway";
+import { ConnexionLocaleMemoire } from "./ConnexionLocaleMemoire";
 import { SessionFactice } from "./SessionFactice";
 import { creerI18n } from "../commun/i18n/configuration/creerI18n";
 import type { OrganisationGateway } from "../organisation/application/port/OrganisationGateway";
@@ -57,6 +59,7 @@ export function sessionPlateforme(): SessionFactice {
 interface Options {
   readonly session?: Session;
   readonly connexion?: ConnexionGateway;
+  readonly connexionLocale?: ConnexionLocaleGateway;
   readonly fournisseurIdentite?: FournisseurIdentite;
   readonly patients?: PatientGateway;
   readonly typesIdentifiant?: TypesIdentifiantGateway;
@@ -79,7 +82,7 @@ interface Options {
 /** Doublures en mémoire par défaut, remplacées une à une par les options d'un test. */
 function defauts() {
   return {
-    session: sessionLocataire(), connexion: new ConnexionMemoire(), fournisseurIdentite: new FournisseurIdentiteMemoire(), patients: new PatientMemoire([]), typesIdentifiant: new TypesIdentifiantMemoire([]),
+    session: sessionLocataire(), connexion: new ConnexionMemoire(), connexionLocale: new ConnexionLocaleMemoire(), fournisseurIdentite: new FournisseurIdentiteMemoire(), patients: new PatientMemoire([]), typesIdentifiant: new TypesIdentifiantMemoire([]),
     organisation: new OrganisationMemoire(), catalogues: new CataloguesMemoire(), acces: new AccesMemoire(),
     integration: new IntegrationMemoire(), laboratoire: new LaboratoireMemoire(), parcours: new ParcoursMemoire(),
     audit: new AuditMemoire(),

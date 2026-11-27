@@ -9,6 +9,43 @@
     "description" : "Generated server url"
   } ],
   "paths" : {
+    "/api/v1/acces/connexion-locale" : {
+      "get" : {
+        "operationId" : "lire_12",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParametresConnexionLocaleReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "connexion-locale-administration-controller" ]
+      },
+      "post" : {
+        "operationId" : "definir_10",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ParametresConnexionLocaleDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "connexion-locale-administration-controller" ]
+      }
+    },
     "/api/v1/acces/permissions" : {
       "get" : {
         "operationId" : "permissions",
@@ -95,7 +132,7 @@
         "tags" : [ "parametres-session-controller" ]
       },
       "post" : {
-        "operationId" : "definir_8",
+        "operationId" : "definir_9",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -268,6 +305,36 @@
           }
         },
         "tags" : [ "retrait-attribution-controller" ]
+      }
+    },
+    "/api/v1/acces/utilisateurs/{id}/compte-local" : {
+      "post" : {
+        "operationId" : "ouvrirCompte",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CompteLocalDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
+          }
+        },
+        "tags" : [ "connexion-locale-administration-controller" ]
       }
     },
     "/api/v1/acces/utilisateurs/{id}/desactivation" : {
@@ -742,7 +809,7 @@
         "tags" : [ "complement-aide-controller" ]
       },
       "post" : {
-        "operationId" : "definir_7",
+        "operationId" : "definir_8",
         "parameters" : [ {
           "in" : "path",
           "name" : "cle",
@@ -887,7 +954,7 @@
     },
     "/api/v1/configuration/session" : {
       "get" : {
-        "operationId" : "lire_17",
+        "operationId" : "lire_18",
         "responses" : {
           "200" : {
             "content" : {
@@ -921,7 +988,7 @@
         "tags" : [ "tableau-de-bord-controller" ]
       },
       "post" : {
-        "operationId" : "definir_6",
+        "operationId" : "definir_7",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -979,6 +1046,102 @@
         "tags" : [ "compte-controller" ]
       }
     },
+    "/api/v1/connexion/locale/mot-de-passe" : {
+      "post" : {
+        "operationId" : "definir_6",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NouveauMotDePasseDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "connexion-locale-controller" ]
+      }
+    },
+    "/api/v1/connexion/locale/politique" : {
+      "get" : {
+        "operationId" : "politique",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "organisation",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReglesMotDePasseReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "connexion-locale-controller" ]
+      }
+    },
+    "/api/v1/connexion/locale/reinitialisations" : {
+      "post" : {
+        "operationId" : "demander_2",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReinitialisationDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
+          }
+        },
+        "tags" : [ "connexion-locale-controller" ]
+      }
+    },
+    "/api/v1/connexion/locale/sessions" : {
+      "post" : {
+        "operationId" : "ouvrir_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SessionLocaleDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessionLocaleReponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "connexion-locale-controller" ]
+      }
+    },
     "/api/v1/connexion/organisations" : {
       "get" : {
         "operationId" : "lister_29",
@@ -1002,7 +1165,7 @@
     },
     "/api/v1/connexion/organisations/{code}" : {
       "get" : {
-        "operationId" : "lire_16",
+        "operationId" : "lire_17",
         "parameters" : [ {
           "in" : "path",
           "name" : "code",
@@ -1028,7 +1191,7 @@
     },
     "/api/v1/connexion/session" : {
       "get" : {
-        "operationId" : "lire_15",
+        "operationId" : "lire_16",
         "responses" : {
           "200" : {
             "content" : {
@@ -1803,7 +1966,7 @@
     },
     "/api/v1/patients/parametres" : {
       "get" : {
-        "operationId" : "lire_14",
+        "operationId" : "lire_15",
         "responses" : {
           "200" : {
             "content" : {
@@ -2058,7 +2221,7 @@
     },
     "/api/v1/plateforme/locataires/{id}" : {
       "get" : {
-        "operationId" : "lire_13",
+        "operationId" : "lire_14",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3640,7 +3803,7 @@
     },
     "/api/v1/securite/evenements/{id}" : {
       "get" : {
-        "operationId" : "lire_12",
+        "operationId" : "lire_13",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -4168,6 +4331,14 @@
             }
           },
           "cle" : {
+            "type" : "string"
+          }
+        }
+      },
+      "CompteLocalDemande" : {
+        "type" : "object",
+        "properties" : {
+          "courriel" : {
             "type" : "string"
           }
         }
@@ -5326,6 +5497,20 @@
           }
         }
       },
+      "NouveauMotDePasseDemande" : {
+        "type" : "object",
+        "properties" : {
+          "jeton" : {
+            "type" : "string"
+          },
+          "motDePasse" : {
+            "type" : "string"
+          },
+          "organisation" : {
+            "type" : "string"
+          }
+        }
+      },
       "NouveauPatientDemande" : {
         "type" : "object",
         "properties" : {
@@ -6095,6 +6280,54 @@
           }
         }
       },
+      "ParametresConnexionLocaleDemande" : {
+        "type" : "object",
+        "properties" : {
+          "essaisMaximum" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "estActive" : {
+            "type" : "boolean"
+          },
+          "longueurMinimale" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "validiteLienMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "verrouillageMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "ParametresConnexionLocaleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "essaisMaximum" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "estActive" : {
+            "type" : "boolean"
+          },
+          "longueurMinimale" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "validiteLienMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "verrouillageMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "ParametresLaboratoireReponse" : {
         "type" : "object",
         "properties" : {
@@ -6492,6 +6725,26 @@
           }
         }
       },
+      "ReglesMotDePasseReponse" : {
+        "type" : "object",
+        "properties" : {
+          "longueurMinimale" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "ReinitialisationDemande" : {
+        "type" : "object",
+        "properties" : {
+          "identifiant" : {
+            "type" : "string"
+          },
+          "organisation" : {
+            "type" : "string"
+          }
+        }
+      },
       "RemplacementCorrespondanceDemande" : {
         "type" : "object",
         "properties" : {
@@ -6681,6 +6934,32 @@
         }
       },
       "SessionDemonstrationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "expireLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "jeton" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SessionLocaleDemande" : {
+        "type" : "object",
+        "properties" : {
+          "identifiant" : {
+            "type" : "string"
+          },
+          "motDePasse" : {
+            "type" : "string"
+          },
+          "organisation" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SessionLocaleReponse" : {
         "type" : "object",
         "properties" : {
           "expireLe" : {

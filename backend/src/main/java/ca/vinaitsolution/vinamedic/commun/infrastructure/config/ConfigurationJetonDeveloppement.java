@@ -2,13 +2,11 @@ package ca.vinaitsolution.vinamedic.commun.infrastructure.config;
 
 import ca.vinaitsolution.vinamedic.commun.application.port.FournisseursIdentite;
 import ca.vinaitsolution.vinamedic.commun.application.port.RattachementIdentite;
-import ca.vinaitsolution.vinamedic.commun.application.port.RegistreLocataires;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.jeton.RevendicationsJeton;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.proprietes.ProprietesFournisseurOidc;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.securite.AccesReseauFournisseur;
-import ca.vinaitsolution.vinamedic.commun.infrastructure.securite.DecodeurControle;
+import ca.vinaitsolution.vinamedic.commun.infrastructure.securite.ChaineDecodage;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.securite.DecodeurFournisseurs;
-import ca.vinaitsolution.vinamedic.commun.infrastructure.securite.DecodeurLocataireActif;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.securite.DecodeurParEmetteur;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.securite.DecodeurSujet;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.securite.ValidateurAudience;
@@ -41,13 +39,13 @@ public class ConfigurationJetonDeveloppement {
 
     static final String AUDIENCE = "vinamedic-api";
 
-    /** Ce dont dépend le rattachement d'un jeton à un tenant. */
-    record Tenants(FournisseursIdentite fournisseurs, RattachementIdentite rattachement, RegistreLocataires registre) {
+    /** Ce dont dépend le rattachement d'un jeton à un tenant, et la fin commune de la chaîne (sessions locales, tenant actif). */
+    record Tenants(FournisseursIdentite fournisseurs, RattachementIdentite rattachement, ChaineDecodage chaine) {
     }
 
     @Bean
-    Tenants tenants(FournisseursIdentite fournisseurs, RattachementIdentite rattachement, RegistreLocataires registre) {
-        return new Tenants(fournisseurs, rattachement, registre);
+    Tenants tenants(FournisseursIdentite fournisseurs, RattachementIdentite rattachement, ChaineDecodage chaine) {
+        return new Tenants(fournisseurs, rattachement, chaine);
     }
 
     @Bean
@@ -57,9 +55,8 @@ public class ConfigurationJetonDeveloppement {
         JwtDecoder demonstration = demonstration(secret);
         JwtDecoder defaut = royaume.estConfigure()
                 ? new DecodeurParEmetteur(royaume.ensembleEmetteurs(), royaume(royaume), demonstration) : demonstration;
-        JwtDecoder complet = new DecodeurFournisseurs(tenants.fournisseurs(), tenants.rattachement(),
-                new AccesReseauFournisseur(reseauInterne), defaut);
-        return new DecodeurControle(new DecodeurLocataireActif(complet, tenants.registre()));
+        return tenants.chaine().completer(new DecodeurFournisseurs(tenants.fournisseurs(), tenants.rattachement(),
+                new AccesReseauFournisseur(reseauInterne), defaut));
     }
 
     private static JwtDecoder demonstration(String secret) {

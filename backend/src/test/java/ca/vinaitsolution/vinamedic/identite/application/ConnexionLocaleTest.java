@@ -1,0 +1,421 @@
+package ca.vinaitsolution.vinamedic.identite.application;
+
+import ca.vinaitsolution.vinamedic.commun.domaine.exception.ValidationEchouee;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.identite.application.commande.DefinirMotDePasseCommande;
+import ca.vinaitsolution.vinamedic.identite.application.commande.DefinirParametresConnexionLocaleCommande;
+import ca.vinaitsolution.vinamedic.identite.application.commande.DemanderReinitialisationCommande;
+import ca.vinaitsolution.vinamedic.identite.application.commande.OuvrirCompteLocalCommande;
+import ca.vinaitsolution.vinamedic.identite.application.commande.OuvrirSessionLocaleCommande;
+import ca.vinaitsolution.vinamedic.identite.application.requete.LireParametresConnexionLocaleRequete;
+import ca.vinaitsolution.vinamedic.identite.application.requete.LirePolitiqueMotDePasseRequete;
+import ca.vinaitsolution.vinamedic.identite.application.vue.ParametresConnexionLocaleVue;
+import ca.vinaitsolution.vinamedic.identite.application.vue.ReglesMotDePasseVue;
+import ca.vinaitsolution.vinamedic.identite.application.vue.SessionLocaleVue;
+import ca.vinaitsolution.vinamedic.identite.domaine.entite.ParametresConnexionLocale;
+import ca.vinaitsolution.vinamedic.identite.domaine.entite.Utilisateur;
+import ca.vinaitsolution.vinamedic.identite.domaine.exception.ConnexionLocaleInactive;
+import ca.vinaitsolution.vinamedic.identite.domaine.exception.ConnexionRefusee;
+import ca.vinaitsolution.vinamedic.identite.domaine.exception.LienReinitialisationInvalide;
+import ca.vinaitsolution.vinamedic.identite.domaine.exception.UtilisateurIntrouvable;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.CodeOrganisation;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.CourrielCompte;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.JetonReinitialisation;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.MotDePasse;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.UtilisateurId;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+import java.time.Duration;
+import java.util.Optional;
+import java.util.UUID;
+
+import static ca.vinaitsolution.vinamedic.identite.application.ConnexionLocaleBanc.BON;
+import static ca.vinaitsolution.vinamedic.identite.application.ConnexionLocaleBanc.ORGANISATION;
+import static ca.vinaitsolution.vinamedic.identite.application.ConnexionLocaleBanc.TENANT;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.catchThrowable;
+
+/** Gestionnaires de la connexion locale (VM-02) : CA-1 à CA-8, sur doublures. */
+class ConnexionLocaleTest {
+
+    private static final String NOUVEAU = "Nouveau-2026";
+
+    private final ConnexionLocaleBanc banc = new ConnexionLocaleBanc();
+
+    private OuvrirSessionLocaleCommande connexion(String organisation, String sujet, String motDePasse) {
+        return new OuvrirSessionLocaleCommande(new CodeOrganisation(organisation), banc.sujet(sujet), new MotDePasse(motDePasse));
+    }
+
+    private DefinirMotDePasseCommande definition(String jeton, String motDePasse) {
+        return new DefinirMotDePasseCommande(ORGANISATION, new JetonReinitialisation(jeton), new MotDePasse(motDePasse));
+    }
+
+    private void demanderLien(String sujet) {
+        banc.demande().traiter(new DemanderReinitialisationCommande(ORGANISATION, banc.sujet(sujet)));
+    }
+
+    private void echouer(int fois) {
+        OuvrirSessionLocaleCommande mauvaise = connexion("cisss-cn", "jtremblay", "Mauvais-1");
+        java.util.stream.IntStream.range(0, fois).forEach(rang -> catchThrowable(() -> banc.ouverture().traiter(mauvaise)));
+    }
+
+    @Test
+    void doitOuvrirUneSessionAvecLeBonMotDePasse() {
+        // Arrange
+        banc.compteAvecMotDePasse("jtremblay");
+
+        // Act
+        SessionLocaleVue session = banc.ouverture().traiter(connexion("cisss-cn", "jtremblay", BON));
+
+        // Assert
+        assertThat(session.jeton()).isEqualTo(TENANT.valeur() + "/jtremblay/1");
+        assertThat(session.toString()).doesNotContain(session.jeton());
+    }
+
+    @ParameterizedTest(name = "{0} / {1}")
+    @CsvSource({"inconnue, jtremblay", "cisss-cn, inconnu"})
+    void doitRefuserSansRienReveleretAvecUneVerificationFactice(String organisation, String sujet) {
+        // Arrange
+        banc.compteAvecMotDePasse("jtremblay");
+
+        // Act
+        Throwable refus = catchThrowable(() -> banc.ouverture().traiter(connexion(organisation, sujet, BON)));
+
+        // Assert
+        assertThat(refus).isInstanceOf(ConnexionRefusee.class);
+        assertThat(banc.hachage.factices).isEqualTo(1);
+    }
+
+    @Test
+    void doitVerifierDansUneUniteDeTravailAvecLeCompteVerrouille() {
+        // Arrange
+        banc.compteAvecMotDePasse("jtremblay");
+
+        // Act
+        banc.ouverture().traiter(connexion("cisss-cn", "jtremblay", BON));
+
+        // Assert
+        assertThat(banc.unite.executions).isEqualTo(1);
+    }
+
+    @Test
+    void doitRefuserUnCompteSansMotDePasseAvecUneVerificationFactice() {
+        // Arrange
+        banc.activer();
+        Utilisateur utilisateur = banc.inscrire("msavard");
+        banc.locale.enregistrer(ca.vinaitsolution.vinamedic.identite.domaine.entite.CompteLocal.ouvrir(utilisateur,
+                new CourrielCompte("m@cisss.qc.ca")));
+
+        // Act
+        Throwable refus = catchThrowable(() -> banc.ouverture().traiter(connexion("cisss-cn", "msavard", BON)));
+
+        // Assert
+        assertThat(refus).isInstanceOf(ConnexionRefusee.class);
+        assertThat(banc.hachage.factices).isEqualTo(1);
+    }
+
+    @Test
+    void doitRefuserUnMauvaisMotDePasseSansVerificationFactice() {
+        // Arrange
+        banc.compteAvecMotDePasse("jtremblay");
+
+        // Act
+        Throwable refus = catchThrowable(() -> banc.ouverture().traiter(connexion("cisss-cn", "jtremblay", "Mauvais-1")));
+
+        // Assert
+        assertThat(refus).isInstanceOf(ConnexionRefusee.class);
+        assertThat(banc.hachage.factices).isZero();
+    }
+
+    @Test
+    void doitVerrouillerAuTroisiemeEchecMemeAvecLeBonMotDePasse() {
+        // Arrange
+        Utilisateur utilisateur = banc.compteAvecMotDePasse("jtremblay");
+        echouer(3);
+
+        // Act
+        Throwable refus = catchThrowable(() -> banc.ouverture().traiter(connexion("cisss-cn", "jtremblay", BON)));
+
+        // Assert
+        assertThat(refus).isInstanceOf(ConnexionRefusee.class);
+        assertThat(banc.locale.charger(TENANT, utilisateur.id()).orElseThrow().estVerrouille(banc.horloge.instant)).isTrue();
+    }
+
+    @Test
+    void doitRouvrirLaConnexionALaFinDuVerrouillage() {
+        // Arrange
+        banc.compteAvecMotDePasse("jtremblay");
+        echouer(3);
+        banc.horloge.avancer(Duration.ofMinutes(15));
+
+        // Act
+        SessionLocaleVue session = banc.ouverture().traiter(connexion("cisss-cn", "jtremblay", BON));
+
+        // Assert
+        assertThat(session.jeton()).endsWith("/jtremblay/1");
+    }
+
+    @Test
+    void doitEnvoyerUnLienAUnCompteLocalActif() {
+        // Arrange
+        Utilisateur utilisateur = banc.compteAvecMotDePasse("jtremblay");
+
+        // Act
+        demanderLien("jtremblay");
+
+        // Assert
+        assertThat(banc.envois).containsExactly("jtremblay@cisss.qc.ca|cisss-cn|" + banc.jetonNumero(1) + "|15");
+        assertThat(banc.locale.duCompte(TENANT, utilisateur.id())).get()
+                .satisfies(lien -> assertThat(lien.empreinte()).isEqualTo("e:" + banc.jetonNumero(1)));
+    }
+
+    @Test
+    void doitIgnorerEnSilenceUneDemandeTropRapprochee() {
+        // Arrange
+        banc.compteAvecMotDePasse("jtremblay");
+        demanderLien("jtremblay");
+
+        // Act
+        demanderLien("jtremblay");
+
+        // Assert
+        assertThat(banc.envois).hasSize(1);
+    }
+
+    @ParameterizedTest(name = "{0} / {1}")
+    @CsvSource({"inconnue, jtremblay", "cisss-cn, inconnu"})
+    void doitIgnorerEnSilenceUneDemandeSansCompte(String organisation, String sujet) {
+        // Arrange
+        banc.compteAvecMotDePasse("jtremblay");
+
+        // Act
+        banc.demande().traiter(new DemanderReinitialisationCommande(new CodeOrganisation(organisation), banc.sujet(sujet)));
+
+        // Assert
+        assertThat(banc.envois).isEmpty();
+    }
+
+    @Test
+    void doitEnvoyerUnNouveauLienUneMinuteApres() {
+        // Arrange
+        banc.compteAvecMotDePasse("jtremblay");
+        demanderLien("jtremblay");
+        banc.horloge.avancer(Duration.ofMinutes(1));
+
+        // Act
+        demanderLien("jtremblay");
+
+        // Assert
+        assertThat(banc.envois).hasSize(2);
+    }
+
+    @Test
+    void doitDefinirLeMotDePasseEtAvancerLaGeneration() {
+        // Arrange
+        Utilisateur utilisateur = banc.compteAvecMotDePasse("jtremblay");
+        demanderLien("jtremblay");
+
+        // Act
+        banc.definition().traiter(definition(banc.jetonNumero(1), NOUVEAU));
+
+        // Assert
+        assertThat(banc.locale.charger(TENANT, utilisateur.id()).orElseThrow().etat().generation()).isEqualTo(2);
+        assertThat(banc.ouverture().traiter(connexion("cisss-cn", "jtremblay", NOUVEAU)).jeton()).endsWith("/jtremblay/2");
+    }
+
+    @Test
+    void doitRefuserDeReutiliserUnLien() {
+        // Arrange
+        banc.compteAvecMotDePasse("jtremblay");
+        demanderLien("jtremblay");
+        banc.definition().traiter(definition(banc.jetonNumero(1), NOUVEAU));
+
+        // Act & Assert
+        assertThatExceptionOfType(LienReinitialisationInvalide.class)
+                .isThrownBy(() -> banc.definition().traiter(definition(banc.jetonNumero(1), "Encore-2026")));
+    }
+
+    @Test
+    void doitRefuserUnMotDePasseFaibleSansBrulerLeLien() {
+        // Arrange
+        banc.compteAvecMotDePasse("jtremblay");
+        demanderLien("jtremblay");
+        Throwable faible = catchThrowable(() -> banc.definition().traiter(definition(banc.jetonNumero(1), "faible")));
+
+        // Act
+        banc.definition().traiter(definition(banc.jetonNumero(1), NOUVEAU));
+
+        // Assert
+        assertThat(faible).isInstanceOf(ValidationEchouee.class);
+        assertThat(banc.ouverture().traiter(connexion("cisss-cn", "jtremblay", NOUVEAU)).jeton()).endsWith("/2");
+    }
+
+    @Test
+    void doitRefuserUnLienExpire() {
+        // Arrange
+        banc.compteAvecMotDePasse("jtremblay");
+        demanderLien("jtremblay");
+        banc.horloge.avancer(Duration.ofMinutes(15));
+
+        // Act & Assert
+        assertThatExceptionOfType(LienReinitialisationInvalide.class)
+                .isThrownBy(() -> banc.definition().traiter(definition(banc.jetonNumero(1), NOUVEAU)));
+    }
+
+    @Test
+    void doitRefuserUnLienInconnu() {
+        // Arrange
+        banc.compteAvecMotDePasse("jtremblay");
+
+        // Act & Assert
+        assertThatExceptionOfType(LienReinitialisationInvalide.class)
+                .isThrownBy(() -> banc.definition().traiter(definition(banc.jetonNumero(9), NOUVEAU)));
+    }
+
+    @Test
+    void doitRefuserLeLienPresenteAUneAutreOrganisation() {
+        // Arrange
+        banc.compteAvecMotDePasse("jtremblay");
+        demanderLien("jtremblay");
+        DefinirMotDePasseCommande ailleurs = new DefinirMotDePasseCommande(new CodeOrganisation("autre"),
+                new JetonReinitialisation(banc.jetonNumero(1)), new MotDePasse(NOUVEAU));
+
+        // Act & Assert
+        assertThatExceptionOfType(LienReinitialisationInvalide.class).isThrownBy(() -> banc.definition().traiter(ailleurs));
+    }
+
+    @Test
+    void doitRefuserLeLienQuandLaConnexionLocaleAEteDesactivee() {
+        // Arrange
+        banc.compteAvecMotDePasse("jtremblay");
+        demanderLien("jtremblay");
+        banc.locale.enregistrer(ParametresConnexionLocale.parDefaut(TENANT));
+
+        // Act & Assert
+        assertThatExceptionOfType(LienReinitialisationInvalide.class)
+                .isThrownBy(() -> banc.definition().traiter(definition(banc.jetonNumero(1), NOUVEAU)));
+    }
+
+    @Test
+    void doitRefuserLeLienDUnUtilisateurDesactive() {
+        // Arrange
+        Utilisateur utilisateur = banc.compteAvecMotDePasse("jtremblay");
+        demanderLien("jtremblay");
+        utilisateur.desactiver();
+        banc.identite.mettreAJour(utilisateur);
+
+        // Act & Assert
+        assertThatExceptionOfType(LienReinitialisationInvalide.class)
+                .isThrownBy(() -> banc.definition().traiter(definition(banc.jetonNumero(1), NOUVEAU)));
+    }
+
+    @Test
+    void doitRefuserUnLienConsommeEntreTempsParUneAutreRequete() {
+        // Arrange
+        Utilisateur utilisateur = banc.compteAvecMotDePasse("jtremblay");
+        demanderLien("jtremblay");
+        banc.locale.consommer(banc.locale.duCompte(TENANT, utilisateur.id()).orElseThrow());
+
+        // Act & Assert
+        assertThatExceptionOfType(LienReinitialisationInvalide.class)
+                .isThrownBy(() -> banc.definition().traiter(definition(banc.jetonNumero(1), NOUVEAU)));
+    }
+
+    @Test
+    void doitOuvrirLeCompteLocalEtEnvoyerUnLienDeDefinition() {
+        // Arrange
+        banc.activer();
+        Utilisateur utilisateur = banc.inscrire("msavard");
+
+        // Act
+        banc.ouvertureCompte().traiter(new OuvrirCompteLocalCommande(TENANT, utilisateur.id(), new CourrielCompte("m@cisss.qc.ca")));
+
+        // Assert
+        assertThat(banc.locale.charger(TENANT, utilisateur.id())).get()
+                .satisfies(compte -> assertThat(compte.etat().empreinte()).isEmpty());
+        assertThat(banc.envois).containsExactly("m@cisss.qc.ca|cisss-cn|" + banc.jetonNumero(1) + "|15");
+    }
+
+    @Test
+    void doitRouvrirUnCompteExistantSansToucherAuMotDePasse() {
+        // Arrange
+        Utilisateur utilisateur = banc.compteAvecMotDePasse("jtremblay");
+
+        // Act
+        banc.ouvertureCompte().traiter(new OuvrirCompteLocalCommande(TENANT, utilisateur.id(), new CourrielCompte("neuf@cisss.qc.ca")));
+
+        // Assert
+        assertThat(banc.locale.charger(TENANT, utilisateur.id())).get().satisfies(compte -> {
+            assertThat(compte.courriel()).isEqualTo(new CourrielCompte("neuf@cisss.qc.ca"));
+            assertThat(compte.etat().empreinte()).isPresent();
+        });
+    }
+
+    @Test
+    void doitRefuserDOuvrirUnCompteSansConnexionLocale() {
+        // Arrange
+        Utilisateur utilisateur = banc.inscrire("msavard");
+        OuvrirCompteLocalCommande commande = new OuvrirCompteLocalCommande(TENANT, utilisateur.id(), new CourrielCompte("m@cisss.qc.ca"));
+
+        // Act & Assert
+        assertThatExceptionOfType(ConnexionLocaleInactive.class).isThrownBy(() -> banc.ouvertureCompte().traiter(commande));
+    }
+
+    @Test
+    void doitRefuserDOuvrirLeCompteDUnUtilisateurInconnu() {
+        // Arrange
+        banc.activer();
+        OuvrirCompteLocalCommande commande = new OuvrirCompteLocalCommande(TENANT, new UtilisateurId(UUID.randomUUID()),
+                new CourrielCompte("m@cisss.qc.ca"));
+
+        // Act & Assert
+        assertThatExceptionOfType(UtilisateurIntrouvable.class).isThrownBy(() -> banc.ouvertureCompte().traiter(commande));
+    }
+
+    @Test
+    void doitDefinirPuisRelireLesParametres() {
+        // Arrange
+        banc.parametres().traiter(new DefinirParametresConnexionLocaleCommande(TENANT, true, 4, 20, 10, 12));
+
+        // Act
+        Optional<ParametresConnexionLocaleVue> vue = banc.lectureParametres().traiter(new LireParametresConnexionLocaleRequete(TENANT));
+
+        // Assert
+        assertThat(vue).contains(new ParametresConnexionLocaleVue(true, 4, 20, 10, 12));
+    }
+
+    @Test
+    void doitRendreLesParametresParDefautDUnTenantSansReglage() {
+        // Act
+        Optional<ParametresConnexionLocaleVue> vue = banc.lectureParametres()
+                .traiter(new LireParametresConnexionLocaleRequete(new LocataireId(UUID.randomUUID())));
+
+        // Assert
+        assertThat(vue).contains(new ParametresConnexionLocaleVue(false, 5, 15, 15, 8));
+    }
+
+    @Test
+    void doitAnnoncerLaLongueurMinimaleDuTenant() {
+        // Arrange
+        banc.parametres().traiter(new DefinirParametresConnexionLocaleCommande(TENANT, true, 4, 20, 10, 12));
+
+        // Act
+        Optional<ReglesMotDePasseVue> politique = banc.politique().traiter(new LirePolitiqueMotDePasseRequete(ORGANISATION));
+
+        // Assert
+        assertThat(politique).contains(new ReglesMotDePasseVue(12));
+    }
+
+    @Test
+    void doitAnnoncerLaLongueurParDefautPourUneOrganisationInconnue() {
+        // Act
+        Optional<ReglesMotDePasseVue> politique = banc.politique()
+                .traiter(new LirePolitiqueMotDePasseRequete(new CodeOrganisation("inconnue")));
+
+        // Assert
+        assertThat(politique).contains(new ReglesMotDePasseVue(8));
+    }
+}

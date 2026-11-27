@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.identite.domaine.entite.Utilisateur;
 import ca.vinaitsolution.vinamedic.identite.domaine.exception.SujetDejaInscrit;
 import ca.vinaitsolution.vinamedic.identite.domaine.port.UtilisateurRepository;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.SujetUtilisateur;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.UtilisateurId;
 import ca.vinaitsolution.vinamedic.identite.infrastructure.persistance.depot.UtilisateurDepot;
 import ca.vinaitsolution.vinamedic.identite.infrastructure.persistance.mappeur.IdentitePersistanceMappeur;
@@ -52,6 +53,13 @@ public class UtilisateurRepositoryAdaptateur implements UtilisateurRepository {
     public Optional<Utilisateur> charger(LocataireId locataire, UtilisateurId id) {
         portee.appliquer(locataire);
         return depot.findByLocataireIdAndId(locataire.valeur(), id.valeur()).map(IdentitePersistanceMappeur::utilisateur);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<Utilisateur> parSujet(LocataireId locataire, SujetUtilisateur sujet) {
+        portee.appliquer(locataire);
+        return depot.findByLocataireIdAndSujet(locataire.valeur(), sujet.valeur()).map(IdentitePersistanceMappeur::utilisateur);
     }
 
     @Override

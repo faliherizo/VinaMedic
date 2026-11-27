@@ -12,6 +12,7 @@ import ca.vinaitsolution.vinamedic.identite.domaine.port.RoleRepository;
 import ca.vinaitsolution.vinamedic.identite.domaine.port.UtilisateurRepository;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.AttributionId;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.PorteeAttribution;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.SujetUtilisateur;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
@@ -68,6 +69,21 @@ public interface IdentiteRepositoryContrat {
 
         // Assert
         assertThat(relu).get().usingRecursiveComparison().isEqualTo(utilisateur);
+    }
+
+    @Test
+    default void doitTrouverUnUtilisateurParSonSujetDansSonTenantSeulement() {
+        // Arrange
+        Utilisateur utilisateur = IdentiteFabrique.utilisateur(new LocataireId(UUID.randomUUID()), "msavard");
+        utilisateurs().ajouter(utilisateur);
+
+        // Act
+        Optional<Utilisateur> trouve = utilisateurs().parSujet(utilisateur.locataire(), new SujetUtilisateur("msavard"));
+
+        // Assert
+        assertThat(trouve).get().usingRecursiveComparison().isEqualTo(utilisateur);
+        assertThat(utilisateurs().parSujet(new LocataireId(UUID.randomUUID()), new SujetUtilisateur("msavard"))).isEmpty();
+        assertThat(utilisateurs().parSujet(utilisateur.locataire(), new SujetUtilisateur("inconnu"))).isEmpty();
     }
 
     @Test

@@ -16,6 +16,10 @@ public final class LocataireSql {
     public static final String LISTE = "SELECT " + COLONNES + " FROM locataire.locataire ORDER BY code "
             + "LIMIT :limite OFFSET :decalage";
     public static final String NOMBRE = "SELECT count(*) FROM locataire.locataire";
+    /** Connexion locale (VM-02) : tenant actif d'un code, en portée plateforme ; code d'un tenant, dans sa propre portée. */
+    public static final String ACTIF_PAR_CODE = "SELECT locataire_id FROM locataire.locataire WHERE code = :code "
+            + "AND motif_suspension IS NULL";
+    public static final String CODE = "SELECT code FROM locataire.locataire WHERE locataire_id = :id";
     public static final String ACTIFS = "SELECT locataire_id::text FROM locataire.locataire WHERE motif_suspension IS NULL "
             + "ORDER BY locataire_id LIMIT :taille OFFSET :decalage";
     public static final String NOMBRE_ACTIFS = "SELECT count(*) FROM locataire.locataire WHERE motif_suspension IS NULL";

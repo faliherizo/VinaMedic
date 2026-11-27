@@ -530,7 +530,35 @@ ST18 = plan("ST-18 — taux de réadmission d'une installation (A.4.11) : pério
 ])
 
 
+LOCALE = "/api/v1/connexion/locale"
+ORGANISATION = "${__P(organisation,demo)}"
+
+VM02 = plan("VM-02 — connexion par compte local (Argon2id), lien de réinitialisation, administration du mode local", [
+    groupe("Personnes non connectées (refus unique : vérification factice Argon2id, coût d'un vrai essai)", "${__P(fils,10)}",
+           "${__P(duree,120)}",
+           requete("POST /api/v1/connexion/locale/sessions", LOCALE + "/sessions", "401",
+                   '{"organisation": "' + ORGANISATION + '", "identifiant": "perf-${__threadNum}", "motDePasse": "Mesure-2026!"}')
+           + requete("POST /api/v1/connexion/locale/reinitialisations", LOCALE + "/reinitialisations", "202",
+                     '{"organisation": "' + ORGANISATION + '", "identifiant": "perf-${__threadNum}"}')
+           + requete("GET /api/v1/connexion/locale/politique", LOCALE + "/politique?organisation=" + ORGANISATION, "200")
+           + requete("POST /api/v1/connexion/locale/mot-de-passe", LOCALE + "/mot-de-passe", "422",
+                     '{"organisation": "' + ORGANISATION + '", "jeton": "' + "0" * 43 + '", "motDePasse": "Mesure-2026!"}')),
+    groupe("Administrateur des accès", "1", "${__P(duree,120)}",
+           compteur("compteurLocal")
+           + requete("POST /api/v1/acces/connexion-locale", ACCES + "/connexion-locale", "204",
+                     '{"estActive": true, "essaisMaximum": 5, "verrouillageMinutes": 15, "validiteLienMinutes": 15, '
+                     '"longueurMinimale": 8}')
+           + requete("GET /api/v1/acces/connexion-locale", ACCES + "/connexion-locale", "200")
+           + requete("POST /api/v1/acces/utilisateurs", ACCES + "/utilisateurs", "201",
+                     '{"sujet": "perf-local-${__P(tir)}-${compteurLocal}", "nomAffiche": "Compte local de mesure"}',
+                     extraire("compteLocal", "$.id"))
+           + requete("POST /api/v1/acces/utilisateurs/{id}/compte-local", ACCES + "/utilisateurs/${compteLocal}/compte-local", "202",
+                     '{"courriel": "mesure@exemple.invalid"}')),
+])
+
+
 if __name__ == "__main__":
+    (PLANS / "vm02.jmx").write_text(VM02, encoding="utf-8")
     (PLANS / "st10.jmx").write_text(ST10, encoding="utf-8")
     (PLANS / "mt10c.jmx").write_text(MT10C, encoding="utf-8")
     (PLANS / "mt10b.jmx").write_text(MT10B, encoding="utf-8")

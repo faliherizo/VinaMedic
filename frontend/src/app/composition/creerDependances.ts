@@ -18,6 +18,8 @@ import { ClientHttpFetch } from "../../commun/infrastructure/http/ClientHttpFetc
 import type { AccesGateway } from "../../identite/application/port/AccesGateway";
 import type { ConnexionGateway } from "../../identite/application/port/ConnexionGateway";
 import { ConnexionGatewayHttp } from "../../identite/infrastructure/http/ConnexionGatewayHttp";
+import type { ConnexionLocaleGateway } from "../../identite/application/port/ConnexionLocaleGateway";
+import { ConnexionLocaleGatewayHttp } from "../../identite/infrastructure/http/ConnexionLocaleGatewayHttp";
 import type { FournisseurIdentite } from "../../identite/application/port/FournisseurIdentite";
 import { FournisseurIdentiteHttp } from "../../identite/infrastructure/http/FournisseurIdentiteHttp";
 import { AccesGatewayHttp } from "../../identite/infrastructure/http/AccesGatewayHttp";
@@ -40,6 +42,8 @@ import { TypesIdentifiantGatewayHttp } from "../../referentiel/infrastructure/ht
 export interface Dependances {
   readonly session: Session;
   readonly connexion: ConnexionGateway;
+  /** Connexion par compte local (VM-02, ADR 0039). */
+  readonly connexionLocale: ConnexionLocaleGateway;
   /** Fournisseur d'identité de l'organisation (ST-14, ADR 0026). */
   readonly fournisseurIdentite: FournisseurIdentite;
   readonly patients: PatientGateway;
@@ -69,6 +73,7 @@ export function creerDependances(session: Session, langue: () => string, transpo
     catalogues: new CataloguesGatewayHttp(http),
     acces: new AccesGatewayHttp(http),
     connexion: new ConnexionGatewayHttp(http),
+    connexionLocale: new ConnexionLocaleGatewayHttp(http),
     fournisseurIdentite: fournisseurIdentite(),
     integration: new IntegrationGatewayHttp(http),
     laboratoire: new LaboratoireGatewayHttp(http),

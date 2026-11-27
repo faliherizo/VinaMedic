@@ -20,6 +20,9 @@ public final class RevendicationsJeton {
     /** Identifiant externe de la personne, établi par {@code DecodeurFournisseurs} (ADR 0036) ; jamais repris d'un autre jeton. */
     public static final String SUJET_EXTERNE = "vinamedic_sujet_externe";
 
+    /** Génération du compte local à l'ouverture de la session (ADR 0039) : un changement de mot de passe la périme. */
+    public static final String GENERATION = "generation";
+
     /** Sujet d'une personne authentifiée sans compte : l'espace, interdit dans un sujet, exclut toute confusion avec un compte. */
     public static final String PREFIXE_NON_RATTACHE = "non rattache ";
 

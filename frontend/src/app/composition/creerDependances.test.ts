@@ -20,6 +20,7 @@ describe("creerDependances", () => {
     expect(dependances.catalogues).toBeDefined();
     expect(dependances.acces).toBeDefined();
     expect(dependances.connexion).toBeDefined();
+    expect(dependances.connexionLocale).toBeDefined();
     expect(dependances.integration).toBeDefined();
     expect(dependances.laboratoire).toBeDefined();
     expect(dependances.parcours).toBeDefined();
