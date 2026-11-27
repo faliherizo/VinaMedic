@@ -1,17 +1,29 @@
 import { expect, test, type APIRequestContext, type Page } from "../src/session";
-import { creerAntimicrobien, lireAntimicrobien, modifierAntimicrobienParAutreSession, valeurUnique } from "../src/api";
+import { creerAntimicrobien, lireAntimicrobien, modifierAntimicrobienParAutreSession } from "../src/api";
 import { verifierConformite } from "../src/conformite";
 import { VM01 } from "../src/donnees";
 
 const { antimicrobien: GABARIT, ddd: DDD, attendus: ATTENDUS, concurrence: CONCURRENCE } = VM01;
 const CHEMIN = "/administration/antimicrobiens";
+/** Borne au-delà de tout instant du tir : plus l'antimicrobien est récent, plus son code est petit. */
+const HORIZON = 99_999_999_999_999;
+let sequence = 0;
+
+/**
+ * Code d'un antimicrobien créé par l'essai. La liste est triée par code et paginée (20 lignes) : un code décroissant dans le temps
+ * place l'antimicrobien qu'on vient de créer en tête de la première page, quel que soit le nombre de tirs accumulés dans la base.
+ */
+function codeEnTete(): string {
+  sequence += 1;
+  return `00${String(HORIZON - Date.now()).padStart(14, "0")}-${String(process.pid % 1000)}-${String(sequence)}`;
+}
 
 /**
  * Ouvre la modale de modification d'un antimicrobien neuf, y saisit une abréviation, puis fait enregistrer une autre version par
  * une autre session (l'API) : la modale porte désormais une version dépassée (CA-5, ADR 0040).
  */
 async function modaleSurVersionDepassee(page: Page, request: APIRequestContext) {
-  const code = valeurUnique(GABARIT.gabaritCode);
+  const code = codeEnTete();
   const id = await creerAntimicrobien(request, VM01.tenant, { ...GABARIT, code });
   await page.goto(CHEMIN);
   await page.getByRole("button", { name: `Modifier ${code}` }).click();
@@ -29,7 +41,7 @@ async function modaleSurVersionDepassee(page: Page, request: APIRequestContext) 
 test.describe("VM-01 — référentiel des antimicrobiens", () => {
   test("un antimicrobien ajouté dans la modale apparaît dans la liste, non surveillé (CA-1)", async ({ page }) => {
     // Arrange
-    const code = valeurUnique(GABARIT.gabaritCode);
+    const code = codeEnTete();
     await page.goto(CHEMIN);
     await page.getByRole("button", { name: "Nouvel antimicrobien" }).click();
     const modale = page.getByRole("dialog");
@@ -49,7 +61,7 @@ test.describe("VM-01 — référentiel des antimicrobiens", () => {
 
   test("un code déjà utilisé est refusé avec un message qui dit quoi corriger (CA-5)", async ({ page, request }) => {
     // Arrange
-    const code = valeurUnique(GABARIT.gabaritCode);
+    const code = codeEnTete();
     await creerAntimicrobien(request, VM01.tenant, { ...GABARIT, code });
     await page.goto(CHEMIN);
     await page.getByRole("button", { name: "Nouvel antimicrobien" }).click();
@@ -69,7 +81,7 @@ test.describe("VM-01 — référentiel des antimicrobiens", () => {
 
   test("une DDD datée s'ajoute à l'historique, voie et unité choisies dans les catalogues désignés (CA-3)", async ({ page, request }) => {
     // Arrange
-    const code = valeurUnique(GABARIT.gabaritCode);
+    const code = codeEnTete();
     const id = await creerAntimicrobien(request, VM01.tenant, { ...GABARIT, code });
     await page.goto(CHEMIN);
     await page.getByRole("button", { name: `DDD de ${code}` }).click();
@@ -92,7 +104,7 @@ test.describe("VM-01 — référentiel des antimicrobiens", () => {
 
   test("une DDD datée avant aujourd'hui est refusée sous le champ de la date (ADR 0041)", async ({ page, request }) => {
     // Arrange
-    const code = valeurUnique(GABARIT.gabaritCode);
+    const code = codeEnTete();
     await creerAntimicrobien(request, VM01.tenant, { ...GABARIT, code });
     await page.goto(CHEMIN);
     await page.getByRole("button", { name: `DDD de ${code}` }).click();
@@ -110,7 +122,7 @@ test.describe("VM-01 — référentiel des antimicrobiens", () => {
 
   test("une molécule placée sous surveillance propose ensuite son retrait (CA-4)", async ({ page, request }) => {
     // Arrange
-    const code = valeurUnique(GABARIT.gabaritCode);
+    const code = codeEnTete();
     await creerAntimicrobien(request, VM01.tenant, { ...GABARIT, code });
     await page.goto(CHEMIN);
     await page.getByRole("button", { name: `Placer ${code} sous surveillance` }).click();
