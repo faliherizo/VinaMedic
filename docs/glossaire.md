@@ -43,6 +43,12 @@
 | Délai de réadmission | Nombre de jours après la sortie (1 à 365, 30 par défaut) dans lequel une admission compte comme réadmission | `DelaiReadmission` |
 | Taux de réadmission | Réadmissions ÷ séjours index × 100, à deux décimales ; absent sans séjour index | `TauxReadmission` |
 | Installation | Établissement du tenant (hôpital, CHSLD, MDAA…), type configurable | `INSTALLATION` (MCD) |
+| Verrou optimiste | Détection d'une édition concurrente sans bloquer la lecture : l'écriture n'aboutit que sur la version lue (EF-03, ADR 0040) | `ETag` / `If-Match`, `UPDATE … WHERE version = :lue` |
+| Version d'agrégat | Numéro d'une donnée modifiable : 0 à la création, +1 à chaque modification enregistrée ; publiée en `ETag` | `VersionAgregat` |
+| Révision | Version courante d'une donnée, avec son auteur (sujet) et l'instant de son enregistrement | `Revision` |
+| Modification (versionnée) | Demande de changement préparée sur une version lue, par une personne, à un instant donné par l'horloge | `Modification` |
+| Modification concurrente | Écriture refusée parce qu'une autre personne a enregistré une version depuis la lecture : 409 qui nomme l'auteur et l'instant de la version courante | `ModificationConcurrente` (`commun.conflit.modification-concurrente`) |
+| Annuaire des auteurs | Correspondance, dans un tenant, entre le sujet d'une personne et son nom affiché, pour nommer l'auteur d'une version ; jamais hors du tenant | port `AnnuaireAuteurs` (`identite`) |
 
 ## Plateforme
 

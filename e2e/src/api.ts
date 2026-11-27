@@ -112,6 +112,21 @@ export function creerCatalogue(api: APIRequestContext, tenant: string, code: str
   return creer(api, tenant, CATALOGUES, { code, libelles: { "fr-CA": libelle } });
 }
 
+/**
+ * Modifie les libellés d'un catalogue par l'API, comme une autre session (EF-003) : version lue en ETag, renvoyée en If-Match
+ * (ADR 0040). L'auteur est le sujet du jeton de développement.
+ */
+export async function modifierCatalogueParAutreSession(api: APIRequestContext, tenant: string, catalogue: string,
+  libelle: string): Promise<void> {
+  const autorisation = { Authorization: `Bearer ${jeton(tenant)}` };
+  const lecture = await api.get(`${ADRESSE_API}${CATALOGUES}/${catalogue}`, { headers: autorisation });
+  const version = lecture.headers()["etag"];
+  if (lecture.status() !== 200 || version === undefined) throw new Error(`Lecture refusée : ${String(lecture.status())}`);
+  const reponse = await api.put(`${ADRESSE_API}${CATALOGUES}/${catalogue}`, { headers: { ...autorisation, "If-Match": version },
+    data: { libelles: { "fr-CA": libelle } } });
+  if (reponse.status() !== 204) throw new Error(`Modification refusée : ${String(reponse.status())} ${await reponse.text()}`);
+}
+
 /** Catalogue visé par une préparation : contexte de requête, tenant et identifiant du catalogue. */
 export interface CatalogueCible { readonly api: APIRequestContext; readonly tenant: string; readonly catalogue: string }
 

@@ -1,8 +1,10 @@
 package ca.vinaitsolution.vinamedic.referentiel.domaine.entite;
 
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ErreurChamp;
+import ca.vinaitsolution.vinamedic.commun.domaine.exception.ModificationConcurrente;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Modification;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.exception.ValeurDejaSuspendue;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.exception.ValeurNonSuspendue;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.exception.ValeurRetiree;
@@ -12,6 +14,7 @@ import ca.vinaitsolution.vinamedic.referentiel.doublure.CatalogueFabrique;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -120,12 +123,35 @@ class SuspensionValeurTest {
     @Test
     void doitRenommerUnCatalogueSansChangerSonCodeNiSonIdentifiant() {
         // Act
-        Catalogue renomme = precautions.renommer(CatalogueFabrique.libelles("Précautions additionnelles"));
+        Catalogue renomme = precautions.renommer(CatalogueFabrique.libelles("Précautions additionnelles"),
+                CatalogueFabrique.modificationSur(precautions));
 
         // Assert
         assertThat(renomme.libelles()).isEqualTo(CatalogueFabrique.libelles("Précautions additionnelles"));
         assertThat(renomme.code()).isEqualTo(precautions.code());
         assertThat(renomme.id()).isEqualTo(precautions.id());
         assertThat(renomme.locataire()).isEqualTo(precautions.locataire());
+        assertThat(renomme.revision().version().numero()).isEqualTo(1);
+        assertThat(renomme.revision().auteur()).contains(CatalogueFabrique.MODIFICATEUR);
+    }
+
+    @Test
+    void doitRefuserDeRenommerUnCatalogueSurUneVersionDepassee() {
+        // Arrange
+        Catalogue renomme = precautions.renommer(CatalogueFabrique.libelles("Précautions"),
+                CatalogueFabrique.modificationSur(precautions));
+        Modification surVersionDepassee = CatalogueFabrique.modificationSur(precautions);
+
+        // Act & Assert
+        assertThatExceptionOfType(ModificationConcurrente.class)
+                .isThrownBy(() -> renomme.renommer(CatalogueFabrique.libelles("Autre"), surVersionDepassee))
+                .extracting(ModificationConcurrente::sujetAuteur).isEqualTo(Optional.of(CatalogueFabrique.MODIFICATEUR.sujet()));
+    }
+
+    @Test
+    void doitExigerUneRevision() {
+        // Act & Assert
+        assertThatNullPointerException().isThrownBy(() -> new Catalogue(precautions.id(), precautions.locataire(),
+                precautions.code(), precautions.libelles(), null)).withMessage("revision");
     }
 }

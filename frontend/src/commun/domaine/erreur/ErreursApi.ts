@@ -4,12 +4,22 @@ export interface ErreurDeChamp {
   readonly code: string;
 }
 
+/**
+ * Édition concurrente (EF-03, ADR 0040) : la ressource a été modifiée depuis sa lecture. Seuls l'auteur (nom affiché) et l'instant
+ * (ISO 8601) de la version courante sont connus ; son contenu se relit.
+ */
+export interface ConflitVersion {
+  readonly auteur: string;
+  readonly modifieLe: string;
+}
+
 /** Problème RFC 9457 reçu de l'API ; le `code` est traduit côté client, jamais le titre affiché tel quel. */
 export class ErreurApi extends Error {
   constructor(
     readonly statut: number,
     readonly code: string,
     readonly erreurs: readonly ErreurDeChamp[] = [],
+    readonly conflit: ConflitVersion | null = null,
   ) {
     super(code);
     this.name = "ErreurApi";

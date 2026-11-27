@@ -1,6 +1,9 @@
 package ca.vinaitsolution.vinamedic.referentiel.doublure;
 
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Modification;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Revision;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.entite.Catalogue;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.entite.Correspondance;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.entite.ValeurCatalogue;
@@ -14,6 +17,7 @@ import ca.vinaitsolution.vinamedic.referentiel.domaine.valeur.OrdreAffichage;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.valeur.SystemeSource;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.valeur.ValeurCatalogueId;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Map;
 import java.util.UUID;
@@ -22,12 +26,23 @@ import java.util.UUID;
 public final class CatalogueFabrique {
 
     public static final LocalDate DEBUT = LocalDate.parse("2020-01-01");
+    public static final Acteur CREATRICE = new Acteur("creatrice-test");
+    public static final Acteur MODIFICATEUR = new Acteur("modificateur-test");
+    /** Instants tronqués à la microseconde : PostgreSQL ne conserve pas les nanosecondes. */
+    public static final Instant CREE_LE = Instant.parse("2026-11-20T09:00:00Z");
+    public static final Instant MODIFIE_LE = Instant.parse("2026-11-27T14:03:00Z");
 
     private CatalogueFabrique() {
     }
 
     public static Catalogue catalogue(LocataireId locataire, String code) {
-        return new Catalogue(new CatalogueId(UUID.randomUUID()), locataire, new CodeCatalogue(code), libelles(code));
+        return new Catalogue(new CatalogueId(UUID.randomUUID()), locataire, new CodeCatalogue(code), libelles(code),
+                Revision.initiale(CREATRICE, CREE_LE));
+    }
+
+    /** Modification du catalogue préparée sur sa version courante, par {@link #MODIFICATEUR}. */
+    public static Modification modificationSur(Catalogue catalogue) {
+        return new Modification(catalogue.revision().version(), MODIFICATEUR, MODIFIE_LE);
     }
 
     public static ValeurCatalogue valeur(Catalogue catalogue, String code) {

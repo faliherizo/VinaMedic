@@ -133,6 +133,9 @@ Liquibase par module ; contexte `demo` pour le profil local (types d'identifiant
 
 - REST, `/api/v1`, ressources au pluriel en français ; erreurs **RFC 9457** (`type` = `urn:vinamedic:probleme:<code>`, `code` stable,
   `erreurs[]` par champ, `instance` = `urn:vinamedic:requete:<X-Request-Id>`), titre traduit selon `Accept-Language` (fr-CA, en-CA).
+- **Édition concurrente** ([ADR 0040](../adr/0040-edition-concurrente-verrou-optimiste.md)) : la lecture d'un agrégat modifiable rend
+  `ETag: "<version>"` ; sa modification exige `If-Match` (absent ⇒ 428 `commun.conflit.version-requise`), version dépassée ⇒ 409
+  `commun.conflit.modification-concurrente` portant `auteur` (nom affiché) et `modifieLe`, rien d'autre.
 - Une **valeur d'identifiant ne passe jamais dans une URL** : la recherche est `POST /api/v1/patients/recherches`.
 - Collections paginées (`{elements, page, taille, total, totalPages}`, `taille ≤ 100`) ; référentiels bornés (≤ 200).
 - Contrat versionné : [`docs/api/openapi.json`](../api/openapi.json), comparé au code par `ContratApiDocumentationTest`
@@ -146,8 +149,8 @@ Liquibase par module ; contexte `demo` pour le profil local (types d'identifiant
 | `GET /api/v1/patients/{id}`, `POST /api/v1/patients/recherches` | `patient.lire` |
 | `POST /api/v1/patients` | `patient.creer` |
 | `POST /api/v1/patients/{id}/identifiants/{identifiantId}/demasquage` | `patient.identifiant.demasquer` |
-| `GET /api/v1/referentiels/catalogues`, `…/{id}/valeurs`, `…/{id}/correspondances`, `GET /api/v1/referentiels/resolutions` | `referentiel.lire` |
-| `POST /api/v1/referentiels/catalogues`, `…/{id}/valeurs`, `…/valeurs/{valeurId}/retrait`, `…/{id}/correspondances`, `…/correspondances/{correspondanceId}/remplacement` ; `PUT …/valeurs/{valeurId}` | `referentiel.administrer` |
+| `GET /api/v1/referentiels/catalogues`, `…/{id}` (`ETag`), `…/{id}/valeurs`, `…/{id}/correspondances`, `GET /api/v1/referentiels/resolutions` | `referentiel.lire` |
+| `POST /api/v1/referentiels/catalogues`, `…/{id}/valeurs`, `…/valeurs/{valeurId}/retrait`, `…/{id}/correspondances`, `…/correspondances/{correspondanceId}/remplacement` ; `PUT …/{id}` (`If-Match` exigé, ADR 0040), `PUT …/valeurs/{valeurId}` | `referentiel.administrer` |
 | `GET /api/v1/installations`, `…/types`, `…/parametres`, `…/{id}/unites` | `organisation.lire` |
 | `POST /api/v1/installations`, `…/parametres`, `…/{id}/unites`, `…/{id}/fermeture` | `organisation.administrer` |
 | `GET /api/v1/plateforme/locataires`, `…/{id}` (jeton de portée plateforme seulement) | `plateforme.locataires.lire` |

@@ -6,14 +6,19 @@ package ca.vinaitsolution.vinamedic.referentiel.infrastructure.persistance.sql;
  */
 public final class CatalogueSql {
 
-    public static final String INSERTION_CATALOGUE = "INSERT INTO referentiel.catalogue (locataire_id, id, code, libelles) "
-            + "VALUES (:locataire, :id, :code, CAST(:libelles AS jsonb))";
-    static final String COLONNES_CATALOGUE = "SELECT locataire_id, id, code, libelles FROM referentiel.catalogue "
-            + "WHERE locataire_id = :locataire";
+    public static final String INSERTION_CATALOGUE = "INSERT INTO referentiel.catalogue (locataire_id, id, code, libelles, "
+            + "version, modifie_par, modifie_le) VALUES (:locataire, :id, :code, CAST(:libelles AS jsonb), :version, :auteur, :le)";
+    /** Un catalogue antérieur au suivi des versions (VM-03) n'a pas d'auteur ; son instant est celui de sa création. */
+    static final String COLONNES_CATALOGUE = "SELECT locataire_id, id, code, libelles, version, modifie_par, "
+            + "COALESCE(modifie_le, cree_le) AS modifie_le FROM referentiel.catalogue WHERE locataire_id = :locataire";
     public static final String CATALOGUE = COLONNES_CATALOGUE + " AND id = :id";
-    /** Le code n'est jamais réécrit : le rôle applicatif n'a le droit de modifier que la colonne {@code libelles}. */
-    public static final String MISE_A_JOUR_CATALOGUE = "UPDATE referentiel.catalogue SET libelles = CAST(:libelles AS jsonb) "
-            + "WHERE locataire_id = :locataire AND id = :id";
+    /**
+     * Écriture conditionnelle (verrou optimiste, ADR 0040) : 0 ligne si une autre écriture a changé la version lue. Le code n'est
+     * jamais réécrit : le rôle applicatif n'a le droit de modifier que les libellés et la révision.
+     */
+    public static final String MISE_A_JOUR_CATALOGUE = "UPDATE referentiel.catalogue SET libelles = CAST(:libelles AS jsonb), "
+            + "version = :version, modifie_par = :auteur, modifie_le = :le "
+            + "WHERE locataire_id = :locataire AND id = :id AND version = :versionLue";
     public static final String CATALOGUES = COLONNES_CATALOGUE + " ORDER BY code LIMIT :limite";
 
     public static final String INSERTION_VALEUR = "INSERT INTO referentiel.valeur_catalogue (locataire_id, id, catalogue_id, "
