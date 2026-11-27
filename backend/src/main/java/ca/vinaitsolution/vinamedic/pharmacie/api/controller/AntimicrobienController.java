@@ -15,6 +15,7 @@ import ca.vinaitsolution.vinamedic.pharmacie.application.commande.gestionnaire.M
 import ca.vinaitsolution.vinamedic.pharmacie.application.requete.ListerAntimicrobiensRequete;
 import ca.vinaitsolution.vinamedic.pharmacie.application.requete.gestionnaire.ListerAntimicrobiensGestionnaire;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.AntimicrobienId;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -49,6 +50,7 @@ public class AntimicrobienController {
     }
 
     @GetMapping
+    @Operation(operationId = "listerAntimicrobiens")
     public PageReponse<AntimicrobienReponse> lister(@RequestParam(defaultValue = "1") int page,
                                                     @RequestParam(defaultValue = "" + Pagination.TAILLE_PAR_DEFAUT) int taille) {
         return PharmacieMappeur.antimicrobiens(liste.traiter(new ListerAntimicrobiensRequete(contexte.locataireId(),
@@ -56,6 +58,7 @@ public class AntimicrobienController {
     }
 
     @PostMapping
+    @Operation(operationId = "creerAntimicrobien")
     public ResponseEntity<AntimicrobienCreeReponse> creer(@RequestBody NouvelAntimicrobienDemande demande) {
         AntimicrobienId id = creation.traiter(new CreerAntimicrobienCommande(contexte.locataireId(), demande.code(),
                 demande.libelles(), demande.abreviation(), demande.codeAtc()));
@@ -63,6 +66,7 @@ public class AntimicrobienController {
     }
 
     @PutMapping("/{id}")
+    @Operation(operationId = "modifierAntimicrobien")
     public ResponseEntity<Void> modifier(@PathVariable UUID id, @RequestBody ModificationAntimicrobienDemande demande) {
         modification.traiter(new ModifierAntimicrobienCommande(contexte.locataireId(), new AntimicrobienId(id),
                 demande.libelles(), demande.abreviation(), demande.codeAtc()));

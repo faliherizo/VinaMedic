@@ -10,9 +10,15 @@
 |---|---|---|
 | Antibiogouvernance | Ensemble des interventions qui visent l'usage optimal des antimicrobiens (molécule, dose, voie, durée) | — |
 | Pharmacienne ATB | Pharmacienne en infectiologie / antibiogouvernance : revoit les alertes, intervient, rédige et signe les notes | rôle `PHARMACIEN_ATB` |
-| Antimicrobien | Molécule de la classe des anti-infectieux suivie (classe ATC, DDD de référence, voies) ; donnée configurable du tenant | catalogue (référentiel) |
+| Antimicrobien | Molécule anti-infectieuse du référentiel du tenant : code local immuable, libellés, abréviation locale, code ATC ; donnée configurable, jamais une liste du logiciel | agrégat `Antimicrobien` (module `pharmacie`, VM-01) |
+| Abréviation locale | Forme courte de l'établissement affichée dans les listes et les rapports (ex. PIP-TAZO), modifiable sans redéploiement (EF-02) | `Abreviation` (`pharmacie`) |
+| Code ATC, classe ATC | Code *Anatomical Therapeutic Chemical* de l'OMS au niveau 5 (substance, ex. J01CR05) ; la classe est son niveau 4 (sous-groupe chimique, ex. J01CR), déduite du code | `CodeAtc`, `CodeAtc.classe()` (`pharmacie`) |
+| DDD de référence | Dose définie journalière publiée par l'OMS pour une molécule **et une voie**, datée (en vigueur de sa date d'effet jusqu'à la suivante) ; une révision s'ajoute, jamais ne réécrit. À ne pas confondre avec la DDD/1 000 jours-présence, indicateur calculé | `DddReference` (`pharmacie`) |
+| Voie d'administration | Voie par laquelle la molécule est donnée (IV, PO…) : valeur du catalogue que le tenant désigne pour les voies | `VoieAdministration` ; paramètres de la pharmacie |
+| Unité de dose | Unité de la DDD de référence (g, mg, MU…) : valeur du catalogue que le tenant désigne pour les unités | `UniteDose` ; paramètres de la pharmacie |
+| Période de surveillance | Intervalle daté où une molécule est « sous surveillance » (début inclus, fin exclue) ; une molécule retirée cesse d'alerter à la fin de sa période (EF-24) | `PeriodeSurveillance` (`pharmacie`) |
 | Administration | Dose d'un antimicrobien donnée à un usager (molécule, dose, voie, fréquence, jour), reçue du système de pharmacie | module `pharmacie` |
-| DDD | *Defined Daily Dose* : quantité administrée ÷ DDD de l'OMS pour la molécule et la voie, rapportée à 1 000 jours-présence | module `consommation` |
+| DDD/1 000 jours-présence | Indicateur de consommation : Σ (quantité administrée ÷ DDD de référence en vigueur pour la molécule et la voie) × 1 000 ÷ jours-présence | module `consommation` |
 | DOT | *Days of Therapy* : jours où **chaque** antimicrobien a été administré (deux molécules le même jour = 2 DOT) | module `consommation` |
 | LOT | *Length of Therapy* : jours où **au moins un** antimicrobien a été administré | module `consommation` |
 | Jours-présence | Dénominateur des taux : jours de présence des usagers d'une unité ou d'une installation sur la période | port `PresenceSejours` (`parcours`) |

@@ -1,25 +1,29 @@
 package ca.vinaitsolution.vinamedic.pharmacie.application.commande.gestionnaire;
 
 import ca.vinaitsolution.vinamedic.commun.application.annotation.ModificationConfiguration;
+import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
 import ca.vinaitsolution.vinamedic.pharmacie.application.commande.PlacerSousSurveillanceCommande;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.entite.Antimicrobien;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.AntimicrobienIntrouvable;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.port.AntimicrobienRepository;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.PeriodeSurveillance;
 
-/** Ouvre une période de surveillance de la molécule (VM-01, CA-4 ; EF-24). */
+/** Ouvre une période de surveillance de la molécule, au plus tôt aujourd'hui (VM-01, CA-4 ; EF-24). */
 public class PlacerSousSurveillanceGestionnaire {
 
     private final AntimicrobienRepository antimicrobiens;
+    private final Horloge horloge;
 
-    public PlacerSousSurveillanceGestionnaire(AntimicrobienRepository antimicrobiens) {
+    public PlacerSousSurveillanceGestionnaire(AntimicrobienRepository antimicrobiens, Horloge horloge) {
         this.antimicrobiens = antimicrobiens;
+        this.horloge = horloge;
     }
 
     @ModificationConfiguration(domaine = "pharmacie.surveillance.placer", objet = "id")
     public void traiter(PlacerSousSurveillanceCommande commande) {
         Antimicrobien antimicrobien = antimicrobiens.parId(commande.locataire(), commande.id())
                 .orElseThrow(AntimicrobienIntrouvable::new);
-        antimicrobien.placerSousSurveillance(commande.effetDu());
-        antimicrobiens.mettreAJour(antimicrobien);
+        PeriodeSurveillance ouverte = antimicrobien.placerSousSurveillance(commande.effetDu(), horloge.aujourdhui());
+        antimicrobiens.ouvrirSurveillance(antimicrobien, ouverte);
     }
 }

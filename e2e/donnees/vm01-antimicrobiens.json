@@ -1,0 +1,18 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "antimicrobien": {
+    "gabaritCode": "00E2E-#########",
+    "libelle": "Antimicrobien de démonstration (E2E)",
+    "abreviation": "E2E",
+    "codeAtc": "J01DH02"
+  },
+  "ddd": { "voie": "Intraveineuse", "quantite": "2,5", "unite": "g", "effetDu": "2099-01-01", "effetDuPasse": "2020-01-01" },
+  "surveillance": { "effetDu": "2099-01-01" },
+  "attendus": {
+    "codeDejaUtilise": "Ce code d'antimicrobien est déjà utilisé.",
+    "dateDEffetPassee": "Choisissez aujourd'hui ou une date future",
+    "historiqueDdd": "Intraveineuse : 2,5 g, en vigueur dès le",
+    "dateDdd": "1 janvier 2099",
+    "nonSurveille": "Non surveillé"
+  }
+}

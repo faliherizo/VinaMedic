@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinamedic.pharmacie.api.dto.NouvelleDddDemande;
 import ca.vinaitsolution.vinamedic.pharmacie.application.commande.DefinirDddCommande;
 import ca.vinaitsolution.vinamedic.pharmacie.application.commande.gestionnaire.DefinirDddGestionnaire;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.AntimicrobienId;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -26,6 +27,7 @@ public class DddAntimicrobienController {
     }
 
     @PostMapping("/api/v1/pharmacie/antimicrobiens/{id}/ddd")
+    @Operation(operationId = "definirDddAntimicrobien")
     public ResponseEntity<Void> definir(@PathVariable UUID id, @RequestBody NouvelleDddDemande demande) {
         definition.traiter(new DefinirDddCommande(contexte.locataireId(), new AntimicrobienId(id), demande.voie(),
                 demande.quantite(), demande.unite(), demande.effetDu()));

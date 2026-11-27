@@ -54,6 +54,36 @@ export interface DddSaisie {
 /** Entrée ou sortie de surveillance, à une date. */
 export type ChangementSurveillance = "placement" | "retrait";
 
+/** Valeur proposée d'un catalogue désigné (voie, unité) : code enregistré, libellés affichés. */
+export interface OptionCatalogue {
+  readonly code: string;
+  readonly libelles: Libelles;
+}
+
+/** Catalogue du tenant proposé à la désignation (aucun nom n'est figé, ADR 0005). */
+export interface CataloguePharmacie {
+  readonly id: string;
+  readonly code: string;
+  readonly libelles: Libelles;
+}
+
+/** Catalogues désignés pour les voies et les unités ; `null` : rien de désigné (aucune DDD ne peut alors être définie). */
+export interface DesignationPharmacie {
+  readonly catalogueVoiesId: string | null;
+  readonly catalogueUnitesId: string | null;
+}
+
+/** Valeurs proposées des catalogues désignés : sélecteurs de voie et d'unité, libellés affichés. */
+export interface ChoixDose {
+  readonly voies: readonly OptionCatalogue[];
+  readonly unites: readonly OptionCatalogue[];
+}
+
+/** Paramètres de la pharmacie du tenant (VM-01, ADR 0041). */
+export interface ParametresPharmacie extends DesignationPharmacie, ChoixDose {
+  readonly catalogues: readonly CataloguePharmacie[];
+}
+
 /** Une page d'une liste paginée côté serveur (normes §5). */
 export interface PageDe<T> {
   readonly elements: readonly T[];

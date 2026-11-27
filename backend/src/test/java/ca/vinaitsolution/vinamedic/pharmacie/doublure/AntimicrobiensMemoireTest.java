@@ -3,12 +3,14 @@ package ca.vinaitsolution.vinamedic.pharmacie.doublure;
 import ca.vinaitsolution.vinamedic.pharmacie.application.port.AntimicrobienLecture;
 import ca.vinaitsolution.vinamedic.pharmacie.application.port.ReferentielAntimicrobiens;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.port.AntimicrobienRepository;
-import ca.vinaitsolution.vinamedic.pharmacie.infrastructure.publication.adaptateur.ReferentielAntimicrobiensAdaptateur;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.port.ParametresPharmacieRepository;
 
-/** Contrats de la pharmacie contre la doublure en mémoire (le port publié s'appuie alors sur elle). */
-class AntimicrobiensMemoireTest implements AntimicrobienRepositoryContrat, ReferentielAntimicrobiensContrat {
+/** Contrats de la pharmacie contre les doublures en mémoire. */
+class AntimicrobiensMemoireTest implements AntimicrobienRepositoryContrat, ReferentielAntimicrobiensContrat,
+        ParametresPharmacieContrat {
 
     private final AntimicrobiensMemoire memoire = new AntimicrobiensMemoire();
+    private final ParametresPharmacieMemoire parametres = new ParametresPharmacieMemoire();
 
     @Override
     public AntimicrobienRepository antimicrobiens() {
@@ -22,6 +24,11 @@ class AntimicrobiensMemoireTest implements AntimicrobienRepositoryContrat, Refer
 
     @Override
     public ReferentielAntimicrobiens referentiel() {
-        return new ReferentielAntimicrobiensAdaptateur(memoire);
+        return memoire;
+    }
+
+    @Override
+    public ParametresPharmacieRepository parametres() {
+        return parametres;
     }
 }

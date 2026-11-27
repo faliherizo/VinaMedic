@@ -2,9 +2,13 @@ package ca.vinaitsolution.vinamedic.pharmacie.domaine;
 
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ValidationEchouee;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.entite.ParametresPharmacie;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.Abreviation;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.CatalogueRef;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.CodeAntimicrobien;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.CodeAtc;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.DateEffet;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.DddReference;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.Libelles;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.PeriodeSurveillance;
@@ -13,19 +17,20 @@ import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.UniteDose;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.VoieAdministration;
 import ca.vinaitsolution.vinamedic.pharmacie.doublure.AntimicrobienFabrique;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.junit.jupiter.api.function.Executable;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -43,6 +48,7 @@ class PharmacieValeursTest {
         Map<String, String> anglaisNul = new HashMap<>(Map.of("fr-CA", "Vancomycine"));
         anglaisNul.put("en-CA", null);
         Map<String, String> tropLong = Map.of("fr-CA", "x".repeat(121));
+        Map<String, String> espagnol = Map.of("fr-CA", "Vancomycine", "es-ES", "Vancomicina");
         return Stream.of(
                 Arguments.of("code nul", (Executable) () -> new CodeAntimicrobien(null), "code", "pharmacie.antimicrobien.code-invalide"),
                 Arguments.of("code minuscule", (Executable) () -> new CodeAntimicrobien("vanco"), "code", "pharmacie.antimicrobien.code-invalide"),
@@ -50,6 +56,8 @@ class PharmacieValeursTest {
                 Arguments.of("libellés nuls", (Executable) () -> new Libelles(null), "libelles", "pharmacie.libelles.francais-requis"),
                 Arguments.of("sans français", (Executable) () -> new Libelles(sansFrancais), "libelles", "pharmacie.libelles.francais-requis"),
                 Arguments.of("français blanc", (Executable) () -> new Libelles(francaisBlanc), "libelles", "pharmacie.libelles.francais-requis"),
+                Arguments.of("langue non prise en charge", (Executable) () -> new Libelles(espagnol), "libelles",
+                        "pharmacie.libelles.langue-non-prise-en-charge"),
                 Arguments.of("anglais vide", (Executable) () -> new Libelles(anglaisVide), "libelles", "pharmacie.libelles.invalide"),
                 Arguments.of("anglais nul", (Executable) () -> new Libelles(anglaisNul), "libelles", "pharmacie.libelles.invalide"),
                 Arguments.of("libellé trop long", (Executable) () -> new Libelles(tropLong), "libelles", "pharmacie.libelles.invalide"),
@@ -67,8 +75,11 @@ class PharmacieValeursTest {
                 Arguments.of("quantité démesurée", (Executable) () -> new QuantiteDdd(new BigDecimal("1000000.0001")), "quantite", "pharmacie.ddd.quantite-invalide"),
                 Arguments.of("cinq décimales", (Executable) () -> new QuantiteDdd(new BigDecimal("0.00001")), "quantite", "pharmacie.ddd.quantite-invalide"),
                 Arguments.of("unité nulle", (Executable) () -> new UniteDose(null), "unite", "pharmacie.ddd.unite-invalide"),
-                Arguments.of("unité numérique", (Executable) () -> new UniteDose("1g"), "unite", "pharmacie.ddd.unite-invalide"),
-                Arguments.of("DDD sans date", (Executable) () -> AntimicrobienFabrique.ddd("IV", "1", null), "effetDu", "commun.validation.requis"));
+                Arguments.of("unité minuscule", (Executable) () -> new UniteDose("g"), "unite", "pharmacie.ddd.unite-invalide"),
+                Arguments.of("DDD sans date", (Executable) () -> AntimicrobienFabrique.ddd("IV", "1", null), "effetDu", "commun.validation.requis"),
+                Arguments.of("date nulle", (Executable) () -> new DateEffet(null), "effetDu", "commun.validation.requis"),
+                Arguments.of("date passée", (Executable) () -> DateEffet.auPlusTotLe(JOUR.minusDays(1), JOUR), "effetDu",
+                        "pharmacie.date-effet.passee"));
     }
 
     @ParameterizedTest(name = "{0}")
@@ -79,16 +90,26 @@ class PharmacieValeursTest {
                 .satisfies(refus -> assertThat(refus.erreurs()).containsExactly(new ErreurChamp(champ, code)));
     }
 
-    @Test
-    void doitAccepterUnCodeLocalEtLeReconnaitreSansLeConstruire() {
+    @ParameterizedTest
+    @ValueSource(strings = {"PIP-TAZO", "PIP.TAZO_2", "A"})
+    void doitReconnaitreUnCodeLocalValide(String saisie) {
         // Act
-        CodeAntimicrobien code = new CodeAntimicrobien("PIP-TAZO");
+        boolean valide = CodeAntimicrobien.estValide(saisie);
 
         // Assert
-        assertThat(code.valeur()).isEqualTo("PIP-TAZO");
-        assertThat(CodeAntimicrobien.estValide("PIP.TAZO_2")).isTrue();
-        assertThat(CodeAntimicrobien.estValide(null)).isFalse();
-        assertThat(CodeAntimicrobien.estValide("pip")).isFalse();
+        assertThat(valide).isTrue();
+        assertThat(new CodeAntimicrobien(saisie).valeur()).isEqualTo(saisie);
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"pip", ""})
+    void doitReconnaitreUnCodeLocalInvalideSansLeverDErreur(String saisie) {
+        // Act
+        boolean valide = CodeAntimicrobien.estValide(saisie);
+
+        // Assert
+        assertThat(valide).isFalse();
     }
 
     @Test
@@ -102,6 +123,26 @@ class PharmacieValeursTest {
 
         // Assert
         assertThat(libelles.parLangue()).containsEntry("fr-CA", "Vancomycine").hasSize(2);
+    }
+
+    @Test
+    void doitReconstituerDesLibellesBilinguesDesColonnes() {
+        // Act
+        Libelles libelles = Libelles.de("Vancomycine", Optional.of("Vancomycin"));
+
+        // Assert
+        assertThat(libelles.francais()).isEqualTo("Vancomycine");
+        assertThat(libelles.anglais()).contains("Vancomycin");
+    }
+
+    @Test
+    void doitReconstituerDesLibellesSansAnglais() {
+        // Act
+        Libelles libelles = Libelles.de("Vancomycine", Optional.empty());
+
+        // Assert
+        assertThat(libelles.parLangue()).containsOnlyKeys("fr-CA");
+        assertThat(libelles.anglais()).isEmpty();
     }
 
     @ParameterizedTest
@@ -147,13 +188,23 @@ class PharmacieValeursTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"g", "mg", "MU", "UI", "mmol", "µg"})
-    void doitAccepterUneUniteDeLOms(String saisie) {
+    @ValueSource(strings = {"G", "MG", "MU", "UI", "MMOL"})
+    void doitAccepterUnCodeDUnite(String saisie) {
         // Act
         UniteDose unite = new UniteDose(saisie);
 
         // Assert
         assertThat(unite.code()).isEqualTo(saisie);
+    }
+
+    @ParameterizedTest(name = "le {0} par rapport au 2026-01-01")
+    @ValueSource(strings = {"2026-01-01", "2026-01-02"})
+    void doitAccepterUneDateDEffetDuJourOuFuture(LocalDate date) {
+        // Act
+        DateEffet effet = DateEffet.auPlusTotLe(date, JOUR);
+
+        // Assert
+        assertThat(effet.valeur()).isEqualTo(date);
     }
 
     @ParameterizedTest(name = "DDD datée du 2026-01-01 applicable le {0} : {1}")
@@ -210,10 +261,30 @@ class PharmacieValeursTest {
         assertThat(close).isEqualTo(new PeriodeSurveillance(JOUR, Optional.of(LocalDate.parse("2026-06-01"))));
     }
 
-    @ParameterizedTest
-    @NullSource
-    void doitExigerUnDebutDePeriode(LocalDate debut) {
-        // Act & Assert
-        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> PeriodeSurveillance.ouverteLe(debut));
+    @Test
+    void doitNaitreSansCatalogueDesigne() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+
+        // Act
+        ParametresPharmacie parametres = ParametresPharmacie.initiaux(locataire);
+
+        // Assert
+        assertThat(parametres.locataire()).isEqualTo(locataire);
+        assertThat(parametres.designation()).isEqualTo(new ParametresPharmacie.Designation(Optional.empty(), Optional.empty()));
+    }
+
+    @Test
+    void doitRemplacerLaDesignationDesCatalogues() {
+        // Arrange
+        ParametresPharmacie parametres = ParametresPharmacie.initiaux(new LocataireId(UUID.randomUUID()));
+        ParametresPharmacie.Designation designation = new ParametresPharmacie.Designation(
+                Optional.of(new CatalogueRef(UUID.randomUUID())), Optional.empty());
+
+        // Act
+        parametres.designer(designation);
+
+        // Assert
+        assertThat(parametres.designation()).isEqualTo(designation);
     }
 }

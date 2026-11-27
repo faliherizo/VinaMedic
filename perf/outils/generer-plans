@@ -530,7 +530,38 @@ ST18 = plan("ST-18 — taux de réadmission d'une installation (A.4.11) : pério
 ])
 
 
+ANTIMICROBIENS = "/api/v1/pharmacie/antimicrobiens"
+PARAMETRES_PHARMACIE = "/api/v1/pharmacie/parametres"
+NOUVEL_ANTIMICROBIEN = ('{"code": "PERF-${__P(tir)}-${compteurAntimicrobien}", "libelles": {"fr-CA": "Antimicrobien de mesure"}, '
+                        '"abreviation": "${abreviation}", "codeAtc": "${codeAtc}"}')
+
+VM01 = plan("VM-01 — référentiel des antimicrobiens : liste paginée (état et DDD du jour), paramètres, écritures en ajout seul", [
+    groupe("Pharmaciennes ATB (lecture du référentiel)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Pages et saisies du jeu volume", "vm01-antimicrobiens.csv")
+           + requete("GET /api/v1/pharmacie/antimicrobiens", ANTIMICROBIENS + "?page=${page}&taille=20", "200")
+           + requete("GET /api/v1/pharmacie/parametres", PARAMETRES_PHARMACIE, "200")),
+    groupe("Administrateur du référentiel", "1", "${__P(duree,120)}",
+           csv("Pages et saisies du jeu volume", "vm01-antimicrobiens.csv") + compteur("compteurAntimicrobien")
+           + requete("GET /api/v1/pharmacie/parametres", PARAMETRES_PHARMACIE, "200",
+                     enfants=extraire("catalogueVoies", "$.catalogueVoiesId") + extraire("catalogueUnites", "$.catalogueUnitesId"))
+           + requete("POST /api/v1/pharmacie/parametres", PARAMETRES_PHARMACIE, "204",
+                     '{"catalogueVoiesId": "${catalogueVoies}", "catalogueUnitesId": "${catalogueUnites}"}')
+           + requete("POST /api/v1/pharmacie/antimicrobiens", ANTIMICROBIENS, "201", NOUVEL_ANTIMICROBIEN,
+                     extraire("antimicrobienId", "$.id"))
+           + requete("PUT /api/v1/pharmacie/antimicrobiens/{id}", ANTIMICROBIENS + "/${antimicrobienId}", "204",
+                     '{"libelles": {"fr-CA": "Antimicrobien de mesure", "en-CA": "Measurement antimicrobial"}, '
+                     '"abreviation": "${abreviation}", "codeAtc": "${codeAtc}"}')
+           + requete("POST /api/v1/pharmacie/antimicrobiens/{id}/ddd", ANTIMICROBIENS + "/${antimicrobienId}/ddd", "204",
+                     '{"voie": "IV", "quantite": 2, "unite": "G", "effetDu": "2099-01-01"}')
+           + requete("POST /api/v1/pharmacie/antimicrobiens/{id}/surveillance",
+                     ANTIMICROBIENS + "/${antimicrobienId}/surveillance", "204", '{"effetDu": "2099-01-01"}')
+           + requete("POST /api/v1/pharmacie/antimicrobiens/{id}/surveillance/retrait",
+                     ANTIMICROBIENS + "/${antimicrobienId}/surveillance/retrait", "204", '{"effetDu": "2099-06-01"}')),
+])
+
+
 if __name__ == "__main__":
+    (PLANS / "vm01.jmx").write_text(VM01, encoding="utf-8")
     (PLANS / "st10.jmx").write_text(ST10, encoding="utf-8")
     (PLANS / "mt10c.jmx").write_text(MT10C, encoding="utf-8")
     (PLANS / "mt10b.jmx").write_text(MT10B, encoding="utf-8")

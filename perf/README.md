@@ -70,6 +70,7 @@ renvoient à aucun récit de l'appel d'offres SQCN-SRI-2026-5126-01. Les plans d
 | `st12a` | `incident` | Seuils de détection et registre des événements de sécurité |
 | `st13` | `patient`, `referentiel` | Patients, recherche, démasquage ; types d'identifiant |
 | `st18` | `parcours` | Taux de réadmission |
+| `vm01` | `pharmacie` | Référentiel des antimicrobiens : liste paginée, paramètres, création, DDD datée, surveillance (VM-01) |
 
 Vérification sans API (à faire après toute modification du catalogue) : `outils/generer-donnees && outils/generer-plans`, puis
 s'assurer que chaque échantillon des plans a sa ligne au §3 de `docs/performance/sli-slo-sla.md` (sinon `verifier-slo` rend

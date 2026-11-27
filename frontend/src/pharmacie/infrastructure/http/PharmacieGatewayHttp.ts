@@ -2,14 +2,17 @@ import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import { TAILLE_PAGE } from "../../../commun/domaine/regle/pagination";
 import type { PharmacieGateway } from "../../application/port/PharmacieGateway";
 import type {
-  Antimicrobien, ChangementSurveillance, DddSaisie, DescriptionSaisie, NouvelAntimicrobien, PageDe,
+  Antimicrobien, ChangementSurveillance, DddSaisie, DescriptionSaisie, DesignationPharmacie, NouvelAntimicrobien, PageDe,
+  ParametresPharmacie,
 } from "../../domaine/modele/Antimicrobien";
-import type { AntimicrobienCreeDto, PageAntimicrobiensDto } from "../dto/AntimicrobienDto";
+import type { AntimicrobienCreeDto, PageAntimicrobiensDto, ParametresPharmacieDto } from "../dto/AntimicrobienDto";
 import {
-  versDemandeAntimicrobien, versDemandeDate, versDemandeDdd, versDemandeDescription, versPage,
+  versDemandeAntimicrobien, versDemandeDate, versDemandeDdd, versDemandeDescription, versDemandeDesignation, versPage,
+  versParametres,
 } from "../mappeur/mappeurPharmacie";
 
 const ANTIMICROBIENS = "/api/v1/pharmacie/antimicrobiens";
+const PARAMETRES = "/api/v1/pharmacie/parametres";
 const SUFFIXES_SURVEILLANCE: Readonly<Record<ChangementSurveillance, string>> = {
   placement: "surveillance", retrait: "surveillance/retrait",
 };
@@ -41,5 +44,13 @@ export class PharmacieGatewayHttp implements PharmacieGateway {
 
   async changerSurveillance(id: string, changement: ChangementSurveillance, date: string): Promise<void> {
     await this.http.envoyer<unknown>(chemin(id, SUFFIXES_SURVEILLANCE[changement]), versDemandeDate(date));
+  }
+
+  async lireParametres(): Promise<ParametresPharmacie> {
+    return versParametres(await this.http.lire<ParametresPharmacieDto>(PARAMETRES));
+  }
+
+  async designerParametres(designation: DesignationPharmacie): Promise<void> {
+    await this.http.envoyer<unknown>(PARAMETRES, versDemandeDesignation(designation));
   }
 }

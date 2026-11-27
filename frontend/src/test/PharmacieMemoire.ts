@@ -2,11 +2,21 @@ import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import { TAILLE_PAGE, decouper } from "../commun/domaine/regle/pagination";
 import type { PharmacieGateway } from "../pharmacie/application/port/PharmacieGateway";
 import type {
-  Antimicrobien, ChangementSurveillance, DddSaisie, DescriptionSaisie, NouvelAntimicrobien, PageDe,
+  Antimicrobien, ChangementSurveillance, DddSaisie, DescriptionSaisie, DesignationPharmacie, NouvelAntimicrobien, PageDe,
+  ParametresPharmacie,
 } from "../pharmacie/domaine/modele/Antimicrobien";
 import { lireQuantite } from "../pharmacie/domaine/regle/quantite";
 
 const CODE = /^[A-Z0-9][A-Z0-9_.-]{0,39}$/;
+
+/** Catalogues de démonstration des tests : voies (IV, PO) et unités (G), désignés par défaut. */
+export const PARAMETRES_DESIGNES: ParametresPharmacie = {
+  catalogueVoiesId: "k-voies", catalogueUnitesId: "k-unites",
+  catalogues: [{ id: "k-voies", code: "voie-administration", libelles: { "fr-CA": "Voies", "en-CA": "Routes" } },
+    { id: "k-unites", code: "unite-dose", libelles: { "fr-CA": "Unités" } }],
+  voies: [{ code: "IV", libelles: { "fr-CA": "Intraveineuse", "en-CA": "Intravenous" } }, { code: "PO", libelles: { "fr-CA": "Orale" } }],
+  unites: [{ code: "G", libelles: { "fr-CA": "g" } }],
+};
 
 function refus(champ: string, code: string): Promise<never> {
   return Promise.reject(new ErreurApi(400, "commun.validation.invalide", [{ champ, code }]));
@@ -20,9 +30,11 @@ function libelles(description: DescriptionSaisie): Readonly<Record<string, strin
 /** Doublure en mémoire du référentiel des antimicrobiens : mêmes refus que l'API pour les cas exercés par les écrans. */
 export class PharmacieMemoire implements PharmacieGateway {
   antimicrobiens: Antimicrobien[];
+  parametres: ParametresPharmacie;
 
-  constructor(initiaux: readonly Antimicrobien[] = []) {
+  constructor(initiaux: readonly Antimicrobien[] = [], parametres: ParametresPharmacie = PARAMETRES_DESIGNES) {
     this.antimicrobiens = [...initiaux];
+    this.parametres = parametres;
   }
 
   listerAntimicrobiens(page: number): Promise<PageDe<Antimicrobien>> {
@@ -66,6 +78,15 @@ export class PharmacieMemoire implements PharmacieGateway {
         : antimicrobien.surveillances.map((periode) => (periode.fin === null ? { ...periode, fin: date } : periode));
       return { ...antimicrobien, estSousSurveillance: changement === "placement", surveillances };
     });
+    return Promise.resolve();
+  }
+
+  lireParametres(): Promise<ParametresPharmacie> {
+    return Promise.resolve(this.parametres);
+  }
+
+  designerParametres(designation: DesignationPharmacie): Promise<void> {
+    this.parametres = { ...this.parametres, ...designation };
     return Promise.resolve();
   }
 

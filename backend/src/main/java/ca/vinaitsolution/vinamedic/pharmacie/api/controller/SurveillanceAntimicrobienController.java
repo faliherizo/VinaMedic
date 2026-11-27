@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinamedic.pharmacie.application.commande.RetirerDeLaSur
 import ca.vinaitsolution.vinamedic.pharmacie.application.commande.gestionnaire.PlacerSousSurveillanceGestionnaire;
 import ca.vinaitsolution.vinamedic.pharmacie.application.commande.gestionnaire.RetirerDeLaSurveillanceGestionnaire;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.AntimicrobienId;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -33,12 +34,14 @@ public class SurveillanceAntimicrobienController {
     }
 
     @PostMapping
+    @Operation(operationId = "placerAntimicrobienSousSurveillance")
     public ResponseEntity<Void> placer(@PathVariable UUID id, @RequestBody DateEffetDemande demande) {
         placement.traiter(new PlacerSousSurveillanceCommande(contexte.locataireId(), new AntimicrobienId(id), demande.effetDu()));
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/retrait")
+    @Operation(operationId = "retirerAntimicrobienDeLaSurveillance")
     public ResponseEntity<Void> retirer(@PathVariable UUID id, @RequestBody DateEffetDemande demande) {
         retrait.traiter(new RetirerDeLaSurveillanceCommande(contexte.locataireId(), new AntimicrobienId(id), demande.effetDu()));
         return ResponseEntity.noContent().build();

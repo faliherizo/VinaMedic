@@ -3,6 +3,8 @@ import { ClientHttpFactice } from "../../../test/ClientHttpFactice";
 import { PharmacieGatewayHttp } from "./PharmacieGatewayHttp";
 
 const ANTIMICROBIENS = "/api/v1/pharmacie/antimicrobiens";
+const PARAMETRES = "/api/v1/pharmacie/parametres";
+const VOIE = { code: "IV", libelles: { "fr-CA": "Intraveineuse" } };
 const DTO = {
   id: "a-1", code: "PIP-TAZO", libelles: { "fr-CA": "Pipéracilline-tazobactam" }, abreviation: "PIP-TAZO", codeAtc: "J01CR05",
   classeAtc: "J01CR", estSousSurveillance: true, dddEnVigueur: [{ voie: "IV", quantite: 14, unite: "g", effetDu: "2019-01-01" }],
@@ -18,6 +20,8 @@ function gateway() {
     [`${ANTIMICROBIENS}/a-1/ddd`]: () => undefined,
     [`${ANTIMICROBIENS}/a-1/surveillance`]: () => undefined,
     [`${ANTIMICROBIENS}/a-1/surveillance/retrait`]: () => undefined,
+    [PARAMETRES]: (corps?: unknown) => (corps === undefined ? { catalogueVoiesId: "k-voies", catalogues: [], voies: [VOIE], unites: [] }
+      : undefined),
   });
   return { http, pharmacie: new PharmacieGatewayHttp(http) };
 }
@@ -69,10 +73,10 @@ describe("PharmacieGatewayHttp", () => {
     const { http, pharmacie } = gateway();
 
     // Act
-    await pharmacie.definirDdd("a-1", { voie: "IV", quantite: "12,5", unite: "g", effetDu: "2026-01-01" });
+    await pharmacie.definirDdd("a-1", { voie: "IV", quantite: "12,5", unite: "G", effetDu: "2026-01-01" });
 
     // Assert
-    expect(http.appels.at(-1)?.corps).toEqual({ voie: "IV", quantite: 12.5, unite: "g", effetDu: "2026-01-01" });
+    expect(http.appels.at(-1)?.corps).toEqual({ voie: "IV", quantite: 12.5, unite: "G", effetDu: "2026-01-01" });
   });
 
   it("n'envoie ni quantité ni date absentes", async () => {
@@ -80,10 +84,10 @@ describe("PharmacieGatewayHttp", () => {
     const { http, pharmacie } = gateway();
 
     // Act
-    await pharmacie.definirDdd("a-1", { voie: "IV", quantite: "", unite: "g", effetDu: "" });
+    await pharmacie.definirDdd("a-1", { voie: "IV", quantite: "", unite: "G", effetDu: "" });
 
     // Assert
-    expect(http.appels.at(-1)?.corps).toEqual({ voie: "IV", unite: "g" });
+    expect(http.appels.at(-1)?.corps).toEqual({ voie: "IV", unite: "G" });
   });
 
   it.each([["placement", "surveillance"], ["retrait", "surveillance/retrait"]] as const)(
@@ -97,6 +101,39 @@ describe("PharmacieGatewayHttp", () => {
       // Assert
       expect(http.appels.at(-1)).toEqual({ chemin: `${ANTIMICROBIENS}/a-1/${suite}`, corps: { effetDu: "2026-01-01" } });
     });
+
+  it("lit les paramètres en traduisant les catalogues absents en null", async () => {
+    // Arrange
+    const { pharmacie } = gateway();
+
+    // Act
+    const parametres = await pharmacie.lireParametres();
+
+    // Assert
+    expect(parametres).toEqual({ catalogueVoiesId: "k-voies", catalogueUnitesId: null, catalogues: [], voies: [VOIE], unites: [] });
+  });
+
+  it("désigne en omettant les catalogues non désignés", async () => {
+    // Arrange
+    const { http, pharmacie } = gateway();
+
+    // Act
+    await pharmacie.designerParametres({ catalogueVoiesId: null, catalogueUnitesId: "k-unites" });
+
+    // Assert
+    expect(http.appels.at(-1)).toEqual({ chemin: PARAMETRES, corps: { catalogueUnitesId: "k-unites" } });
+  });
+
+  it("désigne les deux catalogues", async () => {
+    // Arrange
+    const { http, pharmacie } = gateway();
+
+    // Act
+    await pharmacie.designerParametres({ catalogueVoiesId: "k-voies", catalogueUnitesId: "k-unites" });
+
+    // Assert
+    expect(http.appels.at(-1)?.corps).toEqual({ catalogueVoiesId: "k-voies", catalogueUnitesId: "k-unites" });
+  });
 
   it("n'envoie pas de date de surveillance vide", async () => {
     // Arrange

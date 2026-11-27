@@ -124,6 +124,12 @@ function groupesPermis(permissions: ReadonlySet<string> | null, estPlateforme: b
     .filter((groupe) => groupe.liens.length > 0);
 }
 
+/** Antimicrobiens (VM-01) : écritures proposées seulement avec `pharmacie.administrer` (le serveur refuse de toute façon). */
+function Antimicrobiens() {
+  const permissions = usePermissions();
+  return <PageAntimicrobiens peutAdministrer={permissions?.has("pharmacie.administrer") === true} />;
+}
+
 /** Accueil selon la portée : tableau de bord du tenant, ou console pour un opérateur de la plateforme (MT-01 bis, CA-1). */
 function Accueil() {
   if (useEstOperateurPlateforme()) return <Navigate to="/plateforme/locataires" replace />;
@@ -207,7 +213,7 @@ export const routes: RouteObject[] = [
       { path: "/administration/types-identifiant", element: <PageTypesIdentifiant />, handle: reperes("configuration", "typesIdentifiant") },
       { path: "/administration/installations", element: <PageInstallations />, handle: reperes("administration", "installations") },
       { path: "/administration/catalogues", element: <PageCatalogues />, handle: reperes("configuration", "catalogues") },
-      { path: "/administration/antimicrobiens", element: <PageAntimicrobiens />, handle: reperes("configuration", "antimicrobiens") },
+      { path: "/administration/antimicrobiens", element: <Antimicrobiens />, handle: reperes("configuration", "antimicrobiens") },
       { path: "/administration/acces", element: <PageAcces />, handle: reperes("administration", "acces") },
       { path: "/administration/integration", element: <PageIntegration />, handle: reperes("interoperabilite", "integration") },
       { path: "/administration/laboratoire", element: <PageLaboratoire />, handle: reperes("interoperabilite", "laboratoire") },

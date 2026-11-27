@@ -1,8 +1,8 @@
 import type {
-  Antimicrobien, DddSaisie, DescriptionSaisie, NouvelAntimicrobien, PageDe,
+  Antimicrobien, DddSaisie, DescriptionSaisie, DesignationPharmacie, NouvelAntimicrobien, PageDe, ParametresPharmacie,
 } from "../../domaine/modele/Antimicrobien";
 import { lireQuantite } from "../../domaine/regle/quantite";
-import type { AntimicrobienDto, PageAntimicrobiensDto } from "../dto/AntimicrobienDto";
+import type { AntimicrobienDto, PageAntimicrobiensDto, ParametresPharmacieDto } from "../dto/AntimicrobienDto";
 
 export function versAntimicrobien(dto: AntimicrobienDto): Antimicrobien {
   return { ...dto, surveillances: dto.surveillances.map((periode) => ({ debut: periode.debut, fin: periode.fin ?? null })) };
@@ -30,6 +30,19 @@ export function versDemandeDdd(ddd: DddSaisie): Record<string, unknown> {
     voie: ddd.voie, unite: ddd.unite,
     ...(quantite === null ? {} : { quantite }),
     ...(ddd.effetDu === "" ? {} : { effetDu: ddd.effetDu }),
+  };
+}
+
+export function versParametres(dto: ParametresPharmacieDto): ParametresPharmacie {
+  return { catalogueVoiesId: dto.catalogueVoiesId ?? null, catalogueUnitesId: dto.catalogueUnitesId ?? null,
+    catalogues: dto.catalogues, voies: dto.voies, unites: dto.unites };
+}
+
+/** Un catalogue non désigné (`null`) n'est pas transmis : l'API retire alors sa désignation. */
+export function versDemandeDesignation(designation: DesignationPharmacie): Record<string, string> {
+  return {
+    ...(designation.catalogueVoiesId === null ? {} : { catalogueVoiesId: designation.catalogueVoiesId }),
+    ...(designation.catalogueUnitesId === null ? {} : { catalogueUnitesId: designation.catalogueUnitesId }),
   };
 }
 

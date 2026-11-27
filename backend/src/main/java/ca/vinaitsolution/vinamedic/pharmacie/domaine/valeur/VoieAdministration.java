@@ -4,11 +4,14 @@ import ca.vinaitsolution.vinamedic.commun.domaine.exception.ValidationEchouee;
 
 import java.util.regex.Pattern;
 
-/** Voie d'administration nommée par le tenant (ex. {@code IV}, {@code PO}) : un code, jamais une liste du logiciel. */
+/**
+ * Voie d'administration : code d'une valeur du catalogue que le tenant a désigné pour les voies (ex. {@code IV}, {@code PO}) ;
+ * même forme qu'un code de valeur de catalogue, jamais une liste du logiciel.
+ */
 public record VoieAdministration(String code) {
 
     static final String INVALIDE = "pharmacie.ddd.voie-invalide";
-    private static final Pattern FORMAT = Pattern.compile("[A-Z0-9][A-Z0-9_.-]{0,19}");
+    private static final Pattern FORMAT = Pattern.compile("[A-Z0-9][A-Z0-9_.-]{0,39}");
 
     public VoieAdministration {
         if (!estValide(code)) {

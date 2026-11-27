@@ -293,13 +293,20 @@
       "pharmacie.antimicrobien.atc-invalide": "Enter a level 5 ATC code: a letter, two digits, two letters, two digits (e.g. J01CR05).",
       "pharmacie.libelles.francais-requis": "Enter the French label.",
       "pharmacie.libelles.invalide": "Each label has 1 to 120 characters.",
-      "pharmacie.ddd.voie-invalide": "Enter a route of 1 to 20 characters: capitals, digits, period, hyphen or underscore.",
+      "pharmacie.ddd.voie-invalide": "Choose a route of administration.",
       "pharmacie.ddd.quantite-invalide": "Enter a quantity greater than 0, at most 1,000,000, with at most 4 decimals.",
-      "pharmacie.ddd.unite-invalide": "Enter a unit of 1 to 10 characters starting with a letter (e.g. g, mg).",
+      "pharmacie.ddd.unite-invalide": "Choose a unit.",
       "pharmacie.ddd.deja-definie": "A DDD already exists for this route on this date. A revision takes another effective date.",
       "pharmacie.surveillance.deja-active": "This antimicrobial is already under surveillance.",
       "pharmacie.surveillance.absente": "This antimicrobial is not under surveillance.",
-      "pharmacie.surveillance.date-invalide": "Choose a date that does not precede the previous surveillance period."
+      "pharmacie.surveillance.date-invalide": "Choose a date that does not precede the previous surveillance period.",
+      "pharmacie.antimicrobien.modifie-entretemps": "This antimicrobial was modified in the meantime. Close the window, then try again.",
+      "pharmacie.libelles.langue-non-prise-en-charge": "Only French and English labels are accepted.",
+      "pharmacie.date-effet.passee": "Choose today or a future date: an entry never rewrites the past.",
+      "pharmacie.parametres.incomplets": "First designate the route and unit catalogues in the pharmacy settings.",
+      "pharmacie.parametres.catalogue-inconnu": "Choose a catalogue of your organization.",
+      "pharmacie.ddd.voie-inconnue": "Choose a current route of the designated catalogue.",
+      "pharmacie.ddd.unite-inconnue": "Choose a current unit of the designated catalogue."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -1838,8 +1845,9 @@
       "titre": "Antimicrobials",
       "objet": "Maintain the organization's antimicrobial reference list: names, abbreviations, ATC class, reference DDDs and molecules under surveillance.",
       "etapes": [
+        "In the pharmacy settings, designate the route and unit catalogues.",
         "Add an antimicrobial with its local code, labels, abbreviation and ATC code.",
-        "Define its reference DDD for each route, from an effective date.",
+        "Define its reference DDD for each route, from today or a future date.",
         "Place the molecule under surveillance, or remove it, on a given date."
       ],
       "notions": [
@@ -1955,7 +1963,7 @@
     },
     "ddd": {
       "valeur": "{{voie}}: {{quantite}} {{unite}}",
-      "datee": "{{voie}}: {{quantite}} {{unite}}, effective from {{date}}",
+      "datee": "{{voie}}: {{quantite}} {{unite}}, effective from",
       "aucune": "None"
     },
     "etat": {
@@ -1978,12 +1986,11 @@
       "codeAtc": "ATC code",
       "aideCodeAtc": "WHO level 5 (e.g. J01CR05); the class is derived from it.",
       "voie": "Route of administration",
-      "aideVoie": "Route code in your organization (e.g. IV, PO).",
       "quantite": "Quantity",
       "unite": "Unit",
-      "aideUnite": "WHO unit (e.g. g, mg, MU).",
       "effetDu": "Effective from",
-      "date": "Date"
+      "date": "Date",
+      "aideEffetDu": "Today or later: an entry never rewrites the past."
     },
     "creation": {
       "titre": "New antimicrobial",
@@ -1999,7 +2006,8 @@
       "explication": "A new DDD is added to the history: the previous one remains in effect for dates before the new one.",
       "historique": "DDD history",
       "aucune": "No DDD is defined.",
-      "ajouter": "Add the DDD"
+      "ajouter": "Add the DDD",
+      "parametresIncomplets": "First designate the route and unit catalogues in the pharmacy settings."
     },
     "surveillanceModale": {
       "titrePlacement": "Place {{code}} under surveillance",
@@ -2008,10 +2016,22 @@
       "explicationRetrait": "The molecule stops being monitored on this date and no longer triggers alerts; the period stays in the history.",
       "historique": "Surveillance periods",
       "aucune": "Never under surveillance.",
-      "depuis": "Since {{debut}}",
-      "bornee": "From {{debut}} until {{fin}} (excluded)",
+      "depuis": "Since",
       "confirmerPlacement": "Place under surveillance",
-      "confirmerRetrait": "Remove from surveillance"
+      "confirmerRetrait": "Remove from surveillance",
+      "du": "From",
+      "au": "until",
+      "exclu": "(excluded)"
+    },
+    "parametres": {
+      "titre": "Pharmacy settings",
+      "voies": "Route of administration catalogue",
+      "unites": "Dose unit catalogue",
+      "aucun": "None",
+      "modifier": "Edit settings",
+      "modification": "Pharmacy settings",
+      "explication": "DDD routes and units are chosen among the current values of the catalogues designated here.",
+      "enregistrer": "Save the settings"
     }
   }
 }

@@ -41,6 +41,7 @@ import st20 from "../donnees/st20-sejours-profil.json" with { type: "json" };
 import ef023 from "../donnees/ef023-patient-refus.json" with { type: "json" };
 import ef004 from "../donnees/ef004-parcours-refus.json" with { type: "json" };
 import ef012r from "../donnees/ef012-referentiels-refus.json" with { type: "json" };
+import vm01 from "../donnees/vm01-antimicrobiens.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
 /** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
@@ -581,3 +582,24 @@ export const EF004 = { ...ef004, organisations: organisations(ef004), refus: ref
 
 /** EF-007, EF-012, EF-016 — structure, connecteurs et catalogues : refus et isolement. */
 export const EF012R = { ...ef012r, organisations: organisations(ef012r), refus: refusValides(ef012r.refus, "EF-012") };
+
+valeursAuGabarit(vm01.antimicrobien.gabaritCode);
+exiger(/^[A-Z0-9][A-Z0-9_.#-]{0,39}$/.test(vm01.antimicrobien.gabaritCode), "VM-01 : gabaritCode conforme au code d'antimicrobien");
+exiger(/^[A-Z][0-9]{2}[A-Z]{2}[0-9]{2}$/.test(vm01.antimicrobien.codeAtc), "VM-01 : code ATC de niveau 5");
+exiger(DATE.test(vm01.ddd.effetDu) && DATE.test(vm01.ddd.effetDuPasse) && DATE.test(vm01.surveillance.effetDu),
+  "VM-01 : dates au format AAAA-MM-JJ");
+
+/** VM-01 — référentiel des antimicrobiens : ajout, DDD datée, surveillance, refus (données de démonstration désignées). */
+export const VM01 = {
+  tenant: texte(vm01.tenant, "tenant"),
+  antimicrobien: { ...vm01.antimicrobien, libelle: texte(vm01.antimicrobien.libelle, "antimicrobien.libelle") },
+  ddd: vm01.ddd,
+  surveillance: vm01.surveillance,
+  attendus: {
+    codeDejaUtilise: texte(vm01.attendus.codeDejaUtilise, "attendus.codeDejaUtilise"),
+    dateDEffetPassee: texte(vm01.attendus.dateDEffetPassee, "attendus.dateDEffetPassee"),
+    historiqueDdd: texte(vm01.attendus.historiqueDdd, "attendus.historiqueDdd"),
+    dateDdd: texte(vm01.attendus.dateDdd, "attendus.dateDdd"),
+    nonSurveille: texte(vm01.attendus.nonSurveille, "attendus.nonSurveille"),
+  },
+};

@@ -28,6 +28,6 @@ public class ModifierAntimicrobienGestionnaire {
         Antimicrobien antimicrobien = antimicrobiens.parId(commande.locataire(), commande.id())
                 .orElseThrow(AntimicrobienIntrouvable::new);
         antimicrobien.decrire(description.orElseThrow());
-        antimicrobiens.mettreAJour(antimicrobien);
+        antimicrobiens.decrire(antimicrobien);
     }
 }

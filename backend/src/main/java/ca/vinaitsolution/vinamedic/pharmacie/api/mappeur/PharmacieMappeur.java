@@ -4,10 +4,15 @@ import ca.vinaitsolution.vinamedic.commun.api.dto.PageReponse;
 import ca.vinaitsolution.vinamedic.commun.application.pagination.Page;
 import ca.vinaitsolution.vinamedic.pharmacie.api.dto.AntimicrobienReponse;
 import ca.vinaitsolution.vinamedic.pharmacie.api.dto.DddReponse;
+import ca.vinaitsolution.vinamedic.pharmacie.api.dto.ParametresPharmacieReponse;
 import ca.vinaitsolution.vinamedic.pharmacie.api.dto.PeriodeSurveillanceReponse;
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.AntimicrobienVue;
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.DddVue;
+import ca.vinaitsolution.vinamedic.pharmacie.application.vue.ParametresPharmacieVue;
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.PeriodeSurveillanceVue;
+import ca.vinaitsolution.vinamedic.referentiel.application.vue.ValeurCatalogueVue;
+
+import java.util.List;
 
 /** Vues → réponses HTTP du référentiel des antimicrobiens (VM-01). */
 public final class PharmacieMappeur {
@@ -25,6 +30,16 @@ public final class PharmacieMappeur {
                 vue.estSousSurveillance(), vue.dddEnVigueur().stream().map(PharmacieMappeur::ddd).toList(),
                 vue.historiqueDdd().stream().map(PharmacieMappeur::ddd).toList(),
                 vue.surveillances().stream().map(PharmacieMappeur::periode).toList());
+    }
+
+    public static ParametresPharmacieReponse parametres(ParametresPharmacieVue vue) {
+        return new ParametresPharmacieReponse(vue.catalogueVoiesId().orElse(null), vue.catalogueUnitesId().orElse(null),
+                vue.catalogues().stream().map(catalogue -> new ParametresPharmacieReponse.Catalogue(catalogue.id(), catalogue.code(),
+                        catalogue.libelles())).toList(), valeurs(vue.choix().voies()), valeurs(vue.choix().unites()));
+    }
+
+    private static List<ParametresPharmacieReponse.Valeur> valeurs(List<ValeurCatalogueVue> valeurs) {
+        return valeurs.stream().map(valeur -> new ParametresPharmacieReponse.Valeur(valeur.code(), valeur.libelles())).toList();
     }
 
     private static DddReponse ddd(DddVue vue) {

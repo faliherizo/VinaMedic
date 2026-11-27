@@ -15,6 +15,7 @@ public class ReglesAccesPharmacie implements ReglesAcces {
     public static final String LIRE = "pharmacie.lire";
     public static final String ADMINISTRER = "pharmacie.administrer";
     static final String ANTIMICROBIENS = "/api/v1/pharmacie/antimicrobiens";
+    static final String PARAMETRES = "/api/v1/pharmacie/parametres";
 
     @Override
     public Set<String> permissions() {
@@ -24,8 +25,8 @@ public class ReglesAccesPharmacie implements ReglesAcces {
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
-        autorisations.requestMatchers(HttpMethod.GET, ANTIMICROBIENS).hasAuthority(LIRE)
-                .requestMatchers(HttpMethod.POST, ANTIMICROBIENS, ANTIMICROBIENS + "/*/ddd", ANTIMICROBIENS + "/*/surveillance",
+        autorisations.requestMatchers(HttpMethod.GET, ANTIMICROBIENS, PARAMETRES).hasAuthority(LIRE)
+                .requestMatchers(HttpMethod.POST, ANTIMICROBIENS, PARAMETRES, ANTIMICROBIENS + "/*/ddd", ANTIMICROBIENS + "/*/surveillance",
                         ANTIMICROBIENS + "/*/surveillance/retrait").hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.PUT, ANTIMICROBIENS + "/*").hasAuthority(ADMINISTRER);
     }

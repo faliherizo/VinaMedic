@@ -4,12 +4,17 @@ import ca.vinaitsolution.vinamedic.commun.application.port.GenerateurIdentifiant
 import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
 import ca.vinaitsolution.vinamedic.pharmacie.application.commande.gestionnaire.CreerAntimicrobienGestionnaire;
 import ca.vinaitsolution.vinamedic.pharmacie.application.commande.gestionnaire.DefinirDddGestionnaire;
+import ca.vinaitsolution.vinamedic.pharmacie.application.commande.gestionnaire.DesignerParametresPharmacieGestionnaire;
 import ca.vinaitsolution.vinamedic.pharmacie.application.commande.gestionnaire.ModifierAntimicrobienGestionnaire;
 import ca.vinaitsolution.vinamedic.pharmacie.application.commande.gestionnaire.PlacerSousSurveillanceGestionnaire;
 import ca.vinaitsolution.vinamedic.pharmacie.application.commande.gestionnaire.RetirerDeLaSurveillanceGestionnaire;
 import ca.vinaitsolution.vinamedic.pharmacie.application.port.AntimicrobienLecture;
+import ca.vinaitsolution.vinamedic.pharmacie.application.requete.gestionnaire.LireParametresPharmacieGestionnaire;
 import ca.vinaitsolution.vinamedic.pharmacie.application.requete.gestionnaire.ListerAntimicrobiensGestionnaire;
+import ca.vinaitsolution.vinamedic.pharmacie.application.validator.DoseDesigneeValidator;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.port.AntimicrobienRepository;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.port.ParametresPharmacieRepository;
+import ca.vinaitsolution.vinamedic.referentiel.application.port.ValeursCatalogue;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -29,22 +34,41 @@ public class ConfigurationPharmacie {
     }
 
     @Bean
-    DefinirDddGestionnaire definirDddGestionnaire(AntimicrobienRepository antimicrobiens) {
-        return new DefinirDddGestionnaire(antimicrobiens);
+    DoseDesigneeValidator doseDesigneeValidator(ParametresPharmacieRepository parametres, ValeursCatalogue catalogues) {
+        return new DoseDesigneeValidator(parametres, catalogues);
     }
 
     @Bean
-    PlacerSousSurveillanceGestionnaire placerSousSurveillanceGestionnaire(AntimicrobienRepository antimicrobiens) {
-        return new PlacerSousSurveillanceGestionnaire(antimicrobiens);
+    DefinirDddGestionnaire definirDddGestionnaire(AntimicrobienRepository antimicrobiens, DoseDesigneeValidator doses,
+                                                  Horloge horloge) {
+        return new DefinirDddGestionnaire(antimicrobiens, doses, horloge);
     }
 
     @Bean
-    RetirerDeLaSurveillanceGestionnaire retirerDeLaSurveillanceGestionnaire(AntimicrobienRepository antimicrobiens) {
-        return new RetirerDeLaSurveillanceGestionnaire(antimicrobiens);
+    PlacerSousSurveillanceGestionnaire placerSousSurveillanceGestionnaire(AntimicrobienRepository antimicrobiens, Horloge horloge) {
+        return new PlacerSousSurveillanceGestionnaire(antimicrobiens, horloge);
+    }
+
+    @Bean
+    RetirerDeLaSurveillanceGestionnaire retirerDeLaSurveillanceGestionnaire(AntimicrobienRepository antimicrobiens,
+                                                                            Horloge horloge) {
+        return new RetirerDeLaSurveillanceGestionnaire(antimicrobiens, horloge);
     }
 
     @Bean
     ListerAntimicrobiensGestionnaire listerAntimicrobiensGestionnaire(AntimicrobienLecture lecture, Horloge horloge) {
         return new ListerAntimicrobiensGestionnaire(lecture, horloge);
+    }
+
+    @Bean
+    LireParametresPharmacieGestionnaire lireParametresPharmacieGestionnaire(ParametresPharmacieRepository parametres,
+                                                                            ValeursCatalogue catalogues) {
+        return new LireParametresPharmacieGestionnaire(parametres, catalogues);
+    }
+
+    @Bean
+    DesignerParametresPharmacieGestionnaire designerParametresPharmacieGestionnaire(ParametresPharmacieRepository parametres,
+                                                                                    ValeursCatalogue catalogues) {
+        return new DesignerParametresPharmacieGestionnaire(parametres, catalogues);
     }
 }

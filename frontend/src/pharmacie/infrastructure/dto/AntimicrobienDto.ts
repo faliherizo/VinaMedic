@@ -37,3 +37,17 @@ export interface PageAntimicrobiensDto {
 export interface AntimicrobienCreeDto {
   readonly id: string;
 }
+
+interface ValeurDto {
+  readonly code: string;
+  readonly libelles: Readonly<Record<string, string>>;
+}
+
+/** Réponse de `GET /api/v1/pharmacie/parametres` ; un catalogue non désigné est absent ou `null`. */
+export interface ParametresPharmacieDto {
+  readonly catalogueVoiesId?: string | null;
+  readonly catalogueUnitesId?: string | null;
+  readonly catalogues: readonly (ValeurDto & { readonly id: string })[];
+  readonly voies: readonly ValeurDto[];
+  readonly unites: readonly ValeurDto[];
+}

@@ -1,7 +1,5 @@
 package ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur;
 
-import ca.vinaitsolution.vinamedic.commun.domaine.exception.ValidationEchouee;
-
 import java.time.LocalDate;
 import java.util.Objects;
 
@@ -11,15 +9,11 @@ import java.util.Objects;
  */
 public record DddReference(VoieAdministration voie, QuantiteDdd quantite, UniteDose unite, LocalDate effetDu) {
 
-    public static final String DATE_REQUISE = "commun.validation.requis";
-
     public DddReference {
         Objects.requireNonNull(voie, "voie");
         Objects.requireNonNull(quantite, "quantite");
         Objects.requireNonNull(unite, "unite");
-        if (effetDu == null) {
-            throw ValidationEchouee.surLeChamp("effetDu", DATE_REQUISE);
-        }
+        effetDu = new DateEffet(effetDu).valeur();
     }
 
     /** La DDD est-elle déjà entrée en vigueur ce jour-là ? */

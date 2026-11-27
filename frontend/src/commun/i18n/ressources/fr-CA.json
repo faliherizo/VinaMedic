@@ -293,13 +293,20 @@
       "pharmacie.antimicrobien.atc-invalide": "Saisissez un code ATC de niveau 5 : une lettre, deux chiffres, deux lettres, deux chiffres (ex. J01CR05).",
       "pharmacie.libelles.francais-requis": "Saisissez le libellé français.",
       "pharmacie.libelles.invalide": "Chaque libellé compte de 1 à 120 caractères.",
-      "pharmacie.ddd.voie-invalide": "Saisissez une voie de 1 à 20 caractères : majuscules, chiffres, point, trait d'union ou soulignement.",
+      "pharmacie.ddd.voie-invalide": "Choisissez une voie d'administration.",
       "pharmacie.ddd.quantite-invalide": "Saisissez une quantité supérieure à 0, d'au plus 1 000 000, avec au plus 4 décimales.",
-      "pharmacie.ddd.unite-invalide": "Saisissez une unité de 1 à 10 caractères commençant par une lettre (ex. g, mg).",
+      "pharmacie.ddd.unite-invalide": "Choisissez une unité.",
       "pharmacie.ddd.deja-definie": "Une DDD existe déjà pour cette voie à cette date. Une révision prend une autre date d'effet.",
       "pharmacie.surveillance.deja-active": "Cet antimicrobien est déjà sous surveillance.",
       "pharmacie.surveillance.absente": "Cet antimicrobien n'est pas sous surveillance.",
-      "pharmacie.surveillance.date-invalide": "Choisissez une date qui ne précède pas la période de surveillance précédente."
+      "pharmacie.surveillance.date-invalide": "Choisissez une date qui ne précède pas la période de surveillance précédente.",
+      "pharmacie.antimicrobien.modifie-entretemps": "Cet antimicrobien a été modifié entre-temps. Fermez la fenêtre, puis recommencez.",
+      "pharmacie.libelles.langue-non-prise-en-charge": "Seuls les libellés français et anglais sont acceptés.",
+      "pharmacie.date-effet.passee": "Choisissez aujourd'hui ou une date future : une saisie ne réécrit jamais le passé.",
+      "pharmacie.parametres.incomplets": "Désignez d'abord les catalogues des voies et des unités dans les paramètres de la pharmacie.",
+      "pharmacie.parametres.catalogue-inconnu": "Choisissez un catalogue de votre organisation.",
+      "pharmacie.ddd.voie-inconnue": "Choisissez une voie en vigueur du catalogue désigné.",
+      "pharmacie.ddd.unite-inconnue": "Choisissez une unité en vigueur du catalogue désigné."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -1838,8 +1845,9 @@
       "titre": "Antimicrobiens",
       "objet": "Tenir le référentiel des antimicrobiens de l'organisation : noms, abréviations, classe ATC, DDD de référence et molécules sous surveillance.",
       "etapes": [
+        "Désignez, dans les paramètres de la pharmacie, les catalogues des voies et des unités.",
         "Ajoutez un antimicrobien avec son code local, ses libellés, son abréviation et son code ATC.",
-        "Définissez sa DDD de référence pour chaque voie, à partir d'une date d'effet.",
+        "Définissez sa DDD de référence pour chaque voie, à partir d'aujourd'hui ou d'une date future.",
         "Placez la molécule sous surveillance, ou retirez-la, à une date donnée."
       ],
       "notions": [
@@ -1955,7 +1963,7 @@
     },
     "ddd": {
       "valeur": "{{voie}} : {{quantite}} {{unite}}",
-      "datee": "{{voie}} : {{quantite}} {{unite}}, en vigueur dès le {{date}}",
+      "datee": "{{voie}} : {{quantite}} {{unite}}, en vigueur dès le",
       "aucune": "Aucune"
     },
     "etat": {
@@ -1978,12 +1986,11 @@
       "codeAtc": "Code ATC",
       "aideCodeAtc": "Niveau 5 de l'OMS (ex. J01CR05) ; la classe en est déduite.",
       "voie": "Voie d'administration",
-      "aideVoie": "Code de la voie dans votre organisation (ex. IV, PO).",
       "quantite": "Quantité",
       "unite": "Unité",
-      "aideUnite": "Unité de l'OMS (ex. g, mg, MU).",
       "effetDu": "En vigueur à partir du",
-      "date": "Date"
+      "date": "Date",
+      "aideEffetDu": "Aujourd'hui ou plus tard : une saisie ne réécrit jamais le passé."
     },
     "creation": {
       "titre": "Nouvel antimicrobien",
@@ -1999,7 +2006,8 @@
       "explication": "Une nouvelle DDD s'ajoute à l'historique : la précédente reste en vigueur pour les dates antérieures à la nouvelle.",
       "historique": "Historique des DDD",
       "aucune": "Aucune DDD n'est définie.",
-      "ajouter": "Ajouter la DDD"
+      "ajouter": "Ajouter la DDD",
+      "parametresIncomplets": "Désignez d'abord les catalogues des voies et des unités dans les paramètres de la pharmacie."
     },
     "surveillanceModale": {
       "titrePlacement": "Placer {{code}} sous surveillance",
@@ -2008,10 +2016,22 @@
       "explicationRetrait": "La molécule cesse d'être surveillée à cette date et n'alerte plus ; la période reste dans l'historique.",
       "historique": "Périodes de surveillance",
       "aucune": "Jamais sous surveillance.",
-      "depuis": "Depuis le {{debut}}",
-      "bornee": "Du {{debut}} jusqu'au {{fin}} (exclu)",
+      "depuis": "Depuis le",
       "confirmerPlacement": "Placer sous surveillance",
-      "confirmerRetrait": "Retirer de la surveillance"
+      "confirmerRetrait": "Retirer de la surveillance",
+      "du": "Du",
+      "au": "jusqu'au",
+      "exclu": "(exclu)"
+    },
+    "parametres": {
+      "titre": "Paramètres de la pharmacie",
+      "voies": "Catalogue des voies d'administration",
+      "unites": "Catalogue des unités de dose",
+      "aucun": "Aucun",
+      "modifier": "Modifier les paramètres",
+      "modification": "Paramètres de la pharmacie",
+      "explication": "Les voies et les unités des DDD sont choisies parmi les valeurs en vigueur des catalogues désignés ici.",
+      "enregistrer": "Enregistrer les paramètres"
     }
   }
 }

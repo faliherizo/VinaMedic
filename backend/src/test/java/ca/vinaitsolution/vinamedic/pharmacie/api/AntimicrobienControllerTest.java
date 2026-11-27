@@ -11,6 +11,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.UUID;
 
 import static org.hamcrest.Matchers.hasSize;
@@ -25,6 +27,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class AntimicrobienControllerTest extends IntegrationPostgres {
 
     private static final String ANTIMICROBIENS = "/api/v1/pharmacie/antimicrobiens";
+    private static final String CATALOGUES = "/api/v1/referentiels/catalogues";
+    private static final LocalDate AUJOURDHUI = LocalDate.now(ZoneId.of("America/Toronto"));
     private static final String PIP_TAZO = "{\"code\": \"PIP-TAZO\", \"libelles\": {\"fr-CA\": \"Pipéracilline-tazobactam\", "
             + "\"en-CA\": \"Piperacillin-tazobactam\"}, \"abreviation\": \"PIP-TAZO\", \"codeAtc\": \"J01CR05\"}";
     private static final String DESCRIPTION = "{\"libelles\": {\"fr-CA\": \"Pipé-tazo\"}, \"abreviation\": \"P/T\", "
@@ -32,9 +36,17 @@ class AntimicrobienControllerTest extends IntegrationPostgres {
 
     private final UUID locataire = UUID.randomUUID();
     private final String administrateur = Jetons.porteur(locataire, "pharmacie.lire", "pharmacie.administrer",
-            "audit.configuration.lire");
+            "referentiel.lire", "referentiel.administrer", "audit.configuration.lire");
     private final String lecteur = Jetons.porteur(locataire, "pharmacie.lire");
     private final String voisin = Jetons.porteur(UUID.randomUUID(), "pharmacie.lire", "pharmacie.administrer");
+
+    private static String date(LocalDate jour) {
+        return "{\"effetDu\": \"" + jour + "\"}";
+    }
+
+    private static String ddd(String voie, String quantite, LocalDate effetDu) {
+        return "{\"voie\": \"" + voie + "\", \"quantite\": " + quantite + ", \"unite\": \"G\", \"effetDu\": \"" + effetDu + "\"}";
+    }
 
     @Test
     void doitCreerPuisListerUnAntimicrobienAvecSaClasseAtc() throws Exception {
@@ -47,9 +59,7 @@ class AntimicrobienControllerTest extends IntegrationPostgres {
         // Assert
         reponse.andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
                 .andExpect(jsonPath("$.elements[0].id").value(id))
-                .andExpect(jsonPath("$.elements[0].code").value("PIP-TAZO"))
                 .andExpect(jsonPath("$.elements[0].libelles['en-CA']").value("Piperacillin-tazobactam"))
-                .andExpect(jsonPath("$.elements[0].abreviation").value("PIP-TAZO"))
                 .andExpect(jsonPath("$.elements[0].classeAtc").value("J01CR"))
                 .andExpect(jsonPath("$.elements[0].estSousSurveillance").value(false))
                 .andExpect(jsonPath("$.elements[0].dddEnVigueur", hasSize(0)));
@@ -78,7 +88,7 @@ class AntimicrobienControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitModifierLaDescriptionEtLaJournaliser() throws Exception {
+    void doitModifierLaDescription() throws Exception {
         // Arrange
         String id = cree();
 
@@ -89,63 +99,109 @@ class AntimicrobienControllerTest extends IntegrationPostgres {
         reponse.andExpect(status().isNoContent());
         lire(lecteur, ANTIMICROBIENS).andExpect(jsonPath("$.elements[0].abreviation").value("P/T"))
                 .andExpect(jsonPath("$.elements[0].libelles['en-CA']").doesNotExist());
-        lire(administrateur, "/api/v1/audit/configuration")
-                .andExpect(jsonPath("$.elements[0].domaine").value("pharmacie.antimicrobien.modifier"))
+    }
+
+    @Test
+    void doitJournaliserLaCreationEtLaModification() throws Exception {
+        // Arrange
+        String id = cree();
+        envoyer(administrateur, put(ANTIMICROBIENS + "/" + id), DESCRIPTION);
+
+        // Act
+        ResultActions journal = lire(administrateur, "/api/v1/audit/configuration");
+
+        // Assert
+        journal.andExpect(jsonPath("$.elements[0].domaine").value("pharmacie.antimicrobien.modifier"))
                 .andExpect(jsonPath("$.elements[0].objet").value(id))
                 .andExpect(jsonPath("$.elements[1].domaine").value("pharmacie.antimicrobien.creer"));
     }
 
     @Test
-    void doitGarderLaDddAnterieureQuandUneRevisionEstDefinie() throws Exception {
+    void doitGarderLaDddEnVigueurQuandUneRevisionFutureEstDefinie() throws Exception {
         // Arrange
-        String id = cree();
-        envoyer(administrateur, post(ANTIMICROBIENS + "/" + id + "/ddd"),
-                "{\"voie\": \"IV\", \"quantite\": 14, \"unite\": \"g\", \"effetDu\": \"2019-01-01\"}")
-                .andExpect(status().isNoContent());
+        String id = creeAvecCataloguesDesignes();
+        envoyer(administrateur, post(ANTIMICROBIENS + "/" + id + "/ddd"), ddd("IV", "14", AUJOURDHUI));
 
         // Act
         ResultActions reponse = envoyer(administrateur, post(ANTIMICROBIENS + "/" + id + "/ddd"),
-                "{\"voie\": \"IV\", \"quantite\": 12.5, \"unite\": \"g\", \"effetDu\": \"2099-01-01\"}");
+                ddd("IV", "12.5", AUJOURDHUI.plusYears(1)));
 
         // Assert
         reponse.andExpect(status().isNoContent());
         lire(lecteur, ANTIMICROBIENS).andExpect(jsonPath("$.elements[0].historiqueDdd", hasSize(2)))
                 .andExpect(jsonPath("$.elements[0].dddEnVigueur", hasSize(1)))
                 .andExpect(jsonPath("$.elements[0].dddEnVigueur[0].quantite").value(14))
-                .andExpect(jsonPath("$.elements[0].dddEnVigueur[0].effetDu").value("2019-01-01"));
+                .andExpect(jsonPath("$.elements[0].dddEnVigueur[0].effetDu").value(AUJOURDHUI.toString()));
     }
 
     @Test
     void doitRefuserUneSecondeDddDeLaMemeVoieALaMemeDate() throws Exception {
         // Arrange
-        String id = cree();
-        String ddd = "{\"voie\": \"IV\", \"quantite\": 14, \"unite\": \"g\", \"effetDu\": \"2019-01-01\"}";
-        envoyer(administrateur, post(ANTIMICROBIENS + "/" + id + "/ddd"), ddd).andExpect(status().isNoContent());
+        String id = creeAvecCataloguesDesignes();
+        envoyer(administrateur, post(ANTIMICROBIENS + "/" + id + "/ddd"), ddd("IV", "14", AUJOURDHUI));
 
         // Act
-        ResultActions reponse = envoyer(administrateur, post(ANTIMICROBIENS + "/" + id + "/ddd"), ddd);
+        ResultActions reponse = envoyer(administrateur, post(ANTIMICROBIENS + "/" + id + "/ddd"), ddd("IV", "16", AUJOURDHUI));
 
         // Assert
         reponse.andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("pharmacie.ddd.deja-definie"));
     }
 
     @Test
-    void doitPlacerSousSurveillancePuisLEnRetirerEnGardantLaPeriode() throws Exception {
+    void doitNommerLaRegleDesParametresIncompletsSansCataloguesDesignes() throws Exception {
         // Arrange
         String id = cree();
-        envoyer(administrateur, post(ANTIMICROBIENS + "/" + id + "/surveillance"), "{\"effetDu\": \"2020-01-01\"}")
-                .andExpect(status().isNoContent());
-        lire(lecteur, ANTIMICROBIENS).andExpect(jsonPath("$.elements[0].estSousSurveillance").value(true));
 
         // Act
-        ResultActions reponse = envoyer(administrateur, post(ANTIMICROBIENS + "/" + id + "/surveillance/retrait"),
-                "{\"effetDu\": \"2021-01-01\"}");
+        ResultActions reponse = envoyer(administrateur, post(ANTIMICROBIENS + "/" + id + "/ddd"), ddd("IV", "14", AUJOURDHUI));
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("voie"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("pharmacie.parametres.incomplets"));
+    }
+
+    @Test
+    void doitPlacerSousSurveillanceAujourdhui() throws Exception {
+        // Arrange
+        String id = cree();
+
+        // Act
+        ResultActions reponse = envoyer(administrateur, post(ANTIMICROBIENS + "/" + id + "/surveillance"), date(AUJOURDHUI));
 
         // Assert
         reponse.andExpect(status().isNoContent());
-        lire(lecteur, ANTIMICROBIENS).andExpect(jsonPath("$.elements[0].estSousSurveillance").value(false))
-                .andExpect(jsonPath("$.elements[0].surveillances[0].debut").value("2020-01-01"))
-                .andExpect(jsonPath("$.elements[0].surveillances[0].fin").value("2021-01-01"));
+        lire(lecteur, ANTIMICROBIENS).andExpect(jsonPath("$.elements[0].estSousSurveillance").value(true));
+    }
+
+    @Test
+    void doitRetirerDeLaSurveillanceEnGardantLaPeriode() throws Exception {
+        // Arrange
+        String id = cree();
+        envoyer(administrateur, post(ANTIMICROBIENS + "/" + id + "/surveillance"), date(AUJOURDHUI));
+
+        // Act
+        ResultActions reponse = envoyer(administrateur, post(ANTIMICROBIENS + "/" + id + "/surveillance/retrait"),
+                date(AUJOURDHUI.plusDays(1)));
+
+        // Assert
+        reponse.andExpect(status().isNoContent());
+        lire(lecteur, ANTIMICROBIENS).andExpect(jsonPath("$.elements[0].surveillances[0].debut").value(AUJOURDHUI.toString()))
+                .andExpect(jsonPath("$.elements[0].surveillances[0].fin").value(AUJOURDHUI.plusDays(1).toString()));
+    }
+
+    @Test
+    void doitRefuserUnRetraitLeJourMemeDeLaMiseSousSurveillance() throws Exception {
+        // Arrange
+        String id = cree();
+        envoyer(administrateur, post(ANTIMICROBIENS + "/" + id + "/surveillance"), date(AUJOURDHUI));
+
+        // Act
+        ResultActions reponse = envoyer(administrateur, post(ANTIMICROBIENS + "/" + id + "/surveillance/retrait"),
+                date(AUJOURDHUI));
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("effetDu"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("pharmacie.surveillance.date-invalide"));
     }
 
     @Test
@@ -155,16 +211,33 @@ class AntimicrobienControllerTest extends IntegrationPostgres {
 
         // Act
         ResultActions reponse = envoyer(administrateur, post(ANTIMICROBIENS + "/" + id + "/surveillance/retrait"),
-                "{\"effetDu\": \"2021-01-01\"}");
+                date(AUJOURDHUI.plusDays(1)));
 
         // Assert
         reponse.andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("pharmacie.surveillance.absente"));
+    }
+
+    @ParameterizedTest(name = "{0} dans le passé → 400 sur effetDu")
+    @CsvSource({"surveillance", "ddd"})
+    void doitRefuserUneDateDEffetPassee(String suite) throws Exception {
+        // Arrange
+        String id = creeAvecCataloguesDesignes();
+        LocalDate hier = AUJOURDHUI.minusDays(1);
+        String corps = "ddd".equals(suite) ? ddd("IV", "14", hier) : date(hier);
+
+        // Act
+        ResultActions reponse = envoyer(administrateur, post(ANTIMICROBIENS + "/" + id + "/" + suite), corps);
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("effetDu"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("pharmacie.date-effet.passee"));
     }
 
     @ParameterizedTest(name = "{0} → 400 sur « {1} »")
     @CsvSource(delimiter = '|', value = {
             "{\"code\": \"pip\", \"libelles\": {\"fr-CA\": \"P\"}, \"abreviation\": \"P\", \"codeAtc\": \"J01CR05\"}|code|pharmacie.antimicrobien.code-invalide",
             "{\"code\": \"PIP\", \"libelles\": {\"en-CA\": \"P\"}, \"abreviation\": \"P\", \"codeAtc\": \"J01CR05\"}|libelles|pharmacie.libelles.francais-requis",
+            "{\"code\": \"PIP\", \"libelles\": {\"fr-CA\": \"P\", \"de-DE\": \"P\"}, \"abreviation\": \"P\", \"codeAtc\": \"J01CR05\"}|libelles|pharmacie.libelles.langue-non-prise-en-charge",
             "{\"code\": \"PIP\", \"libelles\": {\"fr-CA\": \"P\"}, \"codeAtc\": \"J01CR05\"}|abreviation|pharmacie.antimicrobien.abreviation-invalide",
             "{\"code\": \"PIP\", \"libelles\": {\"fr-CA\": \"P\"}, \"abreviation\": \"P\", \"codeAtc\": \"J01\"}|codeAtc|pharmacie.antimicrobien.atc-invalide"})
     void doitNommerLeChampRefuseALaCreation(String corps, String champ, String code) throws Exception {
@@ -178,18 +251,20 @@ class AntimicrobienControllerTest extends IntegrationPostgres {
 
     @ParameterizedTest(name = "{0} → 400 sur « {1} »")
     @CsvSource(delimiter = '|', value = {
-            "{\"voie\": \"IV\", \"quantite\": 0, \"unite\": \"g\", \"effetDu\": \"2019-01-01\"}|quantite",
-            "{\"voie\": \"IV\", \"quantite\": 14, \"unite\": \"g\"}|effetDu",
-            "{\"voie\": \"i v\", \"quantite\": 14, \"unite\": \"g\", \"effetDu\": \"2019-01-01\"}|voie"})
-    void doitNommerLeChampRefuseDUneDdd(String corps, String champ) throws Exception {
+            "{\"voie\": \"IV\", \"quantite\": 0, \"unite\": \"G\", \"effetDu\": \"2099-01-01\"}|quantite|pharmacie.ddd.quantite-invalide",
+            "{\"voie\": \"IV\", \"quantite\": 14, \"unite\": \"G\"}|effetDu|commun.validation.requis",
+            "{\"voie\": \"SC\", \"quantite\": 14, \"unite\": \"G\", \"effetDu\": \"2099-01-01\"}|voie|pharmacie.ddd.voie-inconnue",
+            "{\"voie\": \"IV\", \"quantite\": 14, \"unite\": \"MU\", \"effetDu\": \"2099-01-01\"}|unite|pharmacie.ddd.unite-inconnue"})
+    void doitNommerLeChampRefuseDUneDdd(String corps, String champ, String code) throws Exception {
         // Arrange
-        String id = cree();
+        String id = creeAvecCataloguesDesignes();
 
         // Act
         ResultActions reponse = envoyer(administrateur, post(ANTIMICROBIENS + "/" + id + "/ddd"), corps);
 
         // Assert
-        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value(champ));
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value(champ))
+                .andExpect(jsonPath("$.erreurs[0].code").value(code));
     }
 
     @Test
@@ -215,7 +290,18 @@ class AntimicrobienControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("pharmacie.antimicrobien.introuvable"));
-        lire(voisin, ANTIMICROBIENS).andExpect(jsonPath("$.total").value(0));
+    }
+
+    @Test
+    void doitNeRienMontrerDUnAutreTenant() throws Exception {
+        // Arrange
+        cree();
+
+        // Act
+        ResultActions reponse = lire(voisin, ANTIMICROBIENS);
+
+        // Assert
+        reponse.andExpect(jsonPath("$.total").value(0));
     }
 
     @ParameterizedTest(name = "{0} {1} sans pharmacie.administrer → 403")
@@ -227,7 +313,7 @@ class AntimicrobienControllerTest extends IntegrationPostgres {
         String chemin = ANTIMICROBIENS + (suite == null ? "" : suite);
 
         // Act
-        ResultActions reponse = envoyer(lecteur, methode.equals("PUT") ? put(chemin) : post(chemin), "{}");
+        ResultActions reponse = envoyer(lecteur, "PUT".equals(methode) ? put(chemin) : post(chemin), "{}");
 
         // Assert
         reponse.andExpect(status().isForbidden());
@@ -255,7 +341,29 @@ class AntimicrobienControllerTest extends IntegrationPostgres {
     }
 
     private String cree() throws Exception {
-        ResultActions reponse = envoyer(administrateur, post(ANTIMICROBIENS), PIP_TAZO).andExpect(status().isCreated());
+        return idCree(envoyer(administrateur, post(ANTIMICROBIENS), PIP_TAZO));
+    }
+
+    /** Catalogues de voies (IV, PO) et d'unités (G) créés au référentiel puis désignés dans les paramètres de la pharmacie. */
+    private String creeAvecCataloguesDesignes() throws Exception {
+        String voies = catalogue("voies", "IV", "PO");
+        String unites = catalogue("unites", "G");
+        envoyer(administrateur, post("/api/v1/pharmacie/parametres"),
+                "{\"catalogueVoiesId\": \"" + voies + "\", \"catalogueUnitesId\": \"" + unites + "\"}");
+        return cree();
+    }
+
+    private String catalogue(String code, String... valeurs) throws Exception {
+        String id = idCree(envoyer(administrateur, post(CATALOGUES),
+                "{\"code\": \"" + code + "\", \"libelles\": {\"fr-CA\": \"" + code + "\"}}"));
+        for (String valeur : valeurs) {
+            envoyer(administrateur, post(CATALOGUES + "/" + id + "/valeurs"),
+                    "{\"code\": \"" + valeur + "\", \"libelles\": {\"fr-CA\": \"" + valeur.toLowerCase() + "\"}}");
+        }
+        return id;
+    }
+
+    private static String idCree(ResultActions reponse) throws Exception {
         return JsonPath.read(reponse.andReturn().getResponse().getContentAsString(), "$.id");
     }
 

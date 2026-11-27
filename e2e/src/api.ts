@@ -255,3 +255,15 @@ export async function creerPatientAuNam(api: APIRequestContext, tenant: string,
   if (reponse.status() !== 201) throw new Error(`Création du patient refusée : ${String(reponse.status())} ${await reponse.text()}`);
   return ((await reponse.json()) as { id: string }).id;
 }
+
+/** Prépare un antimicrobien par l'API (Arrange, VM-01) ; rend son identifiant. */
+export async function creerAntimicrobien(api: APIRequestContext, tenant: string,
+  antimicrobien: { readonly code: string; readonly libelle: string; readonly abreviation: string; readonly codeAtc: string }): Promise<string> {
+  const reponse = await api.post(`${ADRESSE_API}/api/v1/pharmacie/antimicrobiens`, {
+    headers: { Authorization: `Bearer ${jeton(tenant)}` },
+    data: { code: antimicrobien.code, libelles: { "fr-CA": antimicrobien.libelle }, abreviation: antimicrobien.abreviation,
+      codeAtc: antimicrobien.codeAtc },
+  });
+  if (!reponse.ok()) throw new Error(`Création de l'antimicrobien refusée : ${String(reponse.status())}`);
+  return ((await reponse.json()) as { id: string }).id;
+}
