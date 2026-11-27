@@ -1,0 +1,44 @@
+# Carnet des stories — VinaMedic
+
+Découpage des lots L1 à L5 de la [feuille de route](../SQCN-SRI-2026-5126-01_Dossier_Analyse/04_roadmap/01_roadmap.md) en
+stories livrables une à une. Chaque story sert des exigences `EF-xx` du
+[dossier d'analyse](../SQCN-SRI-2026-5126-01_Dossier_Analyse/02_exigences/01_exigences_fonctionnelles.md) ; leur critère
+d'acceptation y fait foi. Une story ne démarre que lorsque ses dépendances sont fusionnées dans `develop`.
+
+## Processus d'une story
+
+1. Branche `feature/VM-xx-<sujet>` depuis `develop`.
+2. Conception avant le code : séquence, modèle (MCD), contrat d'API, grille OWASP — dans `docs/stories/VM-xx.md`.
+3. Code dans les paquets imposés (CLAUDE.md § Architecture), référentiels en tables du tenant (jamais d'enum figé pour une donnée
+   métier), Liquibase par **nouveau** changeset, Spring Data JPA pour les nouveaux adaptateurs.
+4. Portes vertes : `mvn verify` (ArchUnit, JaCoCo ≥ 96 % par classe), `npm run verifier`, e2e **ciblés** (spécifications touchées,
+   `ecrans.spec.ts` pour un écran neuf), OpenAPI régénéré, ligne SLO, matrice d'accès du pentest, matrice de traçabilité.
+5. Revue par le sous-agent `gardien-architecture`, puis commit, poussée de la branche et fusion dans `develop`.
+
+Suite e2e complète, mutation et JMeter : en fin de semaine ou la nuit (non exécutés dans la story, signalés au bilan).
+
+## Vagues
+
+Les stories d'une même vague n'ont pas de dépendance entre elles et touchent des modules distincts : elles peuvent avancer en
+parallèle.
+
+| Story | Titre | Exigences | Module(s) | Dépend de | Vague | État |
+|---|---|---|---|---|---|---|
+| VM-01 | Référentiel des antimicrobiens : molécules, classe ATC, voies, DDD de référence datée, sélection « sous surveillance » | EF-02, EF-19, EF-24 | `pharmacie` (nouveau) | — | A | À faire |
+| VM-02 | Authentification locale et politique de mot de passe ; réinitialisation en libre-service | EF-30 (local), EF-32 | `identite` | — | A | À faire |
+| VM-03 | Édition concurrente : lecture libre, seconde écriture refusée (409 nommant l'auteur de la version courante) | EF-03 | `commun`, un agrégat pilote | — | A | À faire |
+| VM-04 | Administrations d'antibiotiques reçues de GespharX (HL7 RAS/RDE) au jour près | EF-21, EF-22, EF-25 | `pharmacie`, `integration` | VM-01 | B | À faire |
+| VM-05 | Antibiogrammes reçus de Softmic : sensibilités S/I/R par antibiotique, rattachées au résultat | EF-22, (EF-18) | `microbiologie` (nouveau), `laboratoire` | VM-01 | B | À faire |
+| VM-06 | Annuaire LDAPS (Active Directory), révocation par groupe ; MFA TOTP hors réseau | EF-30 (LDAPS), EF-31, EF-33 | `identite` | VM-02 | B | À faire |
+| VM-07 | Consommation : DDD, DOT, LOT pour 1 000 jours-présence ; antibiotiques avant et pendant l'infection | EF-08, EF-26 | `consommation` (nouveau) | VM-04 | C | À faire |
+| VM-08 | Ligne du temps de l'usager : antibiotiques, cultures, FSC, CRP, créatinine, dosages | EF-12 | `suivi` (nouveau), frontend | VM-04, VM-05 | C | À faire |
+| VM-09 | Listes de travail par unité, clinique, spécialité ; annotation ; transfert du suivi | EF-09, EF-17 | `suivi` | VM-08 | D | À faire |
+| VM-10 | Règles de dépistage versionnées et paramétrables ; alertes priorisées (nouvelles, doublons, report) ; avertissements de prescription | EF-10, EF-11, EF-23, EF-29 | `decision` (nouveau) | VM-04, VM-05 | C | À faire |
+| VM-11 | Antibioprophylaxie chirurgicale : choix, moment, durée jugés par règles | EF-28 | `decision` | VM-10 | D | À faire |
+| VM-12 | Interventions typées et leur suivi ; historique immuable | EF-13 | `intervention` (nouveau) | VM-10 | D | À faire |
+| VM-13 | Notes évolutives par modèles, PDF/A, codes à barres, contenu minimal ; signature électronique | EF-14, EF-15, EF-16 | `intervention` | VM-12 | E | À faire |
+| VM-14 | Antibiogrammes cumulés (premier isolat, seuil minimal), export | EF-18 | `microbiologie` | VM-05 | C | À faire |
+| VM-15 | Rapports préconfigurés et ad hoc, filtres combinés, graphiques, exports PDF / Excel / CSV | EF-04 à EF-07 | `rapport` (nouveau) | VM-07, VM-12 | E | À faire |
+| VM-16 | Corrélations résistance ↔ consommation ↔ *C. difficile* par niveau | EF-27 | `rapport` | VM-07, VM-14 | F | À faire |
+
+EF-01 (français), EF-20 (programme complet) et EF-34 (journal immuable, déjà servi par `audit`) se vérifient à chaque story.
