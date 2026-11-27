@@ -158,6 +158,17 @@
       "laboratoire.resultat.versions-epuisees": "Nombre maximal de versions atteint pour ce résultat.",
       "laboratoire.resultat.reception-concurrente": "Résultat reçu en même temps par un autre message : faites renvoyer le message.",
       "laboratoire.resultat.origine-invalide": "Identifiant du résultat chez la source invalide.",
+      "microbiologie.parametres.incomplets": "Aucun catalogue n'est désigné pour les antibiotiques de l'antibiogramme : désignez-le (rôle microbiologie.antibiotiques), puis faites renvoyer le message.",
+      "microbiologie.correspondance.antibiotique-absente": "Antibiotique sans correspondance pour ce système source : ajoutez la correspondance dans le catalogue des antibiotiques, puis faites renvoyer le message.",
+      "microbiologie.correspondance.organisme-absente": "Organisme sans correspondance pour ce système source : ajoutez la correspondance dans le catalogue des organismes, puis faites renvoyer le message.",
+      "microbiologie.antimicrobien.inconnu": "La valeur du catalogue des antibiotiques ne désigne aucun antimicrobien du référentiel : donnez-lui le code d'un antimicrobien, puis faites renvoyer le message.",
+      "microbiologie.isolat.organisme-inconnu": "Une sensibilité vise un isolat sans organisme dans le message : faites corriger le message par le laboratoire, puis faites-le renvoyer.",
+      "microbiologie.sensibilite.interpretation-illisible": "Interprétation illisible (S, I ou R attendu) : faites corriger le message par le laboratoire, puis faites-le renvoyer.",
+      "microbiologie.resultat.introuvable": "Le résultat de culture de cet antibiogramme est introuvable : faites d'abord recevoir le résultat, puis renvoyer le message.",
+      "microbiologie.antibiogramme.correction-attendue": "L'antibiogramme est définitif : seule une correction (statut C) est acceptée.",
+      "microbiologie.antibiogramme.versions-epuisees": "Nombre maximal de versions atteint pour cet antibiogramme.",
+      "microbiologie.antibiogramme.reception-concurrente": "Antibiogramme reçu en même temps par un autre message : faites renvoyer le message.",
+      "microbiologie.patient-introuvable": "Cet usager est introuvable.",
       "parcours.annulation-impossible": "Le dernier mouvement du séjour n'est pas celui que l'annulation vise : vérifiez l'ordre des messages, puis faites renvoyer le message.",
       "audit.journal.contenu-trop-volumineux": "Cette modification est trop volumineuse pour être journalisée ; elle n'a pas été enregistrée.",
       "audit.journal.export-trop-volumineux": "La période compte plus de 10 000 entrées : réduisez-la.",
@@ -879,6 +890,31 @@
       "jours_one": "{{count}} jour",
       "jours_other": "{{count}} jours",
       "horsPortee": "Hors de votre portée"
+    }
+  },
+  "microbiologie": {
+    "titre": "Antibiogrammes",
+    "aucun": "Aucun antibiogramme reçu.",
+    "culture": "Culture {{culture}}",
+    "preleveLe": "Prélevée le {{moment}}",
+    "tableau": "Antibiogramme de la culture {{culture}} : sensibilité de chaque isolat (colonnes) à chaque antibiotique (lignes), version courante",
+    "antibiotique": "Antibiotique",
+    "isolat": "Isolat {{numero}}",
+    "version": "version {{numero}} de {{total}}",
+    "versionNumero": "Version {{numero}}",
+    "recuLe": "reçue le {{moment}}",
+    "nonTeste": "Non testé",
+    "organismeRetire": "Organisme retiré du catalogue",
+    "versionsAnterieures": "Versions antérieures de l'isolat {{isolat}} — {{organisme}} ({{nombre}})",
+    "statut": {
+      "PRELIMINAIRE": "Préliminaire",
+      "FINAL": "Final",
+      "CORRIGE": "Corrigé"
+    },
+    "interpretation": {
+      "S": "Sensible",
+      "I": "Intermédiaire",
+      "R": "Résistant"
     }
   },
   "audit": {

@@ -237,6 +237,14 @@ export async function valeurFixe(cible: CatalogueCible, valeur: { readonly code:
   return id;
 }
 
+/** Désigne le catalogue du tenant pour un rôle de module (ex. `microbiologie.antibiotiques`, VM-05) ; redésigner le même est sans effet. */
+export async function designerCatalogue(api: APIRequestContext, tenant: string, role: string, catalogueId: string): Promise<void> {
+  const reponse = await api.post(`${ADRESSE_API}/api/v1/referentiels/designations`, {
+    headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: { role, catalogueId },
+  });
+  if (reponse.status() !== 204) throw new Error(`Désignation refusée : ${String(reponse.status())} ${await reponse.text()}`);
+}
+
 /** Désigne les catalogues et les codes d'observation du laboratoire du tenant (ST-01 bis). */
 export async function designerLaboratoire(api: APIRequestContext, tenant: string, designation: Readonly<Record<string, unknown>>):
 Promise<void> {
