@@ -1,0 +1,83 @@
+package ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire;
+
+import ca.vinaitsolution.vinamedic.commun.application.port.CodesLocataires;
+import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.identite.application.commande.DefinirMotDePasseCommande;
+import ca.vinaitsolution.vinamedic.identite.application.port.GenerateurJetonReinitialisation;
+import ca.vinaitsolution.vinamedic.identite.application.port.HachageMotDePasse;
+import ca.vinaitsolution.vinamedic.identite.application.port.UniteDeTravail;
+import ca.vinaitsolution.vinamedic.identite.domaine.entite.CompteLocal;
+import ca.vinaitsolution.vinamedic.identite.domaine.entite.LienReinitialisation;
+import ca.vinaitsolution.vinamedic.identite.domaine.entite.ParametresConnexionLocale;
+import ca.vinaitsolution.vinamedic.identite.domaine.entite.Utilisateur;
+import ca.vinaitsolution.vinamedic.identite.domaine.exception.LienReinitialisationInvalide;
+import ca.vinaitsolution.vinamedic.identite.domaine.politique.PolitiqueMotDePasse;
+import ca.vinaitsolution.vinamedic.identite.domaine.port.CompteLocalRepository;
+import ca.vinaitsolution.vinamedic.identite.domaine.port.LienReinitialisationRepository;
+import ca.vinaitsolution.vinamedic.identite.domaine.port.ParametresConnexionLocaleRepository;
+import ca.vinaitsolution.vinamedic.identite.domaine.port.UtilisateurRepository;
+
+import java.time.Instant;
+
+/**
+ * Définit le mot de passe par le lien reçu (DV-4.6, DV-4.7). La politique est vérifiée <b>avant</b> de consommer le lien (un refus ne le
+ * brûle pas) ; le lien ne sert qu'une fois ; la génération du compte avance, ce qui ferme toutes les sessions ouvertes (CA-7).
+ */
+public class DefinirMotDePasseGestionnaire {
+
+    private final Donnees donnees;
+    private final Services services;
+
+    /** Ports de données du module. */
+    public record Donnees(ParametresConnexionLocaleRepository parametres, UtilisateurRepository utilisateurs, CompteLocalRepository comptes,
+                          LienReinitialisationRepository liens) {
+    }
+
+    /** Tenant par son code, empreinte du jeton, hachage, unité de travail et horloge. */
+    public record Services(CodesLocataires codes, GenerateurJetonReinitialisation generateur, HachageMotDePasse hachage,
+                           UniteDeTravail unite, Horloge horloge) {
+    }
+
+    private record Cible(Utilisateur utilisateur, CompteLocal compte, ParametresConnexionLocale parametres) {
+    }
+
+    public DefinirMotDePasseGestionnaire(Donnees donnees, Services services) {
+        this.donnees = donnees;
+        this.services = services;
+    }
+
+    /** Lien consommé et compte réécrit dans la même unité, compte verrouillé : tout ou rien, sans mise à jour perdue. */
+    public void traiter(DefinirMotDePasseCommande commande) {
+        services.unite().executer(() -> {
+            definir(commande);
+            return null;
+        });
+    }
+
+    private void definir(DefinirMotDePasseCommande commande) {
+        LocataireId locataire = services.codes().actifParCode(commande.organisation().valeur())
+                .orElseThrow(LienReinitialisationInvalide::new);
+        Instant maintenant = services.horloge().maintenant();
+        LienReinitialisation lien = donnees.liens().parEmpreinte(locataire, services.generateur().empreinte(commande.jeton()))
+                .filter(trouve -> !trouve.estExpire(maintenant)).orElseThrow(LienReinitialisationInvalide::new);
+        Cible cible = cible(locataire, lien);
+        new PolitiqueMotDePasse(cible.parametres().longueurMinimale())
+                .verifier(commande.motDePasse(), cible.utilisateur().identite().sujet());
+        if (!donnees.liens().consommer(lien)) {
+            throw new LienReinitialisationInvalide();
+        }
+        cible.compte().definirMotDePasse(services.hachage().hacher(commande.motDePasse()));
+        donnees.comptes().enregistrer(cible.compte());
+    }
+
+    private Cible cible(LocataireId locataire, LienReinitialisation lien) {
+        Utilisateur utilisateur = donnees.utilisateurs().charger(locataire, lien.utilisateur()).filter(Utilisateur::estActif)
+                .orElseThrow(LienReinitialisationInvalide::new);
+        CompteLocal compte = donnees.comptes().chargerPourModification(locataire, lien.utilisateur())
+                .orElseThrow(LienReinitialisationInvalide::new);
+        ParametresConnexionLocale parametres = donnees.parametres().charger(locataire).filter(ParametresConnexionLocale::estActive)
+                .orElseThrow(LienReinitialisationInvalide::new);
+        return new Cible(utilisateur, compte, parametres);
+    }
+}

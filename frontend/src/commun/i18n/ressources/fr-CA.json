@@ -285,8 +285,28 @@
       "identite.invitation.invalide": "Invitation invalide, déjà utilisée ou expirée : demandez-en une nouvelle",
       "identite.attribution.auto-attribution": "Vous ne pouvez pas vous attribuer un rôle : demandez à une autre personne qui administre les accès",
       "identite.session.inactivite-invalide": "Saisissez un délai d'inactivité de 5 à 480 minutes",
+      "identite.connexion.refusee": "Connexion refusée : vérifiez l'organisation, l'identifiant et le mot de passe. Après plusieurs essais infructueux, le compte est verrouillé quelques minutes.",
+      "identite.reinitialisation.lien-invalide": "Ce lien a expiré ou a déjà été utilisé. Demandez-en un nouveau.",
+      "identite.mot-de-passe.longueur-minimale": "Le mot de passe doit compter au moins {{longueur}} caractères.",
+      "identite.mot-de-passe.majuscule": "Ajoutez au moins une lettre majuscule.",
+      "identite.mot-de-passe.minuscule": "Ajoutez au moins une lettre minuscule.",
+      "identite.mot-de-passe.chiffre": "Ajoutez au moins un chiffre.",
+      "identite.mot-de-passe.caractere-special": "Ajoutez au moins un caractère spécial (par exemple ! ? - _ #).",
+      "identite.mot-de-passe.identifiant": "Retirez votre identifiant du mot de passe.",
+      "identite.mot-de-passe.longueur-maximale": "Le mot de passe doit compter au plus 128 caractères.",
       "commun.conflit.modification-concurrente": "Ce contenu a été modifié entre-temps par une autre personne.",
-      "commun.conflit.version-requise": "La version lue est inconnue. Fermez puis rouvrez la fenêtre avant d'enregistrer."
+      "commun.conflit.version-requise": "La version lue est inconnue. Fermez puis rouvrez la fenêtre avant d'enregistrer.",
+      "identite.connexion.organisation-invalide": "Saisissez le code de votre organisation : lettres minuscules, chiffres et trait d'union.",
+      "identite.mot-de-passe.requis": "Saisissez un mot de passe.",
+      "identite.reinitialisation.jeton-invalide": "Ce lien est incomplet : ouvrez tel quel le lien reçu par courriel, ou demandez-en un nouveau.",
+      "identite.compte-local.courriel-invalide": "Saisissez une adresse courriel valide.",
+      "identite.connexion-locale.inactive": "Activez d'abord la connexion par compte local de votre organisation.",
+      "identite.connexion-locale.essaisMaximum-invalide": "Saisissez un nombre d'essais de 3 à 10.",
+      "identite.connexion-locale.verrouillageMinutes-invalide": "Saisissez une durée de verrouillage de 1 à 1440 minutes.",
+      "identite.connexion-locale.validiteLienMinutes-invalide": "Saisissez une validité du lien de 5 à 60 minutes.",
+      "identite.connexion-locale.longueurMinimale-invalide": "Saisissez une longueur minimale de 8 à 64 caractères.",
+      "identite.connexion.debit-depasse": "Trop de tentatives : réessayez dans quelques instants.",
+      "identite.connexion.capacite-depassee": "Service momentanément saturé : réessayez dans quelques instants."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -1437,7 +1457,46 @@
       "vide": "Choisissez une organisation",
       "continuer": "Continuer"
     },
-    "vitrine": "Découvrir VinaMedic"
+    "vitrine": "Découvrir VinaMedic",
+    "locale": {
+      "titre": "Compte local",
+      "explication": "Utilisez l'identifiant et le mot de passe que votre organisation vous a attribués dans l'application.",
+      "organisation": "Code de l'organisation",
+      "identifiant": "Identifiant",
+      "motDePasse": "Mot de passe",
+      "bouton": "Se connecter avec le compte local",
+      "oublie": "Mot de passe oublié ?"
+    },
+    "oublie": {
+      "titre": "Mot de passe oublié",
+      "explication": "Indiquez votre organisation et votre identifiant : si un compte local leur correspond, vous recevrez par courriel un lien pour définir un nouveau mot de passe.",
+      "bouton": "Recevoir un lien",
+      "envoye": "Si un compte local correspond, un courriel contenant un lien valide quelques minutes a été envoyé.",
+      "retour": "Retour à la connexion"
+    },
+    "reinitialisation": {
+      "titre": "Nouveau mot de passe",
+      "regles": "Votre nouveau mot de passe doit :",
+      "regle": {
+        "longueur-minimale": "compter au moins {{longueur}} caractères ;",
+        "longueur-maximale": "compter au plus 128 caractères ;",
+        "majuscule": "contenir une lettre majuscule ;",
+        "minuscule": "contenir une lettre minuscule ;",
+        "chiffre": "contenir un chiffre ;",
+        "caractere-special": "contenir un caractère spécial (par exemple ! ? - _ #) ;",
+        "identifiant": "ne pas contenir votre identifiant."
+      },
+      "motDePasse": "Nouveau mot de passe",
+      "confirmation": "Confirmation du nouveau mot de passe",
+      "bouton": "Enregistrer le mot de passe",
+      "differente": "La confirmation ne correspond pas au nouveau mot de passe : saisissez-la de nouveau.",
+      "nonConforme": "Le mot de passe ne respecte pas ces règles :",
+      "lienInvalide": "Ce lien a expiré ou a déjà été utilisé.",
+      "sansJeton": "Ce lien est incomplet : ouvrez tel quel le lien reçu par courriel, ou demandez-en un nouveau.",
+      "nouveauLien": "Demander un nouveau lien",
+      "succes": "Votre mot de passe est enregistré. Vous pouvez maintenant vous connecter.",
+      "seConnecter": "Aller à la connexion"
+    }
   },
   "aide": {
     "ui": {

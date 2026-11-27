@@ -1,0 +1,55 @@
+package ca.vinaitsolution.vinamedic.identite.infrastructure.jeton.adaptateur;
+
+import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.commun.infrastructure.jeton.CleSessionLocale;
+import ca.vinaitsolution.vinamedic.commun.infrastructure.jeton.RevendicationsJeton;
+import ca.vinaitsolution.vinamedic.identite.application.port.EmetteurSessionLocale;
+import ca.vinaitsolution.vinamedic.identite.application.vue.SessionLocaleVue;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.SujetUtilisateur;
+import com.nimbusds.jose.jwk.JWKSet;
+import com.nimbusds.jose.jwk.RSAKey;
+import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
+import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
+import org.springframework.security.oauth2.jwt.JwsHeader;
+import org.springframework.security.oauth2.jwt.JwtClaimsSet;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
+import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+
+import java.security.interfaces.RSAPrivateKey;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
+
+/**
+ * Seul émetteur de jetons admis hors des profils local et test (ADR 0039, vérifié par ArchitectureTest) : RS256 avec la clé privée de
+ * la plateforme, jamais un secret partagé. Le jeton ne porte que l'identité, le tenant établi ici et la génération du compte ; les
+ * permissions restent résolues côté serveur à chaque requête.
+ */
+public class EmetteurSessionLocaleAdaptateur implements EmetteurSessionLocale {
+
+    private final CleSessionLocale cle;
+    private final JwtEncoder encodeur;
+    private final Horloge horloge;
+
+    public EmetteurSessionLocaleAdaptateur(CleSessionLocale cle, Horloge horloge) {
+        this.cle = cle;
+        RSAKey jwk = new RSAKey.Builder(cle.clePublique()).privateKey((RSAPrivateKey) cle.paire().getPrivate()).build();
+        this.encodeur = new NimbusJwtEncoder(new ImmutableJWKSet<>(new JWKSet(jwk)));
+        this.horloge = horloge;
+    }
+
+    @Override
+    public SessionLocaleVue emettre(LocataireId locataire, SujetUtilisateur sujet, int generation, Duration duree) {
+        Instant maintenant = horloge.maintenant();
+        Instant expiration = maintenant.plus(duree.compareTo(cle.duree()) < 0 ? duree : cle.duree());
+        JwtClaimsSet revendications = JwtClaimsSet.builder().issuer(cle.emetteur()).audience(List.of(cle.audience()))
+                .subject(sujet.valeur()).issuedAt(maintenant).expiresAt(expiration)
+                .claim(RevendicationsJeton.LOCATAIRE, locataire.valeur().toString())
+                .claim(RevendicationsJeton.GENERATION, generation).build();
+        String jeton = encodeur.encode(JwtEncoderParameters.from(JwsHeader.with(SignatureAlgorithm.RS256).type("JWT").build(),
+                revendications)).getTokenValue();
+        return new SessionLocaleVue(jeton, expiration);
+    }
+}

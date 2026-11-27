@@ -2,7 +2,7 @@ package ca.vinaitsolution.vinamedic.commun.infrastructure.config;
 
 import ca.vinaitsolution.vinamedic.commun.infrastructure.jeton.RevendicationsJeton;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.proprietes.ProprietesFournisseurOidc;
-import ca.vinaitsolution.vinamedic.support.RegistreLocatairesFixe;
+import ca.vinaitsolution.vinamedic.support.ChaineDecodageEssai;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
@@ -33,7 +33,7 @@ class ConfigurationJetonDeveloppementTest {
     private static final String SECRET = "secret-de-test-vinamedic-non-confidentiel-de-32-octets";
     private static final ConfigurationJetonDeveloppement.Tenants TENANTS = new ConfigurationJetonDeveloppement().tenants(
             new ConfigurationJetonOidcTest.DecodeurFournisseursDoublure(), (tenant, identite) -> Optional.empty(),
-            new RegistreLocatairesFixe(Set.of()));
+            ChaineDecodageEssai.avecActifs(Set.of()));
 
     private static JwtDecoder decodeur(List<String> emetteurs) {
         return new ConfigurationJetonDeveloppement().decodeurJeton(SECRET, true,

@@ -36,8 +36,9 @@ public class ReglesAccesIdentite implements ReglesAcces {
                         ACCES + "/utilisateurs/*/attributions", ACCES + "/utilisateurs/*/identites").hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.GET, CONNEXION + "/compte").authenticated()
                 .requestMatchers(HttpMethod.GET, CONNEXION + "/session").access(ReglesAccesIdentite::sessionDeTenant)
-                .requestMatchers(HttpMethod.GET, ACCES + "/session").hasAuthority(LIRE)
-                .requestMatchers(HttpMethod.POST, ACCES + "/session").hasAuthority(ADMINISTRER)
+                .requestMatchers(HttpMethod.GET, ACCES + "/session", ACCES + "/connexion-locale").hasAuthority(LIRE)
+                .requestMatchers(HttpMethod.POST, ACCES + "/session", ACCES + "/connexion-locale",
+                        ACCES + "/utilisateurs/*/compte-local").hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.POST, CONNEXION + "/invitation").authenticated()
                 .requestMatchers(HttpMethod.POST, ACCES + "/roles", ACCES + "/utilisateurs",
                         ACCES + "/utilisateurs/*/desactivation", ACCES + "/utilisateurs/*/reactivation",

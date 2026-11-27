@@ -75,6 +75,15 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `POST /api/v1/connexion/invitation` | E1 | 500 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/connexion/organisations` | L1 | 150 ms | à mesurer (fin de semaine) — public, débit limité par le client Web |
 | `GET /api/v1/connexion/organisations/{code}` | L1 | 150 ms | à mesurer (fin de semaine) — public, débit limité par le client Web |
+| `GET /api/v1/acces/connexion-locale` | L1 | 150 ms | à mesurer (fin de semaine) — VM-02 |
+| `POST /api/v1/acces/connexion-locale` | E1 | 500 ms | à mesurer (fin de semaine) — VM-02 |
+| `POST /api/v1/acces/utilisateurs/{id}/compte-local` | E1 | 500 ms | à mesurer (fin de semaine) — VM-02, courriel envoyé hors requête |
+| `POST /api/v1/connexion/locale/sessions` | E1 | 500 ms | à mesurer (fin de semaine) — VM-02, public ; coût dominé par Argon2id (≈ 50 ms, voulu) ; débit limité par le WAF |
+| `POST /api/v1/connexion/locale/reinitialisations` | E1 | 500 ms | à mesurer (fin de semaine) — VM-02, public, 202 toujours ; courriel envoyé hors requête |
+| `POST /api/v1/connexion/locale/mot-de-passe` | E1 | 500 ms | à mesurer (fin de semaine) — VM-02, public ; Argon2id |
+| `GET /api/v1/connexion/locale/politique` | L1 | 150 ms | à mesurer (fin de semaine) — VM-02, public |
+| `POST /api/v1/connexion/locale/renouvellement` | E1 | 500 ms | à mesurer (fin de semaine) — VM-02, session locale ; aucun Argon2id |
+| `POST /api/v1/connexion/locale/deconnexion` | E1 | 500 ms | à mesurer (fin de semaine) — VM-02, session locale ; ferme toutes les sessions du compte |
 | `GET /api/v1/installations` | L2 | 300 ms | 1 util. : 18 ms ✔ · nominal : 41 ms ✔ |
 | `POST /api/v1/installations` | E1 | 500 ms | 1 util. : 20 ms ✔ · nominal : 45 ms ✔ |
 | `POST /api/v1/installations/{id}/fermeture` | E1 | 500 ms | 1 util. : 29 ms ✔ · nominal : 71 ms ✔ |

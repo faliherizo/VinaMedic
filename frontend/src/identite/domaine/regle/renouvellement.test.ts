@@ -24,6 +24,8 @@ describe("expirationJeton", () => {
     ["exp lisible", charge({ exp: 1000 }), 1_000_000],
     ["exp absente", charge({ sub: "x" }), 0],
     ["charge illisible", "e.%%%.s", 0],
+    ["charge qui n'est pas un objet", `e.${btoa("42")}.s`, 0],
+    ["charge nulle", `e.${btoa("null")}.s`, 0],
     ["jeton sans charge", "jeton", 0],
   ] as const)("%s → %d", (_cas, jeton, attendue) => {
     // Act

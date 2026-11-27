@@ -80,3 +80,14 @@ les tests de bout en bout locaux) ; sans cette variable, on passe par la page Co
 
 Une personne authentifiée sans compte rattaché voit « Aucun compte dans l'application » et n'a accès à rien ; elle peut saisir un code
 d'invitation. Le simulateur ne remplace pas une recette dans un vrai répertoire Entra ID.
+
+## Connexion par compte local (VM-02, ADR 0039)
+
+En profil `local`, le contexte Liquibase `demo` active la connexion locale du tenant fictif de démonstration (code `demo`) et ouvre
+un compte local à l'utilisateur fictif `developpeur-local`. Son mot de passe **de démonstration**, public et sans valeur hors du
+poste, est `Demo-VinaMedic-2026!`. Sur `/connexion`, section « Compte local » : organisation `demo`, identifiant `developpeur-local`.
+
+- Après les échecs tolérés, chaque échec impose un délai progressif (1 s, 2 s, 4 s…, au plus le délai maximal du tenant) : pour un
+  essai de refus, utiliser un identifiant inexistant plutôt que ce compte.
+- Le lien de réinitialisation part par courriel ; sans SMTP configuré (`spring.mail.host`), l'envoi échoue et l'API le consigne
+  (« Lien de réinitialisation non envoyé : CANAL_NON_CONFIGURE »), sans adresse ni jeton.

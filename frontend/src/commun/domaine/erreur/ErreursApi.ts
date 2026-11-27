@@ -28,4 +28,9 @@ export class ErreurApi extends Error {
   erreurDuChamp(champ: string): string | undefined {
     return this.erreurs.find((erreur) => erreur.champ === champ)?.code;
   }
+
+  /** Tous les codes d'erreur d'un champ, dans l'ordre reçu (un mot de passe peut enfreindre plusieurs règles à la fois). */
+  erreursDuChamp(champ: string): readonly string[] {
+    return this.erreurs.filter((erreur) => erreur.champ === champ).map((erreur) => erreur.code);
+  }
 }

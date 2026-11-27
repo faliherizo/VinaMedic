@@ -3,3 +3,13 @@
 spring:
   liquibase:
     contexts: demo,volume
+# VM-02 : un tir JMeter part d'une seule origine ; les quotas de la connexion locale sont levés pour mesurer le coût d'Argon2id (le
+# quota lui-même est éprouvé par ConnexionLocaleControllerTest), la borne des calculs simultanés restant celle de la production.
+vinamedic:
+  connexion-locale:
+    par-origine:
+      maximum: 1000000
+      fenetre: PT1M
+    par-organisation:
+      maximum: 1000000
+      fenetre: PT1M

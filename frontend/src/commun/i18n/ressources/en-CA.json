@@ -285,8 +285,28 @@
       "identite.invitation.invalide": "Invalid, used or expired invitation: ask for a new one",
       "identite.attribution.auto-attribution": "You cannot assign a role to yourself: ask another access administrator",
       "identite.session.inactivite-invalide": "Enter an inactivity timeout from 5 to 480 minutes",
+      "identite.connexion.refusee": "Sign-in refused: check the organization, user name and password. After several failed attempts, the account is locked for a few minutes.",
+      "identite.reinitialisation.lien-invalide": "This link has expired or has already been used. Request a new one.",
+      "identite.mot-de-passe.longueur-minimale": "The password must be at least {{longueur}} characters long.",
+      "identite.mot-de-passe.majuscule": "Add at least one uppercase letter.",
+      "identite.mot-de-passe.minuscule": "Add at least one lowercase letter.",
+      "identite.mot-de-passe.chiffre": "Add at least one digit.",
+      "identite.mot-de-passe.caractere-special": "Add at least one special character (for example ! ? - _ #).",
+      "identite.mot-de-passe.identifiant": "Remove your user name from the password.",
+      "identite.mot-de-passe.longueur-maximale": "The password must be at most 128 characters long.",
       "commun.conflit.modification-concurrente": "This content was modified in the meantime by someone else.",
-      "commun.conflit.version-requise": "The version read is unknown. Close and reopen the window before saving."
+      "commun.conflit.version-requise": "The version read is unknown. Close and reopen the window before saving.",
+      "identite.connexion.organisation-invalide": "Enter your organization code: lowercase letters, digits and hyphen.",
+      "identite.mot-de-passe.requis": "Enter a password.",
+      "identite.reinitialisation.jeton-invalide": "This link is incomplete: open the link received by email as is, or request a new one.",
+      "identite.compte-local.courriel-invalide": "Enter a valid email address.",
+      "identite.connexion-locale.inactive": "First enable local account sign-in for your organization.",
+      "identite.connexion-locale.essaisMaximum-invalide": "Enter a number of attempts from 3 to 10.",
+      "identite.connexion-locale.verrouillageMinutes-invalide": "Enter a lockout duration from 1 to 1440 minutes.",
+      "identite.connexion-locale.validiteLienMinutes-invalide": "Enter a link validity from 5 to 60 minutes.",
+      "identite.connexion-locale.longueurMinimale-invalide": "Enter a minimum length from 8 to 64 characters.",
+      "identite.connexion.debit-depasse": "Too many attempts: try again in a few moments.",
+      "identite.connexion.capacite-depassee": "Service temporarily overloaded: try again in a few moments."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -1437,7 +1457,46 @@
       "vide": "Choose an organization",
       "continuer": "Continue"
     },
-    "vitrine": "Discover VinaMedic"
+    "vitrine": "Discover VinaMedic",
+    "locale": {
+      "titre": "Local account",
+      "explication": "Use the user name and password your organization assigned to you in the application.",
+      "organisation": "Organization code",
+      "identifiant": "User name",
+      "motDePasse": "Password",
+      "bouton": "Sign in with the local account",
+      "oublie": "Forgot your password?"
+    },
+    "oublie": {
+      "titre": "Forgot password",
+      "explication": "Enter your organization and user name: if a local account matches them, you will receive an email with a link to set a new password.",
+      "bouton": "Send me a link",
+      "envoye": "If a local account matches, an email containing a link valid for a few minutes has been sent.",
+      "retour": "Back to sign-in"
+    },
+    "reinitialisation": {
+      "titre": "New password",
+      "regles": "Your new password must:",
+      "regle": {
+        "longueur-minimale": "be at least {{longueur}} characters long;",
+        "longueur-maximale": "be at most 128 characters long;",
+        "majuscule": "contain an uppercase letter;",
+        "minuscule": "contain a lowercase letter;",
+        "chiffre": "contain a digit;",
+        "caractere-special": "contain a special character (for example ! ? - _ #);",
+        "identifiant": "not contain your user name."
+      },
+      "motDePasse": "New password",
+      "confirmation": "Confirm the new password",
+      "bouton": "Save the password",
+      "differente": "The confirmation does not match the new password: enter it again.",
+      "nonConforme": "The password does not meet these rules:",
+      "lienInvalide": "This link has expired or has already been used.",
+      "sansJeton": "This link is incomplete: open the link received by email as is, or request a new one.",
+      "nouveauLien": "Request a new link",
+      "succes": "Your password is saved. You can now sign in.",
+      "seConnecter": "Go to sign-in"
+    }
   },
   "aide": {
     "ui": {

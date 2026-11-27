@@ -46,6 +46,12 @@ class ArchitectureTest {
     // ADR 0020 — identifiants des données de l'éditeur, admis à la place du tenant dans les ports du catalogue (liste nominative).
     private static final List<Class<?>> IDENTIFIANTS_EDITEUR = List.of(OffreId.class, TaxeId.class, PrefactureId.class);
     private static final String COMMUN = "commun";
+    private static final String JWT_ENCODER = "org.springframework.security.oauth2.jwt.JwtEncoder";
+    /** ADR 0039 — seul émetteur de jetons admis hors des profils local et test. */
+    private static final String EMETTEUR_SESSION_LOCALE = RACINE
+            + ".identite.infrastructure.jeton.adaptateur.EmetteurSessionLocaleAdaptateur";
+    private static final Set<String> SECRETS_PARTAGES = Set.of("javax.crypto.spec.SecretKeySpec",
+            "com.nimbusds.jose.jwk.source.ImmutableSecret", "org.springframework.security.oauth2.jose.jws.MacAlgorithm");
     /** Ce qu'un module publie aux autres : ses ports de lecture, les vues qu'ils rendent et ses événements. */
     private static final Set<String> PAQUETS_PUBLIES = Set.of(".application.port", ".application.vue",
             ".domaine.evenement");
@@ -205,7 +211,8 @@ class ArchitectureTest {
                 }
             });
 
-    // La connexion de démonstration (ADR 0018) et tout émetteur de jetons n'existent qu'en développement local et en test.
+    // La connexion de démonstration (ADR 0018) et tout émetteur de jetons n'existent qu'en développement local et en test, sauf
+    // l'unique émetteur des sessions par compte local (ADR 0039), nommé ici et contraint par la règle suivante.
     @ArchTest
     static final ArchRule connexionDeDemonstrationEnDeveloppementSeulement = classes()
             .that(DescribedPredicate.describe("composent la connexion de démonstration ou émettent des jetons", classe ->
@@ -213,8 +220,7 @@ class ArchitectureTest {
                             || classe.getPackageName().endsWith(".infrastructure.config")
                             || classe.getPackageName().endsWith(".infrastructure.securite")
                             || classe.getPackageName().endsWith(".adaptateur")))
-                            || classe.getDirectDependenciesFromSelf().stream().anyMatch(dependance -> dependance.getTargetClass().getName()
-                            .equals("org.springframework.security.oauth2.jwt.JwtEncoder"))))
+                            || (dependDe(classe, JWT_ENCODER) && !classe.getName().equals(EMETTEUR_SESSION_LOCALE))))
             .should(new ArchCondition<>("être limitées aux profils local et test") {
                 @Override
                 public void check(JavaClass classe, ConditionEvents evenements) {
@@ -227,6 +233,22 @@ class ArchitectureTest {
                     }
                 }
             });
+
+    // ADR 0039 — l'émetteur des sessions locales signe par clé asymétrique seulement : ni secret partagé, ni algorithme HMAC.
+    @ArchTest
+    static final ArchRule emetteurSessionLocaleAsymetrique = classes()
+            .that().haveFullyQualifiedName(EMETTEUR_SESSION_LOCALE)
+            .should(new ArchCondition<>("ne dépendre d'aucun secret partagé") {
+                @Override
+                public void check(JavaClass classe, ConditionEvents evenements) {
+                    SECRETS_PARTAGES.stream().filter(secret -> dependDe(classe, secret)).forEach(secret -> evenements.add(
+                            SimpleConditionEvent.violated(classe, classe.getName() + " dépend de " + secret)));
+                }
+            });
+
+    private static boolean dependDe(JavaClass classe, String cible) {
+        return classe.getDirectDependenciesFromSelf().stream().anyMatch(dependance -> dependance.getTargetClass().getName().equals(cible));
+    }
 
     private static String module(JavaClass classe) {
         String reste = classe.getPackageName().substring(RACINE.length() + 1);

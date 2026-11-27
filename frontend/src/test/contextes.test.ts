@@ -15,6 +15,7 @@ import { usePlateformeGateway } from "../locataire/application/cas-utilisation/u
 import { usePortabiliteGateway } from "../portabilite/application/cas-utilisation/usePortabiliteGateway";
 import { useRetentionGateway } from "../retention/application/cas-utilisation/useRetentionGateway";
 import { useConnexionGateway } from "../identite/application/cas-utilisation/useConnexionGateway";
+import { useConnexionLocaleGateway } from "../identite/application/cas-utilisation/useConnexionLocaleGateway";
 import { useFournisseurIdentite } from "../identite/application/cas-utilisation/useFournisseurIdentite";
 import { useNotificationGateway } from "../notification/application/cas-utilisation/useNotificationGateway";
 import { useSession } from "../commun/application/cas-utilisation/useSession";
@@ -24,7 +25,7 @@ describe("contextes de composition", () => {
     ["organisation", useOrganisationGateway], ["catalogues", useCataloguesGateway], ["accès", useAccesGateway],
     ["intégration", useIntegrationGateway], ["laboratoire", useLaboratoireGateway], ["parcours", useParcoursGateway], ["audit", useAuditGateway], ["configuration", useConfigurationGateway],
     ["notification", useNotificationGateway], ["retention", useRetentionGateway], ["portabilite", usePortabiliteGateway], ["plateforme", usePlateformeGateway], ["incident", useIncidentGateway],
-    ["connexion", useConnexionGateway], ["fournisseur d'identité", useFournisseurIdentite]])(
+    ["connexion", useConnexionGateway], ["connexion locale", useConnexionLocaleGateway], ["fournisseur d'identité", useFournisseurIdentite]])(
     "signale l'absence du fournisseur %s", (_nom, crochet: () => unknown) => {
       // Act & Assert
       expect(() => renderHook(crochet)).toThrow(/absent/);

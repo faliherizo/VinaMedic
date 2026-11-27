@@ -148,6 +148,23 @@ run "secrets_hors_definition_de_tache" {
   }
 }
 
+run "cle_des_sessions_locales_partagee_par_le_coffre" {
+  command = plan
+  assert {
+    condition     = contains([for s in local.secrets_api : s.name], "VINAMEDIC_SESSION_LOCALE_CLE_PRIVEE")
+    error_message = "Toutes les instances de l'API doivent lire la même clé des sessions locales dans le coffre (ADR 0039)."
+  }
+}
+
+run "connexion_locale_limitee_par_le_pare_feu" {
+  command = plan
+  assert {
+    condition = anytrue([for regle in aws_wafv2_web_acl.web.rule : regle.name == "limite-connexion-locale"
+    && regle.statement[0].rate_based_statement[0].limit < 2000])
+    error_message = "Les routes anonymes de la connexion locale doivent avoir leur propre limite, plus stricte que la limite générale."
+  }
+}
+
 run "region_hors_quebec_refusee" {
   command = plan
   variables {

@@ -1,0 +1,62 @@
+package ca.vinaitsolution.vinamedic.identite.infrastructure;
+
+import ca.vinaitsolution.vinamedic.commun.application.port.CodesLocataires;
+import ca.vinaitsolution.vinamedic.commun.application.port.SessionsLocales;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.identite.doublure.CodesLocatairesContrat;
+import ca.vinaitsolution.vinamedic.identite.doublure.SessionsLocalesContrat;
+import ca.vinaitsolution.vinamedic.support.IntegrationPostgres;
+import org.junit.jupiter.api.Nested;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import java.util.UUID;
+
+/** Contrats des ports publiés au module commun (code public des tenants, sessions locales) contre PostgreSQL réel et la RLS. */
+class ConnexionLocalePublicationAdaptateursTest extends IntegrationPostgres {
+
+    @Autowired
+    private CodesLocataires codes;
+    @Autowired
+    private SessionsLocales sessions;
+
+    @Nested
+    class Registre implements CodesLocatairesContrat {
+
+        @Override
+        public CodesLocataires codes() {
+            return codes;
+        }
+
+        @Override
+        public LocataireId inscrire(String code, boolean estActif) {
+            UUID locataire = UUID.randomUUID();
+            proprietaire().sql("INSERT INTO locataire.locataire (locataire_id, code, nom, langues_actives, fuseau_horaire, "
+                            + "administrateur_initial, motif_suspension) VALUES (:id, :code, 'Tenant de contrat', 'fr-CA', "
+                            + "'America/Toronto', 'administrateur-contrat', :motif)")
+                    .param("id", locataire).param("code", code).param("motif", estActif ? null : "Suspendu pour l'essai").update();
+            return new LocataireId(locataire);
+        }
+    }
+
+    @Nested
+    class ComptesLocaux implements SessionsLocalesContrat {
+
+        @Override
+        public SessionsLocales sessions() {
+            return sessions;
+        }
+
+        @Override
+        public void preparer(LocataireId locataire, Compte compte) {
+            UUID utilisateur = UUID.randomUUID();
+            var base = proprietaire();
+            base.sql("INSERT INTO identite.utilisateur (locataire_id, id, sujet, nom_affiche, est_actif) VALUES (:t, :u, :s, 'Contrat', :a)")
+                    .param("t", locataire.valeur()).param("u", utilisateur).param("s", compte.sujet()).param("a", compte.estUtilisateurActif()).update();
+            base.sql("INSERT INTO identite.compte_local (locataire_id, utilisateur_id, courriel, generation) VALUES (:t, :u, "
+                    + "'contrat@cisss.qc.ca', :g)").param("t", locataire.valeur()).param("u", utilisateur).param("g", compte.generation()).update();
+            base.sql("INSERT INTO identite.parametres_connexion_locale (locataire_id, est_active, essais_maximum, verrouillage_minutes, "
+                    + "validite_lien_minutes, longueur_minimale) VALUES (:t, :m, 5, 15, 15, 8)")
+                    .param("t", locataire.valeur()).param("m", compte.estModeActif()).update();
+        }
+    }
+}

@@ -1,0 +1,38 @@
+package ca.vinaitsolution.vinamedic.commun.infrastructure.securite;
+
+import ca.vinaitsolution.vinamedic.commun.application.port.SessionsLocales;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.commun.infrastructure.jeton.RevendicationsJeton;
+import org.springframework.security.oauth2.core.OAuth2Error;
+import org.springframework.security.oauth2.core.OAuth2ErrorCodes;
+import org.springframework.security.oauth2.core.OAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
+import org.springframework.security.oauth2.jwt.Jwt;
+
+import java.util.Objects;
+import java.util.UUID;
+
+/**
+ * Révocation des sessions locales (ADR 0039, VM-02 CA-7) : la génération portée par le jeton doit être celle du compte ; changer le
+ * mot de passe l'incrémente et ferme toutes les sessions ouvertes avant. Revendication absente ou tenant illisible : refus.
+ */
+public class ValidateurGenerationSessionLocale implements OAuth2TokenValidator<Jwt> {
+
+    static final String SESSION_REVOQUEE = "commun.securite.session-revoquee";
+
+    private final SessionsLocales sessions;
+
+    public ValidateurGenerationSessionLocale(SessionsLocales sessions) {
+        this.sessions = Objects.requireNonNull(sessions, "sessions");
+    }
+
+    @Override
+    public OAuth2TokenValidatorResult validate(Jwt jeton) {
+        Object generation = jeton.getClaims().get(RevendicationsJeton.GENERATION);
+        String locataire = jeton.getClaimAsString(RevendicationsJeton.LOCATAIRE);
+        boolean estEnVigueur = generation instanceof Number nombre && ValidateurLocataire.estUuid(locataire)
+                && sessions.estEnVigueur(new LocataireId(UUID.fromString(locataire)), jeton.getSubject(), nombre.intValue());
+        return estEnVigueur ? OAuth2TokenValidatorResult.success()
+                : OAuth2TokenValidatorResult.failure(new OAuth2Error(OAuth2ErrorCodes.INVALID_TOKEN, SESSION_REVOQUEE, null));
+    }
+}

@@ -107,6 +107,18 @@
       "aide": false
     },
     {
+      "nom": "Mot de passe oublié",
+      "chemin": "/connexion/mot-de-passe-oublie",
+      "titre": "Mot de passe oublié",
+      "aide": false
+    },
+    {
+      "nom": "Réinitialisation du mot de passe",
+      "chemin": "/connexion/reinitialisation",
+      "titre": "Nouveau mot de passe",
+      "aide": false
+    },
+    {
       "nom": "Vitrine",
       "chemin": "/vitrine",
       "titre": "VinaMedic — l'antibiogouvernance, au quotidien",

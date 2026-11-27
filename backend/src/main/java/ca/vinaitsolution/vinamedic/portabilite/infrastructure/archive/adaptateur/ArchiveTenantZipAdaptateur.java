@@ -39,7 +39,9 @@ public class ArchiveTenantZipAdaptateur implements ArchiveTenant {
 
     /** Tables exclues du parcours générique, avec leur motif (règle 1). */
     public static final Map<String, String> EXCLUSIONS = Map.of(
-            "patient.identifiant_patient", "valeurs chiffrées et empreintes : remplacées par les valeurs en clair du module patient");
+            "patient.identifiant_patient", "valeurs chiffrées et empreintes : remplacées par les valeurs en clair du module patient",
+            "identite.compte_local", "empreintes de mot de passe : secrets d'authentification, jamais exportés (ADR 0039)",
+            "identite.lien_reinitialisation", "liens de réinitialisation en cours : secrets éphémères, jamais exportés (ADR 0039)");
     static final String IDENTIFIANTS = "patient.identifiant_patient";
     private static final Pattern NOM_SUR = Pattern.compile("[a-z_][a-z0-9_]*\\.[a-z_][a-z0-9_]*");
     private static final int LOT = 1000;

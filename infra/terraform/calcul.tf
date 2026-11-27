@@ -47,6 +47,7 @@ resource "aws_iam_role_policy" "lecture_secrets" {
           aws_secretsmanager_secret.db_application.arn,
           aws_db_instance.principale.master_user_secret[0].secret_arn,
           aws_secretsmanager_secret.chiffrement.arn,
+          aws_secretsmanager_secret.session_locale.arn,
         ]
       },
       { Effect = "Allow", Action = ["kms:Decrypt"], Resource = [aws_kms_key.principale.arn] }
@@ -91,6 +92,14 @@ resource "aws_secretsmanager_secret" "chiffrement" {
   recovery_window_in_days = 30
 }
 
+# Clé privée RSA (PKCS#8, PEM) des sessions par compte local (VM-02, ADR 0039), partagée par toutes les instances de l'API. Le contenu
+# est déposé une fois par l'exploitation (docs/exploitation) : aucune clé privée dans l'état Terraform ; absente, l'API refuse de démarrer.
+resource "aws_secretsmanager_secret" "session_locale" {
+  name                    = "${local.prefixe}/session-locale"
+  kms_key_id              = aws_kms_key.principale.arn
+  recovery_window_in_days = 30
+}
+
 resource "aws_secretsmanager_secret_version" "chiffrement" {
   secret_id = aws_secretsmanager_secret.chiffrement.id
   secret_string = jsonencode({
@@ -118,6 +127,14 @@ locals {
     { name = "VINAMEDIC_OIDC_EMETTEURS", value = var.oidc_emetteur },
     { name = "VINAMEDIC_OIDC_CLES", value = var.oidc_cles },
   ]
+  # Secrets lus dans le coffre au démarrage de la tâche (jamais dans la définition de tâche en clair).
+  secrets_api = [
+    { name = "VINAMEDIC_DB_MOT_DE_PASSE", valueFrom = aws_secretsmanager_secret.db_application.arn },
+    { name = "VINAMEDIC_DB_PROPRIETAIRE_MOT_DE_PASSE", valueFrom = "${local.secret_proprietaire}:password::" },
+    { name = "VINAMEDIC_CHIFFREMENT_CLE_MAITRESSE", valueFrom = "${aws_secretsmanager_secret.chiffrement.arn}:cle_maitresse::" },
+    { name = "VINAMEDIC_CHIFFREMENT_CLE_EMPREINTE", valueFrom = "${aws_secretsmanager_secret.chiffrement.arn}:cle_empreinte::" },
+    { name = "VINAMEDIC_SESSION_LOCALE_CLE_PRIVEE", valueFrom = aws_secretsmanager_secret.session_locale.arn },
+  ]
 }
 
 resource "aws_ecs_task_definition" "api" {
@@ -141,13 +158,8 @@ resource "aws_ecs_task_definition" "api" {
       { name = "api", containerPort = local.port_api, protocol = "tcp" },
       { name = "mllp", containerPort = local.port_mllp, protocol = "tcp" }
     ]
-    environment = local.environnement_api
-    secrets = [
-      { name = "VINAMEDIC_DB_MOT_DE_PASSE", valueFrom = aws_secretsmanager_secret.db_application.arn },
-      { name = "VINAMEDIC_DB_PROPRIETAIRE_MOT_DE_PASSE", valueFrom = "${local.secret_proprietaire}:password::" },
-      { name = "VINAMEDIC_CHIFFREMENT_CLE_MAITRESSE", valueFrom = "${aws_secretsmanager_secret.chiffrement.arn}:cle_maitresse::" },
-      { name = "VINAMEDIC_CHIFFREMENT_CLE_EMPREINTE", valueFrom = "${aws_secretsmanager_secret.chiffrement.arn}:cle_empreinte::" }
-    ]
+    environment      = local.environnement_api
+    secrets          = local.secrets_api
     logConfiguration = local.journal
   }])
 }

@@ -2,12 +2,10 @@ package ca.vinaitsolution.vinamedic.commun.infrastructure.config;
 
 import ca.vinaitsolution.vinamedic.commun.application.port.FournisseursIdentite;
 import ca.vinaitsolution.vinamedic.commun.application.port.RattachementIdentite;
-import ca.vinaitsolution.vinamedic.commun.application.port.RegistreLocataires;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.proprietes.ProprietesEmetteurPlateforme;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.securite.AccesReseauFournisseur;
-import ca.vinaitsolution.vinamedic.commun.infrastructure.securite.DecodeurControle;
+import ca.vinaitsolution.vinamedic.commun.infrastructure.securite.ChaineDecodage;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.securite.DecodeurFournisseurs;
-import ca.vinaitsolution.vinamedic.commun.infrastructure.securite.DecodeurLocataireActif;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.securite.DecodeurSujet;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.securite.ValidateurAudience;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.securite.ValidateurExpiration;
@@ -24,7 +22,8 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 
 /**
  * Jetons hors développement (MT-12 a, ADR 0036) : ceux du fournisseur de chaque tenant, inscrit par l'éditeur au registre, et ceux de
- * l'émetteur de l'éditeur, qui n'ouvrent que la console plateforme. Signature, émetteur, audience et expiration toujours contrôlées.
+ * l'émetteur de l'éditeur, qui n'ouvrent que la console plateforme ; s'y ajoutent les sessions par compte local (ADR 0039). Signature,
+ * émetteur, audience et expiration toujours contrôlées.
  */
 @Configuration
 @Profile("!local & !test")
@@ -32,10 +31,9 @@ public class ConfigurationJetonOidc {
 
     @Bean
     JwtDecoder decodeurJeton(ProprietesEmetteurPlateforme plateforme, FournisseursIdentite fournisseurs, RattachementIdentite rattachement,
-                             RegistreLocataires registre) {
-        JwtDecoder tenants = new DecodeurFournisseurs(fournisseurs, rattachement, new AccesReseauFournisseur(false),
-                editeur(plateforme));
-        return new DecodeurControle(new DecodeurLocataireActif(tenants, registre));
+                             ChaineDecodage chaine) {
+        return chaine.completer(new DecodeurFournisseurs(fournisseurs, rattachement, new AccesReseauFournisseur(false),
+                editeur(plateforme)));
     }
 
     private static JwtDecoder editeur(ProprietesEmetteurPlateforme plateforme) {

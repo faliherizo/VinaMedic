@@ -42,6 +42,7 @@ import ef023 from "../donnees/ef023-patient-refus.json" with { type: "json" };
 import ef004 from "../donnees/ef004-parcours-refus.json" with { type: "json" };
 import ef012r from "../donnees/ef012-referentiels-refus.json" with { type: "json" };
 import ef003 from "../donnees/ef003-edition-concurrente.json" with { type: "json" };
+import vm02 from "../donnees/vm02-connexion-locale.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
 /** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
@@ -588,3 +589,18 @@ exiger(ef003.attendus.versionCourante.includes(ef003.autreSession.libelle), "EF-
 
 /** EF-003 — édition concurrente : l'autre session enregistre pendant que la modale est ouverte (VM-03, ADR 0040). */
 export const EF003 = { ...ef003, tenant: texte(ef003.tenant, "tenant") };
+
+exiger(/^[a-z0-9-]+$/.test(vm02.organisation), "VM-02 : code d'organisation (minuscules, chiffres, -)");
+exiger(/^[A-Za-z0-9_-]{43}$/.test(vm02.jetonBidon), "VM-02 : jeton bidon au format d'un vrai lien (43 caractères Base64 URL), refusé en 422 et non en 400");
+exiger(vm02.identifiantInexistant !== vm02.compte.identifiant,
+  "VM-02 : le refus vise un compte inexistant, jamais le compte de démonstration (un échec lui imposerait un délai progressif)");
+exiger(vm02.reglesNonRespectees.erreurs.length === vm02.reglesNonRespectees.messages.length
+  && vm02.reglesNonRespectees.erreurs.every((erreur) => erreur.champ === "motDePasse" && erreur.code.startsWith("identite.mot-de-passe.")),
+"VM-02 : un message attendu par règle non respectée, toutes sur le champ motDePasse");
+
+/**
+ * VM-02 — connexion par compte local, mot de passe oublié et définition du mot de passe. Compte de démonstration créé par le
+ * changeset `demo` (mot de passe de démonstration documenté comme tel, jamais un secret réel).
+ */
+export const VM02 = { ...vm02, compte: { identifiant: texte(vm02.compte.identifiant, "compte.identifiant"),
+  motDePasse: texte(vm02.compte.motDePasse, "compte.motDePasse") } };

@@ -34,11 +34,19 @@
         <checkstyle.version>14.3.0</checkstyle.version>
         <!-- ST-08 bis (ADR 0028) : export PDF balisé (PDF/UA visé), licence Apache 2.0. -->
         <pdfbox.version>3.0.8</pdfbox.version>
+        <!-- VM-02 (ADR 0039) : hachage Argon2id des mots de passe des comptes locaux. -->
+        <bouncycastle.version>1.87</bouncycastle.version>
         <!-- Régénère docs/api/openapi.json au lieu de le comparer : -Dopenapi.regenerer=true -->
         <openapi.regenerer>false</openapi.regenerer>
     </properties>
 
     <dependencies>
+        <!-- VM-02 (ADR 0039) : Argon2id d'Argon2PasswordEncoder (spring-security-crypto) ; licence MIT. -->
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk18on</artifactId>
+            <version>${bouncycastle.version}</version>
+        </dependency>
         <dependency>
             <groupId>org.apache.pdfbox</groupId>
             <artifactId>pdfbox</artifactId>
