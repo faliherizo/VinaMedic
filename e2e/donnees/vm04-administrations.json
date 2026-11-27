@@ -1,0 +1,58 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "connecteur": {
+    "gabaritCode": "E2E-GX-######",
+    "nom": "GespharX E2E",
+    "systemeSource": "GESPHARX",
+    "typeDossier": "DOSSIER",
+    "installationId": "6b2e0d7c-0000-4000-8000-0000000000b1"
+  },
+  "patient": {
+    "cas": "usager dont la pharmacie transmet les administrations",
+    "gabaritNom": "Fictif",
+    "prenom": "Adam",
+    "dateNaissance": "1950-01-01",
+    "identifiants": [
+      {
+        "codeType": "DOSSIER",
+        "libelle": "Numéro de dossier de l'installation",
+        "gabaritValeur": "GXD######",
+        "installationId": "6b2e0d7c-0000-4000-8000-0000000000b1",
+        "visibles": 3
+      }
+    ]
+  },
+  "gabarits": {
+    "controle": "GX-######",
+    "ordonnance": "ORD-######",
+    "ordre": "EXE-######"
+  },
+  "medicaments": {
+    "connu": "GX-PIPTAZ45",
+    "inconnu": "GX-INCONNU"
+  },
+  "message": {
+    "segments": [
+      "MSH|^~\\&|GESPHARX|PHARM|VINAMEDIC|CISSS|{moment}00||RAS^O17^RAS_O17|{controle}|P|2.5.1",
+      "PID|1||{dossier}^^^^MR||{nom}^{prenom}||{naissance}",
+      "PV1|1|I",
+      "ORC|RE|{ordonnance}|{ordre}",
+      "TQ1|1||Q8H",
+      "RXE|^^^{jour}|{medicament}^Piperacilline-tazobactam 4,5 g|4.5||g",
+      "RXA|0|1|{moment}|{moment}|{medicament}^Piperacilline-tazobactam 4,5 g|4.5|g||||||||||||||CP|A",
+      "RXR|IV"
+    ]
+  },
+  "attendus": {
+    "traite": "TRAITE",
+    "exception": "EXCEPTION",
+    "motifSansCorrespondance": "pharmacie.administration.medicament-sans-correspondance",
+    "section": "Antibiotiques administrés",
+    "molecule": "PIP-TAZO — Pipéracilline-tazobactam",
+    "quantite": "4,5 G",
+    "etat": "En vigueur",
+    "texteMotif": "Code médicament sans correspondance pour ce système source",
+    "titreModale": "Rejouer le message {controle}",
+    "toujoursEnException": "Message {controle} rejoué : toujours en exception."
+  }
+}

@@ -328,7 +328,20 @@
       "identite.connexion-locale.validiteLienMinutes-invalide": "Saisissez une validité du lien de 5 à 60 minutes.",
       "identite.connexion-locale.longueurMinimale-invalide": "Saisissez une longueur minimale de 8 à 64 caractères.",
       "identite.connexion.debit-depasse": "Trop de tentatives : réessayez dans quelques instants.",
-      "identite.connexion.capacite-depassee": "Service momentanément saturé : réessayez dans quelques instants."
+      "identite.connexion.capacite-depassee": "Service momentanément saturé : réessayez dans quelques instants.",
+      "pharmacie.administration.medicament-sans-correspondance": "Code médicament sans correspondance pour ce système source : ajoutez la correspondance au catalogue des médicaments désigné, puis rejouez le message.",
+      "pharmacie.administration.antimicrobien-inconnu": "La valeur correspondant au code médicament ne porte le code d'aucun antimicrobien du référentiel : ajoutez l'antimicrobien ou corrigez la correspondance, puis rejouez le message.",
+      "pharmacie.administration.voie-sans-correspondance": "Voie d'administration sans correspondance pour ce système source : ajoutez la correspondance au catalogue des voies désigné, puis rejouez le message.",
+      "pharmacie.administration.unite-sans-correspondance": "Unité de dose sans correspondance pour ce système source : ajoutez la correspondance au catalogue des unités désigné, puis rejouez le message.",
+      "pharmacie.administration.quantite-invalide": "Quantité administrée invalide (nulle, négative ou hors bornes) : la source doit corriger et renvoyer le message.",
+      "pharmacie.administration.originale-inconnue": "Correction d'une administration inconnue : faites d'abord recevoir l'administration d'origine, puis rejouez le message.",
+      "integration.pharmacie.statut-non-pris-en-charge": "Statut d'administration non pris en charge (CP, PA, RE ou NA attendu).",
+      "integration.pharmacie.action-non-prise-en-charge": "Action de correction non prise en charge (A, U ou D attendu).",
+      "integration.message.introuvable": "Ce message est introuvable.",
+      "integration.message.non-rejouable": "Ce message n'est plus en exception : il ne peut pas être rejoué.",
+      "integration.message.contenu-non-conserve": "Le contenu de ce message n'a pas été conservé : faites-le renvoyer par le système source.",
+      "pharmacie.patient.introuvable": "Cet usager est introuvable.",
+      "pharmacie.administration.periode-invalide": "Choisissez une date de fin égale ou postérieure à la date de début."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -715,8 +728,12 @@
         "recuLe": "Reçu le",
         "connecteur": "Connecteur",
         "message": "Message",
-        "motif": "Motif"
-      }
+        "motif": "Motif",
+        "actions": "Actions"
+      },
+      "aideRejeu": "Corrigez la configuration indiquée, puis rejouez le message conservé ; un message non conservé doit être renvoyé par le système source.",
+      "rejouer": "Rejouer {{controle}}",
+      "nonRejouable": "À faire renvoyer par la source"
     },
     "indicateur": {
       "titre": "Indicateurs des flux",
@@ -770,6 +787,17 @@
         "arrete": "Arrêté"
       },
       "jamais": "Aucun depuis le démarrage"
+    },
+    "rejeu": {
+      "titre": "Rejouer le message {{controle}}",
+      "explication": "Le message conservé est retraité tel qu'il a été reçu, avec la configuration en vigueur aujourd'hui. S'il est traité, son contenu conservé est effacé.",
+      "confirmer": "Rejouer le message",
+      "resultat": {
+        "TRAITE": "Message {{controle}} rejoué : traité.",
+        "SANS_EFFET": "Message {{controle}} rejoué : accepté, sans effet.",
+        "EXCEPTION": "Message {{controle}} rejoué : toujours en exception. {{motif}}",
+        "doublon": "Message {{controle}} rejoué : déjà traité, rien n'a été enregistré de nouveau."
+      }
     }
   },
   "laboratoire": {
@@ -2104,7 +2132,28 @@
       "modification": "Paramètres de la pharmacie",
       "explication": "Les voies et les unités des DDD sont choisies parmi les valeurs en vigueur des catalogues désignés ici.",
       "enregistrer": "Enregistrer les paramètres",
-      "versionCourante": "Version courante : voies {{voies}}, unités {{unites}}."
+      "versionCourante": "Version courante : voies {{voies}}, unités {{unites}}.",
+      "medicaments": "Catalogue des médicaments (correspondances de la source)"
+    },
+    "administrations": {
+      "titre": "Antibiotiques administrés",
+      "libelleTableau": "Antibiotiques administrés, du plus récent au plus ancien",
+      "aucune": "Aucune administration d'antibiotique reçue pour cet usager.",
+      "quantite": "{{quantite}} {{unite}}",
+      "sansFrequence": "Non transmise",
+      "colonne": {
+        "administreeLe": "Administré le",
+        "molecule": "Molécule",
+        "quantite": "Quantité",
+        "voie": "Voie",
+        "frequence": "Fréquence",
+        "etat": "État"
+      },
+      "etat": {
+        "EN_VIGUEUR": "En vigueur",
+        "REMPLACEE": "Remplacée par une correction",
+        "ANNULEE": "Annulée par la source"
+      }
     }
   }
 }

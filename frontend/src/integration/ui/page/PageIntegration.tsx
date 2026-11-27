@@ -6,11 +6,17 @@ import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { Pagination } from "../../../commun/ui/composant/Pagination";
 import { useChangerEtatConnecteur } from "../../application/cas-utilisation/useCommandesIntegration";
 import { useConnecteurs, useEcouteurs, useExceptions } from "../../application/cas-utilisation/useLecturesIntegration";
-import type { Connecteur } from "../../domaine/modele/Integration";
+import type { Connecteur, MessageEnException, ResultatRejeu } from "../../domaine/modele/Integration";
 import { TableauConnecteurs } from "../composant/TableauConnecteurs";
 import { TableauEcouteurs } from "../composant/TableauEcouteurs";
 import { TableauExceptions } from "../composant/TableauExceptions";
 import { ModaleNouveauConnecteur } from "../modale/ModaleNouveauConnecteur";
+import { ModaleRejeuMessage } from "../modale/ModaleRejeuMessage";
+
+interface Proprietes {
+  /** `integration.administrer` : sans elle, le rejeu des messages en exception n'est pas proposé (le serveur refuse de toute façon). */
+  readonly peutAdministrer: boolean;
+}
 
 /** Connecteurs du tenant, avec désactivation et réactivation. */
 function ListeConnecteurs() {
@@ -29,8 +35,13 @@ function ListeConnecteurs() {
   );
 }
 
+interface ProprietesExceptions {
+  /** Absent sans `integration.administrer` : le rejeu n'est pas proposé. */
+  readonly onRejouer?: (message: MessageEnException) => void;
+}
+
 /** File des messages en exception, paginée côté serveur (UI-23). */
-function ListeExceptions() {
+function ListeExceptions({ onRejouer }: ProprietesExceptions) {
   const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const exceptions = useExceptions(page);
@@ -40,9 +51,44 @@ function ListeExceptions() {
   if (exceptions.data.elements.length === 0) return <p>{t("integration.exceptions.aucune")}</p>;
   return (
     <>
-      <TableauExceptions messages={exceptions.data.elements} connecteurs={connecteurs} />
+      <TableauExceptions messages={exceptions.data.elements} connecteurs={connecteurs} {...(onRejouer === undefined ? {} : { onRejouer })} />
       <Pagination page={exceptions.data.page} totalPages={exceptions.data.totalPages} onChanger={setPage} />
     </>
+  );
+}
+
+/** Message rejoué et issue de son traitement, annoncés dans la région d'état. */
+interface Rejeu {
+  readonly message: MessageEnException;
+  readonly resultat: ResultatRejeu;
+}
+
+/** Issue d'un rejeu, en toutes lettres ; un message resté en exception nomme son nouveau motif (VM-04, CA-5). */
+function AnnonceRejeu({ rejeu }: { readonly rejeu: Rejeu | null }) {
+  const { t } = useTranslation();
+  const texte = () => {
+    if (rejeu === null) return "";
+    const { statut, motif, estDoublon } = rejeu.resultat;
+    const motifTraduit = t(`commun.erreur.${motif ?? "integration.motif-inconnu"}`);
+    return t(`integration.rejeu.resultat.${estDoublon ? "doublon" : statut}`, { controle: rejeu.message.controle, motif: motifTraduit });
+  };
+  return <p role="status">{texte()}</p>;
+}
+
+/** Messages en exception : file paginée, rejeu confirmé en modale et issue annoncée (VM-04). */
+function SectionExceptions({ peutAdministrer }: Proprietes) {
+  const { t } = useTranslation();
+  const [aRejouer, setARejouer] = useState<MessageEnException | null>(null);
+  const [rejeu, setRejeu] = useState<Rejeu | null>(null);
+  const rejoue = (message: MessageEnException) => (resultat: ResultatRejeu) => { setRejeu({ message, resultat }); setARejouer(null); };
+  return (
+    <section aria-labelledby="titre-exceptions">
+      <h2 id="titre-exceptions">{t("integration.exceptions.titre")}</h2>
+      <p>{t(peutAdministrer ? "integration.exceptions.aideRejeu" : "integration.exceptions.aide")}</p>
+      <AnnonceRejeu rejeu={rejeu} />
+      <ListeExceptions {...(peutAdministrer ? { onRejouer: setARejouer } : {})} />
+      {aRejouer !== null && <ModaleRejeuMessage message={aRejouer} onRejoue={rejoue(aRejouer)} onFermer={() => setARejouer(null)} />}
+    </section>
   );
 }
 
@@ -57,7 +103,7 @@ function ListeEcouteurs() {
 }
 
 /** Intégration des systèmes sources (ST-01, UI-29 et UI-23 ; ST-15, UI-67) : connecteurs, écouteurs MLLP et messages en exception. */
-export function PageIntegration() {
+export function PageIntegration({ peutAdministrer }: Proprietes) {
   const { t } = useTranslation();
   const [estCreation, setEstCreation] = useState(false);
   return (
@@ -77,11 +123,7 @@ export function PageIntegration() {
         <p>{t("integration.ecouteurs.aide")}</p>
         <ListeEcouteurs />
       </section>
-      <section aria-labelledby="titre-exceptions">
-        <h2 id="titre-exceptions">{t("integration.exceptions.titre")}</h2>
-        <p>{t("integration.exceptions.aide")}</p>
-        <ListeExceptions />
-      </section>
+      <SectionExceptions peutAdministrer={peutAdministrer} />
       {estCreation && <ModaleNouveauConnecteur onFermer={() => setEstCreation(false)} />}
     </main>
   );
