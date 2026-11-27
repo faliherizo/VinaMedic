@@ -14,13 +14,16 @@ type Erreurs = { champ: string; code: string }[];
 
 /**
  * Doublure en mémoire : mêmes refus que l'API (400 par champ, 409, 422, 404) ; pages de deux éléments pour tester la pagination.
- * Une valeur suspendue n'est plus en vigueur, comme côté serveur (MT-04 bis).
+ * Une valeur suspendue n'est plus en vigueur, comme côté serveur (MT-04 bis). Un catalogue modifié sur une version dépassée est
+ * refusé par un 409 nommant l'auteur de la version courante (EF-03) ; {@link modifierParAutrui} simule l'autre session.
  */
 export class CataloguesMemoire implements CataloguesGateway {
   private readonly catalogues: Catalogue[];
   private readonly valeurs: ValeurCatalogue[];
   private readonly correspondances: Correspondance[];
   private compteur = 0;
+  private readonly auteurs = new Map<string, { auteur: string; modifieLe: string }>();
+  private panneRelecture: Error | undefined;
 
   constructor(catalogues: readonly Catalogue[] = [], valeurs: readonly ValeurCatalogue[] = [], private readonly panne?: Error,
     correspondances: readonly Correspondance[] = []) {
@@ -43,17 +46,38 @@ export class CataloguesMemoire implements CataloguesGateway {
         throw new ErreurApi(409, "referentiel.catalogue.code-deja-utilise");
       }
       const id = this.nouvelId();
-      this.catalogues.push({ id, code: nouveau.code, libelles: { "fr-CA": nouveau.libelles.francais } });
+      this.catalogues.push({ id, code: nouveau.code, libelles: { "fr-CA": nouveau.libelles.francais }, version: 0 });
       return id;
     });
   }
 
-  modifierCatalogue(catalogue: string, libelles: LibellesSaisis): Promise<void> {
+  lireCatalogue(catalogue: string): Promise<Catalogue> {
+    return this.panneRelecture === undefined ? this.executer(() => this.trouver(catalogue)) : Promise.reject(this.panneRelecture);
+  }
+
+  /** La relecture de la version courante échoue désormais (ex. session expirée entre-temps). */
+  echouerRelecture(erreur: Error): void {
+    this.panneRelecture = erreur;
+  }
+
+  modifierCatalogue(catalogue: string, libelles: LibellesSaisis, version: number): Promise<void> {
     return this.executer(() => {
       const trouve = this.trouver(catalogue);
       CataloguesMemoire.verifier(CataloguesMemoire.erreursLibelles(libelles.francais));
-      this.catalogues[this.catalogues.indexOf(trouve)] = { ...trouve, libelles: CataloguesMemoire.libelles(libelles) };
+      if (trouve.version !== version) {
+        throw new ErreurApi(409, "commun.conflit.modification-concurrente", [],
+          this.auteurs.get(catalogue) ?? { auteur: "Une autre personne", modifieLe: "2026-11-10T14:00:00Z" });
+      }
+      this.catalogues[this.catalogues.indexOf(trouve)] = { ...trouve, libelles: CataloguesMemoire.libelles(libelles),
+        version: version + 1 };
     });
+  }
+
+  /** L'autre session enregistre une nouvelle version du catalogue (EF-03). */
+  modifierParAutrui(catalogue: string, francais: string, auteur: string, modifieLe: string): void {
+    const trouve = this.trouver(catalogue);
+    this.catalogues[this.catalogues.indexOf(trouve)] = { ...trouve, libelles: { "fr-CA": francais }, version: trouve.version + 1 };
+    this.auteurs.set(catalogue, { auteur, modifieLe });
   }
 
   listerValeurs(catalogue: string, page: number): Promise<PageDe<ValeurCatalogue>> {

@@ -28,6 +28,22 @@ def extraire(variable, expression):
             f'{chaine("JSONPostProcessor.defaultValues", "AUCUN")}</JSONPostProcessor><hashTree/>')
 
 
+def extraire_entete(variable, entete):
+    """Valeur d'un en-tête de réponse (ex. ETag, ADR 0040) dans une variable du fil."""
+    return (f'<RegexExtractor guiclass="RegexExtractorGui" testclass="RegexExtractor" testname="{variable}" enabled="true">'
+            f'{chaine("RegexExtractor.useHeaders", "true")}{chaine("RegexExtractor.refname", variable)}'
+            f'{chaine("RegexExtractor.regex", "(?i)" + entete + r":\s*(\S+)")}{chaine("RegexExtractor.template", "$1$")}'
+            f'{chaine("RegexExtractor.default", "AUCUN")}{chaine("RegexExtractor.match_number", "1")}</RegexExtractor><hashTree/>')
+
+
+def entete(nom, valeur):
+    """En-tête propre à une requête (ex. If-Match), ajouté aux en-têtes communs du plan."""
+    return (f'<HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="{nom}" enabled="true">'
+            '<collectionProp name="HeaderManager.headers"><elementProp name="" elementType="Header">'
+            f'{chaine("Header.name", nom)}{chaine("Header.value", valeur)}'
+            '</elementProp></collectionProp></HeaderManager><hashTree/>')
+
+
 def script(nom, code):
     return (f'<JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="{nom}" enabled="true">'
             f'{chaine("scriptLanguage", "groovy")}{chaine("parameters", "")}{chaine("filename", "")}'
@@ -187,7 +203,13 @@ MT04 = plan("MT-04 — catalogues et correspondances", [
            + requete("POST /api/v1/installations/parametres", INSTALLATIONS + "/parametres", "204",
                      '{"catalogueTypesInstallationId": "${catalogueTypes}"}')
            + requete("POST /api/v1/referentiels/catalogues", CATALOGUES, "201",
-                     '{"code": "perf-${__P(tir)}-${compteurValeur}", "libelles": {"fr-CA": "Catalogue de mesure"}}')
+                     '{"code": "perf-${__P(tir)}-${compteurValeur}", "libelles": {"fr-CA": "Catalogue de mesure"}}',
+                     extraire("nouveauCatalogue", "$.id"))
+           # VM-03 (ADR 0040) : version lue en ETag, renvoyée en If-Match ; 204 attendu (aucune écriture concurrente).
+           + requete("GET /api/v1/referentiels/catalogues/{id}", CATALOGUES + "/${nouveauCatalogue}", "200",
+                     enfants=extraire_entete("versionCatalogue", "ETag"))
+           + requete("PUT /api/v1/referentiels/catalogues/{id}", CATALOGUES + "/${nouveauCatalogue}", "204",
+                     '{"libelles": {"fr-CA": "Catalogue de mesure modifié"}}', entete("If-Match", "${versionCatalogue}"))
            + requete("POST /api/v1/referentiels/catalogues/{id}/valeurs", CATALOGUES + "/${catalogueId}/valeurs", "201",
                      NOUVELLE_VALEUR, extraire("nouvelleValeur", "$.id"))
            + requete("PUT /api/v1/referentiels/catalogues/{id}/valeurs/{valeurId}",

@@ -44,6 +44,7 @@ le faut, ce que la décision devient ici. Les nouvelles décisions de VinaMedic 
 | [0036](0036-fournisseur-identite-par-tenant.md) | Fournisseur d'identité OIDC par tenant, tenant déduit de l'émetteur | Accepté |
 | [0037](0037-attribution-par-une-autre-personne.md) | Un rôle est attribué par une autre personne, sauf au démarrage du tenant | Accepté |
 | [0039](0039-session-locale-signee-par-la-plateforme.md) | Connexion par compte local : session RS256 signée par la plateforme, révoquée par génération ; Argon2id | Accepté |
+| [0040](0040-edition-concurrente-verrou-optimiste.md) | Édition concurrente : verrou optimiste versionné, `ETag` / `If-Match`, 428 sans version, 409 nommant l'auteur | Accepté |
 
 **Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
 aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à

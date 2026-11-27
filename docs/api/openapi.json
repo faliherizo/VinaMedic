@@ -2973,6 +2973,52 @@
       }
     },
     "/api/v1/referentiels/catalogues/{id}" : {
+      "get" : {
+        "operationId" : "lireCatalogue",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CatalogueReponse"
+                }
+              }
+            },
+            "description" : "Catalogue et sa version courante",
+            "headers" : {
+              "ETag" : {
+                "description" : "Version courante, à renvoyer en If-Match",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"3\""
+                },
+                "style" : "simple"
+              }
+            }
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Catalogue absent du tenant"
+          }
+        },
+        "summary" : "Version courante d'un catalogue (EF-03)",
+        "tags" : [ "edition-catalogue-controller" ]
+      },
       "put" : {
         "operationId" : "modifierCatalogue",
         "parameters" : [ {
@@ -2982,6 +3028,14 @@
           "schema" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
           }
         } ],
         "requestBody" : {
@@ -2995,11 +3049,62 @@
           "required" : true
         },
         "responses" : {
-          "200" : {
-            "description" : "OK"
+          "204" : {
+            "description" : "Libellés enregistrés",
+            "headers" : {
+              "ETag" : {
+                "description" : "Nouvelle version",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"4\""
+                },
+                "style" : "simple"
+              }
+            }
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Libellés invalides ou If-Match illisible (W/, liste)"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Catalogue absent du tenant"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Version dépassée : problème portant auteur (nom affiché) et modifieLe"
+          },
+          "428" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "If-Match absent ou « * » : aucune écriture aveugle"
           }
         },
-        "tags" : [ "catalogue-controller" ]
+        "summary" : "Libellés d'un catalogue, sur la version lue (MT-04 bis, EF-03)",
+        "tags" : [ "edition-catalogue-controller" ]
       }
     },
     "/api/v1/referentiels/catalogues/{id}/correspondances" : {
@@ -4162,6 +4267,10 @@
             "additionalProperties" : {
               "type" : "string"
             }
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },
@@ -6527,6 +6636,33 @@
           },
           "valideePar" : {
             "type" : "string"
+          }
+        }
+      },
+      "ProblemDetail" : {
+        "type" : "object",
+        "properties" : {
+          "detail" : {
+            "type" : "string"
+          },
+          "instance" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "properties" : {
+            "type" : "object",
+            "additionalProperties" : { }
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string",
+            "format" : "uri"
           }
         }
       },

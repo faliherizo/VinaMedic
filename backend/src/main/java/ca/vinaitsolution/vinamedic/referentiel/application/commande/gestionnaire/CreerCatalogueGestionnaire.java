@@ -2,7 +2,9 @@ package ca.vinaitsolution.vinamedic.referentiel.application.commande.gestionnair
 
 import ca.vinaitsolution.vinamedic.commun.application.annotation.ModificationConfiguration;
 import ca.vinaitsolution.vinamedic.commun.application.port.GenerateurIdentifiant;
+import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
 import ca.vinaitsolution.vinamedic.commun.application.validator.ErreursValidation;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Revision;
 import ca.vinaitsolution.vinamedic.referentiel.application.commande.CreerCatalogueCommande;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.entite.Catalogue;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.port.CatalogueRepository;
@@ -12,15 +14,17 @@ import ca.vinaitsolution.vinamedic.referentiel.domaine.valeur.Libelles;
 
 import java.util.Optional;
 
-/** Crée un catalogue (MT-04, CA-1) ; l'unicité du code dans le tenant est garantie par la base. */
+/** Crée un catalogue (MT-04, CA-1) en version initiale, signée de son auteur ; l'unicité du code est garantie par la base. */
 public class CreerCatalogueGestionnaire {
 
     private final CatalogueRepository catalogues;
     private final GenerateurIdentifiant generateur;
+    private final Horloge horloge;
 
-    public CreerCatalogueGestionnaire(CatalogueRepository catalogues, GenerateurIdentifiant generateur) {
+    public CreerCatalogueGestionnaire(CatalogueRepository catalogues, GenerateurIdentifiant generateur, Horloge horloge) {
         this.catalogues = catalogues;
         this.generateur = generateur;
+        this.horloge = horloge;
     }
 
     @ModificationConfiguration(domaine = "referentiel.catalogue.creer")
@@ -30,7 +34,7 @@ public class CreerCatalogueGestionnaire {
         Optional<Libelles> libelles = erreurs.champ(() -> new Libelles(commande.libelles()));
         erreurs.verifier();
         Catalogue catalogue = new Catalogue(new CatalogueId(generateur.nouveau()), commande.locataire(),
-                code.orElseThrow(), libelles.orElseThrow());
+                code.orElseThrow(), libelles.orElseThrow(), Revision.initiale(commande.auteur(), horloge.maintenant()));
         catalogues.ajouter(catalogue);
         return catalogue.id();
     }

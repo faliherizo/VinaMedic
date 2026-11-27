@@ -1,5 +1,12 @@
 package ca.vinaitsolution.vinamedic.commun.api.controller;
 
+import ca.vinaitsolution.vinamedic.commun.application.port.AnnuaireAuteurs;
+import ca.vinaitsolution.vinamedic.commun.domaine.exception.ModificationConcurrente;
+import ca.vinaitsolution.vinamedic.commun.domaine.exception.VersionRequise;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Acteur;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Revision;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.VersionAgregat;
 import org.apache.tomcat.util.http.InvalidParameterException;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.support.StaticMessageSource;
@@ -10,15 +17,28 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.web.firewall.RequestRejectedException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 
+import java.time.Instant;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** Le cas imprévu (500) ne peut pas être provoqué par l'API sans défaut : il est vérifié ici, directement. */
 class TraitementErreursControllerTest {
 
+    private static final LocataireId LOCATAIRE = new LocataireId(UUID.randomUUID());
+    private static final Acteur ALICE = new Acteur("sujet-alice");
+    private static final Instant MODIFIE_LE = Instant.parse("2026-11-27T14:03:00Z");
+    private static final AnnuaireAuteurs ANNUAIRE = (locataire, auteur) ->
+            Optional.ofNullable(Map.of(List.of(LOCATAIRE, ALICE), "Dre Alice Tremblay").get(List.of(locataire, auteur)));
+
     @Test
     void doitRepondreUneErreurInterneSansDetailPourUnImprevu() {
         // Arrange
-        TraitementErreursController controleur = new TraitementErreursController(new StaticMessageSource());
+        TraitementErreursController controleur = controleur();
         MockHttpServletResponse reponse = new MockHttpServletResponse();
         reponse.setHeader("X-Request-Id", "correlation-0001");
 
@@ -35,7 +55,7 @@ class TraitementErreursControllerTest {
     @Test
     void doitRefuserUneChaineDeRequeteMalFormeeSansErreurInterne() {
         // Arrange
-        TraitementErreursController controleur = new TraitementErreursController(new StaticMessageSource());
+        TraitementErreursController controleur = controleur();
         MockHttpServletResponse reponse = new MockHttpServletResponse();
 
         // Act
@@ -50,7 +70,7 @@ class TraitementErreursControllerTest {
     @Test
     void doitRefuserUneRequetePiegeeRejeteeParLePareFeuSansErreurInterne() {
         // Arrange
-        TraitementErreursController controleur = new TraitementErreursController(new StaticMessageSource());
+        TraitementErreursController controleur = controleur();
         MockHttpServletResponse reponse = new MockHttpServletResponse();
 
         // Act
@@ -64,7 +84,7 @@ class TraitementErreursControllerTest {
     @Test
     void doitNommerLeParametreObligatoireAbsent() {
         // Arrange
-        TraitementErreursController controleur = new TraitementErreursController(new StaticMessageSource());
+        TraitementErreursController controleur = controleur();
 
         // Act
         ResponseEntity<ProblemDetail> probleme = controleur.parametreAbsent(
@@ -74,5 +94,65 @@ class TraitementErreursControllerTest {
         assertThat(probleme.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(probleme.getBody().getProperties()).containsEntry("code", "commun.validation.invalide");
         assertThat(probleme.getBody().getProperties().get("erreurs")).asString().contains("installationId", "commun.validation.requis");
+    }
+
+    @Test
+    void doitNommerLAuteurEtLInstantDeLaVersionCouranteSansAutreRenseignement() {
+        // Arrange
+        ModificationConcurrente conflit = new Revision(new VersionAgregat(4), Optional.of(ALICE), MODIFIE_LE).concurrente();
+
+        // Act
+        ResponseEntity<ProblemDetail> probleme = controleur().modificationConcurrente(conflit,
+                new MockHttpServletResponse());
+
+        // Assert
+        assertThat(probleme.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(probleme.getBody().getProperties()).containsOnly(
+                Map.entry("code", "commun.conflit.modification-concurrente"),
+                Map.entry("auteur", "Dre Alice Tremblay"),
+                Map.entry("modifieLe", "2026-11-27T14:03:00Z"));
+    }
+
+    @Test
+    void doitDesignerUneAutrePersonneQuandAucunCompteNePorteLeSujet() {
+        // Arrange
+        ModificationConcurrente conflit = new ModificationConcurrente(Optional.of("sujet-inconnu"), MODIFIE_LE);
+
+        // Act
+        ResponseEntity<ProblemDetail> probleme = controleur().modificationConcurrente(conflit,
+                new MockHttpServletResponse());
+
+        // Assert
+        assertThat(probleme.getBody().getProperties()).containsEntry("auteur", "Une autre personne")
+                .doesNotContainValue("sujet-inconnu");
+    }
+
+    @Test
+    void doitDesignerUneAutrePersonnePourUneVersionAnterieureAuSuivi() {
+        // Arrange
+        ModificationConcurrente conflit = new ModificationConcurrente(Optional.empty(), MODIFIE_LE);
+
+        // Act
+        ResponseEntity<ProblemDetail> probleme = controleur().modificationConcurrente(conflit,
+                new MockHttpServletResponse());
+
+        // Assert
+        assertThat(probleme.getBody().getProperties()).containsEntry("auteur", "Une autre personne");
+    }
+
+    @Test
+    void doitExigerLaVersionLueParUn428() {
+        // Act
+        ResponseEntity<ProblemDetail> probleme = controleur().versionRequise(new VersionRequise(), new MockHttpServletResponse());
+
+        // Assert
+        assertThat(probleme.getStatusCode()).isEqualTo(HttpStatus.PRECONDITION_REQUIRED);
+        assertThat(probleme.getBody().getProperties()).containsEntry("code", "commun.conflit.version-requise");
+    }
+
+    private static TraitementErreursController controleur() {
+        StaticMessageSource messages = new StaticMessageSource();
+        messages.addMessage(TraitementErreursController.AUTEUR_INCONNU, Locale.getDefault(), "Une autre personne");
+        return new TraitementErreursController(messages, () -> LOCATAIRE, ANNUAIRE);
     }
 }

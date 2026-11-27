@@ -33,7 +33,7 @@ public final class CataloguesPatientFixes implements ValeursCatalogue, Designati
 
     public UUID catalogue(String code) {
         UUID id = UUID.randomUUID();
-        catalogues.add(new CatalogueVue(id, code, Map.of("fr-CA", code)));
+        catalogues.add(new CatalogueVue(id, code, Map.of("fr-CA", code), 0));
         return id;
     }
 

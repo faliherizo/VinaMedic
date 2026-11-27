@@ -1,6 +1,9 @@
 package ca.vinaitsolution.vinamedic.referentiel.infrastructure.persistance.mappeur;
 
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Revision;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinamedic.referentiel.application.vue.CatalogueVue;
 import ca.vinaitsolution.vinamedic.referentiel.application.vue.CorrespondanceVue;
 import ca.vinaitsolution.vinamedic.referentiel.application.vue.ValeurCatalogueVue;
@@ -25,6 +28,7 @@ import tools.jackson.databind.json.JsonMapper;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -48,11 +52,18 @@ public class CatalogueLigneMappeur {
 
     public Catalogue catalogue(ResultSet ligne) throws SQLException {
         return new Catalogue(new CatalogueId(uuid(ligne, "id")), new LocataireId(uuid(ligne, "locataire_id")),
-                new CodeCatalogue(ligne.getString("code")), new Libelles(libellesDe(ligne)));
+                new CodeCatalogue(ligne.getString("code")), new Libelles(libellesDe(ligne)), revision(ligne));
     }
 
     public CatalogueVue catalogueVue(ResultSet ligne) throws SQLException {
-        return new CatalogueVue(uuid(ligne, "id"), ligne.getString("code"), libellesDe(ligne));
+        return new CatalogueVue(uuid(ligne, "id"), ligne.getString("code"), libellesDe(ligne), ligne.getLong("version"));
+    }
+
+    /** Version, auteur (absent avant le suivi des versions) et instant de la version courante (ADR 0040). */
+    private static Revision revision(ResultSet ligne) throws SQLException {
+        return new Revision(new VersionAgregat(ligne.getLong("version")),
+                Optional.ofNullable(ligne.getString("modifie_par")).map(Acteur::new),
+                ligne.getObject("modifie_le", OffsetDateTime.class).toInstant());
     }
 
     public ValeurCatalogue valeur(ResultSet ligne) throws SQLException {

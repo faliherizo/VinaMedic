@@ -152,3 +152,17 @@ ALTER TABLE referentiel.valeur_catalogue ADD COLUMN est_suspendue BOOLEAN NOT NU
 GRANT UPDATE (libelles) ON referentiel.catalogue TO ${role_application};
 --rollback REVOKE UPDATE (libelles) ON referentiel.catalogue FROM ${role_application};
 --rollback ALTER TABLE referentiel.valeur_catalogue DROP COLUMN est_suspendue;
+
+--changeset vinamedic:referentiel:009-version-catalogue
+-- VM-03 (EF-03, ADR 0040) : verrou optimiste des libellés d'un catalogue ; auteur (sujet) et instant de la version courante,
+-- nommés dans le 409 d'une édition concurrente. Un catalogue antérieur n'a pas d'auteur ; son instant est alors cree_le.
+ALTER TABLE referentiel.catalogue ADD COLUMN version BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE referentiel.catalogue ADD COLUMN modifie_par VARCHAR(200);
+ALTER TABLE referentiel.catalogue ADD COLUMN modifie_le TIMESTAMPTZ;
+ALTER TABLE referentiel.catalogue ADD CONSTRAINT catalogue_version_ck CHECK (version >= 0);
+GRANT UPDATE (version, modifie_par, modifie_le) ON referentiel.catalogue TO ${role_application};
+--rollback REVOKE UPDATE (version, modifie_par, modifie_le) ON referentiel.catalogue FROM ${role_application};
+--rollback ALTER TABLE referentiel.catalogue DROP CONSTRAINT catalogue_version_ck;
+--rollback ALTER TABLE referentiel.catalogue DROP COLUMN modifie_le;
+--rollback ALTER TABLE referentiel.catalogue DROP COLUMN modifie_par;
+--rollback ALTER TABLE referentiel.catalogue DROP COLUMN version;

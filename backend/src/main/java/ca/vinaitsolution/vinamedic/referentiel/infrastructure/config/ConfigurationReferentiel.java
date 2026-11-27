@@ -24,6 +24,7 @@ import ca.vinaitsolution.vinamedic.referentiel.application.commande.gestionnaire
 import ca.vinaitsolution.vinamedic.referentiel.application.commande.gestionnaire.RemplacerCorrespondanceGestionnaire;
 import ca.vinaitsolution.vinamedic.referentiel.application.commande.gestionnaire.RetirerValeurCatalogueGestionnaire;
 import ca.vinaitsolution.vinamedic.referentiel.application.port.CatalogueLecture;
+import ca.vinaitsolution.vinamedic.referentiel.application.requete.gestionnaire.LireCatalogueGestionnaire;
 import ca.vinaitsolution.vinamedic.referentiel.application.requete.gestionnaire.ListerCataloguesGestionnaire;
 import ca.vinaitsolution.vinamedic.referentiel.application.requete.gestionnaire.ListerCorrespondancesGestionnaire;
 import ca.vinaitsolution.vinamedic.referentiel.application.requete.gestionnaire.ListerValeursCatalogueGestionnaire;
@@ -78,8 +79,8 @@ public class ConfigurationReferentiel {
 
     @Bean
     CreerCatalogueGestionnaire creerCatalogueGestionnaire(CatalogueRepository catalogues,
-                                                          GenerateurIdentifiant generateur) {
-        return new CreerCatalogueGestionnaire(catalogues, generateur);
+                                                          GenerateurIdentifiant generateur, Horloge horloge) {
+        return new CreerCatalogueGestionnaire(catalogues, generateur, horloge);
     }
 
     @Bean
@@ -96,8 +97,8 @@ public class ConfigurationReferentiel {
     }
 
     @Bean
-    ModifierCatalogueGestionnaire modifierCatalogueGestionnaire(CatalogueRepository catalogues) {
-        return new ModifierCatalogueGestionnaire(catalogues);
+    ModifierCatalogueGestionnaire modifierCatalogueGestionnaire(CatalogueRepository catalogues, Horloge horloge) {
+        return new ModifierCatalogueGestionnaire(catalogues, horloge);
     }
 
     @Bean
@@ -138,6 +139,11 @@ public class ConfigurationReferentiel {
     @Bean
     ListerCataloguesGestionnaire listerCataloguesGestionnaire(CatalogueLecture lecture) {
         return new ListerCataloguesGestionnaire(lecture);
+    }
+
+    @Bean
+    LireCatalogueGestionnaire lireCatalogueGestionnaire(CatalogueLecture lecture) {
+        return new LireCatalogueGestionnaire(lecture);
     }
 
     @Bean

@@ -293,7 +293,9 @@
       "identite.mot-de-passe.chiffre": "Ajoutez au moins un chiffre.",
       "identite.mot-de-passe.caractere-special": "Ajoutez au moins un caractère spécial (par exemple ! ? - _ #).",
       "identite.mot-de-passe.identifiant": "Retirez votre identifiant du mot de passe.",
-      "identite.mot-de-passe.longueur-maximale": "Le mot de passe doit compter au plus 128 caractères."
+      "identite.mot-de-passe.longueur-maximale": "Le mot de passe doit compter au plus 128 caractères.",
+      "commun.conflit.modification-concurrente": "Ce contenu a été modifié entre-temps par une autre personne.",
+      "commun.conflit.version-requise": "La version lue est inconnue. Fermez puis rouvrez la fenêtre avant d'enregistrer."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -302,6 +304,14 @@
     "indicateur": {
       "chargement": "…",
       "indisponible": "Non disponible"
+    },
+    "conflit": {
+      "titre": "Modifié entre-temps par une autre personne",
+      "message": "{{auteur}} a enregistré une autre version le {{instant}}.",
+      "messageSansInstant": "{{auteur}} a enregistré une autre version.",
+      "saisieConservee": "Votre saisie est conservée. Rechargez la version courante, comparez-la, puis enregistrez de nouveau.",
+      "recharger": "Recharger la version courante",
+      "recharge": "Version courante rechargée. Votre saisie est conservée : enregistrez de nouveau pour l'appliquer."
     }
   },
   "patient": {
@@ -421,7 +431,9 @@
       "modification": {
         "titre": "Modifier le catalogue {{code}}",
         "explication": "Le code {{code}} ne change pas : seuls les libellés se modifient.",
-        "enregistrer": "Enregistrer les libellés"
+        "enregistrer": "Enregistrer les libellés",
+        "versionCourante": "Version courante — libellé français : {{francais}} ; libellé anglais : {{anglais}}",
+        "aucunLibelle": "(aucun)"
       }
     },
     "valeurs": {
