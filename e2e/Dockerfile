@@ -7,5 +7,8 @@ COPY e2e/package.json e2e/package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 COPY backend/outils/jeton-dev.sh /depot/backend/outils/jeton-dev.sh
 COPY e2e/ ./
+# Compte sans privilège fourni par l'image Playwright ; les rapports sont écrits dans le volume monté e2e/rapport.
+RUN chown -R pwuser:pwuser /depot
+USER pwuser
 ENV CI=true
 ENTRYPOINT ["npx", "playwright", "test"]

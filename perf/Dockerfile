@@ -11,5 +11,8 @@ RUN apt-get update \
     && echo "${JMETER_SHA512}  /tmp/jmeter.tgz" | sha512sum -c - \
     && tar -xzf /tmp/jmeter.tgz -C /opt && rm /tmp/jmeter.tgz \
     && ln -s /opt/apache-jmeter-${JMETER_VERSION}/bin/jmeter /usr/local/bin/jmeter
+# Compte sans privilège : les rapports sont écrits dans le dépôt monté (perf/rapports).
+RUN useradd --system --uid 10001 --create-home jmeter
+USER jmeter
 WORKDIR /depot/perf
 ENTRYPOINT ["outils/executer.sh"]

@@ -29,7 +29,8 @@ jobs:
       - name: Pile locale
         run: docker compose up -d --build --wait
       - name: Tir (conteneur perf)
-        run: docker compose --profile perf run --rm perf outils/executer.sh "$PLAN" "$UTILISATEURS" "$DUREE"
+        # L'outillage tourne sous un compte sans privilège : le dossier de rapports monté doit lui être inscriptible.
+        run: mkdir -p perf/rapports && chmod 0777 perf/rapports && docker compose --profile perf run --rm perf outils/executer.sh "$PLAN" "$UTILISATEURS" "$DUREE"
       - if: always()
         run: cat perf/rapports/*/verdict.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
       - uses: actions/upload-artifact@v4
