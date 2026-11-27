@@ -1,5 +1,7 @@
 package ca.vinaitsolution.vinamedic.locataire.api.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
@@ -10,6 +12,7 @@ public record PrefactureReponse(UUID id, String periode, UUID locataire, String 
                                 List<Taxe> taxes, BigDecimal sousTotal, BigDecimal total, String valideePar, Instant valideeLe) {
 
     /** Ligne : nature ({@code ABONNEMENT}, {@code LICENCES_EN_SUS}, {@code MODULE_OPTIONNEL}), référence, quantité, prix, montant. */
+    @Schema(name = "LignePrefacture")
     public record Ligne(String type, String reference, long quantite, BigDecimal prixUnitaire, BigDecimal montant) {
     }
 

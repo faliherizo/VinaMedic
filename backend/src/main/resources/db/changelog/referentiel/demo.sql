@@ -129,3 +129,31 @@ VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', 'parcours.specialite', '7c3f1e8d
 --rollback DELETE FROM referentiel.correspondance_code WHERE catalogue_id IN ('7c3f1e8d-0000-4000-8000-0000000006a0', '7c3f1e8d-0000-4000-8000-0000000006b0');
 --rollback DELETE FROM referentiel.valeur_catalogue WHERE catalogue_id IN ('7c3f1e8d-0000-4000-8000-0000000006a0', '7c3f1e8d-0000-4000-8000-0000000006b0');
 --rollback DELETE FROM referentiel.catalogue WHERE id IN ('7c3f1e8d-0000-4000-8000-0000000006a0', '7c3f1e8d-0000-4000-8000-0000000006b0');
+
+--changeset vinamedic:referentiel:demo-006-voies-unites context:demo
+-- VM-01 : catalogues de DÉMONSTRATION des voies d'administration et des unités de dose, que les paramètres de la pharmacie du
+-- tenant fictif désignent (pharmacie demo-027). En production, ils viennent du gabarit d'amorçage (ADR 0005, ADR 0041).
+SELECT set_config('app.locataire_id', '0f3c2b1a-0000-4000-8000-00000000d3a0', true);
+INSERT INTO referentiel.catalogue (locataire_id, id, code, libelles)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', '7c3f1e8d-0000-4000-8000-0000000007a0', 'voie-administration',
+        '{"fr-CA": "Voies d''administration", "en-CA": "Routes of administration"}'),
+       ('0f3c2b1a-0000-4000-8000-00000000d3a0', '7c3f1e8d-0000-4000-8000-0000000007b0', 'unite-dose',
+        '{"fr-CA": "Unités de dose", "en-CA": "Dose units"}');
+INSERT INTO referentiel.valeur_catalogue (locataire_id, id, catalogue_id, code, libelles, ordre, effet_du)
+SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid, v.id::uuid, v.catalogue::uuid, v.code, v.libelles::jsonb, v.ordre,
+       DATE '2020-01-01'
+FROM (VALUES ('7c3f1e8d-0000-4000-8000-0000000007a1', '7c3f1e8d-0000-4000-8000-0000000007a0', 'IV',
+              '{"fr-CA": "Intraveineuse", "en-CA": "Intravenous"}', 1),
+             ('7c3f1e8d-0000-4000-8000-0000000007a2', '7c3f1e8d-0000-4000-8000-0000000007a0', 'PO',
+              '{"fr-CA": "Orale", "en-CA": "Oral"}', 2),
+             ('7c3f1e8d-0000-4000-8000-0000000007a3', '7c3f1e8d-0000-4000-8000-0000000007a0', 'IM',
+              '{"fr-CA": "Intramusculaire", "en-CA": "Intramuscular"}', 3),
+             ('7c3f1e8d-0000-4000-8000-0000000007b1', '7c3f1e8d-0000-4000-8000-0000000007b0', 'G',
+              '{"fr-CA": "g", "en-CA": "g"}', 1),
+             ('7c3f1e8d-0000-4000-8000-0000000007b2', '7c3f1e8d-0000-4000-8000-0000000007b0', 'MG',
+              '{"fr-CA": "mg", "en-CA": "mg"}', 2),
+             ('7c3f1e8d-0000-4000-8000-0000000007b3', '7c3f1e8d-0000-4000-8000-0000000007b0', 'MU',
+              '{"fr-CA": "MU (million d''unités)", "en-CA": "MU (million units)"}', 3))
+     AS v(id, catalogue, code, libelles, ordre);
+--rollback DELETE FROM referentiel.valeur_catalogue WHERE catalogue_id IN ('7c3f1e8d-0000-4000-8000-0000000007a0', '7c3f1e8d-0000-4000-8000-0000000007b0');
+--rollback DELETE FROM referentiel.catalogue WHERE id IN ('7c3f1e8d-0000-4000-8000-0000000007a0', '7c3f1e8d-0000-4000-8000-0000000007b0');

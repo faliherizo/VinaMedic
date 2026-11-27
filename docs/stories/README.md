@@ -24,7 +24,7 @@ parallèle.
 
 | Story | Titre | Exigences | Module(s) | Dépend de | Vague | État |
 |---|---|---|---|---|---|---|
-| VM-01 | Référentiel des antimicrobiens : molécules, classe ATC, voies, DDD de référence datée, sélection « sous surveillance » | EF-02, EF-19, EF-24 | `pharmacie` (nouveau) | — | A | À faire |
+| VM-01 | Référentiel des antimicrobiens : molécules, classe ATC, voies, DDD de référence datée, sélection « sous surveillance » | EF-02, EF-19, EF-24 | `pharmacie` (nouveau) | — | A | Livrée (branche) — [fiche](VM-01.md) |
 | VM-02 | Authentification locale et politique de mot de passe ; réinitialisation en libre-service | EF-30 (local), EF-32 | `identite` | — | A | Fusionnée dans develop — [conception](VM-02.md), [ADR 0039](../adr/0039-session-locale-signee-par-la-plateforme.md) ; suite avant production : VM-02b |
 | VM-02b | Durcissement avant production de la connexion locale : limiteur de débit à mémoire bornée (cache LRU/TTL), quotas compatibles avec le NAT des établissements, durée absolue de session, permis Argon2 pris hors transaction ; garde-fou contre le contexte `demo` hors profil local | EF-30, EF-32, DV-4.17 | `identite`, `infra` | VM-02 | B | À faire |
 | VM-03 | Édition concurrente : lecture libre, seconde écriture refusée (409 nommant l'auteur de la version courante) | EF-03 | `commun`, un agrégat pilote | — | A | Fusionnée dans develop — [conception](VM-03.md), [ADR 0040](../adr/0040-edition-concurrente-verrou-optimiste.md) |
@@ -41,5 +41,6 @@ parallèle.
 | VM-14 | Antibiogrammes cumulés (premier isolat, seuil minimal), export | EF-18 | `microbiologie` | VM-05 | C | À faire |
 | VM-15 | Rapports préconfigurés et ad hoc, filtres combinés, graphiques, exports PDF / Excel / CSV | EF-04 à EF-07 | `rapport` (nouveau) | VM-07, VM-12 | E | À faire |
 | VM-16 | Corrélations résistance ↔ consommation ↔ *C. difficile* par niveau | EF-27 | `rapport` | VM-07, VM-14 | F | À faire |
+| VM-01-R | Reprise du référentiel des antimicrobiens : annulation journalisée et motivée d'une DDD ou d'un retrait de surveillance saisis par erreur **qui n'ont pas encore pris effet** ; correction motivée d'une saisie passée ([ADR 0041](../adr/0041-referentiel-des-antimicrobiens-historique-en-ajout-seul.md), conséquences) | EF-19, EF-24, EF-34 | `pharmacie` | VM-01 | B | À faire |
 
 EF-01 (français), EF-20 (programme complet) et EF-34 (journal immuable, déjà servi par `audit`) se vérifient à chaque story.

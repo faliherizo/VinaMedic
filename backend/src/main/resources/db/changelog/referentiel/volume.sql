@@ -46,3 +46,23 @@ WHERE k.code = 'pathogene' AND k.locataire_id::text LIKE '0f3c2b1a-0000-4000-800
 --rollback DELETE FROM referentiel.correspondance_code WHERE locataire_id::text LIKE '0f3c2b1a-0000-4000-8000-0000000001f%';
 --rollback DELETE FROM referentiel.valeur_catalogue WHERE locataire_id::text LIKE '0f3c2b1a-0000-4000-8000-0000000001f%';
 --rollback DELETE FROM referentiel.catalogue WHERE locataire_id::text LIKE '0f3c2b1a-0000-4000-8000-0000000001f%';
+
+--changeset vinamedic:referentiel:volume-003-voies-unites context:volume
+-- Jeu « volume » de VM-01 : par tenant de mesure, un catalogue de 4 voies et un de 4 unités, désignés par les paramètres de la
+-- pharmacie (pharmacie volume-001). Identifiants : catalogue = md5(tenant || 'K' || code), valeur = md5(tenant || 'W' || code).
+INSERT INTO referentiel.catalogue (locataire_id, id, code, libelles)
+SELECT l.locataire::uuid, md5(l.locataire || 'K' || k.code)::uuid, k.code, k.libelles::jsonb
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'),
+             ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS l(locataire)
+CROSS JOIN (VALUES ('voie-administration', '{"fr-CA": "Voies d''administration"}'), ('unite-dose', '{"fr-CA": "Unités de dose"}'))
+     AS k(code, libelles);
+INSERT INTO referentiel.valeur_catalogue (locataire_id, id, catalogue_id, code, libelles, ordre, effet_du)
+SELECT k.locataire_id, md5(k.locataire_id::text || 'W' || v.code)::uuid, k.id, v.code, jsonb_build_object('fr-CA', v.code),
+       v.ordre, DATE '2020-01-01'
+FROM referentiel.catalogue k
+JOIN (VALUES ('voie-administration', 'IV', 1), ('voie-administration', 'PO', 2), ('voie-administration', 'IM', 3),
+             ('voie-administration', 'SC', 4), ('unite-dose', 'G', 1), ('unite-dose', 'MG', 2), ('unite-dose', 'MU', 3),
+             ('unite-dose', 'UI', 4)) AS v(catalogue, code, ordre) ON v.catalogue = k.code
+WHERE k.locataire_id::text LIKE '0f3c2b1a-0000-4000-8000-0000000001f%';
+--rollback DELETE FROM referentiel.valeur_catalogue WHERE catalogue_id IN (SELECT id FROM referentiel.catalogue WHERE code IN ('voie-administration', 'unite-dose') AND locataire_id::text LIKE '0f3c2b1a-0000-4000-8000-0000000001f%');
+--rollback DELETE FROM referentiel.catalogue WHERE code IN ('voie-administration', 'unite-dose') AND locataire_id::text LIKE '0f3c2b1a-0000-4000-8000-0000000001f%';
