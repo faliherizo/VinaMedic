@@ -138,6 +138,40 @@ resource "aws_wafv2_web_acl" "web" {
       sampled_requests_enabled   = true
     }
   }
+  # VM-02 (ADR 0039, API4:2023) : routes anonymes de la connexion locale, coûteuses (Argon2id, 19 Mio par calcul) : quota propre par
+  # adresse, plus strict que la limite générale ; l'API y ajoute ses quotas par origine et par organisation (429).
+  rule {
+    name     = "limite-connexion-locale"
+    priority = 35
+    action {
+      block {}
+    }
+    statement {
+      rate_based_statement {
+        limit                 = var.limite_connexion_locale
+        aggregate_key_type    = "IP"
+        evaluation_window_sec = 300
+        scope_down_statement {
+          byte_match_statement {
+            search_string         = "/api/v1/connexion/locale/"
+            positional_constraint = "STARTS_WITH"
+            field_to_match {
+              uri_path {}
+            }
+            text_transformation {
+              priority = 0
+              type     = "LOWERCASE"
+            }
+          }
+        }
+      }
+    }
+    visibility_config {
+      cloudwatch_metrics_enabled = true
+      metric_name                = "limite-connexion-locale"
+      sampled_requests_enabled   = true
+    }
+  }
   visibility_config {
     cloudwatch_metrics_enabled = true
     metric_name                = local.prefixe

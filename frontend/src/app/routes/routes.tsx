@@ -1,6 +1,6 @@
 import { Link, Navigate, Outlet, useMatches, type RouteObject } from "react-router";
 import { useEstOperateurPlateforme } from "../../commun/ui/composant/useEstOperateurPlateforme";
-import { BoutonDeconnexion } from "../../commun/ui/composant/BoutonDeconnexion";
+import { BoutonDeconnexion } from "../../identite/ui/composant/BoutonDeconnexion";
 import { cleAide } from "../../configuration/domaine/regle/aide";
 import { BoutonAide } from "../../configuration/ui/composant/BoutonAide";
 import { PageAide } from "../../configuration/ui/page/PageAide";

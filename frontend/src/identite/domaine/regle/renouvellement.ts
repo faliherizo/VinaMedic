@@ -28,12 +28,18 @@ export function delaiApplicable(fournisseur: number | null, tenant: number | nul
   return delais.length === 0 ? null : Math.min(...delais);
 }
 
+/** Revendications d'un jeton JWT, lues sans vérifier la signature (seul le serveur en juge) ; `{}` si la charge est illisible. */
+export function revendicationsJeton(jeton: string): Readonly<Record<string, unknown>> {
+  try {
+    const charge: unknown = JSON.parse(atob((jeton.split(".")[1] ?? "").replace(/-/g, "+").replace(/_/g, "/")));
+    return typeof charge === "object" && charge !== null ? charge as Record<string, unknown> : {};
+  } catch {
+    return {};
+  }
+}
+
 /** Échéance (ms) d'un jeton JWT d'après sa revendication `exp` ; 0 si elle est illisible (le jeton est alors tenu pour échu). */
 export function expirationJeton(jeton: string): number {
-  try {
-    const charge = JSON.parse(atob((jeton.split(".")[1] ?? "").replace(/-/g, "+").replace(/_/g, "/"))) as { readonly exp?: unknown };
-    return typeof charge.exp === "number" ? charge.exp * 1000 : 0;
-  } catch {
-    return 0;
-  }
+  const exp = revendicationsJeton(jeton)["exp"];
+  return typeof exp === "number" ? exp * 1000 : 0;
 }

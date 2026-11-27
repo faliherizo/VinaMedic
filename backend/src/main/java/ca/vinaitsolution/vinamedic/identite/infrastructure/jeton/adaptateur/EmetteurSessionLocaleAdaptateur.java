@@ -18,6 +18,7 @@ import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 
 import java.security.interfaces.RSAPrivateKey;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 
@@ -40,9 +41,9 @@ public class EmetteurSessionLocaleAdaptateur implements EmetteurSessionLocale {
     }
 
     @Override
-    public SessionLocaleVue emettre(LocataireId locataire, SujetUtilisateur sujet, int generation) {
+    public SessionLocaleVue emettre(LocataireId locataire, SujetUtilisateur sujet, int generation, Duration duree) {
         Instant maintenant = horloge.maintenant();
-        Instant expiration = maintenant.plus(cle.duree());
+        Instant expiration = maintenant.plus(duree.compareTo(cle.duree()) < 0 ? duree : cle.duree());
         JwtClaimsSet revendications = JwtClaimsSet.builder().issuer(cle.emetteur()).audience(List.of(cle.audience()))
                 .subject(sujet.valeur()).issuedAt(maintenant).expiresAt(expiration)
                 .claim(RevendicationsJeton.LOCATAIRE, locataire.valeur().toString())

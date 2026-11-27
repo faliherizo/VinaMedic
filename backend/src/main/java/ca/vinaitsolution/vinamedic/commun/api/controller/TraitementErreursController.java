@@ -6,6 +6,8 @@ import ca.vinaitsolution.vinamedic.commun.api.traducteur.ProblemeTraducteur.Erre
 import ca.vinaitsolution.vinamedic.commun.application.port.AnnuaireAuteurs;
 import ca.vinaitsolution.vinamedic.commun.application.port.ContexteLocataire;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.AuthentificationRefusee;
+import ca.vinaitsolution.vinamedic.commun.domaine.exception.DebitDepasse;
+import ca.vinaitsolution.vinamedic.commun.domaine.exception.RefusTemporaire;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ConflitMetier;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ModificationConcurrente;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.RegleMetierViolee;
@@ -110,6 +112,15 @@ public class TraitementErreursController {
     @ExceptionHandler(AuthentificationRefusee.class)
     ResponseEntity<ProblemDetail> authentificationRefusee(AuthentificationRefusee exception, HttpServletResponse reponse) {
         return traducteur.probleme(HttpStatus.UNAUTHORIZED, Erreur.simple(exception.code()), contexte(reponse));
+    }
+
+    /** Débit dépassé (429) ou capacité saturée (503) : code stable et {@code Retry-After}, sans rien dire de la cible visée. */
+    @ExceptionHandler(RefusTemporaire.class)
+    ResponseEntity<ProblemDetail> refusTemporaire(RefusTemporaire exception, HttpServletResponse reponse) {
+        HttpStatus statut = exception instanceof DebitDepasse ? HttpStatus.TOO_MANY_REQUESTS : HttpStatus.SERVICE_UNAVAILABLE;
+        ResponseEntity<ProblemDetail> probleme = traducteur.probleme(statut, Erreur.simple(exception.code()), contexte(reponse));
+        return ResponseEntity.status(probleme.getStatusCode()).headers(probleme.getHeaders())
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(exception.secondesAvantReprise())).body(probleme.getBody());
     }
 
     @ExceptionHandler(AuthenticationException.class)

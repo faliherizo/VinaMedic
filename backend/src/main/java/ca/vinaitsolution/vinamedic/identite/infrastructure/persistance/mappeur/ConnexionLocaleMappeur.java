@@ -27,7 +27,7 @@ public final class ConnexionLocaleMappeur {
 
     public static CompteLocal compte(CompteLocalJpa ligne) {
         EtatCompteLocal etat = new EtatCompteLocal(Optional.ofNullable(ligne.empreinte()).map(EmpreinteMotDePasse::new), ligne.generation(),
-                ligne.echecs(), Optional.ofNullable(ligne.verrouilleJusqua()));
+                ligne.echecs(), Optional.ofNullable(ligne.essaiPermisLe()));
         return new CompteLocal(new LocataireId(ligne.locataireId()), new UtilisateurId(ligne.utilisateurId()),
                 new CourrielCompte(ligne.courriel()), etat);
     }
@@ -36,7 +36,7 @@ public final class ConnexionLocaleMappeur {
         EtatCompteLocal etat = compte.etat();
         return new CompteLocalJpa(compte.locataire().valeur(), compte.utilisateur().valeur(), compte.courriel().reveler())
                 .etat(etat.empreinte().map(EmpreinteMotDePasse::valeur).orElse(null), etat.generation(), etat.echecs(),
-                        etat.verrouilleJusqua().orElse(null));
+                        etat.essaiPermisLe().orElse(null));
     }
 
     public static LienReinitialisation lien(LienReinitialisationJpa ligne) {

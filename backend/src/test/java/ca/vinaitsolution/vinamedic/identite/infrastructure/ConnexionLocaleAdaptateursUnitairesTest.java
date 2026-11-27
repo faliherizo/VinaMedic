@@ -27,7 +27,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 /** Hachage Argon2id, jeton de réinitialisation et courriel du lien (VM-02, ADR 0039). */
 class ConnexionLocaleAdaptateursUnitairesTest {
 
-    private static final HachageMotDePasseAdaptateur HACHAGE = new HachageMotDePasseAdaptateur();
+    private static final HachageMotDePasseAdaptateur HACHAGE = new HachageMotDePasseAdaptateur(4, java.time.Duration.ofSeconds(5));
 
     @AfterEach
     void oublierLaLangue() {
@@ -96,7 +96,7 @@ class ConnexionLocaleAdaptateursUnitairesTest {
             return ExpediteurCourriel.Resultat.ENVOYE;
         };
         EnvoiLienReinitialisationAdaptateur envoi = new EnvoiLienReinitialisationAdaptateur(expediteur, messages,
-                new ProprietesConnexionLocale("https://vinamedic.example/"), Runnable::run);
+                ProprietesConnexionLocale.avecAdresse("https://vinamedic.example/"), Runnable::run);
 
         // Act
         envoi.envoyer(new CourrielCompte("j@cisss.qc.ca"), new CodeOrganisation("cisss-cn"), new JetonReinitialisation("b".repeat(43)),
@@ -111,7 +111,7 @@ class ConnexionLocaleAdaptateursUnitairesTest {
     @Test
     void doitAccepterUneAdresseDApplicationAbsente() {
         // Act
-        ProprietesConnexionLocale proprietes = new ProprietesConnexionLocale(null);
+        ProprietesConnexionLocale proprietes = ProprietesConnexionLocale.avecAdresse(null);
 
         // Assert
         assertThat(proprietes.adresseApplication()).isEmpty();

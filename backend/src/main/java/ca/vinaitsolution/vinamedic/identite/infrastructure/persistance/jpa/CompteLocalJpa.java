@@ -26,8 +26,8 @@ public class CompteLocalJpa {
     private int generation;
     @Column(name = "echecs_consecutifs", nullable = false)
     private int echecs;
-    @Column(name = "verrouille_jusqua")
-    private Instant verrouilleJusqua;
+    @Column(name = "essai_permis_le")
+    private Instant essaiPermisLe;
 
     protected CompteLocalJpa() {
     }
@@ -43,7 +43,7 @@ public class CompteLocalJpa {
         this.empreinte = nouvelleEmpreinte;
         this.generation = nouvelleGeneration;
         this.echecs = nouveauxEchecs;
-        this.verrouilleJusqua = finVerrouillage;
+        this.essaiPermisLe = finVerrouillage;
         return this;
     }
 
@@ -71,7 +71,7 @@ public class CompteLocalJpa {
         return echecs;
     }
 
-    public Instant verrouilleJusqua() {
-        return verrouilleJusqua;
+    public Instant essaiPermisLe() {
+        return essaiPermisLe;
     }
 }

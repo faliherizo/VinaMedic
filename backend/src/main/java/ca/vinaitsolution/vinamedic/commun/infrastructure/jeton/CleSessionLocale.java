@@ -66,6 +66,9 @@ public final class CleSessionLocale {
         KeyFactory fabrique = KeyFactory.getInstance(RSA);
         RSAPrivateCrtKey privee = (RSAPrivateCrtKey) fabrique.generatePrivate(
                 new PKCS8EncodedKeySpec(Base64.getDecoder().decode(base64.getBytes(StandardCharsets.US_ASCII))));
+        if (privee.getModulus().bitLength() < TAILLE) {
+            throw new IllegalArgumentException("clé RSA de moins de " + TAILLE + " bits");
+        }
         BigInteger exposant = privee.getPublicExponent();
         return new KeyPair(fabrique.generatePublic(new RSAPublicKeySpec(privee.getModulus(), exposant)), privee);
     }

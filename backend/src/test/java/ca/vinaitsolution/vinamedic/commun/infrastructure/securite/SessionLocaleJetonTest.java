@@ -11,6 +11,15 @@ import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.crypto.RSASSASigner;
+import com.nimbusds.jose.crypto.MACSigner;
+import com.nimbusds.jose.jwk.RSAKey;
+import com.nimbusds.jwt.PlainJWT;
+import java.net.URI;
+import java.security.GeneralSecurityException;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.interfaces.RSAPublicKey;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import org.junit.jupiter.api.Test;
@@ -59,7 +68,7 @@ class SessionLocaleJetonTest {
     }
 
     private static String jeton(int generation) {
-        return new EmetteurSessionLocaleAdaptateur(CLE, horloge(Instant.now())).emettre(TENANT, new SujetUtilisateur("jtremblay"), generation)
+        return new EmetteurSessionLocaleAdaptateur(CLE, horloge(Instant.now())).emettre(TENANT, new SujetUtilisateur("jtremblay"), generation, Duration.ofMinutes(30))
                 .jeton();
     }
 
@@ -95,7 +104,7 @@ class SessionLocaleJetonTest {
     void doitRefuserUneSessionExpiree() {
         // Arrange
         String expire = new EmetteurSessionLocaleAdaptateur(CLE, horloge(Instant.now().minus(Duration.ofHours(9))))
-                .emettre(TENANT, new SujetUtilisateur("jtremblay"), 3).jeton();
+                .emettre(TENANT, new SujetUtilisateur("jtremblay"), 3, Duration.ofHours(8)).jeton();
 
         // Act & Assert
         assertThatExceptionOfType(JwtException.class).isThrownBy(() -> decodeur(3).decode(expire));
@@ -105,7 +114,7 @@ class SessionLocaleJetonTest {
     void doitRefuserUneSessionSigneeParUneAutreCle() {
         // Arrange
         String etranger = new EmetteurSessionLocaleAdaptateur(CleSessionLocale.depuis(new ProprietesSessionLocale(null, null, null, null)),
-                horloge(Instant.now())).emettre(TENANT, new SujetUtilisateur("jtremblay"), 3).jeton();
+                horloge(Instant.now())).emettre(TENANT, new SujetUtilisateur("jtremblay"), 3, Duration.ofHours(8)).jeton();
 
         // Act & Assert
         assertThatExceptionOfType(JwtException.class).isThrownBy(() -> decodeur(3).decode(etranger));
@@ -147,11 +156,11 @@ class SessionLocaleJetonTest {
                 + "\n-----END PRIVATE KEY-----\n";
 
         // Act
-        CleSessionLocale lue = CleSessionLocale.depuis(new ProprietesSessionLocale("urn:essai", "api-essai", Duration.ofHours(1), pem));
+        CleSessionLocale lue = CleSessionLocale.depuis(new ProprietesSessionLocale("urn:vinamedic:essai", "api-essai", Duration.ofHours(1), pem));
 
         // Assert
         assertThat(lue.clePublique()).isEqualTo(CLE.clePublique());
-        assertThat(lue.emetteur()).isEqualTo("urn:essai");
+        assertThat(lue.emetteur()).isEqualTo("urn:vinamedic:essai");
         assertThat(lue.audience()).isEqualTo("api-essai");
         assertThat(lue.duree()).isEqualTo(Duration.ofHours(1));
         assertThat(lue.toString()).doesNotContain(pem.substring(40, 80));
@@ -188,5 +197,61 @@ class SessionLocaleJetonTest {
 
         // Assert
         assertThat(decode.getSubject()).isEqualTo("jtremblay");
+    }
+
+    private static JWTClaimsSet revendicationsValides() {
+        return new JWTClaimsSet.Builder().issuer(CLE.emetteur()).audience(CLE.audience()).subject("jtremblay")
+                .claim("locataire", TENANT.valeur().toString()).claim("generation", 3)
+                .expirationTime(Date.from(Instant.now().plus(Duration.ofMinutes(5)))).build();
+    }
+
+    @Test
+    void doitRefuserUnJetonNonSigneAlgNone() {
+        // Arrange
+        String nonSigne = new PlainJWT(revendicationsValides()).serialize();
+
+        // Act & Assert
+        assertThatExceptionOfType(JwtException.class).isThrownBy(() -> decodeur(3).decode(nonSigne));
+    }
+
+    @Test
+    void doitRefuserUnJetonHs256SigneAvecLaClePubliqueCommeSecret() throws JOSEException {
+        // Arrange
+        SignedJWT confusion = new SignedJWT(new JWSHeader(JWSAlgorithm.HS256), revendicationsValides());
+        confusion.sign(new MACSigner(CLE.clePublique().getEncoded()));
+
+        // Act & Assert
+        assertThatExceptionOfType(JwtException.class).isThrownBy(() -> decodeur(3).decode(confusion.serialize()));
+    }
+
+    @Test
+    void doitIgnorerLaCleQueLeJetonAnnonceDansSonEnTeteJwkOuJku() throws JOSEException {
+        // Arrange
+        KeyPair attaquant = CleSessionLocale.depuis(new ProprietesSessionLocale(null, null, null, null)).paire();
+        JWSHeader entete = new JWSHeader.Builder(JWSAlgorithm.RS256).jwk(new RSAKey.Builder((RSAPublicKey) attaquant.getPublic()).build())
+                .jwkURL(URI.create("https://attaquant.invalid/jwks.json")).build();
+        SignedJWT forge = new SignedJWT(entete, revendicationsValides());
+        forge.sign(new RSASSASigner(attaquant.getPrivate()));
+
+        // Act & Assert
+        assertThatExceptionOfType(JwtException.class).isThrownBy(() -> decodeur(3).decode(forge.serialize()));
+    }
+
+    @Test
+    void doitRefuserUneCleRsaDeMoinsDe2048Bits() throws GeneralSecurityException {
+        // Arrange
+        KeyPairGenerator generateur = KeyPairGenerator.getInstance("RSA");
+        generateur.initialize(1024);
+        String pem = Base64.getEncoder().encodeToString(generateur.generateKeyPair().getPrivate().getEncoded());
+        ProprietesSessionLocale proprietes = new ProprietesSessionLocale(null, null, null, pem);
+
+        // Act & Assert
+        assertThatIllegalStateException().isThrownBy(() -> CleSessionLocale.depuis(proprietes));
+    }
+
+    @Test
+    void doitReserverLEmetteurDesSessionsLocalesAUnUrnDeLaPlateforme() {
+        // Act & Assert
+        assertThatIllegalArgumentException().isThrownBy(() -> new ProprietesSessionLocale("https://idp.example/", null, null, null));
     }
 }

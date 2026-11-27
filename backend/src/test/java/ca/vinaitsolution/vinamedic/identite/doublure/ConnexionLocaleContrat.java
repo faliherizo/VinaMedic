@@ -99,7 +99,7 @@ public interface ConnexionLocaleContrat {
 
         // Assert
         assertThat(comptes().charger(compte.locataire(), compte.utilisateur())).get()
-                .satisfies(relu -> assertThat(relu.estVerrouille(INSTANT.plus(Duration.ofMinutes(14)))).isTrue());
+                .satisfies(relu -> assertThat(relu.estEnAttente(INSTANT.plusMillis(500))).isTrue());
     }
 
     @Test

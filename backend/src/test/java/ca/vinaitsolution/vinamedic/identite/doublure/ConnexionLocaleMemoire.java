@@ -49,7 +49,8 @@ public final class ConnexionLocaleMemoire implements ParametresConnexionLocaleRe
 
     @Override
     public void remplacer(LienReinitialisation lien) {
-        liens.values().removeIf(existant -> existant.locataire().equals(lien.locataire()) && existant.utilisateur().equals(lien.utilisateur()));
+        liens.values().removeIf(existant -> existant.locataire().equals(lien.locataire())
+                && (existant.utilisateur().equals(lien.utilisateur()) || existant.estExpire(lien.emisLe())));
         liens.put(List.of(lien.locataire(), lien.empreinte()), lien);
     }
 

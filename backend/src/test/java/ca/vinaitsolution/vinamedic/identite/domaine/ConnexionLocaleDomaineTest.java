@@ -16,6 +16,9 @@ import ca.vinaitsolution.vinamedic.identite.doublure.ConnexionLocaleMemoire;
 import ca.vinaitsolution.vinamedic.identite.doublure.IdentiteFabrique;
 import ca.vinaitsolution.vinamedic.identite.doublure.IdentiteMemoire;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.DelaiInactivite;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -52,7 +55,7 @@ class ConnexionLocaleDomaineTest {
     }
 
     @Test
-    void doitVerrouillerAuNiemeEchecConsecutifPourLaDureeDuTenant() {
+    void doitImposerUnDelaiDUneSecondeAuPremierEchecAuDelaDuSeuil() {
         // Arrange
         CompteLocal compte = compteAvecMotDePasse();
         compte.enregistrerEchec(INSTANT, TROIS_ESSAIS);
@@ -62,10 +65,68 @@ class ConnexionLocaleDomaineTest {
         compte.enregistrerEchec(INSTANT, TROIS_ESSAIS);
 
         // Assert
-        assertThat(compte.estVerrouille(INSTANT.plus(Duration.ofMinutes(14)))).isTrue();
-        assertThat(compte.peutSAuthentifier(INSTANT.plus(Duration.ofMinutes(14)))).isFalse();
-        assertThat(compte.estVerrouille(INSTANT.plus(Duration.ofMinutes(15)))).isFalse();
-        assertThat(compte.etat().echecs()).isZero();
+        assertThat(compte.peutSAuthentifier(INSTANT.plusMillis(999))).isFalse();
+        assertThat(compte.peutSAuthentifier(INSTANT.plusSeconds(1))).isTrue();
+        assertThat(compte.etat().echecs()).isEqualTo(3);
+    }
+
+    @ParameterizedTest(name = "rang {0} → {1} s")
+    @CsvSource({"0, 1", "1, 2", "5, 32", "9, 512", "10, 900", "16, 900", "17, 900", "40, 900"})
+    void doitDoublerLeDelaiSansDepasserLeDelaiMaximal(int rang, long secondes) {
+        // Act
+        Duration delai = CompteLocal.delai(rang, Duration.ofMinutes(15));
+
+        // Assert
+        assertThat(delai).isEqualTo(Duration.ofSeconds(secondes));
+    }
+
+    @Test
+    void doitBornerLeRetardQuUnTiersPeutImposerALaPersonne() {
+        // Arrange
+        CompteLocal compte = compteAvecMotDePasse();
+        Instant instant = INSTANT;
+        compte.enregistrerEchec(instant, TROIS_ESSAIS);
+        compte.enregistrerEchec(instant, TROIS_ESSAIS);
+        compte.enregistrerEchec(instant, TROIS_ESSAIS);
+        compte.enregistrerEchec(instant.plus(Duration.ofHours(1)), TROIS_ESSAIS);
+        compte.enregistrerEchec(instant.plus(Duration.ofHours(2)), TROIS_ESSAIS);
+        compte.enregistrerEchec(instant.plus(Duration.ofHours(3)), TROIS_ESSAIS);
+        compte.enregistrerEchec(instant.plus(Duration.ofHours(4)), TROIS_ESSAIS);
+        compte.enregistrerEchec(instant.plus(Duration.ofHours(5)), TROIS_ESSAIS);
+        compte.enregistrerEchec(instant.plus(Duration.ofHours(6)), TROIS_ESSAIS);
+        compte.enregistrerEchec(instant.plus(Duration.ofHours(7)), TROIS_ESSAIS);
+        compte.enregistrerEchec(instant.plus(Duration.ofHours(8)), TROIS_ESSAIS);
+        compte.enregistrerEchec(instant.plus(Duration.ofHours(9)), TROIS_ESSAIS);
+
+        // Act
+        compte.enregistrerEchec(instant.plus(Duration.ofHours(10)), TROIS_ESSAIS);
+
+        // Assert
+        assertThat(compte.peutSAuthentifier(instant.plus(Duration.ofHours(10)).plus(Duration.ofMinutes(15)))).isTrue();
+        assertThat(compte.estEnAttente(instant.plus(Duration.ofHours(10)).plus(Duration.ofMinutes(14)))).isTrue();
+    }
+
+    @Test
+    void doitFermerLesSessionsSansToucherAuMotDePasse() {
+        // Arrange
+        CompteLocal compte = compteAvecMotDePasse();
+        int generation = compte.etat().generation();
+
+        // Act
+        compte.revoquerSessions();
+
+        // Assert
+        assertThat(compte.etat().generation()).isEqualTo(generation + 1);
+        assertThat(compte.etat().empreinte()).contains(EMPREINTE);
+    }
+
+    @Test
+    void doitDonnerLaDureeDuDelaiDInactivite() {
+        // Act
+        Duration duree = new DelaiInactivite(45).duree();
+
+        // Assert
+        assertThat(duree).isEqualTo(Duration.ofMinutes(45));
     }
 
     @Test
@@ -93,7 +154,7 @@ class ConnexionLocaleDomaineTest {
 
         // Assert
         assertThat(compte.etat().echecs()).isZero();
-        assertThat(compte.etat().verrouilleJusqua()).isEmpty();
+        assertThat(compte.etat().essaiPermisLe()).isEmpty();
     }
 
     @Test

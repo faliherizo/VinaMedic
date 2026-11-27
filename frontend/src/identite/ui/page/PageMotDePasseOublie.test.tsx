@@ -33,6 +33,28 @@ describe("Mot de passe oublié (VM-02, CA-5, CA-9)", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("dit chaque erreur sous son champ et place le focus sur le premier champ en erreur (WCAG 3.3.1)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const connexionLocale = new ConnexionLocaleMemoire();
+    const { container } = rendreRoute("/connexion/mot-de-passe-oublie?organisation=cisss", { session: sessionOnglet(""), connexionLocale });
+    await screen.findByRole("heading", { level: 1, name: "Mot de passe oublié" }, ATTENTE);
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Recevoir un lien" }));
+
+    // Assert
+    expect(await screen.findByRole("alert")).toHaveTextContent("Certaines valeurs sont invalides.");
+    const identifiant = screen.getByLabelText("Identifiant");
+    expect(identifiant).toHaveAttribute("aria-invalid", "true");
+    expect(identifiant).toHaveAccessibleDescription("Saisissez l'identifiant de connexion, sans espace.");
+    expect(identifiant).toHaveFocus();
+    expect(screen.getByLabelText("Code de l'organisation")).toHaveAttribute("aria-invalid", "false");
+    expect(screen.queryByText(ENVOYE)).not.toBeInTheDocument();
+    expect(connexionLocale.demandes).toEqual([]);
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("explique une panne de l'API, sans annoncer d'envoi", async () => {
     // Arrange
     const utilisateur = userEvent.setup();

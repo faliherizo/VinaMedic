@@ -295,7 +295,18 @@
       "identite.mot-de-passe.identifiant": "Remove your user name from the password.",
       "identite.mot-de-passe.longueur-maximale": "The password must be at most 128 characters long.",
       "commun.conflit.modification-concurrente": "This content was modified in the meantime by someone else.",
-      "commun.conflit.version-requise": "The version read is unknown. Close and reopen the window before saving."
+      "commun.conflit.version-requise": "The version read is unknown. Close and reopen the window before saving.",
+      "identite.connexion.organisation-invalide": "Enter your organization code: lowercase letters, digits and hyphen.",
+      "identite.mot-de-passe.requis": "Enter a password.",
+      "identite.reinitialisation.jeton-invalide": "This link is incomplete: open the link received by email as is, or request a new one.",
+      "identite.compte-local.courriel-invalide": "Enter a valid email address.",
+      "identite.connexion-locale.inactive": "First enable local account sign-in for your organization.",
+      "identite.connexion-locale.essaisMaximum-invalide": "Enter a number of attempts from 3 to 10.",
+      "identite.connexion-locale.verrouillageMinutes-invalide": "Enter a lockout duration from 1 to 1440 minutes.",
+      "identite.connexion-locale.validiteLienMinutes-invalide": "Enter a link validity from 5 to 60 minutes.",
+      "identite.connexion-locale.longueurMinimale-invalide": "Enter a minimum length from 8 to 64 characters.",
+      "identite.connexion.debit-depasse": "Too many attempts: try again in a few moments.",
+      "identite.connexion.capacite-depassee": "Service temporarily overloaded: try again in a few moments."
     },
     "liste": {
       "filtrer": "Filter the list",

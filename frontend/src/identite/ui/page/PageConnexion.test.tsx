@@ -187,6 +187,49 @@ describe("Connexion par compte local (VM-02, CA-1, CA-2, CA-9)", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("dit chaque erreur sous son champ, liée et signalée, et place le focus sur le premier champ en erreur (WCAG 3.3.1)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute("/connexion", { session: sessionOnglet(""), connexion: new ConnexionMemoire(),
+      connexionLocale: new ConnexionLocaleMemoire(), fournisseurIdentite: new FournisseurIdentiteMemoire() });
+    const section = (await screen.findByRole("heading", { level: 2, name: "Compte local" }, ATTENTE)).closest("section") ?? document.body;
+    await utilisateur.type(within(section).getByLabelText("Code de l'organisation"), "CISSS !");
+
+    // Act
+    await utilisateur.click(within(section).getByRole("button", { name: "Se connecter avec le compte local" }));
+
+    // Assert
+    expect(await within(section).findByRole("alert")).toHaveTextContent("Certaines valeurs sont invalides.");
+    const [organisation, identifiant, motDePasse] = ["Code de l'organisation", "Identifiant", "Mot de passe"]
+      .map((libelle) => within(section).getByLabelText(libelle));
+    expect([organisation, identifiant, motDePasse].map((champ) => champ?.getAttribute("aria-invalid"))).toEqual(["true", "true", "true"]);
+    expect(organisation).toHaveAccessibleDescription("Saisissez le code de votre organisation : lettres minuscules, chiffres et trait d'union.");
+    expect(identifiant).toHaveAccessibleDescription("Saisissez l'identifiant de connexion, sans espace.");
+    expect(motDePasse).toHaveAccessibleDescription("Saisissez un mot de passe.");
+    expect(organisation).toHaveFocus();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it.each([["debit", "Trop de tentatives : réessayez dans quelques instants."],
+    ["saturee", "Service momentanément saturé : réessayez dans quelques instants."]])(
+    "explique un refus temporaire de l'organisation %s sans désigner de champ", async (organisation, message) => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute(`/connexion?organisation=${organisation}`, { session: sessionOnglet(""), connexion: new ConnexionMemoire(),
+      connexionLocale: new ConnexionLocaleMemoire(), fournisseurIdentite: new FournisseurIdentiteMemoire() });
+    const section = (await screen.findByRole("heading", { level: 2, name: "Compte local" }, ATTENTE)).closest("section") ?? document.body;
+    await utilisateur.type(within(section).getByLabelText("Identifiant"), "mtremblay");
+    await utilisateur.type(within(section).getByLabelText("Mot de passe"), "Secret-123");
+
+    // Act
+    await utilisateur.click(within(section).getByRole("button", { name: "Se connecter avec le compte local" }));
+
+    // Assert
+    expect(await within(section).findByRole("alert")).toHaveTextContent(message);
+    expect(within(section).getByLabelText("Identifiant")).toHaveAttribute("aria-invalid", "false");
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("reprend l'organisation du lien direct et la conserve vers « Mot de passe oublié ? »", async () => {
     // Arrange
     const utilisateur = userEvent.setup();

@@ -64,7 +64,7 @@ class ConnexionLocaleDemarrageTest {
 
         // Act & Assert
         assertThatIllegalStateException().isThrownBy(() -> configuration.envoiLienReinitialisation(NON_CONFIGURE, new StaticMessageSource(),
-                new ProprietesConnexionLocale(""), production));
+                ProprietesConnexionLocale.avecAdresse(""), production));
     }
 
     @Test
@@ -73,7 +73,7 @@ class ConnexionLocaleDemarrageTest {
         StaticMessageSource messages = new StaticMessageSource();
         messages.setUseCodeAsDefaultMessage(true);
         EnvoiLienReinitialisationAdaptateur envoi = new EnvoiLienReinitialisationAdaptateur(NON_CONFIGURE, messages,
-                new ProprietesConnexionLocale("https://vinamedic.example"), Runnable::run);
+                ProprietesConnexionLocale.avecAdresse("https://vinamedic.example"), Runnable::run);
 
         // Act
         List<ILoggingEvent> lignes = capturer(envoi);

@@ -6,9 +6,7 @@ import ca.vinaitsolution.vinamedic.identite.domaine.entite.LienReinitialisation;
 import ca.vinaitsolution.vinamedic.identite.domaine.port.LienReinitialisationRepository;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.UtilisateurId;
 import ca.vinaitsolution.vinamedic.identite.infrastructure.persistance.depot.LienReinitialisationDepot;
-import ca.vinaitsolution.vinamedic.identite.infrastructure.persistance.jpa.LienReinitialisationJpa;
 import ca.vinaitsolution.vinamedic.identite.infrastructure.persistance.mappeur.ConnexionLocaleMappeur;
-import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,12 +17,10 @@ import java.util.Optional;
 public class LienReinitialisationRepositoryAdaptateur implements LienReinitialisationRepository {
 
     private final LienReinitialisationDepot depot;
-    private final EntityManager entites;
     private final PorteeLocataire portee;
 
-    public LienReinitialisationRepositoryAdaptateur(LienReinitialisationDepot depot, EntityManager entites, PorteeLocataire portee) {
+    public LienReinitialisationRepositoryAdaptateur(LienReinitialisationDepot depot, PorteeLocataire portee) {
         this.depot = depot;
-        this.entites = entites;
         this.portee = portee;
     }
 
@@ -32,9 +28,8 @@ public class LienReinitialisationRepositoryAdaptateur implements LienReinitialis
     @Transactional
     public void remplacer(LienReinitialisation lien) {
         portee.appliquer(lien.locataire());
-        depot.retirerDuCompte(lien.locataire().valeur(), lien.utilisateur().valeur());
-        entites.persist(new LienReinitialisationJpa(lien));
-        entites.flush();
+        depot.purgerEchus(lien.locataire().valeur(), lien.emisLe());
+        depot.remplacer(lien);
     }
 
     @Override

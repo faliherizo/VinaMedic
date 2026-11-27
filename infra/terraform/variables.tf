@@ -91,3 +91,13 @@ variable "oidc_cles" {
   type        = string
   description = "URL des clés publiques (JWKS) de l'émetteur"
 }
+
+variable "limite_connexion_locale" {
+  type        = number
+  description = "Requêtes permises par adresse et par 5 minutes sur /api/v1/connexion/locale/* (pare-feu applicatif, VM-02)"
+  default     = 100
+  validation {
+    condition     = var.limite_connexion_locale >= 10 && var.limite_connexion_locale < 2000
+    error_message = "La limite de la connexion locale doit être d'au moins 10 et plus stricte que la limite générale (2000)."
+  }
+}

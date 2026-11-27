@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { violations } from "../../../test/accessibilite";
-import { ConnexionLocaleMemoire, JETON_LIEN_VALIDE } from "../../../test/ConnexionLocaleMemoire";
+import { ConnexionLocaleMemoire, JETON_LIEN_VALIDE, JETON_MAL_FORME } from "../../../test/ConnexionLocaleMemoire";
 import { rendreRoute } from "../../../test/rendu";
 import { sessionOnglet } from "../../../test/sessionOnglet";
 
@@ -75,10 +75,49 @@ describe("Nouveau mot de passe par le lien reçu (VM-02, CA-4, CA-6, CA-9)", () 
 
     // Assert
     const alerte = await screen.findByRole("alert");
-    expect(within(alerte).getAllByRole("listitem").map((element) => element.textContent)).toEqual([
-      "Le mot de passe doit compter au moins 10 caractères.", "Ajoutez au moins une lettre majuscule.", "Ajoutez au moins un chiffre."]);
-    expect(screen.getByLabelText("Nouveau mot de passe")).toHaveAttribute("aria-invalid", "true");
+    const regles = ["Le mot de passe doit compter au moins 10 caractères.", "Ajoutez au moins une lettre majuscule.", "Ajoutez au moins un chiffre."];
+    expect(within(alerte).getAllByRole("listitem").map((element) => element.textContent)).toEqual(regles);
+    const champ = screen.getByLabelText("Nouveau mot de passe");
+    expect(champ).toHaveAttribute("aria-invalid", "true");
+    const [annoncees, erreurs] = (champ.getAttribute("aria-describedby") ?? "").split(" ").map((id) => document.getElementById(id));
+    expect(annoncees).toHaveTextContent("Votre nouveau mot de passe doit :");
+    expect(within(erreurs ?? document.body).getAllByRole("listitem").map((element) => element.textContent)).toEqual(regles);
+    expect(champ).toHaveFocus();
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("dit un lien mal formé par un message général, sans désigner de champ, et mène à la demande d'un nouveau lien", async () => {
+    // Arrange
+    const { container } = ouvrir(`/connexion/reinitialisation?organisation=cisss#jeton=${JETON_MAL_FORME}`);
+    const utilisateur = await saisir("Nouveau-Secret-42", "Nouveau-Secret-42");
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Enregistrer le mot de passe" }));
+
+    // Assert
+    const alerte = await screen.findByRole("alert");
+    expect(alerte).toHaveTextContent("Ce lien est incomplet : ouvrez tel quel le lien reçu par courriel, ou demandez-en un nouveau.");
+    expect(within(alerte).getByRole("link", { name: "Demander un nouveau lien" }))
+      .toHaveAttribute("href", "/connexion/mot-de-passe-oublie?organisation=cisss");
+    expect(screen.getByLabelText("Nouveau mot de passe")).toHaveAttribute("aria-invalid", "false");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("remplace le refus précédent par celui de la confirmation différente", async () => {
+    // Arrange
+    ouvrir(`/connexion/reinitialisation?organisation=cisss#jeton=${JETON_LIEN_VALIDE}`);
+    const utilisateur = await saisir("court", "court");
+    await utilisateur.click(screen.getByRole("button", { name: "Enregistrer le mot de passe" }));
+    await screen.findByText("Ajoutez au moins un chiffre.", { selector: ".erreur-champ li" });
+    await utilisateur.type(screen.getByLabelText("Confirmation du nouveau mot de passe"), "x");
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Enregistrer le mot de passe" }));
+
+    // Assert
+    expect(await screen.findByRole("alert")).toHaveTextContent("La confirmation ne correspond pas au nouveau mot de passe");
+    expect(screen.getByLabelText("Nouveau mot de passe")).toHaveAttribute("aria-invalid", "false");
+    expect(screen.queryByText("Ajoutez au moins un chiffre.")).not.toBeInTheDocument();
   });
 
   it("dit qu'un lien a expiré ou déjà servi et mène à la demande d'un nouveau lien", async () => {

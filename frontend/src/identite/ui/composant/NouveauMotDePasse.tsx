@@ -2,7 +2,6 @@ import { useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import type { UseMutationResult } from "@tanstack/react-query";
-import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { valeurDuChamp } from "../../../commun/ui/composant/ChampFormulaire";
 import { useDefinirMotDePasse, usePolitiqueMotDePasse } from "../../application/cas-utilisation/useConnexionLocale";
@@ -12,6 +11,7 @@ import { estConfirmationIdentique } from "../../domaine/regle/motDePasse";
 import { ChampConnexion } from "./ChampConnexion";
 import { ErreurNouveauMotDePasse } from "./ErreurNouveauMotDePasse";
 import { ReglesMotDePasse } from "./ReglesMotDePasse";
+import { useErreursDeChamp } from "./useErreursDeChamp";
 
 const REGLES = "regles-mot-de-passe";
 const DIFFERENTE = "confirmation-differente";
@@ -30,24 +30,26 @@ interface ProprietesFormulaire extends Proprietes {
 function FormulaireMotDePasse({ organisation, jeton, longueurMinimale, definition }: ProprietesFormulaire) {
   const { t } = useTranslation();
   const [estDifferente, setEstDifferente] = useState(false);
+  const { formulaire, messages } = useErreursDeChamp(definition.error, longueurMinimale);
   const definir = (evenement: SyntheticEvent<HTMLFormElement>) => {
     evenement.preventDefault();
-    const formulaire = new FormData(evenement.currentTarget);
-    const motDePasse = valeurDuChamp(formulaire, "motDePasse");
-    const estIdentique = estConfirmationIdentique(motDePasse, valeurDuChamp(formulaire, "confirmation"));
+    const saisie = new FormData(evenement.currentTarget);
+    const motDePasse = valeurDuChamp(saisie, "motDePasse");
+    const estIdentique = estConfirmationIdentique(motDePasse, valeurDuChamp(saisie, "confirmation"));
     setEstDifferente(!estIdentique);
+    // Une confirmation différente remplace le refus précédent : seule l'erreur de la dernière tentative est dite.
     if (estIdentique) definition.mutate({ organisation, jeton, motDePasse });
+    else definition.reset();
   };
-  const estNonConforme = definition.error instanceof ErreurApi && definition.error.erreurs.length > 0;
   return (
     <>
       <ReglesMotDePasse id={REGLES} longueurMinimale={longueurMinimale} />
-      <form onSubmit={definir} noValidate>
+      <form ref={formulaire} onSubmit={definir} noValidate>
         {estDifferente && <p role="alert" id={DIFFERENTE} className="erreur-champ">{t("connexion.reinitialisation.differente")}</p>}
-        {!estDifferente && definition.error !== null
+        {definition.error !== null
           && <ErreurNouveauMotDePasse erreur={definition.error} organisation={organisation} longueurMinimale={longueurMinimale} />}
         <ChampConnexion libelle={t("connexion.reinitialisation.motDePasse")} nom="motDePasse" autocomplete="new-password" decritPar={REGLES}
-          estInvalide={estNonConforme} />
+          erreurs={messages("motDePasse")} />
         <ChampConnexion libelle={t("connexion.reinitialisation.confirmation")} nom="confirmation" autocomplete="new-password"
           decritPar={estDifferente ? DIFFERENTE : undefined} estInvalide={estDifferente} />
         <button type="submit" className="principal" disabled={definition.isPending}>{t("connexion.reinitialisation.bouton")}</button>

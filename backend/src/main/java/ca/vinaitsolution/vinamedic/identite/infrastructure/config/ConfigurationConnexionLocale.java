@@ -34,6 +34,14 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.ControlerDebitGestionnaire;
+import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.FermerSessionsLocalesGestionnaire;
+import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.RenouvelerSessionLocaleGestionnaire;
+import ca.vinaitsolution.vinamedic.identite.application.port.LimiteDebit;
+import ca.vinaitsolution.vinamedic.identite.domaine.port.ParametresSessionRepository;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.CleDebit;
+import ca.vinaitsolution.vinamedic.identite.infrastructure.debit.adaptateur.LimiteDebitMemoireAdaptateur;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -52,8 +60,37 @@ public class ConfigurationConnexionLocale {
     }
 
     @Bean
-    HachageMotDePasse hachageMotDePasse() {
-        return new HachageMotDePasseAdaptateur();
+    HachageMotDePasse hachageMotDePasse(ProprietesConnexionLocale proprietes) {
+        return new HachageMotDePasseAdaptateur(proprietes.calculsSimultanes(), proprietes.attenteCalcul());
+    }
+
+    /** Quotas des routes anonymes et des liens émis par compte, en mémoire de l'instance (le pare-feu applicatif borne l'ensemble). */
+    @Bean
+    LimiteDebit limiteDebit(ProprietesConnexionLocale proprietes) {
+        return new LimiteDebitMemoireAdaptateur(Map.of(CleDebit.Portee.ORIGINE, quota(proprietes.parOrigine()),
+                CleDebit.Portee.ORGANISATION, quota(proprietes.parOrganisation()),
+                CleDebit.Portee.LIENS_DU_COMPTE, quota(proprietes.liensParCompte())), horloge);
+    }
+
+    private static LimiteDebitMemoireAdaptateur.Quota quota(ProprietesConnexionLocale.Quota quota) {
+        return new LimiteDebitMemoireAdaptateur.Quota(quota.maximum(), quota.fenetre());
+    }
+
+    @Bean
+    ControlerDebitGestionnaire controlerDebitGestionnaire(LimiteDebit limite) {
+        return new ControlerDebitGestionnaire(limite);
+    }
+
+    @Bean
+    FermerSessionsLocalesGestionnaire fermerSessionsLocalesGestionnaire(UtilisateurRepository utilisateurs, CompteLocalRepository comptes) {
+        return new FermerSessionsLocalesGestionnaire(utilisateurs, comptes, unite);
+    }
+
+    @Bean
+    RenouvelerSessionLocaleGestionnaire renouvelerSessionLocaleGestionnaire(RechercheCompteLocal recherche,
+                                                                            ParametresSessionRepository sessions,
+                                                                            EmetteurSessionLocale emetteur) {
+        return new RenouvelerSessionLocaleGestionnaire(recherche, sessions, emetteur);
     }
 
     @Bean
@@ -89,9 +126,14 @@ public class ConfigurationConnexionLocale {
 
     @Bean
     OuvrirSessionLocaleGestionnaire ouvrirSessionLocaleGestionnaire(RechercheCompteLocal recherche, CompteLocalRepository comptes,
-                                                                    HachageMotDePasse hachage, EmetteurSessionLocale emetteur) {
-        return new OuvrirSessionLocaleGestionnaire(codes, recherche, comptes,
-                new OuvrirSessionLocaleGestionnaire.Services(hachage, emetteur, unite, horloge));
+                                                                    OuvrirSessionLocaleGestionnaire.Services services) {
+        return new OuvrirSessionLocaleGestionnaire(codes, recherche, comptes, services);
+    }
+
+    @Bean
+    OuvrirSessionLocaleGestionnaire.Services servicesOuvertureSessionLocale(HachageMotDePasse hachage, EmetteurSessionLocale emetteur,
+                                                                            ParametresSessionRepository sessions) {
+        return new OuvrirSessionLocaleGestionnaire.Services(hachage, emetteur, sessions, unite, horloge);
     }
 
     @Bean
@@ -104,9 +146,14 @@ public class ConfigurationConnexionLocale {
     @Bean
     DemanderReinitialisationGestionnaire demanderReinitialisationGestionnaire(RechercheCompteLocal recherche,
                                                                               LienReinitialisationRepository liens,
-                                                                              EmettreLienReinitialisationGestionnaire emettre) {
-        return new DemanderReinitialisationGestionnaire(codes, recherche, liens,
-                new DemanderReinitialisationGestionnaire.Emission(emettre, horloge));
+                                                                              DemanderReinitialisationGestionnaire.Emission emission) {
+        return new DemanderReinitialisationGestionnaire(codes, recherche, liens, emission);
+    }
+
+    @Bean
+    DemanderReinitialisationGestionnaire.Emission emissionReinitialisation(EmettreLienReinitialisationGestionnaire emettre,
+                                                                           LimiteDebit limite) {
+        return new DemanderReinitialisationGestionnaire.Emission(emettre, limite, horloge);
     }
 
     @Bean

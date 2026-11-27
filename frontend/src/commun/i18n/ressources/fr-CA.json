@@ -295,7 +295,18 @@
       "identite.mot-de-passe.identifiant": "Retirez votre identifiant du mot de passe.",
       "identite.mot-de-passe.longueur-maximale": "Le mot de passe doit compter au plus 128 caractères.",
       "commun.conflit.modification-concurrente": "Ce contenu a été modifié entre-temps par une autre personne.",
-      "commun.conflit.version-requise": "La version lue est inconnue. Fermez puis rouvrez la fenêtre avant d'enregistrer."
+      "commun.conflit.version-requise": "La version lue est inconnue. Fermez puis rouvrez la fenêtre avant d'enregistrer.",
+      "identite.connexion.organisation-invalide": "Saisissez le code de votre organisation : lettres minuscules, chiffres et trait d'union.",
+      "identite.mot-de-passe.requis": "Saisissez un mot de passe.",
+      "identite.reinitialisation.jeton-invalide": "Ce lien est incomplet : ouvrez tel quel le lien reçu par courriel, ou demandez-en un nouveau.",
+      "identite.compte-local.courriel-invalide": "Saisissez une adresse courriel valide.",
+      "identite.connexion-locale.inactive": "Activez d'abord la connexion par compte local de votre organisation.",
+      "identite.connexion-locale.essaisMaximum-invalide": "Saisissez un nombre d'essais de 3 à 10.",
+      "identite.connexion-locale.verrouillageMinutes-invalide": "Saisissez une durée de verrouillage de 1 à 1440 minutes.",
+      "identite.connexion-locale.validiteLienMinutes-invalide": "Saisissez une validité du lien de 5 à 60 minutes.",
+      "identite.connexion-locale.longueurMinimale-invalide": "Saisissez une longueur minimale de 8 à 64 caractères.",
+      "identite.connexion.debit-depasse": "Trop de tentatives : réessayez dans quelques instants.",
+      "identite.connexion.capacite-depassee": "Service momentanément saturé : réessayez dans quelques instants."
     },
     "liste": {
       "filtrer": "Filtrer la liste",

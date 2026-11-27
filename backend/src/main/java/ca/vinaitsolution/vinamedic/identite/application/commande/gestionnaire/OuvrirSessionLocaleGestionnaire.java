@@ -8,11 +8,14 @@ import ca.vinaitsolution.vinamedic.identite.application.port.HachageMotDePasse;
 import ca.vinaitsolution.vinamedic.identite.application.port.UniteDeTravail;
 import ca.vinaitsolution.vinamedic.identite.application.vue.SessionLocaleVue;
 import ca.vinaitsolution.vinamedic.identite.domaine.entite.CompteLocal;
+import ca.vinaitsolution.vinamedic.identite.domaine.entite.ParametresSession;
 import ca.vinaitsolution.vinamedic.identite.domaine.exception.ConnexionRefusee;
 import ca.vinaitsolution.vinamedic.identite.domaine.port.CompteLocalRepository;
+import ca.vinaitsolution.vinamedic.identite.domaine.port.ParametresSessionRepository;
 import ca.vinaitsolution.vinamedic.identite.domaine.service.RechercheCompteLocal;
 import ca.vinaitsolution.vinamedic.identite.domaine.service.RechercheCompteLocal.CompteTrouve;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 
@@ -29,8 +32,9 @@ public class OuvrirSessionLocaleGestionnaire {
     private final CompteLocalRepository comptes;
     private final Services services;
 
-    /** Hachage, émission de la session, unité de travail et horloge injectés. */
-    public record Services(HachageMotDePasse hachage, EmetteurSessionLocale emetteur, UniteDeTravail unite, Horloge horloge) {
+    /** Hachage, émission de la session (échéance : délai d'inactivité du tenant), unité de travail et horloge injectés. */
+    public record Services(HachageMotDePasse hachage, EmetteurSessionLocale emetteur, ParametresSessionRepository sessions,
+                           UniteDeTravail unite, Horloge horloge) {
     }
 
     public OuvrirSessionLocaleGestionnaire(CodesLocataires codes, RechercheCompteLocal recherche, CompteLocalRepository comptes,
@@ -68,6 +72,8 @@ public class OuvrirSessionLocaleGestionnaire {
         }
         compte.enregistrerSucces();
         comptes.enregistrer(compte);
-        return Optional.of(services.emetteur().emettre(compte.locataire(), commande.identifiant(), compte.etat().generation()));
+        Duration duree = services.sessions().charger(compte.locataire()).orElseGet(() -> ParametresSession.parDefaut(compte.locataire()))
+                .inactivite().duree();
+        return Optional.of(services.emetteur().emettre(compte.locataire(), commande.identifiant(), compte.etat().generation(), duree));
     }
 }

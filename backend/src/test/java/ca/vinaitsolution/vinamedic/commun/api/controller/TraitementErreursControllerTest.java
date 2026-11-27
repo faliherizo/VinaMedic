@@ -1,6 +1,8 @@
 package ca.vinaitsolution.vinamedic.commun.api.controller;
 
 import ca.vinaitsolution.vinamedic.commun.application.port.AnnuaireAuteurs;
+import ca.vinaitsolution.vinamedic.commun.domaine.exception.CapaciteDepassee;
+import ca.vinaitsolution.vinamedic.commun.domaine.exception.DebitDepasse;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ModificationConcurrente;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.VersionRequise;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Acteur;
@@ -10,6 +12,7 @@ import ca.vinaitsolution.vinamedic.commun.domaine.valeur.VersionAgregat;
 import org.apache.tomcat.util.http.InvalidParameterException;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.support.StaticMessageSource;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +20,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.web.firewall.RequestRejectedException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
@@ -148,6 +152,29 @@ class TraitementErreursControllerTest {
         // Assert
         assertThat(probleme.getStatusCode()).isEqualTo(HttpStatus.PRECONDITION_REQUIRED);
         assertThat(probleme.getBody().getProperties()).containsEntry("code", "commun.conflit.version-requise");
+    }
+
+    @Test
+    void doitAnnoncerLaRepriseDUnDebitDepasseParUn429() {
+        // Act
+        ResponseEntity<ProblemDetail> probleme = controleur().refusTemporaire(
+                new DebitDepasse("identite.connexion.debit-depasse", Duration.ofMillis(1500)), new MockHttpServletResponse());
+
+        // Assert
+        assertThat(probleme.getStatusCode()).isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
+        assertThat(probleme.getHeaders().getFirst(HttpHeaders.RETRY_AFTER)).isEqualTo("2");
+        assertThat(probleme.getBody().getProperties()).containsEntry("code", "identite.connexion.debit-depasse");
+    }
+
+    @Test
+    void doitAnnoncerLaRepriseDUneCapaciteDepasseeParUn503() {
+        // Act
+        ResponseEntity<ProblemDetail> probleme = controleur().refusTemporaire(
+                new CapaciteDepassee("identite.connexion.capacite-depassee", Duration.ZERO), new MockHttpServletResponse());
+
+        // Assert
+        assertThat(probleme.getStatusCode()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
+        assertThat(probleme.getHeaders().getFirst(HttpHeaders.RETRY_AFTER)).isEqualTo("1");
     }
 
     private static TraitementErreursController controleur() {

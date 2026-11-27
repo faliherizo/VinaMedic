@@ -9,6 +9,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.ResultActions;
 
 import java.nio.charset.StandardCharsets;
@@ -17,6 +18,7 @@ import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.Instant;
 import java.sql.Timestamp;
+import java.util.Base64;
 import java.util.Collections;
 import java.util.HexFormat;
 import java.util.List;
@@ -28,6 +30,8 @@ import java.util.concurrent.Future;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -124,8 +128,19 @@ class ConnexionLocaleControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isOk());
-        mvc.perform(post("/api/v1/acces/roles").header(HttpHeaders.AUTHORIZATION, jeton).contentType(MediaType.APPLICATION_JSON)
-                .content("{}")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void doitRefuserAUneSessionLocaleUneRouteDontElleNAPasLaPermission() throws Exception {
+        // Arrange
+        String jeton = session();
+
+        // Act
+        ResultActions reponse = mvc.perform(post("/api/v1/acces/roles").header(HttpHeaders.AUTHORIZATION, jeton)
+                .contentType(MediaType.APPLICATION_JSON).content("{}"));
+
+        // Assert
+        reponse.andExpect(status().isForbidden());
     }
 
     @ParameterizedTest(name = "{0} / {1}")
@@ -150,12 +165,36 @@ class ConnexionLocaleControllerTest extends IntegrationPostgres {
         reponse.andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value(REFUS));
     }
 
-    @Test
-    void doitVerrouillerLeCompteApresTroisEchecs() throws Exception {
-        // Arrange
+    /** Compte au mot de passe défini, après douze échecs déjà consignés : le prochain impose le délai maximal (15 min). */
+    private void attaquePrecedente() throws Exception {
         definir(organisation, lien(utilisateur, Instant.now().plus(Duration.ofMinutes(15))), BON).andExpect(status().isNoContent());
-        connecter(organisation, sujet, "Mauvais-2026").andExpect(status().isUnauthorized());
-        connecter(organisation, sujet, "Mauvais-2026").andExpect(status().isUnauthorized());
+        proprietaire().sql("UPDATE identite.compte_local SET echecs_consecutifs = 12 WHERE locataire_id = :t AND utilisateur_id = :u")
+                .param("t", tenant).param("u", utilisateur).update();
+    }
+
+    private Instant essaiPermisLe() {
+        return proprietaire().sql("SELECT essai_permis_le FROM identite.compte_local WHERE locataire_id = :t AND utilisateur_id = :u")
+                .param("t", tenant).param("u", utilisateur).query(Timestamp.class).single().toInstant();
+    }
+
+    @Test
+    void doitBornerLeDelaiQuUnAttaquantImposeAuDelaiMaximalDuTenant() throws Exception {
+        // Arrange
+        attaquePrecedente();
+        Instant avant = Instant.now();
+
+        // Act
+        ResultActions reponse = connecter(organisation, sujet, "Mauvais-2026");
+
+        // Assert
+        reponse.andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value(REFUS));
+        assertThat(essaiPermisLe()).isBetween(avant.plus(Duration.ofMinutes(15)), Instant.now().plus(Duration.ofMinutes(15)));
+    }
+
+    @Test
+    void doitRefuserLeBonMotDePassePendantLeDelaiParLaMemeReponse() throws Exception {
+        // Arrange
+        attaquePrecedente();
         connecter(organisation, sujet, "Mauvais-2026").andExpect(status().isUnauthorized());
 
         // Act
@@ -163,6 +202,35 @@ class ConnexionLocaleControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value(REFUS));
+    }
+
+    @Test
+    void doitRendreLaMainALaPersonneAuTermeDuDelaiBorne() throws Exception {
+        // Arrange
+        attaquePrecedente();
+        connecter(organisation, sujet, "Mauvais-2026").andExpect(status().isUnauthorized());
+        proprietaire().sql("UPDATE identite.compte_local SET essai_permis_le = now() - interval '1 second' WHERE locataire_id = :t "
+                + "AND utilisateur_id = :u").param("t", tenant).param("u", utilisateur).update();
+
+        // Act
+        ResultActions reponse = connecter(organisation, sujet, BON);
+
+        // Assert
+        reponse.andExpect(status().isCreated());
+    }
+
+    @Test
+    void doitRemettreLeDelaiAZeroParLaReinitialisationEnLibreService() throws Exception {
+        // Arrange
+        attaquePrecedente();
+        connecter(organisation, sujet, "Mauvais-2026").andExpect(status().isUnauthorized());
+        definir(organisation, lien(utilisateur, Instant.now().plus(Duration.ofMinutes(15))), "Nouveau-2026").andExpect(status().isNoContent());
+
+        // Act
+        ResultActions reponse = connecter(organisation, sujet, "Nouveau-2026");
+
+        // Assert
+        reponse.andExpect(status().isCreated());
     }
 
     @Test
@@ -278,9 +346,9 @@ class ConnexionLocaleControllerTest extends IntegrationPostgres {
 
         // Assert
         assertThat(reponses).allSatisfy(reponse -> assertThat(reponse.get()).isEqualTo(401));
-        assertThat(proprietaire().sql("SELECT verrouille_jusqua IS NOT NULL FROM identite.compte_local WHERE locataire_id = :t "
-                + "AND utilisateur_id = :u").param("t", tenant).param("u", utilisateur).query(Boolean.class).single()).isTrue();
-        connecter(organisation, sujet, BON).andExpect(status().isUnauthorized());
+        assertThat(proprietaire().sql("SELECT echecs_consecutifs FROM identite.compte_local WHERE locataire_id = :t "
+                + "AND utilisateur_id = :u").param("t", tenant).param("u", utilisateur).query(Integer.class).single())
+                .isGreaterThanOrEqualTo(3);
     }
 
     @Test
@@ -314,13 +382,25 @@ class ConnexionLocaleControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitAnnoncerLaLongueurMinimaleSansRevelerLOrganisation() throws Exception {
+    void doitAnnoncerLaLongueurParDefautPourUneOrganisationInconnue() throws Exception {
         // Act
-        ResultActions reponse = mvc.perform(get(RACINE + "/politique").param("organisation", "inconnue"));
+        ResultActions reponse = mvc.perform(get(RACINE + "/politique").param("organisation", "inconnue-" + tenant.toString().substring(0, 8)));
 
         // Assert
-        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.longueurMinimale").value(8));
-        mvc.perform(get(RACINE + "/politique").param("organisation", organisation)).andExpect(jsonPath("$.longueurMinimale").value(8));
+        reponse.andExpect(status().isOk()).andExpect(content().json("{\"longueurMinimale\": 8}", JsonCompareMode.STRICT));
+    }
+
+    @Test
+    void doitAnnoncerLaMemeReponsePourUnTenantDontLaConnexionLocaleEstCoupee() throws Exception {
+        // Arrange
+        envoyer(administrateur, "/api/v1/acces/connexion-locale", "{\"estActive\": false, \"essaisMaximum\": 3, "
+                + "\"verrouillageMinutes\": 15, \"validiteLienMinutes\": 15, \"longueurMinimale\": 12}").andExpect(status().isNoContent());
+
+        // Act
+        ResultActions reponse = mvc.perform(get(RACINE + "/politique").param("organisation", organisation));
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(content().json("{\"longueurMinimale\": 8}", JsonCompareMode.STRICT));
     }
 
     @Test
@@ -373,9 +453,124 @@ class ConnexionLocaleControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isForbidden());
-        envoyer(lecteur, "/api/v1/acces/utilisateurs/" + utilisateur + "/compte-local", "{\"courriel\": \"a@cisss.qc.ca\"}")
-                .andExpect(status().isForbidden());
-        mvc.perform(get("/api/v1/acces/connexion-locale").header(HttpHeaders.AUTHORIZATION, Jetons.porteur(tenant, "patient.lire")))
-                .andExpect(status().isForbidden());
+    }
+
+
+    @Test
+    void doitReserverLOuvertureDesComptesAuxAdministrateursDesAcces() throws Exception {
+        // Arrange
+        String lecteur = Jetons.porteur(tenant, "identite.lire");
+
+        // Act
+        ResultActions reponse = envoyer(lecteur, "/api/v1/acces/utilisateurs/" + utilisateur + "/compte-local",
+                "{\"courriel\": \"a@cisss.qc.ca\"}");
+
+        // Assert
+        reponse.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void doitReserverLaLectureDesParametresAuxLecteursDesAcces() throws Exception {
+        // Act
+        ResultActions reponse = mvc.perform(get("/api/v1/acces/connexion-locale")
+                .header(HttpHeaders.AUTHORIZATION, Jetons.porteur(tenant, "patient.lire")));
+
+        // Assert
+        reponse.andExpect(status().isForbidden());
+    }
+
+    /** Épuise le quota de l'organisation (40 demandes par minute en essai) par la route la moins coûteuse. */
+    private void epuiserLeQuotaDeLOrganisation() throws Exception {
+        for (int rang = 0; rang < 40; rang++) {
+            mvc.perform(get(RACINE + "/politique").param("organisation", organisation)).andExpect(status().isOk());
+        }
+    }
+
+    @Test
+    void doitRefuserAuDelaDuQuotaDeLOrganisationAvecRetryAfter() throws Exception {
+        // Arrange
+        epuiserLeQuotaDeLOrganisation();
+
+        // Act
+        ResultActions reponse = mvc.perform(get(RACINE + "/politique").param("organisation", organisation));
+
+        // Assert
+        reponse.andExpect(status().isTooManyRequests()).andExpect(jsonPath("$.code").value("identite.connexion.debit-depasse"))
+                .andExpect(header().exists(HttpHeaders.RETRY_AFTER));
+    }
+
+    @Test
+    void doitRepondre202ATousLesEnvoisConcurrentsDUnMemeCompte() throws Exception {
+        // Arrange
+        String corps = "{\"organisation\": \"" + organisation + "\", \"identifiant\": \"" + sujet + "\"}";
+        proprietaire().sql("DELETE FROM identite.lien_reinitialisation WHERE locataire_id = :t").param("t", tenant).update();
+        List<Callable<Integer>> demandes = Collections.nCopies(8, () -> publier("/reinitialisations", corps).andReturn().getResponse()
+                .getStatus());
+
+        // Act
+        List<Future<Integer>> reponses = Executors.newFixedThreadPool(8).invokeAll(demandes);
+
+        // Assert
+        assertThat(reponses).allSatisfy(reponse -> assertThat(reponse.get()).isEqualTo(202));
+        assertThat(proprietaire().sql("SELECT count(*) FROM identite.lien_reinitialisation WHERE locataire_id = :t").param("t", tenant)
+                .query(Long.class).single()).isEqualTo(1L);
+    }
+
+    @Test
+    void doitFermerLaSessionCoteServeurALaDeconnexion() throws Exception {
+        // Arrange
+        String jeton = session();
+        envoyer(jeton, RACINE + "/deconnexion", "{}").andExpect(status().isNoContent());
+
+        // Act
+        ResultActions reponse = mvc.perform(get("/api/v1/acces/roles").header(HttpHeaders.AUTHORIZATION, jeton));
+
+        // Assert
+        reponse.andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void doitRenouvelerUneSessionLocaleJusquAuDelaiDInactiviteDuTenant() throws Exception {
+        // Arrange
+        String jeton = session();
+        Instant avant = Instant.now();
+
+        // Act
+        ResultActions reponse = envoyer(jeton, RACINE + "/renouvellement", "{}");
+
+        // Assert
+        reponse.andExpect(status().isCreated()).andExpect(jsonPath("$.jeton").isNotEmpty());
+        assertThat(Instant.parse(JsonPath.read(reponse.andReturn().getResponse().getContentAsString(), "$.expireLe")))
+                .isBetween(avant.plus(Duration.ofMinutes(29)), Instant.now().plus(Duration.ofMinutes(31)));
+    }
+
+    @Test
+    void doitReserverLeRenouvellementAUneSessionLocale() throws Exception {
+        // Act
+        ResultActions reponse = envoyer(administrateur, RACINE + "/renouvellement", "{}");
+
+        // Assert
+        reponse.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void doitIsolerLaConnexionDUnMemeIdentifiantDansDeuxOrganismes() throws Exception {
+        // Arrange
+        String jetonIci = session();
+        UUID ailleurs = UUID.randomUUID();
+        Jetons.inscrire(ailleurs);
+        proprietaire().sql("INSERT INTO identite.utilisateur (locataire_id, id, sujet, nom_affiche, est_actif) VALUES (:t, :u, :s, "
+                + "'Homonyme', true)").param("t", ailleurs).param("u", UUID.randomUUID()).param("s", sujet).update();
+        proprietaire().sql("INSERT INTO identite.parametres_connexion_locale (locataire_id, est_active, essais_maximum, "
+                + "verrouillage_minutes, validite_lien_minutes, longueur_minimale) VALUES (:t, true, 3, 15, 15, 8)")
+                .param("t", ailleurs).update();
+
+        // Act
+        ResultActions reponse = connecter("t-" + ailleurs.toString().replace("-", ""), sujet, BON);
+
+        // Assert
+        reponse.andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value(REFUS));
+        assertThat(JsonPath.<String>read(new String(Base64.getUrlDecoder().decode(jetonIci.split("\\.")[1]), StandardCharsets.UTF_8),
+                "$.locataire")).isEqualTo(tenant.toString());
     }
 }

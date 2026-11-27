@@ -1046,6 +1046,17 @@
         "tags" : [ "compte-controller" ]
       }
     },
+    "/api/v1/connexion/locale/deconnexion" : {
+      "post" : {
+        "operationId" : "deconnecter",
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "session-locale-controller" ]
+      }
+    },
     "/api/v1/connexion/locale/mot-de-passe" : {
       "post" : {
         "operationId" : "definir_6",
@@ -1064,7 +1075,7 @@
             "description" : "No Content"
           }
         },
-        "tags" : [ "connexion-locale-controller" ]
+        "tags" : [ "reinitialisation-mot-de-passe-controller" ]
       }
     },
     "/api/v1/connexion/locale/politique" : {
@@ -1111,7 +1122,25 @@
             "description" : "Accepted"
           }
         },
-        "tags" : [ "connexion-locale-controller" ]
+        "tags" : [ "reinitialisation-mot-de-passe-controller" ]
+      }
+    },
+    "/api/v1/connexion/locale/renouvellement" : {
+      "post" : {
+        "operationId" : "renouveler",
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessionLocaleReponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "session-locale-controller" ]
       }
     },
     "/api/v1/connexion/locale/sessions" : {

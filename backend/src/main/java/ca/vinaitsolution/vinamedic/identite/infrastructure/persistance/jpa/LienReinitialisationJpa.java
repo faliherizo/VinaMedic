@@ -1,6 +1,5 @@
 package ca.vinaitsolution.vinamedic.identite.infrastructure.persistance.jpa;
 
-import ca.vinaitsolution.vinamedic.identite.domaine.entite.LienReinitialisation;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -28,13 +27,6 @@ public class LienReinitialisationJpa {
     protected LienReinitialisationJpa() {
     }
 
-    public LienReinitialisationJpa(LienReinitialisation lien) {
-        this.empreinte = lien.empreinte();
-        this.locataireId = lien.locataire().valeur();
-        this.utilisateurId = lien.utilisateur().valeur();
-        this.emisLe = lien.emisLe();
-        this.expireLe = lien.expireLe();
-    }
 
     public String empreinte() {
         return empreinte;

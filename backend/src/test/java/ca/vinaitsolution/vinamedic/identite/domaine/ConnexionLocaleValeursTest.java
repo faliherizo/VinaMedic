@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinamedic.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinamedic.identite.domaine.exception.ConnexionLocaleInactive;
 import ca.vinaitsolution.vinamedic.identite.domaine.exception.ConnexionRefusee;
 import ca.vinaitsolution.vinamedic.identite.domaine.exception.LienReinitialisationInvalide;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.CleDebit;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.CodeOrganisation;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.CourrielCompte;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.EmpreinteMotDePasse;
@@ -25,6 +26,7 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
 /** Objets valeur de la connexion locale : secrets masqués, formes contrôlées (VM-02, grille OWASP V16). */
 class ConnexionLocaleValeursTest {
@@ -150,5 +152,19 @@ class ConnexionLocaleValeursTest {
 
         // Assert
         assertThat(codes).isEqualTo("identite.connexion.refusee,identite.reinitialisation.lien-invalide,identite.connexion-locale.inactive");
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" "})
+    void doitRefuserUneCleDeDebitSansValeur(String valeur) {
+        // Act & Assert
+        assertThatIllegalArgumentException().isThrownBy(() -> new CleDebit(CleDebit.Portee.ORIGINE, valeur));
+    }
+
+    @Test
+    void doitExigerLaPorteeDUneCleDeDebit() {
+        // Act & Assert
+        assertThatNullPointerException().isThrownBy(() -> new CleDebit(null, "203.0.113.7"));
     }
 }

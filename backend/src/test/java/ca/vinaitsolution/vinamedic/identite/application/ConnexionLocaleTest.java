@@ -23,6 +23,13 @@ import ca.vinaitsolution.vinamedic.identite.domaine.valeur.CourrielCompte;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.JetonReinitialisation;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.MotDePasse;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.UtilisateurId;
+import ca.vinaitsolution.vinamedic.commun.domaine.exception.DebitDepasse;
+import ca.vinaitsolution.vinamedic.identite.application.commande.ControlerDebitCommande;
+import ca.vinaitsolution.vinamedic.identite.application.commande.SessionLocaleCommande;
+import ca.vinaitsolution.vinamedic.identite.domaine.entite.ParametresSession;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.CleDebit;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.DelaiInactivite;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -86,7 +93,7 @@ class ConnexionLocaleTest {
 
         // Assert
         assertThat(refus).isInstanceOf(ConnexionRefusee.class);
-        assertThat(banc.hachage.factices).isEqualTo(1);
+        assertThat(banc.hachage.factices()).isEqualTo(1);
     }
 
     @Test
@@ -114,7 +121,7 @@ class ConnexionLocaleTest {
 
         // Assert
         assertThat(refus).isInstanceOf(ConnexionRefusee.class);
-        assertThat(banc.hachage.factices).isEqualTo(1);
+        assertThat(banc.hachage.factices()).isEqualTo(1);
     }
 
     @Test
@@ -127,7 +134,7 @@ class ConnexionLocaleTest {
 
         // Assert
         assertThat(refus).isInstanceOf(ConnexionRefusee.class);
-        assertThat(banc.hachage.factices).isZero();
+        assertThat(banc.hachage.factices()).isZero();
     }
 
     @Test
@@ -141,7 +148,7 @@ class ConnexionLocaleTest {
 
         // Assert
         assertThat(refus).isInstanceOf(ConnexionRefusee.class);
-        assertThat(banc.locale.charger(TENANT, utilisateur.id()).orElseThrow().estVerrouille(banc.horloge.instant)).isTrue();
+        assertThat(banc.locale.charger(TENANT, utilisateur.id()).orElseThrow().estEnAttente(banc.horloge.maintenant())).isTrue();
     }
 
     @Test
@@ -169,7 +176,7 @@ class ConnexionLocaleTest {
         // Assert
         assertThat(banc.envois).containsExactly("jtremblay@cisss.qc.ca|cisss-cn|" + banc.jetonNumero(1) + "|15");
         assertThat(banc.locale.duCompte(TENANT, utilisateur.id())).get()
-                .satisfies(lien -> assertThat(lien.empreinte()).isEqualTo("e:" + banc.jetonNumero(1)));
+                .satisfies(lien -> assertThat(lien.empreinte()).isEqualTo(banc.empreinteDuJeton(1)));
     }
 
     @Test
@@ -417,5 +424,128 @@ class ConnexionLocaleTest {
 
         // Assert
         assertThat(politique).contains(new ReglesMotDePasseVue(8));
+    }
+
+    @Test
+    void doitFaireExpirerLaSessionAuBoutDuDelaiDInactiviteDuTenant() {
+        // Arrange
+        banc.compteAvecMotDePasse("jtremblay");
+        banc.sessions.enregistrer(new ParametresSession(TENANT, new DelaiInactivite(45)));
+
+        // Act
+        SessionLocaleVue session = banc.ouverture().traiter(connexion("cisss-cn", "jtremblay", BON));
+
+        // Assert
+        assertThat(session.expireLe()).isEqualTo(banc.horloge.maintenant().plus(Duration.ofMinutes(45)));
+    }
+
+    @Test
+    void doitPermettreLeBonMotDePasseUneSecondeApresLeTroisiemeEchec() {
+        // Arrange
+        banc.compteAvecMotDePasse("jtremblay");
+        echouer(3);
+        banc.horloge.avancer(Duration.ofSeconds(1));
+
+        // Act
+        SessionLocaleVue session = banc.ouverture().traiter(connexion("cisss-cn", "jtremblay", BON));
+
+        // Assert
+        assertThat(session.jeton()).endsWith("/jtremblay/1");
+    }
+
+    @Test
+    void doitRenouvelerUneSessionLocaleEnVigueur() {
+        // Arrange
+        banc.compteAvecMotDePasse("jtremblay");
+
+        // Act
+        SessionLocaleVue session = banc.renouvellement().traiter(new SessionLocaleCommande(TENANT, banc.sujet("jtremblay")));
+
+        // Assert
+        assertThat(session.jeton()).isEqualTo(TENANT.valeur() + "/jtremblay/1");
+        assertThat(session.expireLe()).isEqualTo(banc.horloge.maintenant().plus(Duration.ofMinutes(30)));
+    }
+
+    @Test
+    void doitRefuserDeRenouvelerQuandLaConnexionLocaleEstCoupee() {
+        // Arrange
+        banc.compteAvecMotDePasse("jtremblay");
+        banc.locale.enregistrer(ParametresConnexionLocale.parDefaut(TENANT));
+        SessionLocaleCommande commande = new SessionLocaleCommande(TENANT, banc.sujet("jtremblay"));
+
+        // Act & Assert
+        assertThatExceptionOfType(ConnexionRefusee.class).isThrownBy(() -> banc.renouvellement().traiter(commande));
+    }
+
+    @Test
+    void doitFermerToutesLesSessionsLocalesALaDeconnexion() {
+        // Arrange
+        Utilisateur utilisateur = banc.compteAvecMotDePasse("jtremblay");
+
+        // Act
+        banc.fermeture().traiter(new SessionLocaleCommande(TENANT, banc.sujet("jtremblay")));
+
+        // Assert
+        assertThat(banc.locale.charger(TENANT, utilisateur.id()).orElseThrow().etat().generation()).isEqualTo(2);
+        assertThat(banc.unite.executions).isEqualTo(1);
+    }
+
+    @Test
+    void doitIgnorerLaDeconnexionDUneSessionSansCompteLocal() {
+        // Arrange
+        Utilisateur utilisateur = banc.inscrire("oidc-seulement");
+
+        // Act
+        banc.fermeture().traiter(new SessionLocaleCommande(TENANT, banc.sujet("oidc-seulement")));
+
+        // Assert
+        assertThat(banc.locale.charger(TENANT, utilisateur.id())).isEmpty();
+    }
+
+    @Test
+    void doitNeRienEnvoyerAuDelaDuQuotaDeLiensDuCompte() {
+        // Arrange
+        Utilisateur utilisateur = banc.compteAvecMotDePasse("jtremblay");
+        banc.epuisees.add(new CleDebit(CleDebit.Portee.LIENS_DU_COMPTE, TENANT.valeur() + "/" + utilisateur.id().valeur()));
+
+        // Act
+        demanderLien("jtremblay");
+
+        // Assert
+        assertThat(banc.envois).isEmpty();
+    }
+
+    @Test
+    void doitTerminerNormalementUneDemandeMemeEnPanne() {
+        // Arrange
+        banc.compteAvecMotDePasse("jtremblay");
+        banc.estEnvoiEnPanne = true;
+
+        // Act
+        Throwable issue = catchThrowable(() -> demanderLien("jtremblay"));
+
+        // Assert
+        assertThat(issue).isNull();
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @EnumSource(value = CleDebit.Portee.class, names = {"ORIGINE", "ORGANISATION"})
+    void doitRefuserAuDelaDuQuotaDeLOrigineOuDeLOrganisation(CleDebit.Portee portee) {
+        // Arrange
+        banc.epuisees.add(new CleDebit(portee, portee == CleDebit.Portee.ORIGINE ? "203.0.113.7" : ORGANISATION.valeur()));
+        ControlerDebitCommande commande = new ControlerDebitCommande("203.0.113.7", ORGANISATION);
+
+        // Act & Assert
+        assertThatExceptionOfType(DebitDepasse.class).isThrownBy(() -> banc.debit().traiter(commande))
+                .satisfies(refus -> assertThat(refus.secondesAvantReprise()).isEqualTo(30));
+    }
+
+    @Test
+    void doitLaisserPasserUneDemandeDansLesQuotas() {
+        // Act
+        Throwable issue = catchThrowable(() -> banc.debit().traiter(new ControlerDebitCommande("203.0.113.7", ORGANISATION)));
+
+        // Assert
+        assertThat(issue).isNull();
     }
 }

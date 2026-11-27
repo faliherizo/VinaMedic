@@ -7,10 +7,10 @@ import java.util.Optional;
  * État d'authentification d'un compte local : empreinte (absente tant que la personne n'a pas défini son mot de passe), génération
  * des sessions (révocation), échecs consécutifs et fin du verrouillage temporaire.
  */
-public record EtatCompteLocal(Optional<EmpreinteMotDePasse> empreinte, int generation, int echecs, Optional<Instant> verrouilleJusqua) {
+public record EtatCompteLocal(Optional<EmpreinteMotDePasse> empreinte, int generation, int echecs, Optional<Instant> essaiPermisLe) {
 
     public EtatCompteLocal {
-        if (empreinte == null || verrouilleJusqua == null || generation < 0 || echecs < 0) {
+        if (empreinte == null || essaiPermisLe == null || generation < 0 || echecs < 0) {
             throw new IllegalArgumentException("état de compte local invalide");
         }
     }

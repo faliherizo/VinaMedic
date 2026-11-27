@@ -14,9 +14,17 @@ public record ProprietesSessionLocale(String emetteur, String audience, Duration
 
     public static final String EMETTEUR_DEFAUT = "urn:vinamedic:session-locale";
     public static final String AUDIENCE_DEFAUT = "vinamedic-api";
+    /**
+     * Un URN n'a pas d'hôte : la politique d'adresse des fournisseurs d'identité (HTTPS, hôte public) refuse de l'inscrire, si bien
+     * qu'aucun fournisseur d'un tenant ne peut porter l'émetteur des sessions locales (ADR 0039).
+     */
+    public static final String PREFIXE_RESERVE = "urn:vinamedic:";
 
     public ProprietesSessionLocale {
         emetteur = estVide(emetteur) ? EMETTEUR_DEFAUT : emetteur;
+        if (!emetteur.startsWith(PREFIXE_RESERVE)) {
+            throw new IllegalArgumentException("l'émetteur des sessions locales doit commencer par " + PREFIXE_RESERVE);
+        }
         audience = estVide(audience) ? AUDIENCE_DEFAUT : audience;
         duree = Objects.requireNonNullElse(duree, Duration.ofHours(8));
         clePrivee = Objects.requireNonNullElse(clePrivee, "");

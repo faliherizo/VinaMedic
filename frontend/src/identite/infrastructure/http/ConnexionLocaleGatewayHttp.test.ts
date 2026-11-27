@@ -57,4 +57,18 @@ describe("ConnexionLocaleGatewayHttp", () => {
     // Assert
     await expect(ouverture).rejects.toMatchObject({ statut: 401, code: "identite.connexion.refusee" });
   });
+
+  it("ferme les sessions locales du compte puis renouvelle par la session ouverte, corps vide", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ [`${RACINE}/deconnexion`]: () => undefined,
+      [`${RACINE}/renouvellement`]: () => ({ jeton: "jeton-renouvele", expireLe: "2026-11-27T20:30:00Z" }) });
+    const connexion = new ConnexionLocaleGatewayHttp(http);
+
+    // Act
+    const [, jeton] = await Promise.all([connexion.fermerSessions(), connexion.renouvelerSession()]);
+
+    // Assert
+    expect(jeton).toBe("jeton-renouvele");
+    expect(http.appels).toEqual([{ chemin: `${RACINE}/deconnexion`, corps: {} }, { chemin: `${RACINE}/renouvellement`, corps: {} }]);
+  });
 });

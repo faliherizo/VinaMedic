@@ -9,21 +9,31 @@ interface Proprietes {
   /** Identifiants des textes qui décrivent le champ (règles annoncées, erreur). */
   readonly decritPar?: string | undefined;
   readonly estInvalide?: boolean;
+  /** Messages des erreurs renvoyées par l'API pour ce champ, déjà traduits ; affichés sous le champ, qu'ils décrivent. */
+  readonly erreurs?: readonly string[];
 }
 
 /**
  * Champ des écrans de connexion, libellé lié : un mot de passe est masqué, mais le collage n'est jamais bloqué (WCAG 3.3.8) ; aucune
- * correction ni majuscule automatique ne vient altérer un identifiant ou un code.
+ * correction ni majuscule automatique ne vient altérer un identifiant ou un code. Une erreur du champ est dite sous lui, reliée par
+ * `aria-describedby` et signalée par `aria-invalid` (WCAG 3.3.1, 3.3.3).
  */
-export function ChampConnexion({ libelle, nom, autocomplete, valeurInitiale, decritPar, estInvalide = false }: Proprietes) {
+export function ChampConnexion({ libelle, nom, autocomplete, valeurInitiale, decritPar, estInvalide = false, erreurs = [] }: Proprietes) {
   const id = useId();
   const estSecret = autocomplete === "current-password" || autocomplete === "new-password";
+  const idErreur = `${id}-erreur`;
+  const descriptions = [decritPar, erreurs.length > 0 ? idErreur : undefined].filter((description) => description !== undefined);
   return (
     <div className="champ">
       <label htmlFor={id}>{libelle}</label>
       <input id={id} name={nom} type={estSecret ? "password" : "text"} autoComplete={autocomplete} autoCapitalize="none"
-        autoCorrect="off" spellCheck={false} required defaultValue={valeurInitiale} aria-describedby={decritPar}
-        aria-invalid={estInvalide} />
+        autoCorrect="off" spellCheck={false} required defaultValue={valeurInitiale}
+        aria-describedby={descriptions.length > 0 ? descriptions.join(" ") : undefined} aria-invalid={estInvalide || erreurs.length > 0} />
+      {erreurs.length > 0 && (
+        <ul id={idErreur} className="erreur-champ">
+          {erreurs.map((message) => <li key={message}>{message}</li>)}
+        </ul>
+      )}
     </div>
   );
 }

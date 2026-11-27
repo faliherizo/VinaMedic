@@ -23,7 +23,7 @@ CREATE TABLE identite.compte_local (
     empreinte_mot_de_passe VARCHAR(200),
     generation             INTEGER      NOT NULL DEFAULT 0,
     echecs_consecutifs     INTEGER      NOT NULL DEFAULT 0,
-    verrouille_jusqua      TIMESTAMPTZ,
+    essai_permis_le      TIMESTAMPTZ,
     modifie_le             TIMESTAMPTZ  NOT NULL DEFAULT now(),
     CONSTRAINT compte_local_pk PRIMARY KEY (locataire_id, utilisateur_id),
     CONSTRAINT compte_local_utilisateur_fk FOREIGN KEY (locataire_id, utilisateur_id)
@@ -57,15 +57,21 @@ CREATE POLICY isolation_locataire ON identite.lien_reinitialisation
     USING (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)
     WITH CHECK (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid);
 GRANT SELECT, INSERT, UPDATE ON identite.parametres_connexion_locale, identite.compte_local TO ${role_application};
-GRANT SELECT, INSERT, DELETE ON identite.lien_reinitialisation TO ${role_application};
+GRANT SELECT, INSERT, UPDATE, DELETE ON identite.lien_reinitialisation TO ${role_application};
 --rollback DROP TABLE identite.lien_reinitialisation;
 --rollback DROP TABLE identite.compte_local;
 --rollback DROP TABLE identite.parametres_connexion_locale;
 
 --changeset vinamedic:identite:demo-005-connexion-locale context:demo
--- Démonstration : connexion locale active pour le tenant FICTIF de démonstration ; aucun compte local ni mot de passe versionné
--- (l'administrateur l'ouvre par POST /api/v1/acces/utilisateurs/{id}/compte-local).
+-- Démonstration : connexion locale active pour le tenant FICTIF de démonstration (code « demo »), et un compte local pour
+-- l'utilisateur fictif « developpeur-local », dont le mot de passe DE DÉMONSTRATION, public et documenté, est Demo-VinaMedic-2026!
+-- (docs/connexion-demonstration.md). Contexte demo seulement : jamais chargé hors du profil local ; aucune donnée client.
 INSERT INTO identite.parametres_connexion_locale (locataire_id, est_active, essais_maximum, verrouillage_minutes,
                                                   validite_lien_minutes, longueur_minimale)
 VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', true, 5, 15, 15, 8);
 --rollback DELETE FROM identite.parametres_connexion_locale WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0';
+INSERT INTO identite.compte_local (locataire_id, utilisateur_id, courriel, empreinte_mot_de_passe)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'developpeur-local')::uuid,
+        'developpeur-local@demo.vinamedic.invalid',
+        '$argon2id$v=19$m=19456,t=2,p=1$fTUPYRmzVxCtVe++oj/iLw$HBi2NQEi3nMF/zCXiO2ojzNVzbVdrOAPLBHzYaKJzyY');
+--rollback DELETE FROM identite.compte_local WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0';

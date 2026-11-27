@@ -2,13 +2,32 @@ package ca.vinaitsolution.vinamedic.identite.infrastructure.proprietes;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+import java.time.Duration;
 import java.util.Objects;
 
-/** Connexion locale (VM-02) : adresse publique du client Web, base du lien de réinitialisation envoyé par courriel. */
+/**
+ * Connexion locale (VM-02) : adresse publique du client Web (base du lien de réinitialisation), calculs Argon2id simultanés et attente
+ * d'un permis, quotas de débit des routes anonymes (par origine, par organisation) et des liens émis par compte.
+ */
 @ConfigurationProperties("vinamedic.connexion-locale")
-public record ProprietesConnexionLocale(String adresseApplication) {
+public record ProprietesConnexionLocale(String adresseApplication, Integer calculsSimultanes, Duration attenteCalcul, Quota parOrigine,
+                                        Quota parOrganisation, Quota liensParCompte) {
 
     public ProprietesConnexionLocale {
         adresseApplication = Objects.requireNonNullElse(adresseApplication, "").replaceAll("/+$", "");
+        calculsSimultanes = Objects.requireNonNullElse(calculsSimultanes, 8);
+        attenteCalcul = Objects.requireNonNullElse(attenteCalcul, Duration.ofMillis(200));
+        parOrigine = Objects.requireNonNullElse(parOrigine, new Quota(30, Duration.ofMinutes(1)));
+        parOrganisation = Objects.requireNonNullElse(parOrganisation, new Quota(600, Duration.ofMinutes(1)));
+        liensParCompte = Objects.requireNonNullElse(liensParCompte, new Quota(5, Duration.ofHours(1)));
+    }
+
+    /** Adresse seule ; le reste par défaut. */
+    public static ProprietesConnexionLocale avecAdresse(String adresseApplication) {
+        return new ProprietesConnexionLocale(adresseApplication, null, null, null, null, null);
+    }
+
+    /** Demandes permises dans une fenêtre glissante. */
+    public record Quota(int maximum, Duration fenetre) {
     }
 }
