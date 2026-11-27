@@ -3,12 +3,9 @@ package ca.vinaitsolution.vinamedic.commun.api.controller;
 import ca.vinaitsolution.vinamedic.commun.api.traducteur.ProblemeTraducteur;
 import ca.vinaitsolution.vinamedic.commun.api.traducteur.ProblemeTraducteur.Contexte;
 import ca.vinaitsolution.vinamedic.commun.api.traducteur.ProblemeTraducteur.Erreur;
-<<<<<<< HEAD
-import ca.vinaitsolution.vinamedic.commun.domaine.exception.AuthentificationRefusee;
-=======
 import ca.vinaitsolution.vinamedic.commun.application.port.AnnuaireAuteurs;
 import ca.vinaitsolution.vinamedic.commun.application.port.ContexteLocataire;
->>>>>>> origin/develop
+import ca.vinaitsolution.vinamedic.commun.domaine.exception.AuthentificationRefusee;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ConflitMetier;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ModificationConcurrente;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.RegleMetierViolee;
