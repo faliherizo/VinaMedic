@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Def_P1_integration_message" targetNamespace="https://vinaitsolution.ca/vinamedic/bpmn" exporter="scripts/generer_bpmn.py" exporterVersion="1">
+  <bpmn:collaboration id="Collab_P1_integration_message">
+    <bpmn:participant id="Part_P1_integration_message" name="P1 — Intégration d'un message clinique" processRef="Process_P1_integration_message" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_P1_integration_message" name="P1 — Intégration d'un message clinique" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_P1_integration_message">
+      <bpmn:lane id="Lane_P1_integration_message_0" name="Système source">
+        <bpmn:flowNodeRef>debut</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>envoyer</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_P1_integration_message_1" name="VinaMedic — intégration">
+        <bpmn:flowNodeRef>recevoir</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>doublon</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ack_doublon</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>resoudre</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>connu</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>quarantaine</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>enregistrer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>fin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>fin_doublon</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_P1_integration_message_2" name="Administrateur de l'organisme">
+        <bpmn:flowNodeRef>corriger</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="debut" name="Message HL7 émis">
+      <bpmn:outgoing>F_0</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sendTask id="envoyer" name="Transmettre (MLLP/TLS)">
+      <bpmn:incoming>F_0</bpmn:incoming>
+      <bpmn:outgoing>F_1</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="recevoir" name="Recevoir et horodater">
+      <bpmn:incoming>F_1</bpmn:incoming>
+      <bpmn:outgoing>F_2</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:exclusiveGateway id="doublon" name="MSH-10 déjà reçu ?">
+      <bpmn:incoming>F_2</bpmn:incoming>
+      <bpmn:outgoing>F_3</bpmn:outgoing>
+      <bpmn:outgoing>F_5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="ack_doublon" name="ACK AA (doublon ignoré)">
+      <bpmn:incoming>F_3</bpmn:incoming>
+      <bpmn:outgoing>F_4</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:serviceTask id="resoudre" name="Analyser, résoudre les codes source">
+      <bpmn:incoming>F_5</bpmn:incoming>
+      <bpmn:incoming>F_10</bpmn:incoming>
+      <bpmn:outgoing>F_6</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="connu" name="Codes et usager résolus ?">
+      <bpmn:incoming>F_6</bpmn:incoming>
+      <bpmn:outgoing>F_7</bpmn:outgoing>
+      <bpmn:outgoing>F_8</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="quarantaine" name="Mettre en quarantaine, ACK AE">
+      <bpmn:incoming>F_8</bpmn:incoming>
+      <bpmn:outgoing>F_9</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="corriger" name="Corriger la correspondance, rejouer">
+      <bpmn:incoming>F_9</bpmn:incoming>
+      <bpmn:outgoing>F_10</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="enregistrer" name="Enregistrer dans le module cible, publier l'événement">
+      <bpmn:incoming>F_7</bpmn:incoming>
+      <bpmn:outgoing>F_11</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="fin" name="Donnée intégrée">
+      <bpmn:incoming>F_11</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="fin_doublon" name="Rien à faire">
+      <bpmn:incoming>F_4</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F_0" sourceRef="debut" targetRef="envoyer" />
+    <bpmn:sequenceFlow id="F_1" sourceRef="envoyer" targetRef="recevoir" />
+    <bpmn:sequenceFlow id="F_2" sourceRef="recevoir" targetRef="doublon" />
+    <bpmn:sequenceFlow id="F_3" name="oui" sourceRef="doublon" targetRef="ack_doublon" />
+    <bpmn:sequenceFlow id="F_4" sourceRef="ack_doublon" targetRef="fin_doublon" />
+    <bpmn:sequenceFlow id="F_5" name="non" sourceRef="doublon" targetRef="resoudre" />
+    <bpmn:sequenceFlow id="F_6" sourceRef="resoudre" targetRef="connu" />
+    <bpmn:sequenceFlow id="F_7" name="oui" sourceRef="connu" targetRef="enregistrer" />
+    <bpmn:sequenceFlow id="F_8" name="non" sourceRef="connu" targetRef="quarantaine" />
+    <bpmn:sequenceFlow id="F_9" sourceRef="quarantaine" targetRef="corriger" />
+    <bpmn:sequenceFlow id="F_10" name="rejeu" sourceRef="corriger" targetRef="resoudre" />
+    <bpmn:sequenceFlow id="F_11" sourceRef="enregistrer" targetRef="fin" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_P1_integration_message">
+    <bpmndi:BPMNPlane id="Plane_P1_integration_message" bpmnElement="Collab_P1_integration_message">
+      <bpmndi:BPMNShape id="Part_P1_integration_message_di" bpmnElement="Part_P1_integration_message" isHorizontal="true"><dc:Bounds x="60" y="20" width="2220" height="480" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_P1_integration_message_0_di" bpmnElement="Lane_P1_integration_message_0" isHorizontal="true"><dc:Bounds x="90" y="20" width="2190" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_P1_integration_message_1_di" bpmnElement="Lane_P1_integration_message_1" isHorizontal="true"><dc:Bounds x="90" y="180" width="2190" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_P1_integration_message_2_di" bpmnElement="Lane_P1_integration_message_2" isHorizontal="true"><dc:Bounds x="90" y="340" width="2190" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="debut_di" bpmnElement="debut"><dc:Bounds x="162" y="82" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="envoyer_di" bpmnElement="envoyer"><dc:Bounds x="290" y="60" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="recevoir_di" bpmnElement="recevoir"><dc:Bounds x="460" y="220" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="doublon_di" bpmnElement="doublon" isMarkerVisible="true"><dc:Bounds x="665" y="235" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ack_doublon_di" bpmnElement="ack_doublon"><dc:Bounds x="800" y="220" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="resoudre_di" bpmnElement="resoudre"><dc:Bounds x="970" y="220" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="connu_di" bpmnElement="connu" isMarkerVisible="true"><dc:Bounds x="1175" y="235" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="quarantaine_di" bpmnElement="quarantaine"><dc:Bounds x="1310" y="220" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="corriger_di" bpmnElement="corriger"><dc:Bounds x="1480" y="380" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="enregistrer_di" bpmnElement="enregistrer"><dc:Bounds x="1650" y="220" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="fin_di" bpmnElement="fin"><dc:Bounds x="1862" y="242" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="fin_doublon_di" bpmnElement="fin_doublon"><dc:Bounds x="2032" y="242" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F_0_di" bpmnElement="F_0"><di:waypoint x="198" y="100" /><di:waypoint x="244" y="100" /><di:waypoint x="244" y="100" /><di:waypoint x="290" y="100" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_1_di" bpmnElement="F_1"><di:waypoint x="410" y="100" /><di:waypoint x="435" y="100" /><di:waypoint x="435" y="260" /><di:waypoint x="460" y="260" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_2_di" bpmnElement="F_2"><di:waypoint x="580" y="260" /><di:waypoint x="622" y="260" /><di:waypoint x="622" y="260" /><di:waypoint x="665" y="260" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_3_di" bpmnElement="F_3"><di:waypoint x="715" y="260" /><di:waypoint x="757" y="260" /><di:waypoint x="757" y="260" /><di:waypoint x="800" y="260" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_4_di" bpmnElement="F_4"><di:waypoint x="920" y="260" /><di:waypoint x="1476" y="260" /><di:waypoint x="1476" y="260" /><di:waypoint x="2032" y="260" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_5_di" bpmnElement="F_5"><di:waypoint x="715" y="260" /><di:waypoint x="842" y="260" /><di:waypoint x="842" y="260" /><di:waypoint x="970" y="260" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_6_di" bpmnElement="F_6"><di:waypoint x="1090" y="260" /><di:waypoint x="1132" y="260" /><di:waypoint x="1132" y="260" /><di:waypoint x="1175" y="260" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_7_di" bpmnElement="F_7"><di:waypoint x="1225" y="260" /><di:waypoint x="1437" y="260" /><di:waypoint x="1437" y="260" /><di:waypoint x="1650" y="260" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_8_di" bpmnElement="F_8"><di:waypoint x="1225" y="260" /><di:waypoint x="1267" y="260" /><di:waypoint x="1267" y="260" /><di:waypoint x="1310" y="260" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_9_di" bpmnElement="F_9"><di:waypoint x="1430" y="260" /><di:waypoint x="1455" y="260" /><di:waypoint x="1455" y="420" /><di:waypoint x="1480" y="420" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_10_di" bpmnElement="F_10"><di:waypoint x="1480" y="420" /><di:waypoint x="1285" y="420" /><di:waypoint x="1285" y="260" /><di:waypoint x="1090" y="260" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_11_di" bpmnElement="F_11"><di:waypoint x="1770" y="260" /><di:waypoint x="1816" y="260" /><di:waypoint x="1816" y="260" /><di:waypoint x="1862" y="260" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

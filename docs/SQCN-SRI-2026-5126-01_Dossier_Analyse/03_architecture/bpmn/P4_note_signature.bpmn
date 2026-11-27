@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Def_P4_note_signature" targetNamespace="https://vinaitsolution.ca/vinamedic/bpmn" exporter="scripts/generer_bpmn.py" exporterVersion="1">
+  <bpmn:collaboration id="Collab_P4_note_signature">
+    <bpmn:participant id="Part_P4_note_signature" name="P4 — Note évolutive et signature" processRef="Process_P4_note_signature" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_P4_note_signature" name="P4 — Note évolutive et signature" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_P4_note_signature">
+      <bpmn:lane id="Lane_P4_note_signature_0" name="Pharmacien">
+        <bpmn:flowNodeRef>debut</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>rediger</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>signer</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_P4_note_signature_1" name="VinaMedic — intervention">
+        <bpmn:flowNodeRef>generer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>sceller</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>pdf</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>deposer</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_P4_note_signature_2" name="Dossier de l'usager">
+        <bpmn:flowNodeRef>recevoir</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>fin</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="debut" name="Intervention consignée">
+      <bpmn:outgoing>F_0</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="generer" name="Générer la note du modèle (identifiants, codes à barres)">
+      <bpmn:incoming>F_0</bpmn:incoming>
+      <bpmn:outgoing>F_1</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="rediger" name="Relire et modifier">
+      <bpmn:incoming>F_1</bpmn:incoming>
+      <bpmn:outgoing>F_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="signer" name="Signer (ré-authentification)">
+      <bpmn:incoming>F_2</bpmn:incoming>
+      <bpmn:outgoing>F_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="sceller" name="Sceller : empreinte, identité, instant, version">
+      <bpmn:incoming>F_3</bpmn:incoming>
+      <bpmn:outgoing>F_4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="pdf" name="Produire le PDF/A">
+      <bpmn:incoming>F_4</bpmn:incoming>
+      <bpmn:outgoing>F_5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sendTask id="deposer" name="Déposer au dossier (D-01)">
+      <bpmn:incoming>F_5</bpmn:incoming>
+      <bpmn:outgoing>F_6</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="recevoir" name="Recevoir la note">
+      <bpmn:incoming>F_6</bpmn:incoming>
+      <bpmn:outgoing>F_7</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:endEvent id="fin" name="Note au dossier">
+      <bpmn:incoming>F_7</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F_0" sourceRef="debut" targetRef="generer" />
+    <bpmn:sequenceFlow id="F_1" sourceRef="generer" targetRef="rediger" />
+    <bpmn:sequenceFlow id="F_2" sourceRef="rediger" targetRef="signer" />
+    <bpmn:sequenceFlow id="F_3" sourceRef="signer" targetRef="sceller" />
+    <bpmn:sequenceFlow id="F_4" sourceRef="sceller" targetRef="pdf" />
+    <bpmn:sequenceFlow id="F_5" sourceRef="pdf" targetRef="deposer" />
+    <bpmn:sequenceFlow id="F_6" sourceRef="deposer" targetRef="recevoir" />
+    <bpmn:sequenceFlow id="F_7" sourceRef="recevoir" targetRef="fin" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_P4_note_signature">
+    <bpmndi:BPMNPlane id="Plane_P4_note_signature" bpmnElement="Collab_P4_note_signature">
+      <bpmndi:BPMNShape id="Part_P4_note_signature_di" bpmnElement="Part_P4_note_signature" isHorizontal="true"><dc:Bounds x="60" y="20" width="1710" height="480" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_P4_note_signature_0_di" bpmnElement="Lane_P4_note_signature_0" isHorizontal="true"><dc:Bounds x="90" y="20" width="1680" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_P4_note_signature_1_di" bpmnElement="Lane_P4_note_signature_1" isHorizontal="true"><dc:Bounds x="90" y="180" width="1680" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_P4_note_signature_2_di" bpmnElement="Lane_P4_note_signature_2" isHorizontal="true"><dc:Bounds x="90" y="340" width="1680" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="debut_di" bpmnElement="debut"><dc:Bounds x="162" y="82" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="generer_di" bpmnElement="generer"><dc:Bounds x="290" y="220" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="rediger_di" bpmnElement="rediger"><dc:Bounds x="460" y="60" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="signer_di" bpmnElement="signer"><dc:Bounds x="630" y="60" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="sceller_di" bpmnElement="sceller"><dc:Bounds x="800" y="220" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="pdf_di" bpmnElement="pdf"><dc:Bounds x="970" y="220" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="deposer_di" bpmnElement="deposer"><dc:Bounds x="1140" y="220" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="recevoir_di" bpmnElement="recevoir"><dc:Bounds x="1310" y="380" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="fin_di" bpmnElement="fin"><dc:Bounds x="1522" y="402" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F_0_di" bpmnElement="F_0"><di:waypoint x="198" y="100" /><di:waypoint x="244" y="100" /><di:waypoint x="244" y="260" /><di:waypoint x="290" y="260" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_1_di" bpmnElement="F_1"><di:waypoint x="410" y="260" /><di:waypoint x="435" y="260" /><di:waypoint x="435" y="100" /><di:waypoint x="460" y="100" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_2_di" bpmnElement="F_2"><di:waypoint x="580" y="100" /><di:waypoint x="605" y="100" /><di:waypoint x="605" y="100" /><di:waypoint x="630" y="100" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_3_di" bpmnElement="F_3"><di:waypoint x="750" y="100" /><di:waypoint x="775" y="100" /><di:waypoint x="775" y="260" /><di:waypoint x="800" y="260" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_4_di" bpmnElement="F_4"><di:waypoint x="920" y="260" /><di:waypoint x="945" y="260" /><di:waypoint x="945" y="260" /><di:waypoint x="970" y="260" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_5_di" bpmnElement="F_5"><di:waypoint x="1090" y="260" /><di:waypoint x="1115" y="260" /><di:waypoint x="1115" y="260" /><di:waypoint x="1140" y="260" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_6_di" bpmnElement="F_6"><di:waypoint x="1260" y="260" /><di:waypoint x="1285" y="260" /><di:waypoint x="1285" y="420" /><di:waypoint x="1310" y="420" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_7_di" bpmnElement="F_7"><di:waypoint x="1430" y="420" /><di:waypoint x="1476" y="420" /><di:waypoint x="1476" y="420" /><di:waypoint x="1522" y="420" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

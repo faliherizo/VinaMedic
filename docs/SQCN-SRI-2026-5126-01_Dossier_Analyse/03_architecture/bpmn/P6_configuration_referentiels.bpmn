@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Def_P6_configuration_referentiels" targetNamespace="https://vinaitsolution.ca/vinamedic/bpmn" exporter="scripts/generer_bpmn.py" exporterVersion="1">
+  <bpmn:collaboration id="Collab_P6_configuration_referentiels">
+    <bpmn:participant id="Part_P6_configuration_referentiels" name="P6 — Configuration de la terminologie et des règles" processRef="Process_P6_configuration_referentiels" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_P6_configuration_referentiels" name="P6 — Configuration de la terminologie et des règles" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_P6_configuration_referentiels">
+      <bpmn:lane id="Lane_P6_configuration_referentiels_0" name="Superutilisateur">
+        <bpmn:flowNodeRef>debut</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>saisir</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_P6_configuration_referentiels_1" name="Second approbateur">
+        <bpmn:flowNodeRef>approuver</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>approuve</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>fin_refus</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_P6_configuration_referentiels_2" name="VinaMedic — référentiel">
+        <bpmn:flowNodeRef>valider</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>publier</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>fin</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="debut" name="Besoin de changement">
+      <bpmn:outgoing>F_0</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="saisir" name="Saisir la nouvelle valeur ou version, date d'effet">
+      <bpmn:incoming>F_0</bpmn:incoming>
+      <bpmn:outgoing>F_1</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="valider" name="Valider (schéma, chevauchement de périodes)">
+      <bpmn:incoming>F_1</bpmn:incoming>
+      <bpmn:outgoing>F_2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="approuver" name="Approuver (autre personne)">
+      <bpmn:incoming>F_2</bpmn:incoming>
+      <bpmn:outgoing>F_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="approuve" name="Approuvée ?">
+      <bpmn:incoming>F_3</bpmn:incoming>
+      <bpmn:outgoing>F_4</bpmn:outgoing>
+      <bpmn:outgoing>F_5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="publier" name="Publier, journaliser (chaîne d'empreintes)">
+      <bpmn:incoming>F_4</bpmn:incoming>
+      <bpmn:outgoing>F_6</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="fin" name="En vigueur à la date d'effet">
+      <bpmn:incoming>F_6</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="fin_refus" name="Refusée (motif)">
+      <bpmn:incoming>F_5</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F_0" sourceRef="debut" targetRef="saisir" />
+    <bpmn:sequenceFlow id="F_1" sourceRef="saisir" targetRef="valider" />
+    <bpmn:sequenceFlow id="F_2" sourceRef="valider" targetRef="approuver" />
+    <bpmn:sequenceFlow id="F_3" sourceRef="approuver" targetRef="approuve" />
+    <bpmn:sequenceFlow id="F_4" name="oui" sourceRef="approuve" targetRef="publier" />
+    <bpmn:sequenceFlow id="F_5" name="non" sourceRef="approuve" targetRef="fin_refus" />
+    <bpmn:sequenceFlow id="F_6" sourceRef="publier" targetRef="fin" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_P6_configuration_referentiels">
+    <bpmndi:BPMNPlane id="Plane_P6_configuration_referentiels" bpmnElement="Collab_P6_configuration_referentiels">
+      <bpmndi:BPMNShape id="Part_P6_configuration_referentiels_di" bpmnElement="Part_P6_configuration_referentiels" isHorizontal="true"><dc:Bounds x="60" y="20" width="1540" height="480" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_P6_configuration_referentiels_0_di" bpmnElement="Lane_P6_configuration_referentiels_0" isHorizontal="true"><dc:Bounds x="90" y="20" width="1510" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_P6_configuration_referentiels_1_di" bpmnElement="Lane_P6_configuration_referentiels_1" isHorizontal="true"><dc:Bounds x="90" y="180" width="1510" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_P6_configuration_referentiels_2_di" bpmnElement="Lane_P6_configuration_referentiels_2" isHorizontal="true"><dc:Bounds x="90" y="340" width="1510" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="debut_di" bpmnElement="debut"><dc:Bounds x="162" y="82" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="saisir_di" bpmnElement="saisir"><dc:Bounds x="290" y="60" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="valider_di" bpmnElement="valider"><dc:Bounds x="460" y="380" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="approuver_di" bpmnElement="approuver"><dc:Bounds x="630" y="220" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="approuve_di" bpmnElement="approuve" isMarkerVisible="true"><dc:Bounds x="835" y="235" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="publier_di" bpmnElement="publier"><dc:Bounds x="970" y="380" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="fin_di" bpmnElement="fin"><dc:Bounds x="1182" y="402" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="fin_refus_di" bpmnElement="fin_refus"><dc:Bounds x="1352" y="242" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F_0_di" bpmnElement="F_0"><di:waypoint x="198" y="100" /><di:waypoint x="244" y="100" /><di:waypoint x="244" y="100" /><di:waypoint x="290" y="100" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_1_di" bpmnElement="F_1"><di:waypoint x="410" y="100" /><di:waypoint x="435" y="100" /><di:waypoint x="435" y="420" /><di:waypoint x="460" y="420" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_2_di" bpmnElement="F_2"><di:waypoint x="580" y="420" /><di:waypoint x="605" y="420" /><di:waypoint x="605" y="260" /><di:waypoint x="630" y="260" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_3_di" bpmnElement="F_3"><di:waypoint x="750" y="260" /><di:waypoint x="792" y="260" /><di:waypoint x="792" y="260" /><di:waypoint x="835" y="260" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_4_di" bpmnElement="F_4"><di:waypoint x="885" y="260" /><di:waypoint x="927" y="260" /><di:waypoint x="927" y="420" /><di:waypoint x="970" y="420" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_5_di" bpmnElement="F_5"><di:waypoint x="885" y="260" /><di:waypoint x="1118" y="260" /><di:waypoint x="1118" y="260" /><di:waypoint x="1352" y="260" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_6_di" bpmnElement="F_6"><di:waypoint x="1090" y="420" /><di:waypoint x="1136" y="420" /><di:waypoint x="1136" y="420" /><di:waypoint x="1182" y="420" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

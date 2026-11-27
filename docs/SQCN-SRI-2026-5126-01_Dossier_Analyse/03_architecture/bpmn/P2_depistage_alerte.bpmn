@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Def_P2_depistage_alerte" targetNamespace="https://vinaitsolution.ca/vinamedic/bpmn" exporter="scripts/generer_bpmn.py" exporterVersion="1">
+  <bpmn:collaboration id="Collab_P2_depistage_alerte">
+    <bpmn:participant id="Part_P2_depistage_alerte" name="P2 — Dépistage et alerte" processRef="Process_P2_depistage_alerte" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_P2_depistage_alerte" name="P2 — Dépistage et alerte" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_P2_depistage_alerte">
+      <bpmn:lane id="Lane_P2_depistage_alerte_0" name="VinaMedic — décision">
+        <bpmn:flowNodeRef>debut</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>contexte</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>regles</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>constat</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>existe</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>creer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>rearmer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>fin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>fin_rien</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_P2_depistage_alerte_1" name="Superutilisateur">
+        <bpmn:flowNodeRef>ajuster</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="debut" name="Donnée intégrée ou passage quotidien">
+      <bpmn:outgoing>F_0</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="contexte" name="Construire le contexte de l'usager">
+      <bpmn:incoming>F_0</bpmn:incoming>
+      <bpmn:outgoing>F_1</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="regles" name="Évaluer les règles en vigueur (version)">
+      <bpmn:incoming>F_1</bpmn:incoming>
+      <bpmn:incoming>F_9</bpmn:incoming>
+      <bpmn:outgoing>F_2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="constat" name="Constat ?">
+      <bpmn:incoming>F_2</bpmn:incoming>
+      <bpmn:outgoing>F_3</bpmn:outgoing>
+      <bpmn:outgoing>F_4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="existe" name="Alerte ouverte ou reportée ?">
+      <bpmn:incoming>F_4</bpmn:incoming>
+      <bpmn:outgoing>F_5</bpmn:outgoing>
+      <bpmn:outgoing>F_6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="creer" name="Créer l'alerte (priorité du catalogue), marquer nouvelle">
+      <bpmn:incoming>F_5</bpmn:incoming>
+      <bpmn:outgoing>F_7</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="rearmer" name="Mettre à jour sans doublon">
+      <bpmn:incoming>F_6</bpmn:incoming>
+      <bpmn:outgoing>F_8</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="fin" name="Alerte en liste de travail">
+      <bpmn:incoming>F_7</bpmn:incoming>
+      <bpmn:incoming>F_8</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="fin_rien" name="Aucune alerte">
+      <bpmn:incoming>F_3</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="ajuster" name="Ajuster seuils et règles (nouvelle version datée)">
+      <bpmn:outgoing>F_9</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="F_0" sourceRef="debut" targetRef="contexte" />
+    <bpmn:sequenceFlow id="F_1" sourceRef="contexte" targetRef="regles" />
+    <bpmn:sequenceFlow id="F_2" sourceRef="regles" targetRef="constat" />
+    <bpmn:sequenceFlow id="F_3" name="non" sourceRef="constat" targetRef="fin_rien" />
+    <bpmn:sequenceFlow id="F_4" name="oui" sourceRef="constat" targetRef="existe" />
+    <bpmn:sequenceFlow id="F_5" name="non" sourceRef="existe" targetRef="creer" />
+    <bpmn:sequenceFlow id="F_6" name="oui" sourceRef="existe" targetRef="rearmer" />
+    <bpmn:sequenceFlow id="F_7" sourceRef="creer" targetRef="fin" />
+    <bpmn:sequenceFlow id="F_8" sourceRef="rearmer" targetRef="fin" />
+    <bpmn:sequenceFlow id="F_9" name="s'applique à la date d'effet" sourceRef="ajuster" targetRef="regles" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_P2_depistage_alerte">
+    <bpmndi:BPMNPlane id="Plane_P2_depistage_alerte" bpmnElement="Collab_P2_depistage_alerte">
+      <bpmndi:BPMNShape id="Part_P2_depistage_alerte_di" bpmnElement="Part_P2_depistage_alerte" isHorizontal="true"><dc:Bounds x="60" y="20" width="1880" height="320" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_P2_depistage_alerte_0_di" bpmnElement="Lane_P2_depistage_alerte_0" isHorizontal="true"><dc:Bounds x="90" y="20" width="1850" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_P2_depistage_alerte_1_di" bpmnElement="Lane_P2_depistage_alerte_1" isHorizontal="true"><dc:Bounds x="90" y="180" width="1850" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="debut_di" bpmnElement="debut"><dc:Bounds x="162" y="82" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="contexte_di" bpmnElement="contexte"><dc:Bounds x="290" y="60" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="regles_di" bpmnElement="regles"><dc:Bounds x="460" y="60" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="constat_di" bpmnElement="constat" isMarkerVisible="true"><dc:Bounds x="665" y="75" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="existe_di" bpmnElement="existe" isMarkerVisible="true"><dc:Bounds x="835" y="75" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="creer_di" bpmnElement="creer"><dc:Bounds x="970" y="60" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="rearmer_di" bpmnElement="rearmer"><dc:Bounds x="1140" y="60" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="fin_di" bpmnElement="fin"><dc:Bounds x="1352" y="82" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="fin_rien_di" bpmnElement="fin_rien"><dc:Bounds x="1522" y="82" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ajuster_di" bpmnElement="ajuster"><dc:Bounds x="1650" y="220" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F_0_di" bpmnElement="F_0"><di:waypoint x="198" y="100" /><di:waypoint x="244" y="100" /><di:waypoint x="244" y="100" /><di:waypoint x="290" y="100" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_1_di" bpmnElement="F_1"><di:waypoint x="410" y="100" /><di:waypoint x="435" y="100" /><di:waypoint x="435" y="100" /><di:waypoint x="460" y="100" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_2_di" bpmnElement="F_2"><di:waypoint x="580" y="100" /><di:waypoint x="622" y="100" /><di:waypoint x="622" y="100" /><di:waypoint x="665" y="100" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_3_di" bpmnElement="F_3"><di:waypoint x="715" y="100" /><di:waypoint x="1118" y="100" /><di:waypoint x="1118" y="100" /><di:waypoint x="1522" y="100" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_4_di" bpmnElement="F_4"><di:waypoint x="715" y="100" /><di:waypoint x="775" y="100" /><di:waypoint x="775" y="100" /><di:waypoint x="835" y="100" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_5_di" bpmnElement="F_5"><di:waypoint x="885" y="100" /><di:waypoint x="927" y="100" /><di:waypoint x="927" y="100" /><di:waypoint x="970" y="100" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_6_di" bpmnElement="F_6"><di:waypoint x="885" y="100" /><di:waypoint x="1012" y="100" /><di:waypoint x="1012" y="100" /><di:waypoint x="1140" y="100" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_7_di" bpmnElement="F_7"><di:waypoint x="1090" y="100" /><di:waypoint x="1221" y="100" /><di:waypoint x="1221" y="100" /><di:waypoint x="1352" y="100" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_8_di" bpmnElement="F_8"><di:waypoint x="1260" y="100" /><di:waypoint x="1306" y="100" /><di:waypoint x="1306" y="100" /><di:waypoint x="1352" y="100" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_9_di" bpmnElement="F_9"><di:waypoint x="1650" y="260" /><di:waypoint x="1115" y="260" /><di:waypoint x="1115" y="100" /><di:waypoint x="580" y="100" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
