@@ -16,10 +16,11 @@ FROM (VALUES ('5e080000-0000-4000-8000-0000000000b1', 'VM08-HEMO-1', 5),
              ('5e080000-0000-4000-8000-0000000000b4', 'VM08-BIO-3', 3),
              ('5e080000-0000-4000-8000-0000000000b5', 'VM08-BIO-4', 1)) AS r(id, source, recu);
 INSERT INTO laboratoire.version_resultat (locataire_id, resultat_id, rang, statut, sejour_id, type_specimen_id, organismes,
-                                          preleve_le, recu_le, mesures)
+                                          preleve_le, recu_le, mesures, est_culture)
 SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid, v.resultat::uuid, v.rang, v.statut, NULL,
        '7c3f1e8d-0000-4000-8000-000000000912'::uuid, v.organismes::uuid[], CURRENT_DATE - v.preleve + TIME '07:30',
-       (CURRENT_DATE - v.recu + TIME '14:00') AT TIME ZONE 'America/Toronto', v.mesures::jsonb
+       (CURRENT_DATE - v.recu + TIME '14:00') AT TIME ZONE 'America/Toronto', v.mesures::jsonb,
+       v.resultat = '5e080000-0000-4000-8000-0000000000b1'
 FROM (VALUES ('5e080000-0000-4000-8000-0000000000b1', 0, 'PRELIMINAIRE', '{}', 6, 5, '[]'),
              ('5e080000-0000-4000-8000-0000000000b1', 1, 'FINAL', '{7c3f1e8d-0000-4000-8000-000000000902}', 6, 3, '[]'),
              ('5e080000-0000-4000-8000-0000000000b2', 0, 'FINAL', '{}', 6, 6,

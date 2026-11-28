@@ -18,4 +18,9 @@ public record FuseauPlateforme(ZoneId zone) {
     public LocalDate jourDe(Instant instant) {
         return LocalDate.ofInstant(instant, zone);
     }
+
+    /** Premier instant du jour civil (minuit dans le fuseau, ou la première heure qui existe un jour de changement d'heure). */
+    public Instant debutDu(LocalDate jour) {
+        return jour.atStartOfDay(zone).toInstant();
+    }
 }

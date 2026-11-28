@@ -72,7 +72,7 @@ final class AnalyseurOru {
             throw AnalyseurHl7.illisible();
         }
         return new MessageOru.Demande(identifiant, statut, AnalyseurHl7.horodatage(champ(obr, 7)), specimen, observations,
-                parent(obr));
+                parent(obr), premiere(obr, 4));
     }
 
     /**

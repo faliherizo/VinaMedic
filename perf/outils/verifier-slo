@@ -21,9 +21,9 @@ def millisecondes(texte):
 def cibles():
     texte = DOCUMENT.read_text(encoding="utf-8")
     classes = {ligne[1]: millisecondes(ligne[4]) for ligne in
-               (re.split(r"\s*\|\s*", l) for l in texte.splitlines() if re.match(r"\|\s*(L1|L2|E1|T1|X1)\s*\|", l))}
+               (re.split(r"\s*\|\s*", l) for l in texte.splitlines() if re.match(r"\|\s*(L1|L2|L3|E1|T1|X1)\s*\|", l))}
     operations = {}
-    for operation, classe, p95 in re.findall(r"\|\s*`([A-Z]+ [^`]+)`\s*\|\s*(L1|L2|E1|T1|X1)\s*\|\s*(?:premier octet )?([\d,]+ m?s)\b", texte):
+    for operation, classe, p95 in re.findall(r"\|\s*`([A-Z]+ [^`]+)`\s*\|\s*(L1|L2|L3|E1|T1|X1)\s*\|\s*(?:premier octet )?([\d,]+ m?s)\b", texte):
         operations[operation] = (classe, millisecondes(p95), classes[classe])
     return operations
 

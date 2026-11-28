@@ -46,6 +46,8 @@
 | Fenêtre (de la ligne du temps) | Jours civils consultés, bornes incluses, au plus 92 ; par défaut les 14 jours finissant aujourd'hui (fuseau de la plateforme) | `FenetreJours` (`suivi`) |
 | Période d'antibiotique, règle de continuité | Suite des jours administrés d'une molécule par une voie, dont deux jours successifs sont séparés d'au plus l'écart toléré de jours sans administration (1 par défaut) ; au-delà, l'antibiotique est interrompu puis repris | `ContinuiteAdministrations`, `EcartTolere` (`suivi`) |
 | Analyse suivie | Analyse de laboratoire que le tenant montre dans la ligne du temps (FSC, CRP, créatinine, dosages…) : valeur du catalogue désigné pour le rôle `laboratoire.analyses-suivies`, dont les correspondances datées traduisent les codes OBX-3 du SIL ; la valeur numérique est retenue dans la version du résultat | `Mesure`, `ResultatsPatient.ROLE_ANALYSES_SUIVIES` (`laboratoire`) |
+| Analyse de culture | Analyse demandée (OBR-4.1) que le tenant désigne comme culture : valeur du catalogue au rôle `laboratoire.analyses-culture` ; un résultat ainsi classé, sans résultat parent, est une culture de la ligne du temps (classement positif retenu à la réception) | `Classement`, `ResultatsPatient.ROLE_ANALYSES_CULTURE` (`laboratoire`) |
+| OBR enfant | Groupe OBR d'antibiogramme rattaché à la culture parente par OBR-29 ; reçu comme résultat du laboratoire, il garde l'identifiant de son parent et n'est jamais une culture à part entière | `Classement.identifiantParent` |
 | Intervention | Action de la pharmacienne ATB sur une alerte (recommandation, résultat : acceptée, refusée…) | module `intervention` |
 | Note évolutive | Note générée d'un modèle, éditable, signée, rendue en PDF et déposée au dossier de l'usager | module `intervention` |
 

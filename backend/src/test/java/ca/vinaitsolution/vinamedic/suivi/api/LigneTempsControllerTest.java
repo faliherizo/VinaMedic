@@ -3,6 +3,7 @@ package ca.vinaitsolution.vinamedic.suivi.api;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.entite.Resultat;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.port.ResultatRepository;
+import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.Classement;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.Mesure;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.OrigineResultat;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.ResultatId;
@@ -34,6 +35,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
 import java.time.Instant;
@@ -46,6 +48,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -57,6 +60,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class LigneTempsControllerTest extends IntegrationPostgres {
 
     private static final String FENETRE = "?du=2026-11-01&au=2026-11-14";
+    private static final Classement CULTURE = new Classement(true, Optional.empty());
 
     private final UUID locataire = UUID.randomUUID();
     private final UUID patient = UUID.randomUUID();
@@ -90,6 +94,7 @@ class LigneTempsControllerTest extends IntegrationPostgres {
     @Test
     void doitComposerLesQuatreFamillesAuJourPres() throws Exception {
         // Arrange
+        activerLaMicrobiologie();
         admettre();
         administrer("2026-11-02T08:00", "2026-11-03T08:00", "2026-11-04T08:00");
         UUID culture = cultiver();
@@ -195,6 +200,13 @@ class LigneTempsControllerTest extends IntegrationPostgres {
         reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value(parametre));
     }
 
+    /** La microbiologie est inactive par défaut (ADR 0043) : ses isolats ne sont lus qu'une fois activée pour le tenant. */
+    private void activerLaMicrobiologie() throws Exception {
+        mvc.perform(post("/api/v1/plateforme/locataires/" + locataire + "/modules").header(HttpHeaders.AUTHORIZATION,
+                Jetons.porteurPlateforme("plateforme.locataires.lire", "plateforme.locataires.administrer"))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"inactifs\": []}")).andExpect(status().isNoContent());
+    }
+
     private ResultActions consulter(String jeton, UUID usager, String fenetre) throws Exception {
         return mvc.perform(get("/api/v1/patients/" + usager + "/ligne-temps" + fenetre).header(HttpHeaders.AUTHORIZATION, jeton));
     }
@@ -220,10 +232,10 @@ class LigneTempsControllerTest extends IntegrationPostgres {
         Resultat culture = Resultat.recevoir(new ResultatId(UUID.randomUUID()), new LocataireId(locataire),
                 new Resultat.Rattachement(usager, new OrigineResultat("SIL-P", "L-" + patient)), new VersionResultat(
                         StatutResultat.PRELIMINAIRE, Optional.empty(), new VersionResultat.Constats(hemoculture,
-                        LocalDateTime.parse("2026-11-03T08:00"), List.of()), Instant.parse("2026-11-04T03:30:00Z")));
+                        LocalDateTime.parse("2026-11-03T08:00"), List.of(), List.of(), CULTURE), Instant.parse("2026-11-04T03:30:00Z")));
         resultats.ajouter(culture);
         culture.reviser(usager, new VersionResultat(StatutResultat.FINAL, Optional.empty(), new VersionResultat.Constats(
-                hemoculture, LocalDateTime.parse("2026-11-03T08:00"), List.of(new ValeurRef(UUID.randomUUID()))),
+                hemoculture, LocalDateTime.parse("2026-11-03T08:00"), List.of(new ValeurRef(UUID.randomUUID())), List.of(), CULTURE),
                 Instant.parse("2026-11-05T15:00:00Z")));
         resultats.mettreAJour(culture);
         return culture.id().valeur();

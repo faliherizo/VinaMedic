@@ -29,6 +29,7 @@ import ca.vinaitsolution.vinamedic.laboratoire.domaine.exception.CorrectionAtten
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.exception.CorrespondanceAbsente;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.exception.ParametresIncomplets;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.CatalogueRef;
+import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.Classement;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.CodesObservation;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.Mesure;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.ValeurMesuree;
@@ -289,7 +290,6 @@ class CommandesLaboratoireTest {
         // Assert
         assertThat(resultat().courante().constats().mesures()).containsExactly(new Mesure(new ValeurRef(crp),
                 new ValeurMesuree("<5"), Optional.of("mg/L")));
-        assertThat(resultat().courante().constats().porteDesMesures()).isTrue();
     }
 
     @Test
@@ -329,7 +329,66 @@ class CommandesLaboratoireTest {
 
         // Assert
         assertThat(resultat().courante().constats().mesures()).isEmpty();
-        assertThat(resultat().courante().constats().porteDesMesures()).isFalse();
+    }
+
+    @Test
+    void doitClasserCultureUnResultatDontLAnalyseDemandeeEstDesigneeCommeCulture() {
+        // Arrange
+        classerCulture("600-7");
+
+        // Act
+        reception.traiter(demande(new ResultatRecuVue.Demande("600-7", Optional.empty())));
+
+        // Assert
+        assertThat(resultat().courante().constats().classement()).isEqualTo(new Classement(true, Optional.empty()));
+    }
+
+    @Test
+    void doitGarderLeParentDUnObrEnfantQuiNEstJamaisUneCultureAPartEntiere() {
+        // Arrange
+        classerCulture("600-7");
+
+        // Act
+        reception.traiter(demande(new ResultatRecuVue.Demande("600-7", Optional.of("L-0"))));
+
+        // Assert
+        assertThat(resultat().courante().constats().classement()).isEqualTo(new Classement(true, Optional.of("L-0")));
+        assertThat(resultat().courante().constats().classement().estCultureAPartEntiere()).isFalse();
+    }
+
+    @Test
+    void doitNePasClasserCultureUneAnalyseNonDesigneeOuSansCode() {
+        // Arrange
+        classerCulture("600-7");
+        reception.traiter(demande(new ResultatRecuVue.Demande("1988-5", Optional.empty())));
+
+        // Act
+        reception.traiter(new RecevoirResultatCommande(locataire, new ResultatRecuVue(patient, Optional.empty(), "SIL-P", "L-2",
+                "FINAL", "BC", PRELEVEMENT, List.of(), ResultatRecuVue.Demande.AUCUNE)));
+
+        // Assert
+        assertThat(resultat().courante().constats().classement()).isEqualTo(Classement.AUCUN);
+        assertThat(memoire.parOrigine(locataire, new OrigineResultat("SIL-P", "L-2")).orElseThrow().courante().constats()
+                .classement()).isEqualTo(Classement.AUCUN);
+    }
+
+    @Test
+    void doitNePasClasserCultureSansCatalogueDesigne() {
+        // Act
+        reception.traiter(demande(new ResultatRecuVue.Demande("600-7", Optional.empty())));
+
+        // Assert
+        assertThat(resultat().courante().constats().classement()).isEqualTo(Classement.AUCUN);
+    }
+
+    private void classerCulture(String codeSource) {
+        UUID cultures = designes.computeIfAbsent("laboratoire.analyses-culture", role -> catalogues.catalogue("cultures"));
+        catalogues.correspondance(cultures, codeSource, UUID.randomUUID());
+    }
+
+    private RecevoirResultatCommande demande(ResultatRecuVue.Demande demande) {
+        return new RecevoirResultatCommande(locataire, new ResultatRecuVue(patient, Optional.empty(), "SIL-P", "L-1", "FINAL",
+                "BC", PRELEVEMENT, List.of(), demande));
     }
 
     private UUID suivre(String codeSource) {

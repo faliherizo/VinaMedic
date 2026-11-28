@@ -82,8 +82,10 @@ public final class LaboratoireMemoire implements ResultatRepository, ParametresL
 
     @Override
     public List<CulturePublieeVue> cultures(LocataireId locataire, String patientId, PeriodeResultatsVue periode, int limite) {
-        return exigerLaLimite(limite, courantes(locataire, patientId, periode)
-                .filter(resultat -> !resultat.courante().constats().porteDesMesures())
+        return exigerLaLimite(limite, duPatient(locataire, patientId)
+                .filter(resultat -> resultat.courante().constats().classement().estCultureAPartEntiere()
+                        && (periode.contient(resultat.courante().constats().preleveLe())
+                        || resultat.versions().stream().anyMatch(version -> periode.contientReception(version.recuLe()))))
                 .map(LaboratoireMemoire::culture).toList());
     }
 
@@ -97,10 +99,13 @@ public final class LaboratoireMemoire implements ResultatRepository, ParametresL
     }
 
     private Stream<Resultat> courantes(LocataireId locataire, String patientId, PeriodeResultatsVue periode) {
+        return duPatient(locataire, patientId).filter(resultat -> periode.contient(resultat.courante().constats().preleveLe()));
+    }
+
+    private Stream<Resultat> duPatient(LocataireId locataire, String patientId) {
         return resultats.values().stream()
                 .filter(resultat -> resultat.locataire().equals(locataire)
-                        && resultat.rattachement().patient().valeur().toString().equals(patientId)
-                        && periode.contient(resultat.courante().constats().preleveLe()))
+                        && resultat.rattachement().patient().valeur().toString().equals(patientId))
                 .sorted(Comparator.comparing((Resultat resultat) -> resultat.courante().constats().preleveLe())
                         .thenComparing(resultat -> resultat.id().valeur()));
     }

@@ -3,12 +3,17 @@ package ca.vinaitsolution.vinamedic.laboratoire.infrastructure.persistance.sql;
 /**
  * Lectures du port publié {@code ResultatsPatient} (VM-08). La version courante d'un résultat est celle de rang le plus élevé ;
  * l'index {@code resultat_patient_ix} sert la sélection de l'usager, la clé primaire des versions la jointure.
+ *
+ * <p>SQL ({@code JdbcClient}) plutôt que Spring Data JPA (ADR 0009) : la lecture est une projection en lecture seule qui choisit la
+ * version courante ({@code DISTINCT ON}) et déplie le JSONB des mesures ({@code jsonb_array_elements}) ; par JPA, il faudrait
+ * charger chaque résultat avec toutes ses versions puis filtrer en mémoire, sans pouvoir borner la lecture par la limite.
  */
 public final class ResultatsPatientSql {
 
     private static final String COURANTES = """
             WITH courante AS (
-                SELECT DISTINCT ON (v.resultat_id) v.resultat_id, v.statut, v.type_specimen_id, v.preleve_le, v.mesures
+                SELECT DISTINCT ON (v.resultat_id) v.resultat_id, v.statut, v.type_specimen_id, v.preleve_le, v.mesures,
+                       v.est_culture, v.identifiant_parent
                 FROM laboratoire.resultat r
                 JOIN laboratoire.version_resultat v ON v.locataire_id = r.locataire_id AND v.resultat_id = r.id
                 WHERE r.locataire_id = :locataire AND r.patient_id = :patient
@@ -16,11 +21,17 @@ public final class ResultatsPatientSql {
             )
             """;
 
-    /** Cultures : version courante prélevée dans la période et sans mesure suivie ; une ligne de plus que la limite. */
+    /**
+     * Cultures à part entière (classement positif de la version courante, aucun parent) prélevées dans la période ou dont une version
+     * a été reçue dans la période ; une ligne de plus que la limite.
+     */
     public static final String CULTURES = COURANTES + """
             SELECT c.resultat_id, c.type_specimen_id, c.preleve_le
             FROM courante c
-            WHERE c.preleve_le >= :debut AND c.preleve_le < :fin AND jsonb_array_length(c.mesures) = 0
+            WHERE c.est_culture AND c.identifiant_parent IS NULL
+              AND ((c.preleve_le >= :debut AND c.preleve_le < :fin)
+                OR EXISTS (SELECT 1 FROM laboratoire.version_resultat r WHERE r.locataire_id = :locataire
+                           AND r.resultat_id = c.resultat_id AND r.recu_le >= :recuDebut AND r.recu_le < :recuFin))
             ORDER BY c.preleve_le, c.resultat_id
             LIMIT :limite
             """;

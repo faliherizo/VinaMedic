@@ -1,4 +1,4 @@
-package ca.vinaitsolution.vinamedic.suivi.application.requete.gestionnaire;
+package ca.vinaitsolution.vinamedic.suivi.application.service;
 
 import ca.vinaitsolution.vinamedic.commun.application.pagination.Page;
 import ca.vinaitsolution.vinamedic.commun.application.pagination.Pagination;
@@ -25,22 +25,22 @@ import java.util.UUID;
  * {@code AdministrationsPatient#parJour}), lues avec une marge autour de la fenêtre, puis la règle de continuité du domaine. Au plus
  * {@value #LIGNES_MAXIMALES} lignes (pages de 100) ; au-delà, refus explicite.
  */
-public class AntibiotiquesLigneTempsGestionnaire {
+public class CompositionAntibiotiques {
 
     public static final int LIGNES_MAXIMALES = 3_000;
 
     private final AdministrationsPatient administrations;
     private final ContinuiteAdministrations continuite;
-    private final LibellesLigneTempsGestionnaire libelles;
+    private final LibellesLigneTemps libelles;
 
-    public AntibiotiquesLigneTempsGestionnaire(AdministrationsPatient administrations, ContinuiteAdministrations continuite,
-                                               LibellesLigneTempsGestionnaire libelles) {
+    public CompositionAntibiotiques(AdministrationsPatient administrations, ContinuiteAdministrations continuite,
+                                    LibellesLigneTemps libelles) {
         this.administrations = administrations;
         this.continuite = continuite;
         this.libelles = libelles;
     }
 
-    List<LigneTempsVue.AntibiotiqueVue> antibiotiques(LocataireId locataire, UUID patient, FenetreJours fenetre) {
+    public List<LigneTempsVue.AntibiotiqueVue> antibiotiques(LocataireId locataire, UUID patient, FenetreJours fenetre) {
         List<PeriodeAntibiotique> periodes = continuite.periodes(lire(locataire, patient, fenetre), fenetre);
         Map<String, AntimicrobienPublieVue> antimicrobiens = libelles.antimicrobiens(locataire, periodes.stream()
                 .map(periode -> periode.traitement().code()).toList());

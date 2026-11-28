@@ -36,17 +36,30 @@ versions du résultat (préliminaire, final, corrigé).
 - Module `suivi` **sans table** : `ConsulterLigneTempsGestionnaire` compose `SejoursPatient` (parcours, nouveau),
   `AdministrationsPatient#parJour` et `ReferentielAntimicrobiens` (pharmacie), `ResultatsPatient` (laboratoire, nouveau),
   `HistoriqueAntibiogrammes` (microbiologie) et les libellés du référentiel. Permission `suivi.ligne-temps.lire` ;
-  **aucune dépendance d'activation** (ADR 0019) : chaque famille montre ce que son module a reçu, et désactiver le laboratoire ou la
-  microbiologie (inactive par défaut) reste possible sans éteindre la ligne du temps.
+  **aucune dépendance d'activation** (ADR 0019) : désactiver le laboratoire ou la microbiologie (inactive par défaut) reste possible
+  sans éteindre la ligne du temps, dont la famille correspondante est alors tue (voir « Modules désactivés »).
 - **Continuité d'un antibiotique** : règle du domaine (`ContinuiteAdministrations`) par molécule × voie, écart toléré propriété de
   la plateforme (`vinamedic.suivi.ligne-temps.jours-sans-administration-toleres`, 0 à 3, défaut 1).
 - **Jour civil** dans le fuseau de la plateforme (`vinamedic.fuseau-horaire`, `America/Toronto`) pour un instant ; date de
   l'horodatage local pour une donnée HL7 sans fuseau.
 - **Mesures suivies** : colonne `mesures` (JSONB, ≤ 100 éléments) de `laboratoire.version_resultat` ; `ResultatRecuVue.Observation`
   porte l'unité (OBX-6.1) ; sans désignation, rien n'est retenu et aucune quarantaine n'est levée.
+- **Culture classée positivement** (révision après revue) : la première version classait « culture » tout résultat sans mesure, ce
+  qui montrait chaque OBR enfant d'antibiogramme Softmic comme une seconde culture « préliminaire, aucun organisme », ainsi que toute
+  biochimie non suivie. Désormais : (a) le tenant désigne ses analyses de culture (catalogue au rôle `laboratoire.analyses-culture`,
+  correspondances datées du code OBR-4.1), traduit et retenu **à la réception** (`version_resultat.est_culture`) ; (b) un OBR enfant
+  garde l'identifiant chez la source de son résultat parent (`identifiant_parent`, OBR-29) et n'est **jamais** une culture à part
+  entière ; (c) un résultat ni culture ni porteur de mesure suivie n'apparaît pas. Les résultats reçus avant la désignation ne sont
+  pas reclassés (aucun contenu de message conservé, ENF-21).
+- **Fenêtre des cultures** : une culture apparaît si elle a été prélevée dans la fenêtre **ou** si une de ses versions y a été reçue
+  (culture prélevée la veille dont le résultat final arrive dans la fenêtre) ; ses isolats sont lus depuis son prélèvement.
+- **Modules désactivés** (ADR 0019) : la ligne du temps ne lit pas la famille d'un module désactivé pour le tenant (parcours,
+  pharmacie, laboratoire ; microbiologie pour les isolats) ; elle n'expose donc jamais, par sa propre permission, les données d'un
+  module que l'opérateur a éteint.
 - **Consignation avant divulgation** : événement synchrone `LigneTempsConsultee` → `audit` (nature `LIGNE_TEMPS`), publié après la
   vérification de l'usager et avant toute lecture clinique.
-- Fenêtre plutôt que pagination ; dépassement d'une borne → `suivi.ligne-temps.trop-volumineuse` (422), jamais une liste tronquée.
+- Fenêtre plutôt que pagination ; dépassement d'une borne → `suivi.ligne-temps.trop-volumineuse` (422), jamais une liste tronquée ;
+  exception à la pagination obligatoire déclarée par `@LectureComposeeBornee` ([ADR 0050](0050-lecture-composee-bornee.md)).
 
 ## Conséquences
 - Positives : aucune donnée de santé copiée ; une correction à la source se voit immédiatement ; la ligne du temps et VM-09 (listes

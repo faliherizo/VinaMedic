@@ -13,6 +13,7 @@ import ca.vinaitsolution.vinamedic.laboratoire.application.vue.CulturePublieeVue
 import ca.vinaitsolution.vinamedic.laboratoire.application.vue.MesurePublieeVue;
 import ca.vinaitsolution.vinamedic.laboratoire.application.vue.PeriodeResultatsVue;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.entite.Resultat;
+import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.Classement;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.Mesure;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.OrigineResultat;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.ResultatId;
@@ -43,10 +44,11 @@ import ca.vinaitsolution.vinamedic.pharmacie.doublure.AdministrationsMemoire;
 import ca.vinaitsolution.vinamedic.pharmacie.doublure.AntimicrobienFabrique;
 import ca.vinaitsolution.vinamedic.pharmacie.doublure.AntimicrobiensMemoire;
 import ca.vinaitsolution.vinamedic.suivi.application.requete.ConsulterLigneTempsRequete;
-import ca.vinaitsolution.vinamedic.suivi.application.requete.gestionnaire.AntibiotiquesLigneTempsGestionnaire;
 import ca.vinaitsolution.vinamedic.suivi.application.requete.gestionnaire.ConsulterLigneTempsGestionnaire;
-import ca.vinaitsolution.vinamedic.suivi.application.requete.gestionnaire.LibellesLigneTempsGestionnaire;
-import ca.vinaitsolution.vinamedic.suivi.application.requete.gestionnaire.ResultatsLigneTempsGestionnaire;
+import ca.vinaitsolution.vinamedic.suivi.application.service.CompositionAntibiotiques;
+import ca.vinaitsolution.vinamedic.suivi.application.service.CompositionResultats;
+import ca.vinaitsolution.vinamedic.suivi.application.service.LibellesLigneTemps;
+import ca.vinaitsolution.vinamedic.suivi.application.service.SourcesLigneTemps;
 import ca.vinaitsolution.vinamedic.suivi.application.vue.LigneTempsVue;
 import ca.vinaitsolution.vinamedic.suivi.domaine.evenement.LigneTempsConsultee;
 import ca.vinaitsolution.vinamedic.suivi.domaine.exception.LigneTempsTropVolumineuse;
@@ -64,6 +66,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -83,6 +86,7 @@ class ConsulterLigneTempsTest {
     private static final LocalDate DU = LocalDate.parse("2026-11-01");
     private static final LocalDate AU = LocalDate.parse("2026-11-14");
     private static final Acteur PHARMACIENNE = new Acteur("pharmacienne-atb");
+    private static final Classement CULTURE = new Classement(true, Optional.empty());
 
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final UUID patient = UUID.randomUUID();
@@ -94,6 +98,7 @@ class ConsulterLigneTempsTest {
     private final CataloguesSuivi catalogues = new CataloguesSuivi();
     private final List<EvenementDomaine> publies = new ArrayList<>();
     private final AtomicInteger lecturesCliniques = new AtomicInteger();
+    private final Set<String> inactifs = new HashSet<>();
     private Antimicrobien piperacilline;
 
     @BeforeEach
@@ -251,7 +256,7 @@ class ConsulterLigneTempsTest {
     @Test
     void doitRefuserUneLigneDuTempsTropVolumineuse() {
         // Arrange
-        AdministrationsFixes trop = new AdministrationsFixes(List.of(), AntibiotiquesLigneTempsGestionnaire.LIGNES_MAXIMALES + 1L);
+        AdministrationsFixes trop = new AdministrationsFixes(List.of(), CompositionAntibiotiques.LIGNES_MAXIMALES + 1L);
 
         // Act & Assert
         assertThatExceptionOfType(LigneTempsTropVolumineuse.class).isThrownBy(() -> gestionnaire(trop, publies::add)
@@ -308,6 +313,54 @@ class ConsulterLigneTempsTest {
         assertThat(vue.analyses()).isEmpty();
     }
 
+    @Test
+    void doitTaireLesFamillesDesModulesDesactives() {
+        // Arrange
+        admettre("2026-10-30T09:00");
+        administrer(piperacilline, "2026-11-02T08:00");
+        cultiver();
+        inactifs.addAll(Set.of("parcours", "pharmacie", "laboratoire"));
+
+        // Act
+        LigneTempsVue vue = gestionnaire().traiter(requete(Optional.of(DU), Optional.of(AU)));
+
+        // Assert
+        assertThat(vue.sejours()).isEmpty();
+        assertThat(vue.antibiotiques()).isEmpty();
+        assertThat(vue.cultures()).isEmpty();
+        assertThat(vue.analyses()).isEmpty();
+    }
+
+    @Test
+    void doitTaireLesIsolatsQuandLaMicrobiologieEstDesactivee() {
+        // Arrange
+        UUID culture = cultiver();
+        antibiogrammes.ajouter(AntibiogrammeFabrique.isolat(locataire, new AntibiogrammeFabrique.Culture(patient, culture), "1",
+                Instant.parse("2026-11-05T15:00:00Z")));
+        inactifs.add("microbiologie");
+
+        // Act
+        LigneTempsVue vue = gestionnaire().traiter(requete(Optional.of(DU), Optional.of(AU)));
+
+        // Assert
+        assertThat(vue.cultures()).singleElement().satisfies(lue -> assertThat(lue.isolats()).isEmpty());
+    }
+
+    @Test
+    void doitMontrerUneCulturePreleveeAvantLaFenetreDontLaFinaleArriveDansLaFenetre() {
+        // Arrange
+        cultiver();
+
+        // Act
+        LigneTempsVue vue = gestionnaire().traiter(requete(Optional.of(LocalDate.parse("2026-11-05")), Optional.of(AU)));
+
+        // Assert
+        assertThat(vue.cultures()).singleElement().satisfies(lue -> {
+            assertThat(lue.jourPrelevement()).isEqualTo(LocalDate.parse("2026-11-03"));
+            assertThat(lue.versions().getLast().jourReception()).isEqualTo(LocalDate.parse("2026-11-05"));
+        });
+    }
+
     private ConsulterLigneTempsRequete requete(Optional<LocalDate> du, Optional<LocalDate> au) {
         return new ConsulterLigneTempsRequete(locataire, PHARMACIENNE, patient, du, au);
     }
@@ -322,15 +375,13 @@ class ConsulterLigneTempsTest {
 
     private ConsulterLigneTempsGestionnaire gestionnaire(AdministrationsPatient sourceAdministrations,
                                                          PublicateurEvenements publicateur) {
-        LibellesLigneTempsGestionnaire libelles = new LibellesLigneTempsGestionnaire(catalogues, catalogues, catalogues,
-                antimicrobiens);
-        ResultatsLigneTempsGestionnaire resultats = new ResultatsLigneTempsGestionnaire(new ResultatsComptes(),
-                antibiogrammes, libelles, new FuseauPlateforme(ZoneId.of("America/Toronto")));
-        AntibiotiquesLigneTempsGestionnaire antibiotiques = new AntibiotiquesLigneTempsGestionnaire(sourceAdministrations,
+        LibellesLigneTemps libelles = new LibellesLigneTemps(catalogues, catalogues, catalogues, antimicrobiens);
+        CompositionResultats resultats = new CompositionResultats(new ResultatsComptes(), antibiogrammes, libelles,
+                new FuseauPlateforme(ZoneId.of("America/Toronto")));
+        CompositionAntibiotiques antibiotiques = new CompositionAntibiotiques(sourceAdministrations,
                 new ContinuiteAdministrations(new EcartTolere(1)), libelles);
-        return new ConsulterLigneTempsGestionnaire(new PatientsConnus(Set.of(patient.toString())), sejours,
-                new ConsulterLigneTempsGestionnaire.Sources(antibiotiques, resultats),
-                new ConsulterLigneTempsGestionnaire.Services(horloge(), publicateur));
+        return new ConsulterLigneTempsGestionnaire(new PatientsConnus(Set.of(patient.toString())),
+                new SourcesLigneTemps(sejours, antibiotiques, resultats, tenant -> Set.copyOf(inactifs)), horloge(), publicateur);
     }
 
     private void admettre(String admission) {
@@ -354,10 +405,11 @@ class ConsulterLigneTempsTest {
                 new ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.PatientRef(patient);
         Resultat culture = Resultat.recevoir(new ResultatId(UUID.randomUUID()), locataire, new Resultat.Rattachement(usager,
                 new OrigineResultat("SIL-P", "L-1")), new VersionResultat(StatutResultat.PRELIMINAIRE, Optional.empty(),
-                new VersionResultat.Constats(new ValeurRef(hemoculture), LocalDateTime.parse("2026-11-03T08:00"), List.of()),
-                Instant.parse("2026-11-04T03:30:00Z")));
+                new VersionResultat.Constats(new ValeurRef(hemoculture), LocalDateTime.parse("2026-11-03T08:00"), List.of(),
+                        List.of(), CULTURE), Instant.parse("2026-11-04T03:30:00Z")));
         culture.reviser(usager, new VersionResultat(StatutResultat.FINAL, Optional.empty(), new VersionResultat.Constats(
-                new ValeurRef(hemoculture), LocalDateTime.parse("2026-11-03T08:00"), List.of(new ValeurRef(organisme))),
+                new ValeurRef(hemoculture), LocalDateTime.parse("2026-11-03T08:00"), List.of(new ValeurRef(organisme)), List.of(),
+                CULTURE),
                 Instant.parse("2026-11-05T15:00:00Z")));
         laboratoire.ajouter(culture);
         return culture.id().valeur();

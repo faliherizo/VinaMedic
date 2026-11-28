@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -25,7 +26,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * Port publié de la ligne du temps (VM-08) en SQL : cultures en deux requêtes (versions courantes de la période, puis toutes leurs
+ * Port publié de la ligne du temps (VM-08) en SQL (justification dans {@link ResultatsPatientSql}) : cultures en deux requêtes (versions courantes de la période, puis toutes leurs
  * versions), mesures en une ; un usager mal formé vaut « aucun », une limite hors bornes est ramenée aux bornes, une ligne de plus
  * que la limite est lue pour refuser explicitement ({@link HistoriqueTropVolumineux}) plutôt que tronquer.
  */
@@ -87,7 +88,9 @@ public class ResultatsPatientAdaptateur implements ResultatsPatient {
     /** Lecture de l'usager sur la période ; l'appelant y ajoute la limite (une ligne de plus que demandé). */
     private JdbcClient.StatementSpec lire(String sql, LocataireId locataire, String patientId, PeriodeResultatsVue periode) {
         return jdbc.sql(sql).param("locataire", locataire.valeur()).param("patient", UUID.fromString(patientId))
-                .param("debut", periode.debut()).param("fin", periode.fin());
+                .param("debut", periode.debut()).param("fin", periode.fin())
+                .param("recuDebut", periode.recuDebut().atOffset(ZoneOffset.UTC))
+                .param("recuFin", periode.recuFin().atOffset(ZoneOffset.UTC));
     }
 
     private static <T> List<T> exigerLaLimite(int limite, List<T> lus) {

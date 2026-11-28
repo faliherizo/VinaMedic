@@ -12,12 +12,14 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
-/** Implémente le port publié dans la portée du tenant (Spring Data JPA, ADR 0009) ; la sortie est calculée par l'agrégat. */
+/**
+ * Implémente le port publié dans la portée du tenant (Spring Data JPA, ADR 0009) : chevauchement filtré en SQL (aucune troncature
+ * silencieuse), sortie effective recalculée par l'agrégat (une sortie annulée n'en est pas une).
+ */
 @Component
 public class SejoursPatientAdaptateur implements SejoursPatient {
 
@@ -40,10 +42,9 @@ public class SejoursPatientAdaptateur implements SejoursPatient {
             return List.of();
         }
         portee.appliquer(locataire);
-        return depot.findFirst200ByLocataireIdAndPatientIdOrderByAdmisLeDesc(locataire.valeur(), UUID.fromString(patientId))
+        return depot.chevauchant(locataire.valeur(), UUID.fromString(patientId), du.atStartOfDay(), au.plusDays(1).atStartOfDay())
                 .stream().map(ligne -> vue(ParcoursPersistanceMappeur.sejour(ligne)))
-                .filter(sejour -> sejour.chevauche(du, au))
-                .sorted(Comparator.comparing(SejourPublieVue::admisLe)).toList();
+                .filter(sejour -> sejour.chevauche(du, au)).toList();
     }
 
     /** L'admission est le premier mouvement du séjour (jamais annulable). */

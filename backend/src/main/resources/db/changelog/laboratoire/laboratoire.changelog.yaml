@@ -9,5 +9,8 @@ databaseChangeLog:
       file: schema-003-mesures.sql
       relativeToChangelogFile: true
   - include:
+      file: schema-004-classement.sql
+      relativeToChangelogFile: true
+  - include:
       file: demo-vm08-ligne-du-temps.sql
       relativeToChangelogFile: true

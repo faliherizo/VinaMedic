@@ -24,6 +24,7 @@
 |---|---|---:|---:|---|
 | L1 | Lecture unitaire (fiche, démasquage) | 150 ms | 400 ms | p95 ≤ 300 ms |
 | L2 | Liste, recherche paginée, référentiel borné | 300 ms | 800 ms | p95 ≤ 600 ms |
+| L3 | Lecture composée bornée (ligne du temps, ENF-24, ADR 0050) | 1 s | 2 s | p95 ≤ 1 s |
 | E1 | Écriture (création, activation) | 500 ms | 1 s | p95 ≤ 1 s |
 | T1 | Traitement analytique borné (dossier de preuves, rapport ad hoc) | 5 s | 10 s | p95 ≤ 10 s |
 | T1 | Traitement lourd (export, calcul d'indicateurs) | 2 s | 5 s | p95 ≤ 4 s |
@@ -118,7 +119,7 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/patients/{id}/sejours` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/patients/{id}/resultats` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/patients/{id}/antibiogrammes` | L2 | 300 ms | à mesurer (plan `vm05`, fin de semaine) — antibiogrammes de l'usager paginés par culture, toutes versions, libellés en vigueur (VM-05) |
-| `GET /api/v1/patients/{id}/ligne-temps` | T1 | 1 s | à mesurer (plan `vm08`, fin de semaine) — ENF-24 (ligne du temps ≤ 1 s) : composition à la lecture de sept ports bornés et consignation de la consultation dans la même requête (VM-08, ADR 0049) ; classe T1 pour son p99 (lecture composée), p95 propre de 1 s |
+| `GET /api/v1/patients/{id}/ligne-temps` | L3 | 1 s | à mesurer (plan `vm08`, fin de semaine) — ENF-24 (ligne du temps ≤ 1 s) : composition à la lecture de ports bornés et consignation de la consultation dans la même requête (VM-08, ADR 0049, ADR 0050) |
 | `ORU^R01 avec antibiogramme → accusé` | E1 | 500 ms | à mesurer (plan `vm05`, issue `TRAITE` ⇔ ACK AA vérifiée) — résultat, isolats et sensibilités traduits et versionnés dans l'unité de travail du message (VM-05) |
 | `GET /api/v1/microbiologie/antibiogrammes-cumules` | T1 | 2 s | à mesurer (plan `vm14`, fin de semaine) — antibiogramme cumulé d'une année du jeu volume : une requête agrégée (premier isolat, interprétation retenue, comptes), seuil et libellés en vigueur (VM-14, ADR 0046) |
 | `GET /api/v1/microbiologie/antibiogrammes-cumules/export` | T1 | 2 s | à mesurer (plan `vm14`) — même calcul, fichier CSV ou XLSX (VM-14) |

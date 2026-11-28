@@ -1,4 +1,4 @@
-package ca.vinaitsolution.vinamedic.suivi.application.requete.gestionnaire;
+package ca.vinaitsolution.vinamedic.suivi.application.service;
 
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.laboratoire.application.port.ResultatsPatient;
@@ -16,6 +16,7 @@ import ca.vinaitsolution.vinamedic.suivi.application.vue.LigneTempsVue;
 import ca.vinaitsolution.vinamedic.suivi.domaine.valeur.FenetreJours;
 import ca.vinaitsolution.vinamedic.suivi.domaine.valeur.FuseauPlateforme;
 
+import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -27,7 +28,7 @@ import java.util.stream.Collectors;
  * version courante), microbiologie (isolats de la version courante rattachés à leur culture), libellés du tenant. Lectures bornées :
  * {@value #CULTURES_MAXIMALES} cultures, {@value #ANTIBIOGRAMMES_MAXIMAUX} antibiogrammes, {@value #MESURES_MAXIMALES} mesures.
  */
-public class ResultatsLigneTempsGestionnaire {
+public class CompositionResultats {
 
     public static final int CULTURES_MAXIMALES = 500;
     public static final int ANTIBIOGRAMMES_MAXIMAUX = 1_000;
@@ -35,26 +36,27 @@ public class ResultatsLigneTempsGestionnaire {
 
     private final ResultatsPatient resultats;
     private final HistoriqueAntibiogrammes antibiogrammes;
-    private final LibellesLigneTempsGestionnaire libelles;
+    private final LibellesLigneTemps libelles;
     private final FuseauPlateforme fuseau;
 
-    public ResultatsLigneTempsGestionnaire(ResultatsPatient resultats, HistoriqueAntibiogrammes antibiogrammes,
-                                           LibellesLigneTempsGestionnaire libelles, FuseauPlateforme fuseau) {
+    public CompositionResultats(ResultatsPatient resultats, HistoriqueAntibiogrammes antibiogrammes,
+                                           LibellesLigneTemps libelles, FuseauPlateforme fuseau) {
         this.resultats = resultats;
         this.antibiogrammes = antibiogrammes;
         this.libelles = libelles;
         this.fuseau = fuseau;
     }
 
-    List<LigneTempsVue.CultureVue> cultures(LocataireId locataire, UUID patient, FenetreJours fenetre) {
-        List<CulturePublieeVue> cultures = resultats.cultures(locataire, patient.toString(),
-                new PeriodeResultatsVue(fenetre.debut(), fenetre.finExclue()), CULTURES_MAXIMALES);
+    /**
+     * Cultures prélevées dans la fenêtre ou dont une version y a été reçue ; leurs isolats (antibiogrammes prélevés depuis le premier
+     * prélèvement lu), sauf si la microbiologie est désactivée pour le tenant.
+     */
+    public List<LigneTempsVue.CultureVue> cultures(LocataireId locataire, UUID patient, FenetreJours fenetre, boolean avecIsolats) {
+        List<CulturePublieeVue> cultures = resultats.cultures(locataire, patient.toString(), periode(fenetre), CULTURES_MAXIMALES);
         if (cultures.isEmpty()) {
             return List.of();
         }
-        Map<UUID, List<AntibiogrammePublieVue>> isolats = antibiogrammes.duPatient(locataire, patient.toString(),
-                        new PeriodePrelevementVue(fenetre.debut(), fenetre.finExclue()), ANTIBIOGRAMMES_MAXIMAUX).stream()
-                .collect(Collectors.groupingBy(AntibiogrammePublieVue::resultat));
+        Map<UUID, List<AntibiogrammePublieVue>> isolats = avecIsolats ? isolats(locataire, patient, cultures, fenetre) : Map.of();
         Libelles noms = new Libelles(libelles.specimens(locataire), libelles.organismes(locataire),
                 libelles.antimicrobiens(locataire, isolats.values().stream().flatMap(List::stream)
                         .flatMap(isolat -> isolat.sensibilites().stream()).map(AntibiogrammeVue.SensibiliteVue::antimicrobien)
@@ -63,9 +65,8 @@ public class ResultatsLigneTempsGestionnaire {
                 .toList();
     }
 
-    List<LigneTempsVue.AnalyseVue> analyses(LocataireId locataire, UUID patient, FenetreJours fenetre) {
-        List<MesurePublieeVue> mesures = resultats.mesures(locataire, patient.toString(),
-                new PeriodeResultatsVue(fenetre.debut(), fenetre.finExclue()), MESURES_MAXIMALES);
+    public List<LigneTempsVue.AnalyseVue> analyses(LocataireId locataire, UUID patient, FenetreJours fenetre) {
+        List<MesurePublieeVue> mesures = resultats.mesures(locataire, patient.toString(), periode(fenetre), MESURES_MAXIMALES);
         if (mesures.isEmpty()) {
             return List.of();
         }
@@ -80,6 +81,21 @@ public class ResultatsLigneTempsGestionnaire {
                                 mesure.preleveLe().toLocalDate(), mesure.valeur(), mesure.nombre(), mesure.unite(),
                                 mesure.statut())).toList()))
                 .toList();
+    }
+
+    /** Prélèvement sur les jours de la fenêtre ; réception sur les mêmes jours civils, dans le fuseau de la plateforme. */
+    private PeriodeResultatsVue periode(FenetreJours fenetre) {
+        return new PeriodeResultatsVue(fenetre.debut(), fenetre.finExclue(), fuseau.debutDu(fenetre.du()),
+                fuseau.debutDu(fenetre.au().plusDays(1)));
+    }
+
+    /** Antibiogrammes prélevés du premier prélèvement des cultures lues à la fin de la fenêtre, rattachés par résultat. */
+    private Map<UUID, List<AntibiogrammePublieVue>> isolats(LocataireId locataire, UUID patient, List<CulturePublieeVue> cultures,
+                                                            FenetreJours fenetre) {
+        LocalDateTime premier = cultures.stream().map(CulturePublieeVue::preleveLe).min(Comparator.naturalOrder())
+                .filter(prelevement -> prelevement.isBefore(fenetre.debut())).orElse(fenetre.debut());
+        return antibiogrammes.duPatient(locataire, patient.toString(), new PeriodePrelevementVue(premier, fenetre.finExclue()),
+                ANTIBIOGRAMMES_MAXIMAUX).stream().collect(Collectors.groupingBy(AntibiogrammePublieVue::resultat));
     }
 
     /** Rang dans le catalogue ; une analyse retirée du catalogue vient après les autres. */

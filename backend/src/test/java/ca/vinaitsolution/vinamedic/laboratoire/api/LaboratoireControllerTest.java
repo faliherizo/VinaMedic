@@ -1,16 +1,23 @@
 package ca.vinaitsolution.vinamedic.laboratoire.api;
 
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.integration.doublure.Hl7Fabrique;
 import ca.vinaitsolution.vinamedic.integration.doublure.OruFabrique;
+import ca.vinaitsolution.vinamedic.laboratoire.application.port.ResultatsPatient;
+import ca.vinaitsolution.vinamedic.laboratoire.application.vue.CulturePublieeVue;
+import ca.vinaitsolution.vinamedic.laboratoire.application.vue.PeriodeResultatsVue;
 import ca.vinaitsolution.vinamedic.support.IntegrationPostgres;
 import ca.vinaitsolution.vinamedic.support.Jetons;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
+import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -27,6 +34,8 @@ class LaboratoireControllerTest extends IntegrationPostgres {
     private static final String CATALOGUES = "/api/v1/referentiels/catalogues";
     private static final String PARAMETRES = "/api/v1/laboratoire/parametres";
     private static final String RECEPTION = "/api/v1/integration/connecteurs/SIL-HULL/messages";
+    private static final PeriodeResultatsVue NOVEMBRE = new PeriodeResultatsVue(LocalDateTime.parse("2026-11-01T00:00"),
+            LocalDateTime.parse("2026-12-01T00:00"), Instant.parse("2026-11-01T00:00:00Z"), Instant.parse("2026-12-01T00:00:00Z"));
     private final UUID locataire = UUID.randomUUID();
     private final UUID autreLocataire = UUID.randomUUID();
     private final String administrateur = administrateur(locataire);
@@ -34,6 +43,9 @@ class LaboratoireControllerTest extends IntegrationPostgres {
     private final String moteur = Jetons.porteur(locataire, "integration.recevoir");
     private final String autreMoteur = Jetons.porteur(autreLocataire, "integration.recevoir");
     private Tenant tenant;
+
+    @Autowired
+    private ResultatsPatient resultatsPatient;
 
     /** Catalogues et valeurs créés pour un tenant. */
     private record Tenant(String specimens, String organismes, String hemoculture, String sarm) {
@@ -239,6 +251,61 @@ class LaboratoireControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void doitRetenirLaMesureDUneAnalyseSuivieRecueParOruAvecSaValeurEtSonUnite() throws Exception {
+        // Arrange
+        String crp = designerAvecValeur("laboratoire.analyses-suivies", "analyse-suivie", "CRP", "1988-5");
+        String biochimie = groupeAnalyse("B-1", "1988-5^CRP^LN", "OBX|1|NM|1988-5^CRP^LN||12.5|mg/L|||||F");
+
+        // Act
+        recevoir(moteur, OruFabrique.oru("ORU-M1").groupes(biochimie).texte()).andExpect(jsonPath("$.statut").value("TRAITE"));
+
+        // Assert
+        String mesures = proprietaire().sql("SELECT v.mesures::text FROM laboratoire.version_resultat v JOIN laboratoire.resultat r "
+                + "ON r.locataire_id = v.locataire_id AND r.id = v.resultat_id WHERE r.locataire_id = ? AND r.identifiant_source = 'B-1'")
+                .param(locataire).query(String.class).single();
+        assertThat(JsonPath.<String>read(mesures, "$[0].analyse")).isEqualTo(crp);
+        assertThat(JsonPath.<String>read(mesures, "$[0].valeur")).isEqualTo("12.5");
+        assertThat(JsonPath.<String>read(mesures, "$[0].unite")).isEqualTo("mg/L");
+    }
+
+    @Test
+    void doitNeTenirPourCultureQueLeParentDUnAntibiogrammeEnObrEnfantEtTaireUneBiochimieNonSuivie() throws Exception {
+        // Arrange
+        designerAvecValeur("laboratoire.analyses-culture", "analyse-culture", "HEMOCULTURE", "600-7");
+        String enfant = OruFabrique.obr("L-1-ATB", "F", "BC", OruFabrique.PRELEVEMENT) + "|11475-1^1^MRSA|||^L-1&SIL"
+                + "\rOBX|1|ST|VAN|||||R";
+        String biochimie = groupeAnalyse("B-2", "2160-0^Creatinine^LN", "OBX|1|NM|2160-0^Creatinine^LN||88|umol/L|||||F");
+        recevoir(moteur, OruFabrique.oru("ORU-C1").groupes(OruFabrique.groupe("L-1", "F", "BC", "MRSA"), enfant, biochimie).texte())
+                .andExpect(jsonPath("$.statut").value("TRAITE"));
+
+        // Act
+        List<CulturePublieeVue> cultures = resultatsPatient.cultures(new LocataireId(locataire), patientParDossier(administrateur),
+                NOVEMBRE, 10);
+
+        // Assert
+        assertThat(cultures).extracting(CulturePublieeVue::resultat).containsExactly(proprietaire().sql(
+                "SELECT id FROM laboratoire.resultat WHERE locataire_id = ? AND identifiant_source = 'L-1'").param(locataire)
+                .query(UUID.class).single());
+        assertThat(proprietaire().sql("SELECT count(*) FROM laboratoire.resultat WHERE locataire_id = ?").param(locataire)
+                .query(Long.class).single()).isEqualTo(3);
+    }
+
+    /** Groupe OBR d'une analyse (OBR-4 donné) sur le spécimen BC, avec ses OBX. */
+    private static String groupeAnalyse(String identifiant, String analyse, String... obx) {
+        return String.join("\r", OruFabrique.obr(identifiant, "F", "BC", OruFabrique.PRELEVEMENT)
+                .replace("600-7^Culture sanguine^LN", analyse), String.join("\r", obx));
+    }
+
+    /** Catalogue désigné pour ce rôle, une valeur et sa correspondance depuis le code du SIL-P ; rend la valeur. */
+    private String designerAvecValeur(String role, String codeCatalogue, String code, String codeSource) throws Exception {
+        String catalogue = catalogue(administrateur, codeCatalogue);
+        String valeur = valeur(administrateur, catalogue, code, codeSource);
+        envoyer(administrateur, "/api/v1/referentiels/designations", "{\"role\": \"" + role + "\", \"catalogueId\": \""
+                + catalogue + "\"}").andExpect(status().is2xxSuccessful());
+        return valeur;
     }
 
     private static String administrateur(UUID tenant) {

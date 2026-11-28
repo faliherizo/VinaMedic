@@ -173,6 +173,30 @@ describe("SectionLigneTemps", () => {
     expect(await screen.findByText(/Aucun antibiotique, aucune culture/)).toBeInTheDocument();
   });
 
+  it("garde la navigation, le focus et l'annonce en changeant de période (2.4.3)", async () => {
+    // Arrange
+    const suivi = new SuiviMemoire({ "p-1": COMPLET });
+    const lire = suivi.consulterLigneTemps.bind(suivi);
+    let liberer: () => void = () => undefined;
+    suivi.consulterLigneTemps = (patient, fenetre) => fenetre === null ? lire(patient, fenetre)
+      : new Promise((resoudre) => { liberer = () => { void lire(patient, fenetre).then(resoudre); }; });
+    const utilisateur = userEvent.setup();
+    rendre(suivi);
+    const suivante = await screen.findByRole("button", { name: "Période suivante" });
+    const annonce = screen.getByText("Du dimanche 1 novembre 2026 au samedi 14 novembre 2026");
+
+    // Act
+    await utilisateur.click(suivante);
+
+    // Assert
+    expect(suivante).toHaveFocus();
+    expect(screen.getByText("Du dimanche 1 novembre 2026 au samedi 14 novembre 2026")).toBe(annonce);
+    liberer();
+    expect(await screen.findByText("Du dimanche 15 novembre 2026 au samedi 28 novembre 2026")).toBe(annonce);
+    expect(screen.getByRole("button", { name: "Période suivante" })).toBe(suivante);
+    expect(suivante).toHaveFocus();
+  });
+
   it("demande la période suivante", async () => {
     // Arrange
     const suivi = new SuiviMemoire({ "p-1": COMPLET });

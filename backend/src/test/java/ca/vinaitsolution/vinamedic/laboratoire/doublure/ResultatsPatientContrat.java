@@ -8,6 +8,7 @@ import ca.vinaitsolution.vinamedic.laboratoire.application.vue.PeriodeResultatsV
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.entite.Resultat;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.exception.HistoriqueTropVolumineux;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.port.ResultatRepository;
+import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.Classement;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.Mesure;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.OrigineResultat;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.PatientRef;
@@ -21,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -38,7 +40,8 @@ public interface ResultatsPatientContrat {
 
     LocalDateTime PRELEVEMENT = LocalDateTime.parse("2026-11-03T08:15");
     PeriodeResultatsVue NOVEMBRE = new PeriodeResultatsVue(LocalDateTime.parse("2026-11-01T00:00"),
-            LocalDateTime.parse("2026-12-01T00:00"));
+            LocalDateTime.parse("2026-12-01T00:00"), Instant.parse("2026-11-01T00:00:00Z"), Instant.parse("2026-12-01T00:00:00Z"));
+    Classement CULTURE = new Classement(true, Optional.empty());
     ValeurRef CRP = new ValeurRef(UUID.fromString("5e080000-0000-4000-8000-0000000000f1"));
     ValeurRef CREATININE = new ValeurRef(UUID.fromString("5e080000-0000-4000-8000-0000000000f2"));
 
@@ -113,9 +116,9 @@ public interface ResultatsPatientContrat {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());
         PatientRef patient = new PatientRef(UUID.randomUUID());
-        Resultat premier = recevoir(locataire, patient, NOVEMBRE.debut(), List.of());
-        recevoir(locataire, patient, NOVEMBRE.fin(), List.of());
-        recevoir(locataire, patient, NOVEMBRE.debut().minusMinutes(1), List.of());
+        Resultat premier = recevoirAuPrelevement(locataire, patient, NOVEMBRE.debut());
+        recevoirAuPrelevement(locataire, patient, NOVEMBRE.fin());
+        recevoirAuPrelevement(locataire, patient, NOVEMBRE.debut().minusMinutes(1));
 
         // Act
         List<CulturePublieeVue> cultures = port().cultures(locataire, patient.valeur().toString(), NOVEMBRE, 10);
@@ -171,16 +174,83 @@ public interface ResultatsPatientContrat {
                 .isThrownBy(() -> port().mesures(locataire, patient.valeur().toString(), NOVEMBRE, 0));
     }
 
+    @Test
+    default void doitTenirUnObrEnfantHorsDesCultures() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        PatientRef patient = new PatientRef(UUID.randomUUID());
+        Resultat parent = recevoir(locataire, patient, PRELEVEMENT, List.of());
+        ajouter(locataire, patient, version(StatutResultat.FINAL, PRELEVEMENT, new Classement(true,
+                Optional.of(parent.rattachement().origine().identifiant())), "2026-11-04T13:00:00Z"));
+
+        // Act
+        List<CulturePublieeVue> cultures = port().cultures(locataire, patient.valeur().toString(), NOVEMBRE, 10);
+
+        // Assert
+        assertThat(cultures).extracting(CulturePublieeVue::resultat).containsExactly(parent.id().valeur());
+    }
+
+    @Test
+    default void doitTaireUnResultatNiCultureNiPorteurDeMesure() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        PatientRef patient = new PatientRef(UUID.randomUUID());
+        ajouter(locataire, patient, version(StatutResultat.FINAL, PRELEVEMENT, Classement.AUCUN, "2026-11-04T13:00:00Z"));
+
+        // Act
+        List<CulturePublieeVue> cultures = port().cultures(locataire, patient.valeur().toString(), NOVEMBRE, 10);
+
+        // Assert
+        assertThat(cultures).isEmpty();
+        assertThat(port().mesures(locataire, patient.valeur().toString(), NOVEMBRE, 10)).isEmpty();
+    }
+
+    @Test
+    default void doitRendreUneCulturePreleveeAvantLaPeriodeDontUneVersionArriveDansLaPeriode() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        PatientRef patient = new PatientRef(UUID.randomUUID());
+        LocalDateTime veille = LocalDateTime.parse("2026-10-30T08:00");
+        Resultat tardive = ajouter(locataire, patient, version(StatutResultat.PRELIMINAIRE, veille, CULTURE, "2026-10-31T13:00:00Z"));
+        tardive.reviser(patient, version(StatutResultat.FINAL, veille, CULTURE, "2026-11-02T13:00:00Z"));
+        resultats().mettreAJour(tardive);
+        ajouter(locataire, patient, version(StatutResultat.FINAL, veille, CULTURE, "2026-10-31T13:00:00Z"));
+
+        // Act
+        List<CulturePublieeVue> cultures = port().cultures(locataire, patient.valeur().toString(), NOVEMBRE, 10);
+
+        // Assert
+        assertThat(cultures).extracting(CulturePublieeVue::resultat).containsExactly(tardive.id().valeur());
+    }
+
+    /** Résultat reçu le 4 novembre : une culture sans mesure, sinon un résultat d'analyses suivies (ni culture ni enfant). */
     private Resultat recevoir(LocataireId locataire, PatientRef patient, LocalDateTime prelevement, List<Mesure> mesures) {
+        return ajouter(locataire, patient, new VersionResultat(StatutResultat.PRELIMINAIRE, Optional.empty(),
+                new VersionResultat.Constats(LaboratoireFabrique.HEMOCULTURE, prelevement, List.of(LaboratoireFabrique.SARM), mesures,
+                        mesures.isEmpty() ? CULTURE : Classement.AUCUN), Instant.parse("2026-11-04T13:00:00Z")));
+    }
+
+    /** Culture reçue à l'instant (UTC) de son prélèvement : seul le prélèvement décide de son appartenance à la période. */
+    private Resultat recevoirAuPrelevement(LocataireId locataire, PatientRef patient, LocalDateTime prelevement) {
+        return ajouter(locataire, patient, new VersionResultat(StatutResultat.PRELIMINAIRE, Optional.empty(),
+                new VersionResultat.Constats(LaboratoireFabrique.HEMOCULTURE, prelevement, List.of(), List.of(), CULTURE),
+                prelevement.toInstant(ZoneOffset.UTC)));
+    }
+
+    private Resultat ajouter(LocataireId locataire, PatientRef patient, VersionResultat premiere) {
         Resultat resultat = Resultat.recevoir(new ResultatId(UUID.randomUUID()), locataire, new Resultat.Rattachement(patient,
-                new OrigineResultat("SIL-P", "L-" + UUID.randomUUID())), version(StatutResultat.PRELIMINAIRE, prelevement, mesures,
-                "2026-11-04T13:00:00Z"));
+                new OrigineResultat("SIL-P", "L-" + UUID.randomUUID())), premiere);
         resultats().ajouter(resultat);
         return resultat;
     }
 
     private static VersionResultat version(StatutResultat statut, LocalDateTime prelevement, List<Mesure> mesures, String recuLe) {
         return new VersionResultat(statut, Optional.empty(), new VersionResultat.Constats(LaboratoireFabrique.HEMOCULTURE,
-                prelevement, List.of(LaboratoireFabrique.SARM), mesures), Instant.parse(recuLe));
+                prelevement, List.of(LaboratoireFabrique.SARM), mesures, CULTURE), Instant.parse(recuLe));
+    }
+
+    private static VersionResultat version(StatutResultat statut, LocalDateTime prelevement, Classement classement, String recuLe) {
+        return new VersionResultat(statut, Optional.empty(), new VersionResultat.Constats(LaboratoireFabrique.HEMOCULTURE,
+                prelevement, List.of(), List.of(), classement), Instant.parse(recuLe));
     }
 }

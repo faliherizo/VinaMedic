@@ -14,6 +14,7 @@ import ca.vinaitsolution.vinamedic.laboratoire.domaine.exception.PatientDifferen
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.exception.ReceptionConcurrente;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.exception.VersionsEpuisees;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.CatalogueRef;
+import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.Classement;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.CodesObservation;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.Mesure;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.ObservationRecue;
@@ -31,6 +32,7 @@ import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -389,16 +391,39 @@ class LaboratoireValeursTest {
     }
 
     @Test
-    void doitDireQuUneCultureNePortePasDeMesure() {
-        // Arrange
+    void doitLaisserSansClassementDesConstatsSansDesignation() {
+        // Act
         VersionResultat.Constats constats = LaboratoireFabrique.version(StatutResultat.FINAL).constats();
 
+        // Assert
+        assertThat(constats.classement()).isEqualTo(Classement.AUCUN);
+        assertThat(constats.mesures()).isEmpty();
+    }
+
+    @ParameterizedTest(name = "culture={0}, parent={1} → à part entière={2}")
+    @CsvSource({"true,,true", "true,L-1,false", "false,,false", "false,L-1,false"})
+    void doitNeTenirPourCultureAPartEntiereQuUneCultureSansParent(boolean estCulture, String parent, boolean attendu) {
+        // Arrange
+        Classement classement = new Classement(estCulture, Optional.ofNullable(parent));
+
         // Act
-        boolean porte = constats.porteDesMesures();
+        boolean aPartEntiere = classement.estCultureAPartEntiere();
 
         // Assert
-        assertThat(porte).isFalse();
-        assertThat(constats.mesures()).isEmpty();
+        assertThat(aPartEntiere).isEqualTo(attendu);
+    }
+
+    @Test
+    void doitExigerLeParentFacultatifDuClassement() {
+        // Act & Assert
+        assertThatNullPointerException().isThrownBy(() -> new Classement(true, null));
+    }
+
+    @Test
+    void doitExigerLeClassementDesConstats() {
+        // Act & Assert
+        assertThatNullPointerException().isThrownBy(() -> new VersionResultat.Constats(LaboratoireFabrique.HEMOCULTURE,
+                LaboratoireFabrique.PRELEVEMENT, List.of(), List.of(), null));
     }
 
     @Test

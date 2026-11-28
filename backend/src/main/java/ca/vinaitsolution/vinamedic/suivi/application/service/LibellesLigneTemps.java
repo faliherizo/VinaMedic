@@ -1,4 +1,4 @@
-package ca.vinaitsolution.vinamedic.suivi.application.requete.gestionnaire;
+package ca.vinaitsolution.vinamedic.suivi.application.service;
 
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.laboratoire.application.port.CataloguesLaboratoire;
@@ -23,37 +23,37 @@ import java.util.stream.Collectors;
  * (laboratoire) et les analyses suivies (rôle {@value ResultatsPatient#ROLE_ANALYSES_SUIVIES}), chacun lu une fois et borné à
  * 200 valeurs ; un antimicrobien lu une fois par code distinct. Un catalogue non désigné n'a pas de libellé.
  */
-public class LibellesLigneTempsGestionnaire {
+public class LibellesLigneTemps {
 
     private final CataloguesLaboratoire laboratoire;
     private final DesignationsCatalogues designations;
     private final ValeursCatalogue catalogues;
     private final ReferentielAntimicrobiens antimicrobiens;
 
-    public LibellesLigneTempsGestionnaire(CataloguesLaboratoire laboratoire, DesignationsCatalogues designations,
-                                          ValeursCatalogue catalogues, ReferentielAntimicrobiens antimicrobiens) {
+    public LibellesLigneTemps(CataloguesLaboratoire laboratoire, DesignationsCatalogues designations,
+                              ValeursCatalogue catalogues, ReferentielAntimicrobiens antimicrobiens) {
         this.laboratoire = laboratoire;
         this.designations = designations;
         this.catalogues = catalogues;
         this.antimicrobiens = antimicrobiens;
     }
 
-    Map<UUID, ValeurCatalogueVue> specimens(LocataireId locataire) {
+    public Map<UUID, ValeurCatalogueVue> specimens(LocataireId locataire) {
         return parId(valeurs(locataire, laboratoire.catalogueSpecimens(locataire)));
     }
 
-    Map<UUID, ValeurCatalogueVue> organismes(LocataireId locataire) {
+    public Map<UUID, ValeurCatalogueVue> organismes(LocataireId locataire) {
         return parId(valeurs(locataire, laboratoire.catalogueOrganismes(locataire)));
     }
 
     /** Analyses suivies dans l'ordre du catalogue (ordre, puis code). */
-    List<ValeurCatalogueVue> analyses(LocataireId locataire) {
+    public List<ValeurCatalogueVue> analyses(LocataireId locataire) {
         return valeurs(locataire, designations.designe(locataire, ResultatsPatient.ROLE_ANALYSES_SUIVIES).map(UUID::toString))
                 .stream().sorted(Comparator.comparingInt(ValeurCatalogueVue::ordre).thenComparing(ValeurCatalogueVue::code))
                 .toList();
     }
 
-    Map<String, AntimicrobienPublieVue> antimicrobiens(LocataireId locataire, Collection<String> codes) {
+    public Map<String, AntimicrobienPublieVue> antimicrobiens(LocataireId locataire, Collection<String> codes) {
         return codes.stream().distinct().map(code -> antimicrobiens.parCode(locataire, code)).flatMap(Optional::stream)
                 .collect(Collectors.toMap(AntimicrobienPublieVue::code, Function.identity(), (premier, autre) -> premier));
     }

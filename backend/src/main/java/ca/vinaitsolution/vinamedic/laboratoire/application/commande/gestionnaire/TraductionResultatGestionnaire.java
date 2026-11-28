@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinamedic.laboratoire.domaine.entite.ParametresLaborato
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.exception.CorrespondanceAbsente;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.port.ParametresLaboratoireRepository;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.CatalogueRef;
+import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.Classement;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.Mesure;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.ObservationRecue;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.ValeurMesuree;
@@ -26,7 +27,8 @@ import java.util.function.Supplier;
  * Traduit les codes du système source en valeurs du tenant (ST-01 bis, règle 5) par les correspondances en vigueur, dans les
  * catalogues que le tenant a désignés ; un code sans correspondance n'a jamais de valeur par défaut. Les analyses suivies (VM-08) :
  * OBX dont le code a une correspondance dans le catalogue désigné pour {@value ResultatsPatient#ROLE_ANALYSES_SUIVIES} et dont la
- * valeur est numérique ; une OBX non suivie n'est pas une erreur, et sans désignation rien n'est retenu.
+ * valeur est numérique ; une OBX non suivie n'est pas une erreur, et sans désignation rien n'est retenu. Culture : code OBR-4.1
+ * traduit dans le catalogue désigné pour {@value ResultatsPatient#ROLE_ANALYSES_CULTURE} ; un OBR enfant garde son parent.
  */
 public class TraductionResultatGestionnaire {
 
@@ -51,7 +53,14 @@ public class TraductionResultatGestionnaire {
         List<ValeurRef> organismes = codesOrganismes.stream()
                 .map(code -> origine.traduire(courants.exigerCatalogueOrganismes(), code, CorrespondanceAbsente::organisme))
                 .distinct().toList();
-        return new VersionResultat.Constats(specimen, recu.preleveLe(), organismes, mesures(origine, recu));
+        return new VersionResultat.Constats(specimen, recu.preleveLe(), organismes, mesures(origine, recu),
+                new Classement(estCulture(origine, recu.demande().codeAnalyse()), recu.demande().identifiantParent()));
+    }
+
+    /** Culture si le code de l'analyse demandée se traduit dans le catalogue désigné des analyses de culture (classement positif). */
+    private boolean estCulture(Origine origine, String codeAnalyse) {
+        Optional<UUID> catalogue = designations.designe(origine.locataire, ResultatsPatient.ROLE_ANALYSES_CULTURE);
+        return !codeAnalyse.isEmpty() && catalogue.flatMap(id -> origine.chercher(new CatalogueRef(id), codeAnalyse)).isPresent();
     }
 
     /** Première mesure numérique de chaque analyse suivie, au plus {@value VersionResultat.Constats#MESURES_MAXIMALES}. */

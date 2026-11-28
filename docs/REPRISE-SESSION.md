@@ -57,6 +57,10 @@ de démonstration (contexte Liquibase `demo`) : les éprouver en démarrant l'AP
 | Preuve e2e EF-017 (portée par installation) supprimée avec les cas de surveillance | `e2e/` | Couverte côté Java (`ReadmissionsControllerTest`) ; à rejouer en e2e sur les listes de travail |
 | `.claude/settings.json` hérité : permissions d'autres projets | `.claude/` | Non modifié volontairement ; à épurer par l'utilisateur |
 | Chiffres gitnexus de `CLAUDE.md`/`AGENTS.md` (index d'origine) | racine | Relancer `gitnexus analyze .` dans VinaMedic |
+| VM-08 : pas de jeu `volume` de mesures suivies ni de cultures classées (`est_culture`) ; le plan `vm08` ne mesure que les administrations | `perf/`, `laboratoire/volume` | Reste à faire avant le tir `vm08` (ENF-24) : générer des résultats classés culture et des mesures suivies pour les usagers du jeu |
+| VM-08 : la désignation des analyses suivies et des analyses de culture est lue une fois par groupe OBR (deux lectures), et chaque OBX numérique est résolue par une requête de correspondance | `TraductionResultatGestionnaire` | Mise en cache par message (ou résolution par lot au port `ValeursCatalogue`) à faire si le tir ST-01 bis le montre |
+| VM-08 : résultats reçus avant la désignation des analyses de culture ou suivies non reclassés ; résultats qualitatifs non retenus | `laboratoire` | Aucun contenu de message conservé (ENF-021) ; reprise par renvoi des messages par le SIL si l'établissement l'exige |
+| VM-08 : démonstration sans séjour ni antibiogramme pour l'usager de la ligne du temps | `db/changelog/*/demo-vm08-*` | Ajouter un séjour (connecteur et unité de démonstration) et un antibiogramme rattaché à l'hémoculture |
 | `limit_req_zone $binary_remote_addr` compte l'adresse du nœud ALB (aucun `real_ip_header` / `set_real_ip_from`) : tout le trafic partage un compteur | `frontend/docker/nginx/vinamedic.conf.template:10` | Relevé par la contre-revue de VM-02 ; ticket séparé (configurer `real_ip_header X-Forwarded-For` limité au réseau du répartiteur) |
 
 ## Portes à passer avant de dire « fini »

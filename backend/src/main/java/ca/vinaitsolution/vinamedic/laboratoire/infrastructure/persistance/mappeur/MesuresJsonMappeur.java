@@ -1,4 +1,4 @@
-package ca.vinaitsolution.vinamedic.laboratoire.infrastructure.persistance.jpa;
+package ca.vinaitsolution.vinamedic.laboratoire.infrastructure.persistance.mappeur;
 
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.Mesure;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.ValeurMesuree;
@@ -12,9 +12,9 @@ import java.util.UUID;
 
 /**
  * Colonne {@code mesures} (JSONB) d'une version de résultat (VM-08) : {@code [{"analyse", "valeur", "unite"}]}. Le convertisseur
- * est sans état modifiable (configuration figée à la construction) : il est partagé par les entités JPA et leur mappeur.
+ * est sans état modifiable (configuration figée à la construction), partagé par les conversions du mappeur.
  */
-public final class MesuresJpa {
+public final class MesuresJsonMappeur {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
     private static final TypeReference<List<MesureJson>> LISTE = new TypeReference<>() {
@@ -24,7 +24,7 @@ public final class MesuresJpa {
     record MesureJson(UUID analyse, String valeur, String unite) {
     }
 
-    private MesuresJpa() {
+    private MesuresJsonMappeur() {
     }
 
     public static String ecrire(List<Mesure> mesures) {
