@@ -56,7 +56,7 @@ public final class CryptographieSecondFacteurFactice implements ChiffrementSecon
 
     @Override
     public String empreinte(String codeSecours) {
-        return "empreinte-" + codeSecours;
+        return "empreinte-" + Integer.toHexString(codeSecours.hashCode());
     }
 
     @Override

@@ -18,7 +18,7 @@ import ca.vinaitsolution.vinamedic.identite.application.port.HachageMotDePasse;
 import ca.vinaitsolution.vinamedic.identite.application.port.JournalAcces;
 import ca.vinaitsolution.vinamedic.identite.application.requete.gestionnaire.LireModesConnexionGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.application.requete.gestionnaire.LireParametresAnnuaireGestionnaire;
-import ca.vinaitsolution.vinamedic.identite.application.requete.gestionnaire.ListerCorrespondancesGestionnaire;
+import ca.vinaitsolution.vinamedic.identite.application.requete.gestionnaire.ListerCorrespondancesGroupeGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.application.requete.gestionnaire.ListerJournalAccesGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.application.requete.gestionnaire.ListerPlagesGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.domaine.port.AttributionAnnuaireRepository;
@@ -189,8 +189,8 @@ public class ConfigurationAnnuaire {
     }
 
     @Bean
-    ListerCorrespondancesGestionnaire listerCorrespondancesGestionnaire(AnnuaireLecture lecture) {
-        return new ListerCorrespondancesGestionnaire(lecture);
+    ListerCorrespondancesGroupeGestionnaire listerCorrespondancesGroupeGestionnaire(AnnuaireLecture lecture) {
+        return new ListerCorrespondancesGroupeGestionnaire(lecture);
     }
 
     @Bean

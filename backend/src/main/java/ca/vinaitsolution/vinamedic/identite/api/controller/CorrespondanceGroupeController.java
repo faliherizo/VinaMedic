@@ -11,8 +11,8 @@ import ca.vinaitsolution.vinamedic.identite.application.commande.AjouterCorrespo
 import ca.vinaitsolution.vinamedic.identite.application.commande.RetirerCorrespondanceCommande;
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.AjouterCorrespondanceGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.RetirerCorrespondanceGestionnaire;
-import ca.vinaitsolution.vinamedic.identite.application.requete.ListerCorrespondancesRequete;
-import ca.vinaitsolution.vinamedic.identite.application.requete.gestionnaire.ListerCorrespondancesGestionnaire;
+import ca.vinaitsolution.vinamedic.identite.application.requete.ListerCorrespondancesGroupeRequete;
+import ca.vinaitsolution.vinamedic.identite.application.requete.gestionnaire.ListerCorrespondancesGroupeGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.CorrespondanceGroupeId;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -35,11 +35,11 @@ public class CorrespondanceGroupeController {
     static final String CHEMIN = RoleController.ACCES + "/annuaire/groupes";
 
     private final ContexteLocataire contexte;
-    private final ListerCorrespondancesGestionnaire liste;
+    private final ListerCorrespondancesGroupeGestionnaire liste;
     private final AjouterCorrespondanceGestionnaire ajout;
     private final RetirerCorrespondanceGestionnaire retrait;
 
-    public CorrespondanceGroupeController(ContexteLocataire contexte, ListerCorrespondancesGestionnaire liste,
+    public CorrespondanceGroupeController(ContexteLocataire contexte, ListerCorrespondancesGroupeGestionnaire liste,
                                           AjouterCorrespondanceGestionnaire ajout, RetirerCorrespondanceGestionnaire retrait) {
         this.contexte = contexte;
         this.liste = liste;
@@ -50,7 +50,7 @@ public class CorrespondanceGroupeController {
     @GetMapping
     public PageReponse<CorrespondanceGroupeReponse> lister(@RequestParam(defaultValue = "1") int page,
                                                            @RequestParam(defaultValue = "" + Pagination.TAILLE_PAR_DEFAUT) int taille) {
-        return AnnuaireMappeur.correspondances(liste.traiter(new ListerCorrespondancesRequete(contexte.locataireId(),
+        return AnnuaireMappeur.correspondances(liste.traiter(new ListerCorrespondancesGroupeRequete(contexte.locataireId(),
                 new Pagination(page, taille))));
     }
 
