@@ -2,6 +2,7 @@ package ca.vinaitsolution.vinamedic.integration.application;
 
 import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
 import ca.vinaitsolution.vinamedic.commun.domaine.evenement.EvenementDomaine;
+import ca.vinaitsolution.vinamedic.commun.domaine.exception.RegleMetierViolee;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinamedic.integration.domaine.evenement.MessageEnException;
 import ca.vinaitsolution.vinamedic.integration.domaine.evenement.MessageRejoue;
@@ -37,6 +38,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -46,6 +48,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -75,16 +78,22 @@ class RecevoirAdministrationRasTest {
     private final RejouerMessageGestionnaire rejeu = new RejouerMessageGestionnaire(memoire, memoire, memoire, reception);
 
     private final List<MessageEnException> annonces = new ArrayList<>();
-    private boolean journalRefuse;
+    private Optional<RuntimeException> erreurDuJournal = Optional.empty();
 
-    /** Publication synchrone : annonces observées ; le journal de configuration refuse le rejeu quand l'essai le demande. */
+    /** Publication synchrone : annonces observées ; le journal de configuration lève l'erreur que l'essai lui donne. */
     private void publier(EvenementDomaine evenement) {
         if (evenement instanceof MessageEnException annonce) {
             annonces.add(annonce);
         }
-        if (evenement instanceof MessageRejoue && journalRefuse) {
-            throw new IllegalArgumentException("journal refusé");
+        if (evenement instanceof MessageRejoue) {
+            erreurDuJournal.ifPresent(erreur -> {
+                throw erreur;
+            });
         }
+    }
+
+    static Stream<RuntimeException> refusDuJournal() {
+        return Stream.of(new IllegalArgumentException("acteur invalide"), new RegleMetierViolee("audit.contenu-trop-volumineux"));
     }
 
     @BeforeEach
@@ -159,7 +168,7 @@ class RecevoirAdministrationRasTest {
     }
 
     @Test
-    void doitConserverLeContenuDUnRasIncompletDUnAutreEvenement() {
+    void doitNePasConserverLeContenuDUnEvenementNonPrisEnCharge() {
         // Arrange
         String autre = "MSH|^~\\&|GESPHARX|PHARM|VinaMedic|SQO|20261127101500||RAS^O11|GX-22|P|2.5.1\r"
                 + "PID|1||TREJ85041299^^^RAMQ^JHN||Tremblay^Jeanne";
@@ -169,7 +178,7 @@ class RecevoirAdministrationRasTest {
 
         // Assert
         assertThat(vue.motif()).contains("integration.evenement-non-pris-en-charge");
-        assertThat(memoire.contenu(locataire, trace("GX-22").id())).contains(autre);
+        assertThat(memoire.contenu(locataire, trace("GX-22").id())).isEmpty();
     }
 
     @Test
@@ -197,22 +206,42 @@ class RecevoirAdministrationRasTest {
         assertThat(annonces).hasSize(1);
     }
 
-    @Test
-    void doitAnnulerAvecUnMotifExactUnRejeuQueLeJournalRefuse() {
+    @ParameterizedTest
+    @MethodSource("refusDuJournal")
+    void doitAnnulerAvecUnMotifExactUnRejeuQueLeJournalRefuse(RuntimeException refusDuJournal) {
         // Arrange
         voisins.refuserLesAdministrations(AdministrationRefusee::medicamentSansCorrespondance);
         recevoir(RasFabrique.ras("GX-25").texte());
         voisins.accepterLesAdministrations();
-        journalRefuse = true;
+        erreurDuJournal = Optional.of(refusDuJournal);
         RejouerMessageCommande commande = new RejouerMessageCommande(locataire, trace("GX-25").id(), ACTEUR);
 
         // Act
         Throwable refus = catchThrowable(() -> rejeu.traiter(commande));
 
         // Assert
-        assertThat(refus).isInstanceOf(RejeuNonJournalise.class).hasMessage(RejeuNonJournalise.CODE);
+        assertThat(refus).isInstanceOf(RejeuNonJournalise.class).hasMessage(RejeuNonJournalise.CODE).hasCause(refusDuJournal);
         assertThat(trace("GX-25").reception().statut()).isEqualTo(StatutMessage.EXCEPTION);
         assertThat(memoire.contenu(locataire, trace("GX-25").id())).isPresent();
+    }
+
+    @Test
+    void doitLaisserRemonterTelleQuelleUnePanneDuJournalPendantUnRejeu() {
+        // Arrange
+        voisins.refuserLesAdministrations(AdministrationRefusee::medicamentSansCorrespondance);
+        recevoir(RasFabrique.ras("GX-26").texte());
+        voisins.accepterLesAdministrations();
+        IllegalStateException panne = new IllegalStateException("base indisponible");
+        erreurDuJournal = Optional.of(panne);
+        RejouerMessageCommande commande = new RejouerMessageCommande(locataire, trace("GX-26").id(), ACTEUR);
+
+        // Act
+        Throwable refus = catchThrowable(() -> rejeu.traiter(commande));
+
+        // Assert
+        assertThat(refus).isSameAs(panne);
+        assertThat(trace("GX-26").reception().statut()).isEqualTo(StatutMessage.EXCEPTION);
+        assertThat(memoire.contenu(locataire, trace("GX-26").id())).isPresent();
     }
 
     @Test

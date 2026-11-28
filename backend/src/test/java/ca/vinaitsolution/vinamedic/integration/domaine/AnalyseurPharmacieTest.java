@@ -207,7 +207,8 @@ class AnalyseurPharmacieTest {
                 Arguments.of((Supplier<RuntimeException>) ContenuIndechiffrable::new, "integration.message.contenu-indechiffrable"),
                 Arguments.of((Supplier<RuntimeException>) IdentifiantSourceInvalide::new,
                         "integration.pharmacie.identifiant-source-invalide"),
-                Arguments.of((Supplier<RuntimeException>) RejeuNonJournalise::new, "integration.message.rejeu-non-journalise"),
+                Arguments.of((Supplier<RuntimeException>) () -> new RejeuNonJournalise(new IllegalArgumentException("refus")),
+                        "integration.message.rejeu-non-journalise"),
                 Arguments.of((Supplier<RuntimeException>) () -> new ReceptionOccupee(java.time.Duration.ofSeconds(2)),
                         "integration.message.reception-occupee"));
     }

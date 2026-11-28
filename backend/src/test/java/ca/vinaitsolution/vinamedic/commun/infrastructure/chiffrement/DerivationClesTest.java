@@ -38,6 +38,19 @@ class DerivationClesTest {
                 .isEqualTo("b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7");
     }
 
+    /** Sortie figée, calculée par le code d'avant la factorisation (commit b8ef1da) : une clé dérivée ne change jamais. */
+    @Test
+    void doitDeriverLaCleDeReferenceDUneEntreeConnue() {
+        // Arrange
+        byte[] maitresse = HexFormat.of().parseHex("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f");
+
+        // Act
+        byte[] cle = DerivationCles.deriver(maitresse, TENANT, "vinamedic/identifiant-patient/chiffrement/v1");
+
+        // Assert
+        assertThat(HexFormat.of().formatHex(cle)).isEqualTo("cb5256d53f72d51802373578755b7cd761e58dd48c28e4131bb3da59d103e540");
+    }
+
     @Test
     void doitDeriverDesClesDistinctesParContexteEtParTenant() {
         // Arrange

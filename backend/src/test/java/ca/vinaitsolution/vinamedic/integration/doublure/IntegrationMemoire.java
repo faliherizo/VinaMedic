@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinamedic.integration.application.port.UniteDeTravail;
 import ca.vinaitsolution.vinamedic.integration.domaine.entite.Connecteur;
 import ca.vinaitsolution.vinamedic.integration.domaine.entite.MessageEntrant;
 import ca.vinaitsolution.vinamedic.integration.domaine.exception.CodeConnecteurDejaUtilise;
+import ca.vinaitsolution.vinamedic.integration.domaine.exception.ReceptionOccupee;
 import ca.vinaitsolution.vinamedic.integration.domaine.port.ConnecteurRepository;
 import ca.vinaitsolution.vinamedic.integration.domaine.port.MessageRepository;
 import ca.vinaitsolution.vinamedic.integration.domaine.port.QuarantaineRepository;
@@ -12,6 +13,7 @@ import ca.vinaitsolution.vinamedic.integration.domaine.valeur.CodeConnecteur;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.ConnecteurId;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessageId;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -27,6 +29,7 @@ public class IntegrationMemoire implements ConnecteurRepository, MessageReposito
 
     private final List<Connecteur> connecteurs = new ArrayList<>();
     private final List<MessageEntrant> messages = new ArrayList<>();
+    private Optional<Duration> occupee = Optional.empty();
     private final Map<String, String> quarantaine = new HashMap<>();
 
     @Override
@@ -86,8 +89,19 @@ public class IntegrationMemoire implements ConnecteurRepository, MessageReposito
         }
     }
 
+    /**
+     * Fait attendre trop longtemps chaque réservation, comme une trace tenue par une réception concurrente au-delà du
+     * {@code lock_timeout} de PostgreSQL : la réservation est refusée pour {@code attente}.
+     */
+    public void occuperLesReservations(Duration attente) {
+        occupee = Optional.of(attente);
+    }
+
     @Override
     public Optional<MessageEntrant> reserver(MessageEntrant recu) {
+        if (occupee.isPresent()) {
+            throw new ReceptionOccupee(occupee.get());
+        }
         Optional<MessageEntrant> existante = parControle(recu.locataire(), recu.connecteur(), recu.reception().controle());
         if (existante.isEmpty()) {
             messages.add(recu);

@@ -29,6 +29,25 @@ class ChiffrementQuarantaineTest {
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final MessageId message = new MessageId(UUID.randomUUID());
 
+    /**
+     * Non-régression du chiffrement (VM-04b) : contenu chiffré de référence produit par le code d'avant la factorisation de la
+     * dérivation (commit b8ef1da) ; un contenu déjà en quarantaine doit rester rejouable.
+     */
+    @Test
+    void doitDechiffrerUnContenuChiffreAvantLaFactorisationDeLaDerivation() {
+        // Arrange
+        LocataireId tenant = new LocataireId(UUID.fromString("0f3c2b1a-0000-4000-8000-00000000d3a0"));
+        MessageId reference = new MessageId(UUID.fromString("0f3c2b1a-2222-4000-8000-0000000000bb"));
+        String conserve = "v1:TSRmHUS8bHmy7gwsQ8wVT/hBwaZwEwqY0bPucg9zhBSjAKzf1glXow4D89Zkt5PSiHIrQSObpZDhU4CmnGvpd/L1mXUF0gCtmn5ZNPj"
+                + "bxqSZrcmYUa452mOTsNNd";
+
+        // Act
+        String clair = chiffrement.dechiffrer(tenant, reference, conserve);
+
+        // Assert
+        assertThat(clair).isEqualTo(CONTENU);
+    }
+
     @Test
     void doitRetrouverLeContenuChiffre() {
         // Arrange

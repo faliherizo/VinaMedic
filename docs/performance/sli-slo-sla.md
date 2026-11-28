@@ -247,7 +247,10 @@ de la page par clé primaire) ; le port publié parcourt `version_antibiogramme_
 | `vinamedic.integration.reception.attente-verrou-maximale` | 2 s (100 ms à 30 s) | `VINAMEDIC_RECEPTION_ATTENTE_VERROU` | `lock_timeout` de la réservation MSH-10 : un doublon concurrent qui attend plus longtemps reçoit un refus temporaire (503 + `Retry-After`, ACK AR) que la source rejoue ; il ne retient jamais une connexion plus de 2 s. |
 
 Dimensionnement : connexions nécessaires ≈ messages par seconde × durée d'une unité de travail (p95 de `RAS^O17 → administration`)
-+ trafic HTTP ; à revoir au tir `vm04` (en fin de semaine) et si le nombre d'écouteurs MLLP augmente.
++ trafic HTTP ; à revoir au tir `vm04` (en fin de semaine) et si le nombre d'écouteurs MLLP augmente. Le nombre d'écouteurs MLLP
+n'est pas borné par le code (`vinamedic.integration.mllp.ecouteurs` en accepte autant que de ports distincts) : chaque écouteur
+ajouté exige de revoir ce dimensionnement. Le hachage Argon2 de la connexion locale ne retient aucune connexion : la
+vérification du mot de passe se fait hors transaction, seule la consignation de l'issue en ouvre une (ADR 0039).
 
 ## 5. SLI par tenant
 

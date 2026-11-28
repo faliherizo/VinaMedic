@@ -3,6 +3,7 @@ package ca.vinaitsolution.vinamedic.integration.application.commande.gestionnair
 import ca.vinaitsolution.vinamedic.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
 import ca.vinaitsolution.vinamedic.commun.application.port.PublicateurEvenements;
+import ca.vinaitsolution.vinamedic.commun.domaine.exception.RegleMetierViolee;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinamedic.integration.domaine.entite.Connecteur;
 import ca.vinaitsolution.vinamedic.integration.domaine.entite.MessageEntrant;
@@ -67,15 +68,16 @@ public class JournalMessagesGestionnaire {
     }
 
     /**
-     * Toute erreur de l'abonné (validation de l'entrée, journal indisponible) annule le rejeu sous un motif exact : la frontière
-     * d'un abonné d'un autre module est le seul endroit où une erreur quelconque est traduite.
+     * Seul le refus de l'entrée par le journal (règle métier, ou valeur que ses objets valeur rejettent) devient
+     * {@link RejeuNonJournalise}, cause chaînée ; une panne (base indisponible, transaction annulée) remonte telle quelle, pour être
+     * rendue en 500 ou en AR et journalisée une seule fois par le traitement global des erreurs.
      */
     private void journaliserLeRejeu(MessageEntrant trace, MessageEntrant.Reception issue, Acteur acteur) {
         try {
             outils.publicateur().publier(new MessageRejoue(trace.locataire(), trace.id().valeur(), acteur.sujet(),
                     issue.statut().name()));
-        } catch (RuntimeException refus) {
-            throw new RejeuNonJournalise();
+        } catch (RegleMetierViolee | IllegalArgumentException refus) {
+            throw new RejeuNonJournalise(refus);
         }
     }
 

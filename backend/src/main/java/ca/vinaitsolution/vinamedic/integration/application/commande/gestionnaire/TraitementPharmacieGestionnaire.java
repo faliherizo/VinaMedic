@@ -45,8 +45,9 @@ public class TraitementPharmacieGestionnaire {
     }
 
     /**
-     * Refus d'un RAS dont un segment ou un champ obligatoire manque : quarantaine rejouable (09_integrations_hl7.md §2), jamais
-     * illisible ; un événement autre qu'O17 garde son propre motif.
+     * Refus d'un RAS dont un segment ou un champ obligatoire manque, ou dont l'identifiant source est invalide : mis en exception
+     * à motif nommé, jamais illisible, mais non proposé au rejeu depuis l'écran — seule la source corrige en renvoyant le message
+     * (VM-04b, R3) ; un événement autre qu'O17 garde son propre motif.
      */
     public ExceptionMetier refus(MessagePharmacieIncomplet message) {
         if (!"O17".equals(message.evenement())) {

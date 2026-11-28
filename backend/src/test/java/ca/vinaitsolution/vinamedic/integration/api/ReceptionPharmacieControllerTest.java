@@ -13,6 +13,7 @@ import ca.vinaitsolution.vinamedic.integration.doublure.RasFabrique;
 import ca.vinaitsolution.vinamedic.support.IntegrationPostgres;
 import ca.vinaitsolution.vinamedic.support.Jetons;
 import com.jayway.jsonpath.JsonPath;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +22,10 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -38,6 +43,7 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -65,6 +71,7 @@ class ReceptionPharmacieControllerTest extends IntegrationPostgres {
 
     @Autowired
     private RejouerMessageGestionnaire rejeu;
+    private Connection concurrente;
     private String patient;
     private String medicaments;
     private String pipTazo;
@@ -212,6 +219,43 @@ class ReceptionPharmacieControllerTest extends IntegrationPostgres {
             assertThat(entree.get("objet")).isEqualTo(message);
             assertThat(entree.get("contenu").toString()).contains("TRAITE").doesNotContain("MSH", "Tremblay");
         });
+    }
+
+    @Test
+    void doitRefuserPourUnTempsAvecRetryAfterUneReceptionDontLaTraceResteVerrouillee() throws Exception {
+        // Arrange
+        reserverSansValider("GX-000150");
+
+        // Act
+        ResultActions reponse = recevoir(RasFabrique.ras("GX-000150").texte());
+
+        // Assert
+        reponse.andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.code").value("integration.message.reception-occupee"))
+                .andExpect(header().string(HttpHeaders.RETRY_AFTER, "2"));
+        assertThat(compter("integration.message")).isZero();
+        assertThat(compter("integration.quarantaine")).isZero();
+    }
+
+    /** Session concurrente fermée sans validation après chaque essai : sa trace {@code RECU} n'est jamais visible. */
+    @AfterEach
+    void fermerLaSessionConcurrente() throws SQLException {
+        if (concurrente != null) {
+            concurrente.close();
+        }
+    }
+
+    /** Trace {@code RECU} insérée par une autre session et non validée : la réservation du même MSH-10 attend son issue. */
+    private void reserverSansValider(String controle) throws SQLException {
+        concurrente = DriverManager.getConnection(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
+        concurrente.setAutoCommit(false);
+        try (PreparedStatement insertion = concurrente.prepareStatement("INSERT INTO integration.message (locataire_id, id, "
+                + "connecteur_id, controle, evenement, statut, recu_le) SELECT locataire_id, ?, id, ?, 'O17', 'RECU', now() "
+                + "FROM integration.connecteur WHERE locataire_id = ? AND code = 'GESPHARX-HULL'")) {
+            insertion.setObject(1, UUID.randomUUID());
+            insertion.setString(2, controle);
+            insertion.setObject(3, locataire);
+            insertion.executeUpdate();
+        }
     }
 
     @Test

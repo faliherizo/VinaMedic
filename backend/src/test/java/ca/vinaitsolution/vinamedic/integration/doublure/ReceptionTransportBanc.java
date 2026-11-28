@@ -14,6 +14,7 @@ import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire
 import ca.vinaitsolution.vinamedic.integration.domaine.entite.Connecteur;
 import ca.vinaitsolution.vinamedic.integration.domaine.entite.MessageEntrant;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.HashSet;
@@ -69,6 +70,11 @@ public final class ReceptionTransportBanc {
     public void desactiver(Connecteur connecteur) {
         connecteur.desactiver();
         memoire.mettreAJour(connecteur);
+    }
+
+    /** Toute réservation de trace attend trop le verrou d'une réception concurrente (VM-04b, R1). */
+    public void occuperLaReception() {
+        memoire.occuperLesReservations(Duration.ofSeconds(2));
     }
 
     public void suspendre(LocataireId locataire) {

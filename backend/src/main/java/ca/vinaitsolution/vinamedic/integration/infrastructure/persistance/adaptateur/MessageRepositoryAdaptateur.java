@@ -29,8 +29,13 @@ public class MessageRepositoryAdaptateur implements MessageRepository {
     static final String VERROU = "SELECT locataire_id, id, connecteur_id, controle, evenement, statut, motif, recu_le "
             + "FROM integration.message WHERE locataire_id = :locataire AND connecteur_id = :connecteur AND controle = :controle "
             + "FOR UPDATE";
-    /** Attente bornée des verrous pour le reste de l'unité de travail (paramètre de session local à la transaction). */
-    static final String ATTENTE_VERROU = "SELECT set_config('lock_timeout', :attente, true)";
+    /**
+     * Attente bornée des verrous, locale à la transaction ; rend la valeur en vigueur avant, rétablie dès la trace verrouillée pour
+     * que les écritures suivantes de l'unité de travail (tête du journal d'un rejeu, pharmacie) gardent leur propre attente.
+     */
+    static final String ATTENTE_VERROU = "SELECT current_setting('lock_timeout') AS precedente, "
+            + "set_config('lock_timeout', :attente, true) AS appliquee";
+    static final String ATTENTE_RETABLIE = "SELECT set_config('lock_timeout', :attente, true)";
     /** SQLSTATE PostgreSQL d'une attente de verrou dépassée. */
     static final String VERROU_NON_OBTENU = "55P03";
 
@@ -67,18 +72,23 @@ public class MessageRepositoryAdaptateur implements MessageRepository {
      * {@code INSERT … ON CONFLICT DO NOTHING} : une réception concurrente du même MSH-10 attend ici la fin de la première ; puis
      * {@code SELECT … FOR UPDATE} garde la trace verrouillée jusqu'à la fin de l'unité de travail (rejeux, renvois d'un message en
      * exception). Exige l'unité de travail de l'appelant (MANDATORY) : hors d'elle, une trace {@code RECU} serait validée seule.
-     * L'attente d'une réception concurrente est bornée ({@code lock_timeout}) ; dépassée, {@link ReceptionOccupee}.
+     * L'attente d'une réception concurrente est bornée ({@code lock_timeout}) ; dépassée, {@link ReceptionOccupee}. La borne ne vaut
+     * que pour la réservation : la valeur précédente est rétablie aussitôt la trace verrouillée.
      */
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public Optional<MessageEntrant> reserver(MessageEntrant recu) {
         portee.appliquer(recu.locataire());
-        entites.createNativeQuery(ATTENTE_VERROU).setParameter("attente", attenteVerrou.toMillis() + "ms").getSingleResult();
+        Object[] attentes = (Object[]) entites.createNativeQuery(ATTENTE_VERROU)
+                .setParameter("attente", attenteVerrou.toMillis() + "ms").getSingleResult();
+        Optional<MessageEntrant> existante;
         try {
-            return reserverSousVerrou(recu);
+            existante = reserverSousVerrou(recu);
         } catch (RuntimeException erreur) {
             throw estVerrouNonObtenu(erreur) ? new ReceptionOccupee(attenteVerrou) : erreur;
         }
+        entites.createNativeQuery(ATTENTE_RETABLIE).setParameter("attente", attentes[0].toString()).getSingleResult();
+        return existante;
     }
 
     private Optional<MessageEntrant> reserverSousVerrou(MessageEntrant recu) {

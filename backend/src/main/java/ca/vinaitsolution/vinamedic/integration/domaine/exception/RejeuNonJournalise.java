@@ -10,7 +10,9 @@ public class RejeuNonJournalise extends RegleMetierViolee {
 
     public static final String CODE = "integration.message.rejeu-non-journalise";
 
-    public RejeuNonJournalise() {
+    /** @param refus refus du journal, gardé comme cause pour le diagnostic (jamais rendu au client) */
+    public RejeuNonJournalise(RuntimeException refus) {
         super(CODE);
+        initCause(refus);
     }
 }

@@ -20,7 +20,8 @@ import static ca.vinaitsolution.vinamedic.integration.domaine.service.SegmentsHl
  * Analyse d'un RAS^O17 HL7 v2.5.1 (VM-04, docs/stories/VM-04.md §4.2) : PID, PV1-19 facultatif, puis un groupe par ORC (ORC-2.1
  * ordonnance, ORC-3.1 ordre exécuté — seul identifiant retenu, jamais remplacé par ORC-2 —, TQ1-3.1 ou RXE-1.2, RXR-1.1) avec ses
  * RXA. L'en-tête lisible, un segment ou un champ obligatoire absent, trop long ou mal formé donne un message incomplet : mis en
- * quarantaine, rejouable (09_integrations_hl7.md §2). Les valeurs métier (statut, action, quantité, codes) sont jugées plus loin.
+ * exception à motif nommé, que seule la source corrige en le renvoyant (non proposé au rejeu depuis l'écran, VM-04b, R3). Les
+ * valeurs métier (statut, action, quantité, codes) sont jugées plus loin.
  */
 final class AnalyseurPharmacie {
 
