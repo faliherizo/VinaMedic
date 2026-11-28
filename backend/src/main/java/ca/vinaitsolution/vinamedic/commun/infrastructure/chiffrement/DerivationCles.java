@@ -28,9 +28,14 @@ public final class DerivationCles {
 
     /** HMAC-SHA-256 ; une erreur de l'algorithme (absent de la JVM) est une panne de configuration, non un refus métier. */
     public static byte[] hmac(byte[] cle, byte[] message) {
+        return hmac(HMAC, cle, message);
+    }
+
+    /** L'algorithme est un paramètre pour que son absence de la JVM reste vérifiable par un essai. */
+    static byte[] hmac(String algorithme, byte[] cle, byte[] message) {
         try {
-            Mac mac = Mac.getInstance(HMAC);
-            mac.init(new SecretKeySpec(cle, HMAC));
+            Mac mac = Mac.getInstance(algorithme);
+            mac.init(new SecretKeySpec(cle, algorithme));
             return mac.doFinal(message);
         } catch (GeneralSecurityException exception) {
             throw new IllegalStateException("HMAC-SHA-256 indisponible", exception);
