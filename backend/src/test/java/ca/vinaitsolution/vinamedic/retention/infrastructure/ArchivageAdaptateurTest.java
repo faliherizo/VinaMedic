@@ -18,6 +18,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.tuple;
 
 /**
  * Fonctions {@code retention.archiver} et {@code retention.disposer} (ADR 0031) sur PostgreSQL réel : séjours sortis et leurs mouvements
@@ -94,6 +95,26 @@ class ArchivageAdaptateurTest extends IntegrationPostgres {
         assertThat(archivage.disposer(new LocataireId(locataire), "JOURNAL_ACCES", Instant.now().plusSeconds(60), 1000)).isEqualTo(1);
     }
 
+    /** retention:007 reprend les fonctions de retention:006 (VM-04b) : les deux catégories s'archivent après la dernière migration. */
+    @Test
+    void doitArchiverLaQuarantaineReserveeEtLeJournalDesAccesApresLaDerniereMigration() {
+        // Arrange
+        UUID reservee = message(locataire, connecteur(locataire), "RECU", "2024-01-11T10:00:00Z");
+        acces(locataire, "2024-01-10T10:00:00Z");
+
+        // Act
+        int quarantaine = archivage.archiver(new LocataireId(locataire), "QUARANTAINE_MESSAGES", LIMITE, 1000);
+
+        // Assert
+        assertThat(quarantaine).isEqualTo(1);
+        assertThat(archivage.archiver(new LocataireId(locataire), "JOURNAL_ACCES", LIMITE, 1000)).isEqualTo(1);
+        assertThat(archive.lister(new LocataireId(locataire), Optional.empty(), new Pagination(1, 20)).elements())
+                .extracting(DocumentArchiveVue::categorie, DocumentArchiveVue::famille)
+                .containsExactlyInAnyOrder(tuple("QUARANTAINE_MESSAGES", "ADMINISTRATIVE"), tuple("JOURNAL_ACCES", "AUDIT"));
+        assertThat(archive.lister(new LocataireId(locataire), Optional.of("QUARANTAINE_MESSAGES"), new Pagination(1, 20)).elements())
+                .singleElement().extracting(DocumentArchiveVue::sourceId).isEqualTo(reservee);
+    }
+
     @Test
     void doitDetruireLesArchivesEchuesDeLaCategorieSeulement() {
         // Arrange
@@ -130,6 +151,31 @@ class ArchivageAdaptateurTest extends IntegrationPostgres {
         assertThat(archivage.archiver(new LocataireId(locataire), "NOTIFICATIONS", LIMITE, 1000)).isEqualTo(1);
         assertThat(compter("integration.message", locataire)).isZero();
         assertThat(compter("notification.notification", locataire)).isZero();
+    }
+
+    @Test
+    void doitArchiverLesTracesEnExceptionEtReserveesOrphelinesSansLeurContenuChiffre() {
+        // Arrange
+        UUID connecteur = connecteur(locataire);
+        UUID exception = message(locataire, connecteur, "EXCEPTION", "2024-01-10T10:00:00Z");
+        proprietaire().sql("INSERT INTO integration.quarantaine (locataire_id, message_id, contenu_chiffre, conserve_le) "
+                + "VALUES (?, ?, 'v1:AAAA', now())").params(locataire, exception).update();
+        UUID reservee = message(locataire, connecteur, "RECU", "2024-01-11T10:00:00Z");
+        message(locataire, connecteur, "TRAITE", "2024-01-12T10:00:00Z");
+        message(locataire, connecteur, "RECU", "2026-01-11T10:00:00Z");
+
+        // Act
+        int archivees = archivage.archiver(new LocataireId(locataire), "QUARANTAINE_MESSAGES", LIMITE, 1000);
+
+        // Assert
+        assertThat(archivees).isEqualTo(2);
+        assertThat(compter("integration.message", locataire)).isEqualTo(2);
+        assertThat(compter("integration.quarantaine", locataire)).isZero();
+        Page<DocumentArchiveVue> page = archive.lister(new LocataireId(locataire), Optional.of("QUARANTAINE_MESSAGES"),
+                new Pagination(1, 20));
+        assertThat(page.elements()).extracting(DocumentArchiveVue::sourceId).containsExactlyInAnyOrder(exception, reservee);
+        assertThat(page.elements()).allSatisfy(document -> assertThat(archive.contenu(new LocataireId(locataire),
+                document.id().toString())).get().extracting(ContenuArchiveVue::contenu).asString().doesNotContain("v1:AAAA"));
     }
 
     @Test
@@ -175,6 +221,22 @@ class ArchivageAdaptateurTest extends IntegrationPostgres {
         proprietaire().sql("INSERT INTO identite.journal_acces (locataire_id, id, horodatage, nature, sujet, methode, origine) "
                 + "VALUES (:l, :id, CAST(:h AS timestamptz), 'CONNEXION', 'jtremblay', 'ANNUAIRE', '10.20.0.7')").param("l", tenant)
                 .param("id", UUID.randomUUID()).param("h", horodatage).update();
+    }
+
+    private UUID connecteur(UUID tenant) {
+        UUID id = UUID.randomUUID();
+        proprietaire().sql("INSERT INTO integration.connecteur (locataire_id, id, code, nom, systeme_source, installation_id, type_dossier, "
+                + "actif) VALUES (?, ?, ?, 'GespharX', 'GESPHARX', ?, 'DOSSIER', true)").params(tenant, id,
+                "GX-" + id.toString().substring(0, 8), UUID.randomUUID()).update();
+        return id;
+    }
+
+    private UUID message(UUID tenant, UUID connecteur, String statut, String recuLe) {
+        UUID id = UUID.randomUUID();
+        proprietaire().sql("INSERT INTO integration.message (locataire_id, id, connecteur_id, controle, evenement, statut, recu_le) "
+                + "VALUES (?, ?, ?, ?, 'O17', ?, ?::timestamptz)").params(tenant, id, connecteur, "C-" + id.toString().substring(0, 8),
+                statut, recuLe).update();
+        return id;
     }
 
     private long compter(String table, UUID tenant) {

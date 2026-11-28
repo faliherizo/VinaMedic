@@ -380,7 +380,7 @@ class RecevoirMessageTest {
         @Override
         public <T> T executer(Supplier<T> traitement) {
             unitesDeTravail++;
-            return traitement.get();
+            return memoire.executer(traitement);
         }
     }
 

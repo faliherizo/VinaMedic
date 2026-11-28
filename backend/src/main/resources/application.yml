@@ -9,6 +9,13 @@ spring:
     url: ${VINAMEDIC_DB_URL:jdbc:postgresql://localhost:55436/vinamedic}
     username: ${VINAMEDIC_DB_UTILISATEUR:vinamedic_application}
     password: ${VINAMEDIC_DB_MOT_DE_PASSE:}
+    # Pool dimensionné explicitement (VM-04b, sli-slo-sla.md §4.2) : la réception MLLP traite chaque connexion dans un fil virtuel,
+    # et chaque message tient une connexion le temps de son unité de travail ; l'attente d'un verrou de trace est bornée
+    # (vinamedic.integration.reception), l'attente d'une connexion aussi.
+    hikari:
+      maximum-pool-size: ${VINAMEDIC_DB_POOL_MAXIMUM:20}
+      minimum-idle: ${VINAMEDIC_DB_POOL_MINIMUM:5}
+      connection-timeout: ${VINAMEDIC_DB_POOL_ATTENTE_MS:10000}
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
     user: ${VINAMEDIC_DB_PROPRIETAIRE:vinamedic_proprietaire}
@@ -55,6 +62,11 @@ springdoc:
 vinamedic:
   # Fuseau de la plateforme ; le fuseau propre à chaque tenant arrive avec MT-01.
   fuseau-horaire: America/Toronto
+  integration:
+    reception:
+      # VM-04b : attente maximale du verrou d'une trace MSH-10 tenue par une réception concurrente ; au-delà, refus temporaire
+      # (503 / ACK AR) que la source rejoue. Bornée à [100 ms, 30 s].
+      attente-verrou-maximale: ${VINAMEDIC_RECEPTION_ATTENTE_VERROU:2s}
   securite:
     jeton:
       # Émetteur de la console de l'éditeur (ADR 0036) : aucune valeur dans le dépôt. Le fournisseur de chaque tenant est au registre.

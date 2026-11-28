@@ -6,5 +6,8 @@ databaseChangeLog:
       file: schema-002-quarantaine-messages.sql
       relativeToChangelogFile: true
   - include:
-      file: schema-003-journal-acces.sql
+      file: schema-003-traces-reservees.sql
+      relativeToChangelogFile: true
+  - include:
+      file: schema-004-journal-acces.sql
       relativeToChangelogFile: true

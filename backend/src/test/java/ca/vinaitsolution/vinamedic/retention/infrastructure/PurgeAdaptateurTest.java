@@ -82,6 +82,21 @@ class PurgeAdaptateurTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitDetruireAvecLaQuarantaineUneTraceReserveeOrpheline() {
+        // Arrange
+        UUID connecteur = connecteur(locataire);
+        message(locataire, connecteur, "RECU", "2026-09-04T00:00:00Z");
+        message(locataire, connecteur, "RECU", "2026-10-05T00:00:00Z");
+
+        // Act
+        int detruites = destruction.detruire(new LocataireId(locataire), "QUARANTAINE_MESSAGES", LIMITE, 1000);
+
+        // Assert
+        assertThat(detruites).isEqualTo(1);
+        assertThat(compter("integration.message", locataire)).isEqualTo(1);
+    }
+
+    @Test
     void doitDetruireParLotsLesNotificationsTermineesEtGarderLesAttentes() {
         // Arrange
         notification(locataire, "ENVOYEE", "2026-09-01T00:00:00Z");
@@ -125,6 +140,25 @@ class PurgeAdaptateurTest extends IntegrationPostgres {
         assertThat(detruites).isEqualTo(1);
         assertThat(compter("identite.journal_acces", locataire)).isEqualTo(1);
         assertThat(compter("identite.journal_acces", autre)).isEqualTo(1);
+    }
+
+    /** retention:007 reprend les fonctions de retention:006 (VM-04b) : la quarantaine étendue aux traces RECU et le journal des accès. */
+    @Test
+    void doitPurgerLaQuarantaineReserveeEtLeJournalDesAccesApresLaDerniereMigration() {
+        // Arrange
+        UUID connecteur = connecteur(locataire);
+        message(locataire, connecteur, "RECU", "2026-09-04T00:00:00Z");
+        message(locataire, connecteur, "EXCEPTION", "2026-09-05T00:00:00Z");
+        acces(locataire, "2024-06-01T00:00:00Z");
+
+        // Act
+        int quarantaine = destruction.detruire(new LocataireId(locataire), "QUARANTAINE_MESSAGES", LIMITE, 1000);
+
+        // Assert
+        assertThat(quarantaine).isEqualTo(2);
+        assertThat(destruction.detruire(new LocataireId(locataire), "JOURNAL_ACCES", LIMITE, 1000)).isEqualTo(1);
+        assertThat(compter("integration.message", locataire)).isZero();
+        assertThat(compter("identite.journal_acces", locataire)).isZero();
     }
 
     @Test
