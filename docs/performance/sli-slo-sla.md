@@ -119,6 +119,11 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/patients/{id}/resultats` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/patients/{id}/antibiogrammes` | L2 | 300 ms | à mesurer (plan `vm05`, fin de semaine) — antibiogrammes de l'usager paginés par culture, toutes versions, libellés en vigueur (VM-05) |
 | `ORU^R01 avec antibiogramme → accusé` | E1 | 500 ms | à mesurer (plan `vm05`, issue `TRAITE` ⇔ ACK AA vérifiée) — résultat, isolats et sensibilités traduits et versionnés dans l'unité de travail du message (VM-05) |
+| `GET /api/v1/microbiologie/antibiogrammes-cumules` | T1 | 2 s | à mesurer (plan `vm14`, fin de semaine) — antibiogramme cumulé d'une année du jeu volume : une requête agrégée (premier isolat, interprétation retenue, comptes), seuil et libellés en vigueur (VM-14, ADR 0046) |
+| `GET /api/v1/microbiologie/antibiogrammes-cumules/export` | T1 | 2 s | à mesurer (plan `vm14`) — même calcul, fichier CSV ou XLSX (VM-14) |
+| `GET /api/v1/microbiologie/antibiogrammes-cumules/options` | L2 | 300 ms | à mesurer (plan `vm14`) — installations, unités, valeurs des catalogues désignés, antimicrobiens de l'antibiogramme (VM-14) |
+| `GET /api/v1/microbiologie/parametres-cumul` | L1 | 150 ms | à mesurer (plan `vm14`) — paramètres en vigueur et ETag (VM-14) |
+| `PUT /api/v1/microbiologie/parametres-cumul` | E1 | 500 ms | à mesurer (plan `vm14`) — nouvelle version en ajout seul, sur la version lue (VM-14) |
 | `GET /api/v1/laboratoire/parametres` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `POST /api/v1/laboratoire/parametres` | E1 | 500 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/pharmacie/antimicrobiens` | L2 | 300 ms | à mesurer (fin de semaine) — référentiel paginé, état et DDD en vigueur calculés au jour (VM-01) |
@@ -231,11 +236,15 @@ plans dans la [fiche VM-01](../stories/VM-01.md#7-plans-dexécution-explain)) ; 
 Les administrations d'un usager se lisent en deux requêtes par page (total, page) par l'index
 `(locataire_id, patient_id, administree_le DESC, id DESC)` ; l'état de chaque ligne par l'index unique de clôture (VM-04).
 | Antibiogrammes (VM-05) | jeu Liquibase `microbiologie volume-001` : 5 000 cultures positives sur un an (une sur quatre à deux isolats, ≈ 6 250 antibiogrammes), versions préliminaire puis finale, 20 lignes chacune (≈ 250 000 lignes) ; le plan y ajoute ses ORU^R01 à 20 antibiotiques distincts | ≈ 15 000 cultures positives par an, 3 à 4 versions chacune ; 20 lignes par isolat | `vm05` |
+| Antibiogrammes cumulés (VM-14) | même jeu `microbiologie volume-001` lu sur une année (2025-11-01 → 2026-10-31) : ≈ 5 000 premiers isolats (3 organismes × usager), 20 molécules ; paramètres du tenant en ajout seul, aucune donnée supplémentaire | antibiogramme annuel d'un CISSS : ≈ 15 000 cultures positives, 30 à 60 molécules testées | `vm14` |
 
 La liste paginée des antimicrobiens lit quatre requêtes par page quel que soit le volume (total, page, DDD et périodes de la page,
 plans dans la [fiche VM-01](../stories/VM-01.md#7-plans-dexécution-explain)) ; le port publié répond par une requête indexée.
 Les antibiogrammes d'un usager se lisent en quatre requêtes par page (total des cultures, page des cultures par `antibiogramme_patient_ix`, versions et lignes
 de la page par clé primaire) ; le port publié parcourt `version_antibiogramme_preleve_ix` ([fiche VM-05](../stories/VM-05.md), §8).
+L'antibiogramme cumulé se calcule en une seule requête agrégée (versions courantes de la période par
+`version_antibiogramme_preleve_ix`, premier isolat par `DISTINCT ON`, lignes des premiers isolats par clé primaire) : seuls des
+compteurs remontent ([fiche VM-14](../stories/VM-14.md), §7, ADR 0046).
 
 ### 4.2 Pool de connexions et réception HL7 (VM-04b)
 
