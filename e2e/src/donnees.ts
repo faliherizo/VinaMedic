@@ -710,8 +710,12 @@ exiger(ECRANS.some((ecran) => ecran.chemin === vm14.chemin && ecran.titre === vm
  * VM-14 — antibiogramme cumulé sur le tenant de démonstration (cultures FINAL du premier semestre 2026). Les motifs attendus
  * tolèrent un seuil de 30 (cases masquées) comme un seuil de démonstration plus bas (pourcentages rendus).
  */
+exiger([vm14.laboratoire.catalogueSpecimensId, vm14.laboratoire.catalogueOrganismesId].every((id) => /^[0-9a-f-]{36}$/.test(id)),
+  "VM-14 : catalogues de démonstration désignés par identifiant");
+
 export const VM14 = {
   tenant: texte(vm14.tenant, "tenant"),
+  laboratoire: { catalogueSpecimensId: vm14.laboratoire.catalogueSpecimensId, catalogueOrganismesId: vm14.laboratoire.catalogueOrganismesId },
   chemin: texte(vm14.chemin, "chemin"),
   periode: vm14.periode,
   antimicrobiens: vm14.antimicrobiens,

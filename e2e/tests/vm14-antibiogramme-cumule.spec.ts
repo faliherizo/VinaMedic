@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "../src/session";
+import { designerLaboratoire, lireParametresLaboratoire } from "../src/api";
 import { verifierConformite, verifierSansSuperposition } from "../src/conformite";
 import { VM14 } from "../src/donnees";
 
@@ -19,6 +20,18 @@ function tableau(page: Page) {
  * chaque essai vérifie une case lisible de l'un ou l'autre type. Contrôles axe-core, débordement et superposition à chaque largeur.
  */
 test.describe("VM-14 — antibiogramme cumulé", () => {
+  // L'écran déplie une case par installation et par unité du tenant, nombreuses dans une base qui a reçu des tirs : audits axe-core
+  // et contrôles de superposition y sont lents. Délai triplé plutôt qu'un audit retranché (dette VM-14b : filtre de recherche).
+  test.slow();
+
+  // Les paramètres du laboratoire sont un état partagé du tenant : VM-05 y désigne ses propres catalogues. Chaque essai rétablit
+  // ceux des cultures de démonstration (referentiel demo-009) en gardant les codes d'observation déjà désignés.
+  test.beforeEach(async ({ request }) => {
+    const courants = await lireParametresLaboratoire(request, VM14.tenant);
+    await designerLaboratoire(request, VM14.tenant, { codesObservationOrganisme: courants["codesObservationOrganisme"] ?? [],
+      catalogueSpecimensId: VM14.laboratoire.catalogueSpecimensId, catalogueOrganismesId: VM14.laboratoire.catalogueOrganismesId });
+  });
+
   test("sans période, l'écran propose les douze derniers mois et les inscrit dans l'URL", async ({ page }) => {
     // Arrange
     await page.goto(CHEMIN);

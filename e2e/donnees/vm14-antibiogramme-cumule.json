@@ -5,7 +5,10 @@
     "du": "2026-01-01",
     "au": "2026-06-30"
   },
-  "antimicrobiens": ["VANCO", "MERO"],
+  "antimicrobiens": [
+    "VANCO",
+    "MERO"
+  ],
   "organisme": "Escherichia coli",
   "attendus": {
     "titre": "Antibiogramme cumulé",
@@ -18,5 +21,10 @@
     "calculer": "Calculer l'antibiogramme cumulé",
     "exportCsv": "Exporter CSV",
     "fichierCsv": "\\.csv$"
+  },
+  "laboratoire": {
+    "_description": "Catalogues de démonstration (referentiel demo-009) que l'essai redésigne en Arrange : un autre scénario (VM-05) désigne les siens sur le même tenant.",
+    "catalogueSpecimensId": "7c3f1e8d-0000-4000-8000-0000000009c0",
+    "catalogueOrganismesId": "7c3f1e8d-0000-4000-8000-0000000009a0"
   }
 }
