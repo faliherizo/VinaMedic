@@ -118,7 +118,7 @@ class CommandesLaboratoireTest {
 
         // Act
         reception.traiter(new RecevoirResultatCommande(locataire, new ResultatRecuVue(patient, Optional.of(sejour), "SIL-P",
-                "L-1", "FINAL", "BC", PRELEVEMENT, List.of())));
+                "L-1", "FINAL", "BC", PRELEVEMENT, List.of(), ResultatRecuVue.Demande.AUCUNE)));
 
         // Assert
         assertThat(resultat().courante().sejour()).contains(new SejourRef(UUID.fromString(sejour)));
@@ -404,7 +404,7 @@ class CommandesLaboratoireTest {
 
     private RecevoirResultatCommande commande(String statut, String specimen, ResultatRecuVue.Observation... observations) {
         return new RecevoirResultatCommande(locataire, new ResultatRecuVue(patient, Optional.empty(), "SIL-P", "L-1", statut,
-                specimen, PRELEVEMENT, List.of(observations)));
+                specimen, PRELEVEMENT, List.of(observations), ResultatRecuVue.Demande.AUCUNE));
     }
 
     private static ResultatRecuVue.Observation observation(String organisme) {
