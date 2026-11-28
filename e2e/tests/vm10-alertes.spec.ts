@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { expect, test, type APIRequestContext } from "../src/session";
 import {
   approuverPremiereVersion, creerAntimicrobien, creerConnecteur, creerCorrespondance, creerPatient, creerRegleDepistage, creerValeur,
@@ -62,6 +63,17 @@ async function alerteEmise(request: APIRequestContext): Promise<{ readonly regle
   return { regle, libelle };
 }
 
+/**
+ * Ouvre l'écran des alertes une fois l'alerte de la règle visible : le dépistage passe par la boîte d'envoi, consommée en différé
+ * (ADR 0048), et la liste ne se rafraîchit pas d'elle-même ; l'écran est rechargé jusqu'à ce que la ligne paraisse.
+ */
+async function ouvrirAlertes(page: Page, libelle: string): Promise<void> {
+  await expect(async () => {
+    await page.goto(ATTENDUS.ecranAlertes);
+    await expect(page.getByRole("row").filter({ hasText: libelle })).toBeVisible({ timeout: 3_000 });
+  }).toPass({ timeout: 30_000 });
+}
+
 /** VM-10 — dépistage et alertes (EF-10, EF-11, EF-23, EF-24) : écran des alertes et écran des règles. */
 test.describe(LIBELLES.suite, () => {
   test(LIBELLES.alerte, async ({ page, request }) => {
@@ -69,7 +81,7 @@ test.describe(LIBELLES.suite, () => {
     const { libelle } = await alerteEmise(request);
 
     // Act
-    await page.goto(ATTENDUS.ecranAlertes);
+    await ouvrirAlertes(page, libelle);
 
     // Assert
     const ligne = page.getByRole("row").filter({ hasText: libelle });
@@ -82,7 +94,7 @@ test.describe(LIBELLES.suite, () => {
   test(LIBELLES.report, async ({ page, request }) => {
     // Arrange
     const { libelle } = await alerteEmise(request);
-    await page.goto(ATTENDUS.ecranAlertes);
+    await ouvrirAlertes(page, libelle);
     await page.getByRole("button", { name: nommant(ATTENDUS.boutonReporter, libelle) }).click();
     const modale = page.getByRole("dialog", { name: nommant(ATTENDUS.titreReport, libelle) });
     await expect(modale).toBeVisible();

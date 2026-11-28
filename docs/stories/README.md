@@ -36,7 +36,7 @@ parallèle.
 | VM-07 | Consommation : DDD, DOT, LOT pour 1 000 jours-présence ; antibiotiques avant et pendant l'infection | EF-08, EF-26 | `consommation` (nouveau) | VM-04 | C | Fusionnée dans develop — [conception](VM-07.md), [ADR 0047](../adr/0047-consommation-calculee-a-la-lecture.md) |
 | VM-08 | Ligne du temps de l'usager : antibiotiques, cultures, FSC, CRP, créatinine, dosages | EF-12 | `suivi` (nouveau), `laboratoire` (mesures suivies), `parcours`, frontend | VM-04, VM-05 | C | Fusionnée dans develop — [conception](VM-08.md), [ADR 0049](../adr/0049-ligne-du-temps-composee-a-la-lecture.md) |
 | VM-09 | Listes de travail par unité, clinique, spécialité ; annotation ; transfert du suivi | EF-09, EF-17 | `suivi` | VM-08 | D | À faire |
-| VM-10 | Règles de dépistage versionnées et paramétrables ; alertes priorisées (nouvelles, doublons, report) ; avertissements de prescription | EF-10, EF-11, EF-23, EF-29 | `decision` (nouveau) | VM-04, VM-05 | C | À faire |
+| VM-10 | Règles de dépistage versionnées et paramétrables ; alertes priorisées (nouvelles, doublons, report) ; avertissements de prescription | EF-10, EF-11, EF-23, EF-29 | `decision` (nouveau) | VM-04, VM-05 | C | Fusionnée dans develop — [conception](VM-10.md), [ADR 0048](../adr/0048-depistage-apres-validation-passage-quotidien-cle-usager-regle.md) |
 | VM-11 | Antibioprophylaxie chirurgicale : choix, moment, durée jugés par règles | EF-28 | `decision` | VM-10 | D | À faire |
 | VM-12 | Interventions typées et leur suivi ; historique immuable | EF-13 | `intervention` (nouveau) | VM-10 | D | À faire |
 | VM-13 | Notes évolutives par modèles, PDF/A, codes à barres, contenu minimal ; signature électronique | EF-14, EF-15, EF-16 | `intervention` | VM-12 | E | À faire |
