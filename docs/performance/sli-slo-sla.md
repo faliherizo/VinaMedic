@@ -84,6 +84,11 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/connexion/locale/politique` | L1 | 150 ms | à mesurer (fin de semaine) — VM-02, public |
 | `POST /api/v1/connexion/locale/renouvellement` | E1 | 500 ms | à mesurer (fin de semaine) — VM-02, session locale ; aucun Argon2id |
 | `POST /api/v1/connexion/locale/deconnexion` | E1 | 500 ms | à mesurer (fin de semaine) — VM-02, session locale ; ferme toutes les sessions du compte |
+| `GET /api/v1/connexion/modes` | L1 | 150 ms | à mesurer (plan `vm06`, fin de semaine) — VM-06, public ; deux lectures par tenant |
+| `POST /api/v1/connexion/annuaire/sessions` | E1 | 800 ms | à mesurer (plan `vm06`, fin de semaine) — VM-06, public ; trois liaisons LDAPS (service, personne, groupes) par le tunnel, délais 3 s / 5 s, liaisons bornées par instance ; refus : Argon2id factice |
+| `POST /api/v1/connexion/second-facteur` | E1 | 300 ms | à mesurer (plan `vm06`, fin de semaine) — VM-06, public ; défi et second facteur relus verrouillés, HMAC-SHA-1, AES-GCM |
+| `POST /api/v1/connexion/second-facteur/enrolement` (et `/confirmation`) | E1 | 300 ms | à mesurer (fin de semaine) — VM-06, session de la plateforme ; QR produit par l'API (version ≤ 10) |
+| `GET /api/v1/acces/annuaire`, `/annuaire/groupes`, `/reseaux-internes`, `/journal-acces` | L1 | 150 ms | à mesurer (plan `vm06`, fin de semaine) — VM-06, administration paginée |
 | `GET /api/v1/installations` | L2 | 300 ms | 1 util. : 18 ms ✔ · nominal : 41 ms ✔ |
 | `POST /api/v1/installations` | E1 | 500 ms | 1 util. : 20 ms ✔ · nominal : 45 ms ✔ |
 | `POST /api/v1/installations/{id}/fermeture` | E1 | 500 ms | 1 util. : 29 ms ✔ · nominal : 71 ms ✔ |

@@ -48,6 +48,7 @@ resource "aws_iam_role_policy" "lecture_secrets" {
           aws_db_instance.principale.master_user_secret[0].secret_arn,
           aws_secretsmanager_secret.chiffrement.arn,
           aws_secretsmanager_secret.session_locale.arn,
+          aws_secretsmanager_secret.annuaire_comptes_service.arn,
         ]
       },
       { Effect = "Allow", Action = ["kms:Decrypt"], Resource = [aws_kms_key.principale.arn] }
@@ -86,6 +87,11 @@ resource "random_bytes" "cle_empreinte" {
   length = 32
 }
 
+# Clé maîtresse du chiffrement des secrets TOTP (VM-06, ADR 0045) : AES-256-GCM, clé dérivée par tenant.
+resource "random_bytes" "cle_second_facteur" {
+  length = 32
+}
+
 resource "aws_secretsmanager_secret" "chiffrement" {
   name                    = "${local.prefixe}/chiffrement"
   kms_key_id              = aws_kms_key.principale.arn
@@ -100,11 +106,21 @@ resource "aws_secretsmanager_secret" "session_locale" {
   recovery_window_in_days = 30
 }
 
+# Secrets des comptes de service des annuaires LDAPS des organismes (VM-06, ADR 0045) : objet JSON {"<UUID du tenant>": "<secret>"},
+# déposé par l'exploitation (docs/exploitation), jamais dans l'état Terraform ni en base ; la clé est le tenant, jamais un nom choisi
+# par l'administrateur du tenant. Absent ou vide : l'annuaire est indisponible (503), jamais une liaison anonyme.
+resource "aws_secretsmanager_secret" "annuaire_comptes_service" {
+  name                    = "${local.prefixe}/annuaire-comptes-service"
+  kms_key_id              = aws_kms_key.principale.arn
+  recovery_window_in_days = 30
+}
+
 resource "aws_secretsmanager_secret_version" "chiffrement" {
   secret_id = aws_secretsmanager_secret.chiffrement.id
   secret_string = jsonencode({
-    cle_maitresse = random_bytes.cle_maitresse.base64
-    cle_empreinte = random_bytes.cle_empreinte.base64
+    cle_maitresse      = random_bytes.cle_maitresse.base64
+    cle_empreinte      = random_bytes.cle_empreinte.base64
+    cle_second_facteur = random_bytes.cle_second_facteur.base64
   })
 }
 
@@ -126,6 +142,8 @@ locals {
     { name = "VINAMEDIC_ADRESSE_APPLICATION", value = "https://${var.domaine}" },
     { name = "VINAMEDIC_OIDC_EMETTEURS", value = var.oidc_emetteur },
     { name = "VINAMEDIC_OIDC_CLES", value = var.oidc_cles },
+    # VM-06 (ADR 0045) : seuls réseaux où l'API joint un annuaire LDAPS (destinations du tunnel IPsec, flux F3 ; SSRF).
+    { name = "VINAMEDIC_ANNUAIRE_RESEAUX_PERMIS", value = join(",", var.cidr_annuaires) },
   ]
   # Secrets lus dans le coffre au démarrage de la tâche (jamais dans la définition de tâche en clair).
   secrets_api = [
@@ -134,6 +152,8 @@ locals {
     { name = "VINAMEDIC_CHIFFREMENT_CLE_MAITRESSE", valueFrom = "${aws_secretsmanager_secret.chiffrement.arn}:cle_maitresse::" },
     { name = "VINAMEDIC_CHIFFREMENT_CLE_EMPREINTE", valueFrom = "${aws_secretsmanager_secret.chiffrement.arn}:cle_empreinte::" },
     { name = "VINAMEDIC_SESSION_LOCALE_CLE_PRIVEE", valueFrom = aws_secretsmanager_secret.session_locale.arn },
+    { name = "VINAMEDIC_SECOND_FACTEUR_CLE", valueFrom = "${aws_secretsmanager_secret.chiffrement.arn}:cle_second_facteur::" },
+    { name = "VINAMEDIC_ANNUAIRE_COMPTES_SERVICE", valueFrom = aws_secretsmanager_secret.annuaire_comptes_service.arn },
   ]
 }
 

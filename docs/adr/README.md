@@ -35,7 +35,7 @@ le faut, ce que la décision devient ici. Les nouvelles décisions de VinaMedic 
 | [0021](0021-prefacturation-des-tenants.md) | Préfacturation des tenants : utilisation relevée au calcul, pièce conservée hors des données du tenant | Accepté |
 | [0023](0023-lots-de-migration-hl7.md) | Migration des données historiques par lots HL7 rejoués dans la réception courante (à réviser avec Q-05 de SQCN) | Accepté |
 | [0024](0024-modes-d-installation.md) | Deux modes d'installation (SaaS au Québec ou installation dédiée) ; choix ouvert pour SQCN (D-03, Q-07) | Accepté |
-| [0026](0026-authentification-par-annuaire-ldap.md) | Authentification par l'annuaire Active Directory via Keycloak fédéré en LDAP (OIDC) | Accepté |
+| [0026](0026-authentification-par-annuaire-ldap.md) | Authentification par l'annuaire Active Directory via Keycloak fédéré en LDAP (OIDC) | Remplacé en partie par [0045](0045-annuaire-ldaps-direct-et-second-facteur-hors-reseau.md) |
 | [0028](0028-bibliotheque-pdf-pdfbox.md) | Export PDF balisé (PDF/UA visé) produit par Apache PDFBox 3.0.8, police Noto Sans incorporée ; notes évolutives et rapports | Accepté |
 | [0029](0029-aide-contextuelle-contenu-editeur-et-complement-du-tenant.md) | Aide contextuelle : contenu de l'éditeur dans les ressources du client, complément du tenant en configuration | Accepté |
 | [0030](0030-reception-hl7-par-mllp.md) | Réception HL7 par MLLP : un écouteur par connecteur, tenant fixé par l'exploitant, accusés en mode original | Accepté |
@@ -48,6 +48,7 @@ le faut, ce que la décision devient ici. Les nouvelles décisions de VinaMedic 
 | [0041](0041-referentiel-des-antimicrobiens-historique-en-ajout-seul.md) | Référentiel des antimicrobiens dans le module `pharmacie`, historique en ajout seul, verrou optimiste, dates au plus tôt aujourd'hui | Accepté |
 | [0043](0043-antibiogrammes-module-microbiologie-versions-en-ajout-seul.md) | Antibiogrammes : module `microbiologie` alimenté après le laboratoire, correspondance des antibiotiques par catalogue désigné, versions en ajout seul, interprétation S/I/R fermée | Accepté |
 | [0044](0044-connexion-locale-nat-duree-absolue-garde-demarrage.md) | Connexion locale derrière le NAT des établissements (quotas, pare-feu), durée absolue de session, garde de démarrage en liste blanche ; complète 0039 | Accepté |
+| [0045](0045-annuaire-ldaps-direct-et-second-facteur-hors-reseau.md) | Annuaire Active Directory joint en LDAPS par l'API, rôles par groupe relus à chaque connexion ; second facteur TOTP hors des plages internes ; journal des accès ; remplace en partie 0026 | Accepté |
 
 **Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
 aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à

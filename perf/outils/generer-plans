@@ -600,6 +600,24 @@ VM02B_QUART = plan("VM-02b — changement de quart derrière un NAT (une origine
                               '"motDePasse": "Mesure-2026!"}')), montee="${__P(montee,300)}"),
 ], en_tetes=ENTETES_ANONYMES)
 
+
+# VM-06, ADR 0045 : connexion par l'annuaire LDAPS (personne inconnue : refus unique après une vérification factice Argon2id, sans
+# solliciter l'annuaire), modes de connexion, second facteur (défi inconnu : refus), lectures de l'administration et du journal.
+CONNEXION = "/api/v1/connexion"
+VM06 = plan("VM-06 — annuaire LDAPS et second facteur : modes, connexion refusée, défi inconnu, administration et journal des accès", [
+    groupe("Personnes non connectées (refus unique, coût d'un vrai essai)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/connexion/modes", CONNEXION + "/modes?organisation=" + ORGANISATION, "200")
+           + requete("POST /api/v1/connexion/annuaire/sessions", CONNEXION + "/annuaire/sessions", "401",
+                     '{"organisation": "' + ORGANISATION + '", "identifiant": "perf-ad-${__threadNum}", "motDePasse": "Mesure-2026!"}')
+           + requete("POST /api/v1/connexion/second-facteur", CONNEXION + "/second-facteur", "401",
+                     '{"organisation": "' + ORGANISATION + '", "defi": "' + "0" * 43 + '", "code": "123456"}')),
+    groupe("Administrateur des accès (annuaire, plages internes, journal)", "1", "${__P(duree,120)}",
+           requete("GET /api/v1/acces/annuaire", ACCES + "/annuaire", "200")
+           + requete("GET /api/v1/acces/annuaire/groupes", ACCES + "/annuaire/groupes?page=1&taille=20", "200")
+           + requete("GET /api/v1/acces/reseaux-internes", ACCES + "/reseaux-internes?page=1&taille=20", "200")
+           + requete("GET /api/v1/acces/journal-acces", ACCES + "/journal-acces?page=1&taille=20", "200")),
+], en_tetes=ENTETES)
+
 ANTIMICROBIENS = "/api/v1/pharmacie/antimicrobiens"
 PARAMETRES_PHARMACIE = "/api/v1/pharmacie/parametres"
 NOUVEL_ANTIMICROBIEN = ('{"code": "PERF-${__P(tir)}-${compteurAntimicrobien}", "libelles": {"fr-CA": "Antimicrobien de mesure"}, '
@@ -719,6 +737,7 @@ VM05 = plan("VM-05 — antibiogrammes Softmic : ORU^R01 à 20 sensibilités, pr�
 
 if __name__ == "__main__":
     (PLANS / "vm05.jmx").write_text(VM05, encoding="utf-8")
+    (PLANS / "vm06.jmx").write_text(VM06, encoding="utf-8")
     (PLANS / "vm02b-quart.jmx").write_text(VM02B_QUART, encoding="utf-8")
     (PLANS / "vm02.jmx").write_text(VM02, encoding="utf-8")
     (PLANS / "vm01.jmx").write_text(VM01, encoding="utf-8")

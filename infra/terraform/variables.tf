@@ -82,6 +82,18 @@ variable "cidr_etablissement" {
   default     = []
 }
 
+variable "cidr_annuaires" {
+  type        = list(string)
+  description = "Réseaux où se trouvent les annuaires LDAPS des organismes, joints par le tunnel IPsec (flux F3, VM-06, ADR 0045) ; hors de ceux-ci, l'API refuse la liaison (SSRF)"
+  default     = []
+  # Un réseau trop large rendrait le contrôle SSRF décoratif : IPv4, au plus un /16, écrit par son adresse de réseau.
+  validation {
+    condition = alltrue([for cidr in var.cidr_annuaires :
+    can(regex("^[0-9]{1,3}(\\.[0-9]{1,3}){3}/(1[6-9]|2[0-9]|3[0-2])$", cidr)) && try(cidrsubnet(cidr, 0, 0) == cidr, false)])
+    error_message = "Chaque réseau d'annuaire doit être un bloc IPv4 valide d'un /16 au plus (ex. 10.20.0.0/24), écrit par son adresse de réseau."
+  }
+}
+
 variable "oidc_emetteur" {
   type        = string
   description = "Émetteur des jetons (fournisseur d'identité de l'établissement)"
