@@ -65,7 +65,7 @@ class RecevoirAdministrationRasTest {
             new JournalMessagesGestionnaire(memoire, memoire,
                     new JournalMessagesGestionnaire.Outils(UUID::randomUUID, horloge(), evenement -> { })),
             new TraitementMessageGestionnaire(new TraitementAdtGestionnaire(voisins, rapprochement, voisins),
-                    new TraitementOruGestionnaire(rapprochement, voisins, voisins),
+                    new TraitementOruGestionnaire(rapprochement, voisins, voisins, voisins),
                     new TraitementPharmacieGestionnaire(rapprochement, voisins, voisins)), new ParTransaction());
     private final RejouerMessageGestionnaire rejeu = new RejouerMessageGestionnaire(memoire, memoire, memoire, reception);
 

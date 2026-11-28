@@ -46,7 +46,7 @@ class ModulesLocataireControllerTest extends IntegrationPostgres {
     @Test
     void doitRefuserLesRoutesEtRetirerLeMenuDUnModuleDesactive() throws Exception {
         // Arrange
-        definir("[\"laboratoire\"]").andExpect(status().isNoContent());
+        definir("[\"laboratoire\", \"microbiologie\"]").andExpect(status().isNoContent());
 
         // Act
         ResultActions reponse = mvc.perform(get("/api/v1/patients/" + UUID.randomUUID() + "/resultats").header(HttpHeaders.AUTHORIZATION, utilisateur));
@@ -60,7 +60,7 @@ class ModulesLocataireControllerTest extends IntegrationPostgres {
     @Test
     void doitRendreLAccesAUnModuleReactive() throws Exception {
         // Arrange
-        definir("[\"laboratoire\"]").andExpect(status().isNoContent());
+        definir("[\"laboratoire\", \"microbiologie\"]").andExpect(status().isNoContent());
         definir("[]").andExpect(status().isNoContent());
 
         // Act
@@ -68,6 +68,26 @@ class ModulesLocataireControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(jsonPath("$.permissions", hasItem("laboratoire.lire")));
+    }
+
+    @Test
+    void doitRefuserDeDesactiverLeLaboratoireSeulQuandLaMicrobiologieEstActive() throws Exception {
+        // Act
+        ResultActions reponse = definir("[\"laboratoire\"]");
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[*].code", hasItem("locataire.module-dependance")));
+    }
+
+    @Test
+    void doitNaitreSansLaMicrobiologie() throws Exception {
+        // Act
+        ResultActions reponse = mvc.perform(get("/api/v1/plateforme/locataires/" + locataire + "/modules")
+                .header(HttpHeaders.AUTHORIZATION, operateur));
+
+        // Assert
+        reponse.andExpect(jsonPath("$[?(@.code == 'microbiologie')].estActif").value(false))
+                .andExpect(jsonPath("$[?(@.code == 'microbiologie')].dependances[*]", hasItem("laboratoire")));
     }
 
     @Test

@@ -62,7 +62,7 @@ class RecevoirMessageTest {
                     new JournalMessagesGestionnaire.Outils(UUID::randomUUID, horloge(), evenement -> { })),
             new TraitementMessageGestionnaire(
                     new TraitementAdtGestionnaire(voisins, new RapprochementPatientGestionnaire(voisins), voisins),
-                    new TraitementOruGestionnaire(new RapprochementPatientGestionnaire(voisins), voisins, voisins),
+                    new TraitementOruGestionnaire(new RapprochementPatientGestionnaire(voisins), voisins, voisins, voisins),
                     new TraitementPharmacieGestionnaire(new RapprochementPatientGestionnaire(voisins), voisins, voisins)), new ParTransaction());
     private UUID urgence;
 

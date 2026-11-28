@@ -117,6 +117,8 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/integration/exceptions` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/patients/{id}/sejours` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/patients/{id}/resultats` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/patients/{id}/antibiogrammes` | L2 | 300 ms | à mesurer (plan `vm05`, fin de semaine) — antibiogrammes de l'usager paginés par culture, toutes versions, libellés en vigueur (VM-05) |
+| `ORU^R01 avec antibiogramme → accusé` | E1 | 500 ms | à mesurer (plan `vm05`, issue `TRAITE` ⇔ ACK AA vérifiée) — résultat, isolats et sensibilités traduits et versionnés dans l'unité de travail du message (VM-05) |
 | `GET /api/v1/laboratoire/parametres` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `POST /api/v1/laboratoire/parametres` | E1 | 500 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/pharmacie/antimicrobiens` | L2 | 300 ms | à mesurer (fin de semaine) — référentiel paginé, état et DDD en vigueur calculés au jour (VM-01) |
@@ -228,6 +230,12 @@ La liste paginée des antimicrobiens lit quatre requêtes par page quel que soit
 plans dans la [fiche VM-01](../stories/VM-01.md#7-plans-dexécution-explain)) ; le port publié répond par une requête indexée.
 Les administrations d'un usager se lisent en deux requêtes par page (total, page) par l'index
 `(locataire_id, patient_id, administree_le DESC, id DESC)` ; l'état de chaque ligne par l'index unique de clôture (VM-04).
+| Antibiogrammes (VM-05) | jeu Liquibase `microbiologie volume-001` : 5 000 cultures positives sur un an (une sur quatre à deux isolats, ≈ 6 250 antibiogrammes), versions préliminaire puis finale, 20 lignes chacune (≈ 250 000 lignes) ; le plan y ajoute ses ORU^R01 à 20 antibiotiques distincts | ≈ 15 000 cultures positives par an, 3 à 4 versions chacune ; 20 lignes par isolat | `vm05` |
+
+La liste paginée des antimicrobiens lit quatre requêtes par page quel que soit le volume (total, page, DDD et périodes de la page,
+plans dans la [fiche VM-01](../stories/VM-01.md#7-plans-dexécution-explain)) ; le port publié répond par une requête indexée.
+Les antibiogrammes d'un usager se lisent en quatre requêtes par page (total des cultures, page des cultures par `antibiogramme_patient_ix`, versions et lignes
+de la page par clé primaire) ; le port publié parcourt `version_antibiogramme_preleve_ix` ([fiche VM-05](../stories/VM-05.md), §8).
 
 ## 5. SLI par tenant
 

@@ -27,8 +27,11 @@
 | DOT | *Days of Therapy* : jours où **chaque** antimicrobien a été administré (deux molécules le même jour = 2 DOT) | module `consommation` |
 | LOT | *Length of Therapy* : jours où **au moins un** antimicrobien a été administré | module `consommation` |
 | Jours-présence | Dénominateur des taux : jours de présence des usagers d'une unité ou d'une installation sur la période | port `PresenceSejours` (`parcours`) |
-| Culture, isolat | Prélèvement analysé et organisme isolé, reçus du laboratoire de microbiologie | module `microbiologie` |
-| Antibiogramme | Sensibilité d'un isolat à chaque antibiotique : S, I ou R | module `microbiologie` |
+| Culture, isolat | Prélèvement analysé (résultat du laboratoire) et organisme isolé, numéroté dans la culture par le sous-identifiant OBX-4 | `NumeroIsolat` (`microbiologie`) |
+| Antibiogramme | Sensibilité d'un isolat à chaque antibiotique testé : une ligne par antimicrobien du référentiel, interprétation S, I ou R, CMI ou diamètre, méthode ; un fait reçu, versionné en ajout seul (préliminaire, final, corrigé) | `Antibiogramme`, `VersionAntibiogramme`, `Sensibilite` (`microbiologie`, ADR 0043) |
+| Interprétation (S, I, R) | Catégorie de sensibilité de la norme (HL7 0078, CLSI) : sensible, intermédiaire, résistant ; ensemble fermé, non une donnée du tenant | `Interpretation` (`microbiologie`) |
+| CMI | Concentration minimale inhibitrice, avec son comparateur (`<=0.5`) ; ou diamètre d'inhibition en diffusion | `ValeurMesuree` (`microbiologie`) |
+| Catalogue des antibiotiques (de l'antibiogramme) | Catalogue du référentiel que le tenant désigne pour le rôle `microbiologie.antibiotiques` : une valeur par antimicrobien (même code), et les correspondances datées des codes du SIL | `TraductionAntibiogrammeGestionnaire.ROLE_ANTIBIOTIQUES` |
 | Antibiogramme cumulé | Pourcentage d'isolats sensibles par organisme et antibiotique, premier isolat par usager et par période (CLSI M39) | module `microbiologie` |
 | Règle (d'aide à la décision) | Condition versionnée de l'organisme qui détecte une opportunité d'intervention (désescalade, passage IV → PO, durée, dosage) | module `decision` |
 | Alerte | Opportunité d'intervention détectée par une règle ; priorité, nouveauté, suppression, report | module `decision` |

@@ -19,8 +19,10 @@ import ca.vinaitsolution.vinamedic.integration.doublure.IntegrationMemoire;
 import ca.vinaitsolution.vinamedic.integration.doublure.OruFabrique;
 import ca.vinaitsolution.vinamedic.integration.doublure.PortsVoisinsFixes;
 import ca.vinaitsolution.vinamedic.laboratoire.application.vue.ResultatRecuVue;
+import ca.vinaitsolution.vinamedic.microbiologie.application.vue.AntibiogrammesRecusVue;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.exception.CorrespondanceAbsente;
 import ca.vinaitsolution.vinamedic.parcours.application.vue.SejourRefVue;
+import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -52,7 +54,7 @@ class RecevoirResultatOruTest {
             new JournalMessagesGestionnaire(memoire, memoire,
                     new JournalMessagesGestionnaire.Outils(UUID::randomUUID, horloge(), evenement -> { })),
             new TraitementMessageGestionnaire(new TraitementAdtGestionnaire(voisins, rapprochement, voisins),
-                    new TraitementOruGestionnaire(rapprochement, voisins, voisins),
+                    new TraitementOruGestionnaire(rapprochement, voisins, voisins, voisins),
                         new TraitementPharmacieGestionnaire(rapprochement, voisins, voisins)), new ParTransaction());
 
     @BeforeEach
@@ -72,6 +74,39 @@ class RecevoirResultatOruTest {
                 List.of(new ResultatRecuVue.Observation(OruFabrique.OBSERVATION_ORGANISME, "MRSA"))));
         assertThat(memoire.parControle(locataire, connecteur.id(), "ORU-1")).get()
                 .extracting(message -> message.reception().evenement()).isEqualTo("R01");
+    }
+
+    @Test
+    void doitRemettreLesObxALaMicrobiologieEtLesSeulesValeursAuLaboratoire() {
+        // Arrange
+        String groupe = String.join("\r", OruFabrique.obr("L-1", "P", "BC", OruFabrique.PRELEVEMENT),
+                "OBX|1|CWE|11475-1||MRSA", "OBX|2|ST|VAN|1||||R|||P||||||MIC");
+
+        // Act
+        recevoir(OruFabrique.oru("ORU-1").groupes(groupe).texte());
+
+        // Assert
+        assertThat(voisins.resultats()).singleElement().extracting(ResultatRecuVue::observations).asInstanceOf(InstanceOfAssertFactories.LIST)
+                .containsExactly(new ResultatRecuVue.Observation(OruFabrique.OBSERVATION_ORGANISME, "MRSA"));
+        assertThat(voisins.antibiogrammes()).containsExactly(new AntibiogrammesRecusVue("CLINIBASE", "L-1", "PRELIMINAIRE",
+                installation.toString(), List.of(new AntibiogrammesRecusVue.Observation("11475-1", "", "MRSA", "", "", ""),
+                new AntibiogrammesRecusVue.Observation("VAN", "1", "", "", "R", "MIC")), Optional.empty()));
+    }
+
+    @Test
+    void doitRemettreLeParentDUnObrEnfantALaMicrobiologieEtSonResultatAuLaboratoire() {
+        // Arrange
+        String enfant = OruFabrique.obr("L-1-ATB", "P", "BC", OruFabrique.PRELEVEMENT) + "|11475-1^1^MRSA|||^L-1&SIL";
+
+        // Act
+        recevoir(OruFabrique.oru("ORU-1").groupes(OruFabrique.groupe("L-1", "F", "BC", "MRSA"), enfant + "\rOBX|1|ST|VAN|||||R")
+                .texte());
+
+        // Assert
+        assertThat(voisins.resultats()).extracting(ResultatRecuVue::identifiantSource, ResultatRecuVue::statut)
+                .containsExactly(tuple("L-1", "FINAL"), tuple("L-1-ATB", "PRELIMINAIRE"));
+        assertThat(voisins.antibiogrammes()).extracting(AntibiogrammesRecusVue::parent).containsExactly(Optional.empty(),
+                Optional.of(new AntibiogrammesRecusVue.Parent("L-1", "1", "MRSA")));
     }
 
     @Test

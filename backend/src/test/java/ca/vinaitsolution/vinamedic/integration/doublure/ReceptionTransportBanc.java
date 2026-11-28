@@ -44,7 +44,7 @@ public final class ReceptionTransportBanc {
                 new JournalMessagesGestionnaire(memoire, memoire,
                     new JournalMessagesGestionnaire.Outils(UUID::randomUUID, horloge(), evenement -> { })),
                 new TraitementMessageGestionnaire(new TraitementAdtGestionnaire(voisins, rapprochement, voisins),
-                        new TraitementOruGestionnaire(rapprochement, voisins, voisins),
+                        new TraitementOruGestionnaire(rapprochement, voisins, voisins, voisins),
                         new TraitementPharmacieGestionnaire(rapprochement, voisins, voisins)), unite());
         reception = new ReceptionTransportGestionnaire(recevoir, new ReceptionTransportGestionnaire.Controles(registre(),
                 locataire -> sansIntegration.contains(locataire) ? Set.of(ReceptionTransportGestionnaire.MODULE) : Set.of()),
