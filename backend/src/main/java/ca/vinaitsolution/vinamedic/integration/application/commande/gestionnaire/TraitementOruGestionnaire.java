@@ -48,7 +48,8 @@ public class TraitementOruGestionnaire {
                     connecteur.parametres().systemeSource(), demande.identifiant(), statut,
                     demande.codeSpecimen(), demande.preleveLe(), demande.observations().stream()
                     .filter(observation -> !observation.valeur().isEmpty())
-                    .map(observation -> new ResultatRecuVue.Observation(observation.code(), observation.valeur()))
+                    .map(observation -> new ResultatRecuVue.Observation(observation.code(), observation.valeur(),
+                            observation.detail().unite()))
                     .toList()));
             antibiogrammes.recevoir(connecteur.locataire(), antibiogrammes(connecteur, demande, statut));
         }

@@ -143,6 +143,11 @@
       "nom": "Réadmissions",
       "chemin": "/parcours/readmissions",
       "titre": "Réadmissions"
+    },
+    {
+      "nom": "Fiche de l'usager — ligne du temps",
+      "chemin": "/patients/5e080000-0000-4000-8000-000000000001",
+      "titre": "Fiche patient"
     }
   ]
 }

@@ -12,6 +12,7 @@ import ca.vinaitsolution.vinamedic.laboratoire.application.requete.gestionnaire.
 import ca.vinaitsolution.vinamedic.laboratoire.application.requete.gestionnaire.ListerResultatsGestionnaire;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.port.ParametresLaboratoireRepository;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.port.ResultatRepository;
+import ca.vinaitsolution.vinamedic.referentiel.application.port.DesignationsCatalogues;
 import ca.vinaitsolution.vinamedic.referentiel.application.port.ValeursCatalogue;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -21,8 +22,9 @@ public class ConfigurationLaboratoire {
 
     @Bean
     TraductionResultatGestionnaire traductionResultatGestionnaire(ParametresLaboratoireRepository parametres,
-                                                                  ValeursCatalogue catalogues) {
-        return new TraductionResultatGestionnaire(parametres, catalogues);
+                                                                  ValeursCatalogue catalogues,
+                                                                  DesignationsCatalogues designations) {
+        return new TraductionResultatGestionnaire(parametres, catalogues, designations);
     }
 
     @Bean

@@ -8,18 +8,21 @@ import ca.vinaitsolution.vinamedic.laboratoire.domaine.entite.ParametresLaborato
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.entite.Resultat;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.exception.CorrectionAttendue;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.exception.CorrespondanceAbsente;
+import ca.vinaitsolution.vinamedic.laboratoire.domaine.exception.HistoriqueTropVolumineux;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.exception.ParametresIncomplets;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.exception.PatientDifferent;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.exception.ReceptionConcurrente;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.exception.VersionsEpuisees;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.CatalogueRef;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.CodesObservation;
+import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.Mesure;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.ObservationRecue;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.OrigineResultat;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.PatientRef;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.ResultatId;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.SejourRef;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.StatutResultat;
+import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.ValeurMesuree;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.ValeurRef;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.VersionResultat;
 import ca.vinaitsolution.vinamedic.laboratoire.doublure.LaboratoireFabrique;
@@ -29,7 +32,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -38,6 +43,7 @@ import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
 /** Objets valeur, paramètres et exceptions du laboratoire (ST-01 bis, règles 1, 2, 5). */
@@ -269,7 +275,130 @@ class LaboratoireValeursTest {
                 Arguments.of(new VersionsEpuisees(), "laboratoire.resultat.versions-epuisees"),
                 Arguments.of(new ReceptionConcurrente(), "laboratoire.resultat.reception-concurrente"),
                 Arguments.of(CorrespondanceAbsente.specimen(), "laboratoire.correspondance.specimen-absente"),
-                Arguments.of(CorrespondanceAbsente.organisme(), "laboratoire.correspondance.organisme-absente"));
+                Arguments.of(CorrespondanceAbsente.organisme(), "laboratoire.correspondance.organisme-absente"),
+                Arguments.of(new HistoriqueTropVolumineux(), "laboratoire.historique.limite-depassee"));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"12", "<5", "<=0.5", ">=200", ">1", "=7.25", "123456.1234"})
+    void doitLireUneValeurMesureeBienFormee(String texte) {
+        // Act
+        Optional<ValeurMesuree> valeur = ValeurMesuree.lire(texte);
+
+        // Assert
+        assertThat(valeur).hasValueSatisfying(lue -> assertThat(lue.valeur()).isEqualTo(texte));
+    }
+
+    @ParameterizedTest(name = "« {0} »")
+    @ValueSource(strings = {"", "hémolysé", "1,5", "1234567", "1.12345", "<<5", "5 mg", "-1"})
+    void doitTaireUneValeurMesureeMalFormee(String texte) {
+        // Act
+        Optional<ValeurMesuree> valeur = ValeurMesuree.lire(texte);
+
+        // Assert
+        assertThat(valeur).isEmpty();
+    }
+
+    @Test
+    void doitTaireUneValeurMesureeAbsente() {
+        // Act
+        Optional<ValeurMesuree> valeur = ValeurMesuree.lire(null);
+
+        // Assert
+        assertThat(valeur).isEmpty();
+    }
+
+    @Test
+    void doitRefuserDeConstruireUneValeurMesureeMalFormee() {
+        // Act & Assert
+        assertThatIllegalArgumentException().isThrownBy(() -> new ValeurMesuree("environ 5"));
+    }
+
+    @Test
+    void doitDonnerLeNombreSansSonComparateur() {
+        // Arrange
+        ValeurMesuree valeur = new ValeurMesuree("<=0.5");
+
+        // Act
+        BigDecimal nombre = valeur.nombre();
+
+        // Assert
+        assertThat(nombre).isEqualByComparingTo("0.5");
+    }
+
+    @ParameterizedTest(name = "« {0} »")
+    @ValueSource(strings = {"mg/L", "µmol/L", "10*9/L", "12345678901234567890"})
+    void doitRetenirUneUniteBienFormee(String texte) {
+        // Act
+        Optional<String> unite = Mesure.unite(texte);
+
+        // Assert
+        assertThat(unite).contains(texte);
+    }
+
+    @ParameterizedTest(name = "« {0} »")
+    @ValueSource(strings = {"", "mg|L", "mg^L", "mg~L", "mg\\L", "mg&L", "123456789012345678901"})
+    void doitTaireUneUniteMalFormee(String texte) {
+        // Act
+        Optional<String> unite = Mesure.unite(texte);
+
+        // Assert
+        assertThat(unite).isEmpty();
+    }
+
+    @Test
+    void doitTaireUneUniteAbsente() {
+        // Act
+        Optional<String> unite = Mesure.unite(null);
+
+        // Assert
+        assertThat(unite).isEmpty();
+    }
+
+    @Test
+    void doitRefuserUneMesureDontLUniteEstMalFormee() {
+        // Act & Assert
+        assertThatIllegalArgumentException().isThrownBy(() -> new Mesure(LaboratoireFabrique.SARM, new ValeurMesuree("1"),
+                Optional.of("a|b")));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("nullitesDesMesures")
+    void doitRefuserUneMesureIncomplete(String cas, ThrowingCallable construction) {
+        // Act & Assert
+        assertThatNullPointerException().isThrownBy(construction);
+    }
+
+    static Stream<Arguments> nullitesDesMesures() {
+        ValeurMesuree valeur = new ValeurMesuree("1");
+        return Stream.of(
+                Arguments.of("analyse", (ThrowingCallable) () -> new Mesure(null, valeur, Optional.empty())),
+                Arguments.of("valeur", (ThrowingCallable) () -> new Mesure(LaboratoireFabrique.SARM, null, Optional.empty())),
+                Arguments.of("unité facultative", (ThrowingCallable) () -> new Mesure(LaboratoireFabrique.SARM, valeur, null)));
+    }
+
+    @Test
+    void doitRefuserPlusDeCentMesuresDansUneVersion() {
+        // Arrange
+        List<Mesure> mesures = Stream.generate(() -> new Mesure(LaboratoireFabrique.SARM, new ValeurMesuree("1"),
+                Optional.<String>empty())).limit(101).toList();
+
+        // Act & Assert
+        assertThatIllegalArgumentException().isThrownBy(() -> new VersionResultat.Constats(LaboratoireFabrique.HEMOCULTURE,
+                LaboratoireFabrique.PRELEVEMENT, List.of(), mesures));
+    }
+
+    @Test
+    void doitDireQuUneCultureNePortePasDeMesure() {
+        // Arrange
+        VersionResultat.Constats constats = LaboratoireFabrique.version(StatutResultat.FINAL).constats();
+
+        // Act
+        boolean porte = constats.porteDesMesures();
+
+        // Assert
+        assertThat(porte).isFalse();
+        assertThat(constats.mesures()).isEmpty();
     }
 
     @Test

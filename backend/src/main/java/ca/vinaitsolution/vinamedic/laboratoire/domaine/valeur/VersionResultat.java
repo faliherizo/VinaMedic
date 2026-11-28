@@ -12,13 +12,32 @@ import java.util.Optional;
  */
 public record VersionResultat(StatutResultat statut, Optional<SejourRef> sejour, Constats constats, Instant recuLe) {
 
-    /** Ce que le laboratoire a constaté sur le spécimen. */
-    public record Constats(ValeurRef specimen, LocalDateTime preleveLe, List<ValeurRef> organismes) {
+    /**
+     * Ce que le laboratoire a constaté sur le spécimen : organismes et, depuis VM-08, mesures des analyses que le tenant suit (au
+     * plus {@value #MESURES_MAXIMALES}).
+     */
+    public record Constats(ValeurRef specimen, LocalDateTime preleveLe, List<ValeurRef> organismes, List<Mesure> mesures) {
+
+        public static final int MESURES_MAXIMALES = 100;
 
         public Constats {
             Objects.requireNonNull(specimen, "specimen");
             Objects.requireNonNull(preleveLe, "preleveLe");
             organismes = List.copyOf(organismes);
+            mesures = List.copyOf(mesures);
+            if (mesures.size() > MESURES_MAXIMALES) {
+                throw new IllegalArgumentException("Trop de mesures pour une version");
+            }
+        }
+
+        /** Constats sans analyse suivie (culture, ou tenant qui ne suit aucune analyse). */
+        public Constats(ValeurRef specimen, LocalDateTime preleveLe, List<ValeurRef> organismes) {
+            this(specimen, preleveLe, organismes, List.of());
+        }
+
+        /** Le résultat porte-t-il au moins une analyse suivie ? Sinon la ligne du temps le présente comme une culture (VM-08). */
+        public boolean porteDesMesures() {
+            return !mesures.isEmpty();
         }
     }
 

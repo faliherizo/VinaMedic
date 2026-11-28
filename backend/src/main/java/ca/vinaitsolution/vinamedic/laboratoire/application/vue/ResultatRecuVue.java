@@ -12,8 +12,13 @@ import java.util.Optional;
 public record ResultatRecuVue(String patientId, Optional<String> sejourId, String systemeSource, String identifiantSource,
                               String statut, String codeSpecimen, LocalDateTime preleveLe, List<Observation> observations) {
 
-    /** Observation codée : code d'observation (OBX-3.1), code de la valeur (OBX-5.1). */
-    public record Observation(String code, String valeur) {
+    /** Observation codée : code d'observation (OBX-3.1), code de la valeur (OBX-5.1), unité (OBX-6.1, vide si absente ; VM-08). */
+    public record Observation(String code, String valeur, String unite) {
+
+        /** Observation sans unité (organisme). */
+        public Observation(String code, String valeur) {
+            this(code, valeur, "");
+        }
     }
 
     public ResultatRecuVue {

@@ -366,7 +366,11 @@
       "integration.message.non-rejouable": "Ce message n'est plus en exception : il ne peut pas être rejoué.",
       "integration.message.contenu-non-conserve": "Le contenu de ce message n'a pas été conservé : faites-le renvoyer par le système source.",
       "pharmacie.patient.introuvable": "Cet usager est introuvable.",
-      "pharmacie.administration.periode-invalide": "Choisissez une date de fin égale ou postérieure à la date de début."
+      "pharmacie.administration.periode-invalide": "Choisissez une date de fin égale ou postérieure à la date de début.",
+      "suivi.patient-introuvable": "Cet usager est introuvable.",
+      "suivi.ligne-temps.periode-invalide": "Indiquez une période d'au plus 92 jours, la fin le jour du début ou après.",
+      "suivi.ligne-temps.trop-volumineuse": "Trop d'administrations pour cette période : réduisez-la.",
+      "laboratoire.historique.limite-depassee": "Trop de résultats de laboratoire pour cette période : réduisez-la."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -962,6 +966,63 @@
       "R": "Résistant"
     }
   },
+  "suivi": {
+    "titre": "Ligne du temps",
+    "navigation": "Période de la ligne du temps",
+    "precedente": "Période précédente",
+    "suivante": "Période suivante",
+    "fenetre": "Du {{du}} au {{au}}",
+    "aucune": "Aucun antibiotique, aucune culture ni analyse suivie pour cette période.",
+    "legende": "Lecture du graphique : chaque colonne est un jour. Séjour : A admission, H hospitalisé, S sortie. Antibiotique : nombre de doses du jour (0 : jour de la période sans dose). Culture : Pr prélèvement, P résultat préliminaire, F final, C corrigé. Analyses : valeur du jour. Le tableau qui suit donne le détail jour par jour.",
+    "graphique": "Ligne du temps du {{du}} au {{au}} : un jour par colonne",
+    "tableau": "Ligne du temps jour par jour, du {{du}} au {{au}}",
+    "serie": "Série",
+    "sejour": "Séjour (admission le {{jour}})",
+    "culture": "Culture — {{specimen}}",
+    "specimenInconnu": "spécimen non nommé",
+    "organismeInconnu": "organisme non nommé",
+    "analyseRetiree": "Analyse retirée du catalogue",
+    "antibiotiqueRetire": "antibiotique inconnu du référentiel",
+    "aucunOrganisme": "aucun organisme",
+    "rien": "—",
+    "colonnes": {
+      "jour": "Jour",
+      "sejour": "Séjour",
+      "antibiotiques": "Antibiotiques",
+      "cultures": "Cultures",
+      "analyses": "Analyses suivies"
+    },
+    "marqueur": {
+      "ADMISSION": "A",
+      "PRESENT": "H",
+      "SORTIE": "S",
+      "PRELEVEMENT": "Pr",
+      "PRELIMINAIRE": "P",
+      "FINAL": "F",
+      "CORRIGE": "C"
+    },
+    "statut": {
+      "PRELIMINAIRE": "préliminaire",
+      "FINAL": "final",
+      "CORRIGE": "corrigé"
+    },
+    "texte": {
+      "ADMISSION": "Admission",
+      "PRESENT": "Hospitalisé",
+      "SORTIE": "Sortie",
+      "doses_one": "{{antibiotique}} : {{count}} dose, {{quantite}} {{unite}}",
+      "doses_other": "{{antibiotique}} : {{count}} doses, {{quantite}} {{unite}}",
+      "sansDose": "{{antibiotique}} : aucune dose ce jour (traitement poursuivi)",
+      "debut": "début",
+      "fin": "fin",
+      "commenceAvant": "commencé avant la période",
+      "continueApres": "se poursuit après la période",
+      "prelevement": "Culture prélevée ({{specimen}})",
+      "version": "Culture ({{specimen}}) : résultat {{statut}} reçu — {{organismes}}",
+      "isolat": "Antibiogramme de {{organisme}} : {{sensibilites}}",
+      "mesure": "{{analyse}} : {{valeur}} (résultat {{statut}})"
+    }
+  },
   "audit": {
     "journal": {
       "titre": "Journal de configuration",
@@ -1033,7 +1094,8 @@
       "natures": {
         "DEMASQUAGE_IDENTIFIANT": "Démasquage d'un identifiant",
         "EXPORT_NOMINATIF": "Export nominatif",
-        "TRANSMISSION_EXTERNE": "Transmission externe"
+        "TRANSMISSION_EXTERNE": "Transmission externe",
+        "LIGNE_TEMPS": "Consultation d'une ligne du temps"
       }
     },
     "isolement": {

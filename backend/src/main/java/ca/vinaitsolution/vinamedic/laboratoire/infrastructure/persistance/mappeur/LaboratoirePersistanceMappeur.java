@@ -13,6 +13,7 @@ import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.SejourRef;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.StatutResultat;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.ValeurRef;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.VersionResultat;
+import ca.vinaitsolution.vinamedic.laboratoire.infrastructure.persistance.jpa.MesuresJpa;
 import ca.vinaitsolution.vinamedic.laboratoire.infrastructure.persistance.jpa.ParametresLaboratoireJpa;
 import ca.vinaitsolution.vinamedic.laboratoire.infrastructure.persistance.jpa.ResultatJpa;
 import ca.vinaitsolution.vinamedic.laboratoire.infrastructure.persistance.jpa.VersionResultatJpa;
@@ -37,7 +38,8 @@ public final class LaboratoirePersistanceMappeur {
     private static VersionResultat version(VersionResultatJpa jpa) {
         return new VersionResultat(StatutResultat.valueOf(jpa.statut()), Optional.ofNullable(jpa.sejourId()).map(SejourRef::new),
                 new VersionResultat.Constats(new ValeurRef(jpa.typeSpecimenId()), jpa.preleveLe(),
-                        Arrays.stream(jpa.organismes()).map(ValeurRef::new).toList()), jpa.recuLe());
+                        Arrays.stream(jpa.organismes()).map(ValeurRef::new).toList(), MesuresJpa.lire(jpa.mesures())),
+                jpa.recuLe());
     }
 
     public static ResultatVue resultatVue(ResultatJpa jpa) {

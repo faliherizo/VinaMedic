@@ -41,6 +41,10 @@ public class VersionResultatJpa {
     @Column(name = "recu_le", nullable = false)
     private Instant recuLe;
 
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(nullable = false)
+    private String mesures;
+
     protected VersionResultatJpa() {
     }
 
@@ -52,6 +56,11 @@ public class VersionResultatJpa {
         this.organismes = version.constats().organismes().stream().map(ValeurRef::valeur).toArray(UUID[]::new);
         this.preleveLe = version.constats().preleveLe();
         this.recuLe = version.recuLe();
+        this.mesures = MesuresJpa.ecrire(version.constats().mesures());
+    }
+
+    public String mesures() {
+        return mesures;
     }
 
     public String statut() {

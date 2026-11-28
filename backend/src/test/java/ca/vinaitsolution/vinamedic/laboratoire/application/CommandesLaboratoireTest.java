@@ -30,6 +30,8 @@ import ca.vinaitsolution.vinamedic.laboratoire.domaine.exception.CorrespondanceA
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.exception.ParametresIncomplets;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.CatalogueRef;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.CodesObservation;
+import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.Mesure;
+import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.ValeurMesuree;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.OrigineResultat;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.SejourRef;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.StatutResultat;
@@ -44,8 +46,11 @@ import org.junit.jupiter.api.Test;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -63,8 +68,9 @@ class CommandesLaboratoireTest {
     private final CataloguesFixes catalogues = new CataloguesFixes();
     private final UUID resultatCree = UUID.randomUUID();
     private final List<EvenementDomaine> publies = new ArrayList<>();
+    private final Map<String, UUID> designes = new HashMap<>();
     private final RecevoirResultatGestionnaire reception = new RecevoirResultatGestionnaire(memoire,
-            new TraductionResultatGestionnaire(memoire, catalogues),
+            new TraductionResultatGestionnaire(memoire, catalogues, (tenant, role) -> Optional.ofNullable(designes.get(role))),
             new RecevoirResultatGestionnaire.Services(() -> resultatCree, horloge(), publies::add));
     private final DesignerParametresLaboratoireGestionnaire designation =
             new DesignerParametresLaboratoireGestionnaire(memoire, catalogues);
@@ -270,6 +276,67 @@ class CommandesLaboratoireTest {
             assertThat(vue.versions()).singleElement().extracting(ResultatVue.VersionVue::organismeIds)
                     .isEqualTo(List.of(sarm));
         });
+    }
+
+    @Test
+    void doitRetenirLesMesuresDesAnalysesSuiviesAvecLeurUnite() {
+        // Arrange
+        UUID crp = suivre("CRP-SIL");
+
+        // Act
+        reception.traiter(commande("FINAL", "BC", new ResultatRecuVue.Observation("CRP-SIL", "<5", "mg/L")));
+
+        // Assert
+        assertThat(resultat().courante().constats().mesures()).containsExactly(new Mesure(new ValeurRef(crp),
+                new ValeurMesuree("<5"), Optional.of("mg/L")));
+        assertThat(resultat().courante().constats().porteDesMesures()).isTrue();
+    }
+
+    @Test
+    void doitIgnorerUneAnalyseNonSuivieUneValeurNonNumeriqueEtUneUniteMalFormee() {
+        // Arrange
+        UUID creatinine = suivre("CREA");
+        suivre("HEMO");
+
+        // Act
+        reception.traiter(commande("FINAL", "BC", new ResultatRecuVue.Observation("NA", "140", "mmol/L"),
+                new ResultatRecuVue.Observation("HEMO", "hémolysé", ""),
+                new ResultatRecuVue.Observation("CREA", "88", "µmol|L")));
+
+        // Assert
+        assertThat(resultat().courante().constats().mesures()).containsExactly(new Mesure(new ValeurRef(creatinine),
+                new ValeurMesuree("88"), Optional.empty()));
+    }
+
+    @Test
+    void doitNeRetenirQueLaPremiereMesureDUneMemeAnalyse() {
+        // Arrange
+        suivre("CRP-SIL");
+
+        // Act
+        reception.traiter(commande("FINAL", "BC", new ResultatRecuVue.Observation("CRP-SIL", "12", "mg/L"),
+                new ResultatRecuVue.Observation("CRP-SIL", "15", "mg/L")));
+
+        // Assert
+        assertThat(resultat().courante().constats().mesures()).singleElement()
+                .satisfies(mesure -> assertThat(mesure.valeur().nombre()).isEqualByComparingTo(new BigDecimal("12")));
+    }
+
+    @Test
+    void doitNeRienRetenirSansCatalogueDesAnalysesSuiviesDesigne() {
+        // Act
+        reception.traiter(commande("FINAL", "BC", new ResultatRecuVue.Observation("CRP-SIL", "12", "mg/L")));
+
+        // Assert
+        assertThat(resultat().courante().constats().mesures()).isEmpty();
+        assertThat(resultat().courante().constats().porteDesMesures()).isFalse();
+    }
+
+    private UUID suivre(String codeSource) {
+        UUID analyses = designes.computeIfAbsent("laboratoire.analyses-suivies", role -> catalogues.catalogue("analyses"));
+        UUID analyse = UUID.randomUUID();
+        catalogues.correspondance(analyses, codeSource, analyse);
+        return analyse;
     }
 
     private Resultat resultat() {

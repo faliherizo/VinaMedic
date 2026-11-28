@@ -107,6 +107,7 @@ vinamedic:
   # Les modules connus sont déduits des ReglesAcces : pharmacie (VM-01, référentiel des antimicrobiens) est activable par tenant,
   # hors socle et sans dépendance ; consommation et decision en dépendront (VM-07, VM-10). microbiologie (VM-05) dépend du
   # laboratoire (résultats, organismes) et de la pharmacie (référentiel des antimicrobiens) ; inactive par défaut (ADR 0043).
+  # suivi (VM-08) lit les ports publiés sans en dépendre pour son activation : chaque famille montre ce que son module a reçu (ADR 0049).
   modules:
     socle: [identite, patient, referentiel, organisation, audit, configuration, portabilite, retention, incident]
     dependances:
@@ -115,6 +116,10 @@ vinamedic:
       parcours: [integration]
   sauvegardes:
     retention: ${VINAMEDIC_SAUVEGARDES_RETENTION:P35D}
+  # Ligne du temps (VM-08, ADR 0049) : jours sans administration qui ne rompent pas un antibiotique (0 à 3).
+  suivi:
+    ligne-temps:
+      jours-sans-administration-toleres: ${VINAMEDIC_SUIVI_JOURS_SANS_ADMINISTRATION_TOLERES:1}
 
 # Journal applicatif (MT-02 bis, règle 5) : JSON structuré ECS avec le contexte (correlation, locataire, utilisateur, operation).
 logging:
