@@ -72,7 +72,7 @@ class ArchivageDispositionTest {
         // Assert
         assertThat(traitees).isEqualTo(4);
         assertThat(archivage.demandes()).containsExactly("archiver SEJOURS_CLOS<2025-11-12T03:00:00Z#1000");
-        assertThat(destructions).containsExactly("QUARANTAINE_MESSAGES");
+        assertThat(destructions).containsExactly("QUARANTAINE_MESSAGES", "JOURNAL_ACCES");
         assertThat(registre()).singleElement().satisfies(vue -> {
             assertThat(vue.cible()).isEqualTo(new PurgeVue.Cible("SEJOURS_CLOS", "CLINIQUE", "ARCHIVAGE"));
             assertThat(vue.acteur()).isEqualTo("tache-planifiee");
@@ -92,7 +92,7 @@ class ArchivageDispositionTest {
         assertThat(traitees).isEqualTo(8);
         assertThat(archivage.demandes()).containsExactly("archiver TRACES_MESSAGES<2026-10-13T03:00:00Z#1000",
                 "disposer TRACES_MESSAGES<2026-08-14T03:00:00Z#1000");
-        assertThat(destructions).containsExactly("QUARANTAINE_MESSAGES");
+        assertThat(destructions).containsExactly("QUARANTAINE_MESSAGES", "JOURNAL_ACCES");
         assertThat(registre()).extracting(vue -> vue.cible().operation(), PurgeVue::detruites)
                 .containsExactlyInAnyOrder(tuple("ARCHIVAGE", 5), tuple("DESTRUCTION", 3));
     }

@@ -58,6 +58,11 @@ vinamedic:
   chiffrement:
     cle-maitresse: ZGV2LWxvY2FsLWNsZS1tYWl0cmVzc2UtMzItb2N0ZXQ=
     cle-empreinte: ZGV2LWxvY2FsLWNsZS1lbXByZWludGUtMzItb2N0ZXQ=
+  # VM-06 : clé de DÉVELOPPEMENT du second facteur (publique par nature) ; annuaires de la machine et du réseau des conteneurs.
+  second-facteur:
+    cle-maitresse: ZGV2LWxvY2FsLWNsZS1zZWNvbmQtZmFjdGV1ci0zMm8=
+  annuaire:
+    reseaux-permis: 127.0.0.0/8,::1/128,172.16.0.0/12
   # Expédition fréquente pour les essais ; sans spring.mail.host, les notifications échouent « canal-non-configure » (MT-08 a).
   notification:
     adresse-application: http://localhost:5181

@@ -6,10 +6,12 @@ interface Proprietes {
   readonly onAcces: (utilisateur: Utilisateur) => void;
   readonly onIdentites: (utilisateur: Utilisateur) => void;
   readonly onChangerEtat: (utilisateur: Utilisateur) => void;
+  /** Réinitialisation du second facteur (VM-06) : la personne s'enrôlera de nouveau depuis le réseau de l'établissement. */
+  readonly onReinitialiserSecondFacteur: (utilisateur: Utilisateur) => void;
 }
 
 /** Utilisateurs du tenant ; chaque action nomme l'utilisateur visé. */
-export function TableauUtilisateurs({ utilisateurs, onAcces, onIdentites, onChangerEtat }: Proprietes) {
+export function TableauUtilisateurs({ utilisateurs, onAcces, onIdentites, onChangerEtat, onReinitialiserSecondFacteur }: Proprietes) {
   const { t } = useTranslation();
   return (
     <table>
@@ -36,6 +38,9 @@ export function TableauUtilisateurs({ utilisateurs, onAcces, onIdentites, onChan
                 <button type="button" onClick={() => onChangerEtat(utilisateur)}>
                   {t(utilisateur.estActif ? "identite.utilisateurs.action.desactiver" : "identite.utilisateurs.action.reactiver",
                     { nom: utilisateur.nomAffiche })}
+                </button>
+                <button type="button" onClick={() => onReinitialiserSecondFacteur(utilisateur)}>
+                  {t("identite.utilisateurs.action.secondFacteur", { nom: utilisateur.nomAffiche })}
                 </button>
               </div>
             </td>

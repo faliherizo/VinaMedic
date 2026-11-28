@@ -39,9 +39,15 @@ spring:
 
 server:
   port: 8091
-  # Derrière le répartiteur (ALB) : l'origine réseau d'une requête (quotas de la connexion locale, VM-02) est lue dans X-Forwarded-For,
-  # que Tomcat n'accepte que d'un mandataire du réseau privé (RemoteIpValve, internalProxies par défaut).
+  # Derrière le répartiteur (ALB) : l'origine réseau d'une requête (quotas de la connexion locale, VM-02 ; second facteur, VM-06) est
+  # lue dans X-Forwarded-For, que Tomcat n'accepte que des mandataires déclarés (RemoteIpValve). En production, les seuls sous-réseaux
+  # du répartiteur et du client web (VINAMEDIC_MANDATAIRES_INTERNES, fixé par Terraform) : un poste du réseau privé de l'établissement
+  # (tunnel) ne peut pas usurper une plage interne. Par défaut (poste de développement, pile conteneurisée) : boucle locale et réseau
+  # des conteneurs. « [.] » plutôt qu'une barre oblique inverse, que la résolution des propriétés interpréterait.
   forward-headers-strategy: native
+  tomcat:
+    remoteip:
+      internal-proxies: '${VINAMEDIC_MANDATAIRES_INTERNES:127[.]0[.]0[.]1|0:0:0:0:0:0:0:1|::1|172[.](1[6-9]|2[0-9]|3[01])[.][0-9]+[.][0-9]+}'
   error:
     include-stacktrace: never
     include-message: never
@@ -99,6 +105,22 @@ vinamedic:
     liens-par-compte:
       maximum: 5
       fenetre: PT1H
+  # VM-06 (ADR 0045) : annuaires LDAPS des organismes. Secrets des comptes de service au coffre (JSON {"<tenant>": "<secret>"}),
+  # jamais en base ; hôtes d'annuaire limités aux réseaux déclarés par l'exploitation (destinations du tunnel IPsec, SSRF).
+  annuaire:
+    comptes-service: ${VINAMEDIC_ANNUAIRE_COMPTES_SERVICE:}
+    reseaux-permis: ${VINAMEDIC_ANNUAIRE_RESEAUX_PERMIS:}
+    # Ports LDAPS permis (636 : LDAPS, 3269 : catalogue global) ; l'exploitation peut en déclarer d'autres.
+    ports-permis: ${VINAMEDIC_ANNUAIRE_PORTS_PERMIS:636,3269}
+    delai-connexion: PT3S
+    delai-reponse: PT5S
+    liaisons-simultanees: ${VINAMEDIC_ANNUAIRE_LIAISONS_SIMULTANEES:8}
+    attente-liaison: PT0.2S
+  # VM-06 (ADR 0045) : clé maîtresse du chiffrement des secrets TOTP, fournie par le coffre. Absente = démarrage refusé.
+  second-facteur:
+    cle-maitresse: ${VINAMEDIC_SECOND_FACTEUR_CLE:}
+    # Défis expirés ou épuisés retirés toutes les 15 minutes, tenant par tenant.
+    purge-defis: ${VINAMEDIC_SECOND_FACTEUR_PURGE_DEFIS:true}
   # Clés maîtresses des identifiants patient (ADR 0006) : fournies par le coffre de secrets. Absentes = démarrage refusé.
   chiffrement:
     cle-maitresse: ${VINAMEDIC_CHIFFREMENT_CLE_MAITRESSE:}

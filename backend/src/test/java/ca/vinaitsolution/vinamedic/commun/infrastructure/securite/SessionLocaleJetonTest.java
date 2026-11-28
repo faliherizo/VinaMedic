@@ -6,6 +6,8 @@ import ca.vinaitsolution.vinamedic.commun.infrastructure.horloge.adaptateur.Horl
 import ca.vinaitsolution.vinamedic.commun.infrastructure.jeton.CleSessionLocale;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.proprietes.ProprietesSessionLocale;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.PeriodeSession;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.AuthentificationSession;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.MethodeAuthentification;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.SujetUtilisateur;
 import ca.vinaitsolution.vinamedic.identite.infrastructure.jeton.adaptateur.EmetteurSessionLocaleAdaptateur;
 import ca.vinaitsolution.vinamedic.support.ChaineDecodageEssai;
@@ -75,7 +77,7 @@ class SessionLocaleJetonTest {
     }
 
     private static DecodeurSessionLocale decodeur(int generationEnVigueur, Horloge horloge) {
-        return new DecodeurSessionLocale(CLE, (tenant, sujet, generation) -> tenant.equals(TENANT) && "jtremblay".equals(sujet)
+        return new DecodeurSessionLocale(CLE, (tenant, sujet, methode, generation) -> tenant.equals(TENANT) && "jtremblay".equals(sujet) && "locale".equals(methode)
                 && generation == generationEnVigueur, horloge);
     }
 
@@ -89,8 +91,12 @@ class SessionLocaleJetonTest {
         return jeton.serialize();
     }
 
+    private static AuthentificationSession locale(int generation) {
+        return new AuthentificationSession(MethodeAuthentification.LOCALE, generation, false);
+    }
+
     private static String jeton(int generation) {
-        return new EmetteurSessionLocaleAdaptateur(CLE, horloge(Instant.now())).emettre(TENANT, new SujetUtilisateur("jtremblay"), generation,
+        return new EmetteurSessionLocaleAdaptateur(CLE, horloge(Instant.now())).emettre(TENANT, new SujetUtilisateur("jtremblay"), locale(generation),
                 periode(Instant.now()))
                 .jeton();
     }
@@ -127,7 +133,7 @@ class SessionLocaleJetonTest {
     void doitRefuserUneSessionExpiree() {
         // Arrange
         String expire = new EmetteurSessionLocaleAdaptateur(CLE, horloge(Instant.now().minus(Duration.ofHours(9))))
-                .emettre(TENANT, new SujetUtilisateur("jtremblay"), 3, periode(Instant.now())).jeton();
+                .emettre(TENANT, new SujetUtilisateur("jtremblay"), locale(3), periode(Instant.now())).jeton();
 
         // Act & Assert
         assertThatExceptionOfType(JwtException.class).isThrownBy(() -> decodeur(3).decode(expire));
@@ -137,7 +143,7 @@ class SessionLocaleJetonTest {
     void doitRefuserUneSessionSigneeParUneAutreCle() {
         // Arrange
         String etranger = new EmetteurSessionLocaleAdaptateur(CleSessionLocale.depuis(new ProprietesSessionLocale(null, null, null, null)),
-                horloge(Instant.now())).emettre(TENANT, new SujetUtilisateur("jtremblay"), 3, periode(Instant.now())).jeton();
+                horloge(Instant.now())).emettre(TENANT, new SujetUtilisateur("jtremblay"), locale(3), periode(Instant.now())).jeton();
 
         // Act & Assert
         assertThatExceptionOfType(JwtException.class).isThrownBy(() -> decodeur(3).decode(etranger));
@@ -303,7 +309,7 @@ class SessionLocaleJetonTest {
     void doitReconduireLInstantDAuthentificationDansLeJeton() {
         // Arrange
         Instant authentifieLe = Instant.now().minus(Duration.ofHours(1)).truncatedTo(java.time.temporal.ChronoUnit.SECONDS);
-        String jeton = new EmetteurSessionLocaleAdaptateur(CLE, horloge(Instant.now())).emettre(TENANT, new SujetUtilisateur("jtremblay"), 3,
+        String jeton = new EmetteurSessionLocaleAdaptateur(CLE, horloge(Instant.now())).emettre(TENANT, new SujetUtilisateur("jtremblay"), locale(3),
                 periode(authentifieLe)).jeton();
 
         // Act

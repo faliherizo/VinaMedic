@@ -62,6 +62,9 @@ class ConnexionLocaleControllerTest extends IntegrationPostgres {
         sujet = "local-" + UUID.randomUUID().toString().substring(0, 8);
         utilisateur = inscrireLecteur(sujet);
         reglerConnexionLocale(true, 3);
+        // VM-06 : MockMvc présente 127.0.0.1 ; déclarée interne, la connexion locale n'exige pas de second facteur.
+        proprietaire().sql("INSERT INTO identite.plage_reseau_interne (locataire_id, id, plage, libelle) VALUES (:t, :i, '127.0.0.0/8', "
+                + "'Machine locale') ON CONFLICT DO NOTHING").param("t", tenant).param("i", UUID.randomUUID()).update();
         envoyer(administrateur, "/api/v1/acces/utilisateurs/" + utilisateur + "/compte-local", "{\"courriel\": \"" + sujet + "@cisss.qc.ca\"}")
                 .andExpect(status().isAccepted());
     }

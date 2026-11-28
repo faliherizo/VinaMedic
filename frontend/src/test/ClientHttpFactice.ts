@@ -3,7 +3,7 @@ import type { FichierTelecharge } from "../commun/domaine/modele/FichierTelechar
 
 /**
  * Client HTTP factice : répond selon le chemin, mémorise les appels (chemin, corps, version) ; un remplacement (PUT) est préfixé
- * « PUT » et mémorise la version envoyée en `If-Match`.
+ * « PUT » et mémorise la version envoyée en `If-Match` ; une suppression est préfixée « DELETE ».
  */
 export class ClientHttpFactice implements ClientHttp {
   readonly appels: { chemin: string; corps?: unknown; version?: number }[] = [];
@@ -20,6 +20,11 @@ export class ClientHttpFactice implements ClientHttp {
 
   remplacer<T>(chemin: string, corps: unknown, version?: number): Promise<T> {
     return this.repondre<T>(`PUT ${chemin}`, corps, version);
+  }
+
+  /** Suppression (DELETE), préfixée « DELETE ». */
+  async supprimer(chemin: string): Promise<void> {
+    await this.repondre<unknown>(`DELETE ${chemin}`);
   }
 
   /** La réponse du chemin est le texte du fichier, nommé d'après le dernier segment du chemin. */

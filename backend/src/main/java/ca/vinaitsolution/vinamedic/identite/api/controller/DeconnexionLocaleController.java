@@ -1,9 +1,11 @@
 package ca.vinaitsolution.vinamedic.identite.api.controller;
 
 import ca.vinaitsolution.vinamedic.commun.application.port.ContexteLocataire;
+import ca.vinaitsolution.vinamedic.commun.application.port.ContexteSession;
 import ca.vinaitsolution.vinamedic.commun.application.port.ContexteUtilisateur;
 import ca.vinaitsolution.vinamedic.identite.application.commande.SessionLocaleCommande;
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.FermerSessionsLocalesGestionnaire;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.MethodeAuthentification;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.SujetUtilisateur;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,10 +20,12 @@ public class DeconnexionLocaleController {
 
     private final ContexteLocataire locataire;
     private final ContexteUtilisateur utilisateur;
+    private final ContexteSession session;
     private final FermerSessionsLocalesGestionnaire fermeture;
 
-    public DeconnexionLocaleController(ContexteLocataire locataire, ContexteUtilisateur utilisateur,
+    public DeconnexionLocaleController(ContexteLocataire locataire, ContexteUtilisateur utilisateur, ContexteSession session,
                                        FermerSessionsLocalesGestionnaire fermeture) {
+        this.session = session;
         this.locataire = locataire;
         this.utilisateur = utilisateur;
         this.fermeture = fermeture;
@@ -30,6 +34,7 @@ public class DeconnexionLocaleController {
     @PostMapping("/deconnexion")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deconnecter() {
-        fermeture.traiter(new SessionLocaleCommande(locataire.locataireId(), new SujetUtilisateur(utilisateur.acteur().sujet())));
+        MethodeAuthentification methode = MethodeAuthentification.parCode(session.methode()).orElse(MethodeAuthentification.LOCALE);
+        fermeture.traiter(new SessionLocaleCommande(locataire.locataireId(), new SujetUtilisateur(utilisateur.acteur().sujet()), methode));
     }
 }

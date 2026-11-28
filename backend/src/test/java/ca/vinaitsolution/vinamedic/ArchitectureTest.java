@@ -100,13 +100,22 @@ class ArchitectureTest {
             .should().beAnnotatedWith(DescribedPredicate.describe("une annotation de cadriciel",
                     annotation -> CADRICIELS.stream().anyMatch(annotation.getRawType().getPackageName()::startsWith)));
 
-    // Règle 6 ter — les sockets et le TLS du JDK restent confinés au transport MLLP (ST-15, ADR 0030) : aucun autre code n'ouvre de port.
+    // Règle 6 ter — les sockets et le TLS du JDK restent confinés au transport MLLP (ST-15, ADR 0030) et au client LDAPS de l'annuaire
+    // (ADR 0045, qui n'ouvre aucun port : connexion sortante vers les seuls réseaux permis) : aucun autre code n'ouvre de socket.
     @ArchTest
     static final ArchRule socketsConfinesAuTransportMllp = noClasses().that()
-            .resideOutsideOfPackage(RACINE + ".integration.infrastructure.mllp..")
+            .resideOutsideOfPackages(RACINE + ".integration.infrastructure.mllp..", RACINE + ".identite.infrastructure.annuaire..")
             .should().dependOnClassesThat().resideInAPackage("javax.net..")
             .orShould().dependOnClassesThat().haveFullyQualifiedName("java.net.Socket")
             .orShould().dependOnClassesThat().haveFullyQualifiedName("java.net.ServerSocket");
+
+    // Règle 6 quater — le SDK LDAP (UnboundID) reste confiné à l'adaptateur de l'annuaire (ADR 0045) : ni le domaine, ni l'application,
+    // ni un autre adaptateur ne peuvent ouvrir une liaison LDAP en contournant la confiance à l'AC, la vérification du nom d'hôte, les
+    // réseaux et ports permis et le sémaphore.
+    @ArchTest
+    static final ArchRule sdkLdapConfineALAnnuaire = noClasses().that()
+            .resideOutsideOfPackage(RACINE + ".identite.infrastructure.annuaire..")
+            .should().dependOnClassesThat().resideInAPackage("com.unboundid..");
 
     // Règle 7 — horloge et aléatoire injectés : ni now() ni randomUUID() hors des adaptateurs communs.
     @ArchTest

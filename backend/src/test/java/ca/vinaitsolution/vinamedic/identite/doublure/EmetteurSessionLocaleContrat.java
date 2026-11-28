@@ -4,6 +4,8 @@ import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.identite.application.port.EmetteurSessionLocale;
 import ca.vinaitsolution.vinamedic.identite.application.vue.SessionLocaleVue;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.DureeAbsolueSession;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.AuthentificationSession;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.MethodeAuthentification;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.PeriodeSession;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.SujetUtilisateur;
 import org.junit.jupiter.api.Test;
@@ -29,6 +31,10 @@ public interface EmetteurSessionLocaleContrat {
     /** Émetteur réglé sur {@link #MAINTENANT} et une durée absolue de plateforme de {@value #HEURES_MAXIMALES} heures. */
     EmetteurSessionLocale emetteur();
 
+    private static AuthentificationSession locale(int generation) {
+        return new AuthentificationSession(MethodeAuthentification.LOCALE, generation, false);
+    }
+
     private static PeriodeSession periode(Duration inactivite, Instant authentifieLe, Optional<DureeAbsolueSession> tenant) {
         return new PeriodeSession(inactivite, authentifieLe, tenant);
     }
@@ -36,7 +42,7 @@ public interface EmetteurSessionLocaleContrat {
     @Test
     default void doitExpirerAuBoutDeLaDureeDemandee() {
         // Act
-        SessionLocaleVue session = emetteur().emettre(TENANT, new SujetUtilisateur("jtremblay"), 1,
+        SessionLocaleVue session = emetteur().emettre(TENANT, new SujetUtilisateur("jtremblay"), locale(1),
                 periode(Duration.ofMinutes(30), MAINTENANT, Optional.empty()));
 
         // Assert
@@ -47,7 +53,7 @@ public interface EmetteurSessionLocaleContrat {
     @Test
     default void doitBornerParLaDureeAbsolueDeLaPlateformeDepuisLAuthentification() {
         // Act
-        SessionLocaleVue session = emetteur().emettre(TENANT, new SujetUtilisateur("jtremblay"), 1,
+        SessionLocaleVue session = emetteur().emettre(TENANT, new SujetUtilisateur("jtremblay"), locale(1),
                 periode(Duration.ofMinutes(30), MAINTENANT.minus(Duration.ofHours(HEURES_MAXIMALES)).plus(Duration.ofMinutes(10)),
                         Optional.empty()));
 
@@ -58,7 +64,7 @@ public interface EmetteurSessionLocaleContrat {
     @Test
     default void doitBornerParLaDureeAbsolueDuTenantSiElleEstPlusStricte() {
         // Act
-        SessionLocaleVue session = emetteur().emettre(TENANT, new SujetUtilisateur("jtremblay"), 1,
+        SessionLocaleVue session = emetteur().emettre(TENANT, new SujetUtilisateur("jtremblay"), locale(1),
                 periode(Duration.ofMinutes(30), MAINTENANT.minus(Duration.ofMinutes(50)), Optional.of(new DureeAbsolueSession(60))));
 
         // Assert
@@ -68,11 +74,11 @@ public interface EmetteurSessionLocaleContrat {
     @Test
     default void doitEmettreUnJetonPropreAChaqueGeneration() {
         // Act
-        SessionLocaleVue premiere = emetteur().emettre(TENANT, new SujetUtilisateur("jtremblay"), 1,
+        SessionLocaleVue premiere = emetteur().emettre(TENANT, new SujetUtilisateur("jtremblay"), locale(1),
                 periode(Duration.ofMinutes(30), MAINTENANT, Optional.empty()));
 
         // Assert
-        assertThat(emetteur().emettre(TENANT, new SujetUtilisateur("jtremblay"), 2,
+        assertThat(emetteur().emettre(TENANT, new SujetUtilisateur("jtremblay"), locale(2),
                 periode(Duration.ofMinutes(30), MAINTENANT, Optional.empty())).jeton())
                 .isNotEqualTo(premiere.jeton());
     }

@@ -3,26 +3,37 @@ package ca.vinaitsolution.vinamedic.identite.infrastructure.publication.adaptate
 import ca.vinaitsolution.vinamedic.commun.application.port.SessionsLocales;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.MethodeAuthentification;
+import ca.vinaitsolution.vinamedic.identite.infrastructure.persistance.depot.CompteAnnuaireDepot;
 import ca.vinaitsolution.vinamedic.identite.infrastructure.persistance.depot.CompteLocalDepot;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Génération en vigueur du compte local d'un sujet, lue à chaque requête d'une session locale (ADR 0039), dans la portée du tenant. */
+import java.util.Optional;
+
+/**
+ * Génération en vigueur du compte d'un sujet pour la méthode de sa session — compte local (ADR 0039) ou compte d'annuaire (ADR 0045) —,
+ * lue à chaque requête d'une session de la plateforme, dans la portée du tenant. Méthode inconnue : session refusée.
+ */
 @Component
 public class SessionsLocalesAdaptateur implements SessionsLocales {
 
     private final CompteLocalDepot comptes;
+    private final CompteAnnuaireDepot annuaire;
     private final PorteeLocataire portee;
 
-    public SessionsLocalesAdaptateur(CompteLocalDepot comptes, PorteeLocataire portee) {
+    public SessionsLocalesAdaptateur(CompteLocalDepot comptes, CompteAnnuaireDepot annuaire, PorteeLocataire portee) {
         this.comptes = comptes;
+        this.annuaire = annuaire;
         this.portee = portee;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public boolean estEnVigueur(LocataireId locataire, String sujet, int generation) {
+    public boolean estEnVigueur(LocataireId locataire, String sujet, String methode, int generation) {
         portee.appliquer(locataire);
-        return comptes.generationDuSujet(locataire.valeur(), sujet).filter(courante -> courante == generation).isPresent();
+        Optional<Integer> courante = MethodeAuthentification.parCode(methode).flatMap(connue -> connue == MethodeAuthentification.ANNUAIRE
+                ? annuaire.generationDuSujet(locataire.valeur(), sujet) : comptes.generationDuSujet(locataire.valeur(), sujet));
+        return courante.filter(valeur -> valeur == generation).isPresent();
     }
 }

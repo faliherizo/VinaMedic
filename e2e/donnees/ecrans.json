@@ -51,6 +51,16 @@
       "titre": "Accès et rôles"
     },
     {
+      "nom": "Annuaire et second facteur",
+      "chemin": "/administration/annuaire",
+      "titre": "Annuaire et second facteur"
+    },
+    {
+      "nom": "Second facteur du compte",
+      "chemin": "/compte/second-facteur",
+      "titre": "Second facteur d'authentification"
+    },
+    {
       "nom": "Intégration des systèmes sources",
       "chemin": "/administration/integration",
       "titre": "Intégration des systèmes sources"

@@ -9,6 +9,8 @@ export interface ClientHttp {
    * versionnée refuse un remplacement sans elle (428) ou sur une version dépassée (409, `ErreurApi.conflit`).
    */
   remplacer<T>(chemin: string, corps: unknown, version?: number): Promise<T>;
+  /** Suppression (DELETE) d'une ressource ; 204 sans corps. */
+  supprimer(chemin: string): Promise<void>;
   /** Fichier rendu par l'API : lu (GET) sans corps, demandé (POST) avec un corps. */
   telecharger(chemin: string, corps?: unknown): Promise<FichierTelecharge>;
 }

@@ -1,0 +1,110 @@
+package ca.vinaitsolution.vinamedic.identite.application;
+
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.Reauthentification;
+import ca.vinaitsolution.vinamedic.identite.application.commande.ReauthentifierCommande;
+import ca.vinaitsolution.vinamedic.identite.domaine.exception.EnrolementRequis;
+import ca.vinaitsolution.vinamedic.identite.domaine.exception.ReauthentificationRefusee;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.EvenementAcces;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.MethodeAuthentification;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.MotDePasse;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.SujetUtilisateur;
+import org.junit.jupiter.api.Test;
+
+import java.util.Optional;
+
+import static ca.vinaitsolution.vinamedic.identite.application.AnnuaireBanc.BON;
+import static ca.vinaitsolution.vinamedic.identite.application.AnnuaireBanc.INTERNE;
+import static ca.vinaitsolution.vinamedic.identite.application.AnnuaireBanc.TENANT;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
+
+/** Ré-authentification avant l'enrôlement (ASVS V3.7.1, ADR 0045) : plage interne exigée, puis le mot de passe de la méthode de session. */
+class ReauthentificationTest {
+
+    private final AnnuaireBanc banc = new AnnuaireBanc();
+
+    private static ReauthentifierCommande locale(String motDePasse) {
+        return new ReauthentifierCommande(TENANT, new SujetUtilisateur("mlocale"),
+                new Reauthentification(MethodeAuthentification.LOCALE, new MotDePasse(motDePasse), INTERNE));
+    }
+
+    @Test
+    void doitAdmettreLeBonMotDePasseDuCompteLocalDepuisLeReseauInterne() {
+        // Arrange
+        banc.compteLocal("mlocale");
+
+        // Act
+        Throwable refus = catchThrowable(() -> banc.reauthentification().traiter(locale(BON)));
+
+        // Assert
+        assertThat(refus).isNull();
+        assertThat(banc.comptes.natures()).isEmpty();
+    }
+
+    @Test
+    void doitRefuserUnMotDePasseLocalFauxEtLeJournaliser() {
+        // Arrange
+        banc.compteLocal("mlocale");
+
+        // Act
+        Throwable refus = catchThrowable(() -> banc.reauthentification().traiter(locale("Mauvais-2026")));
+
+        // Assert
+        assertThat(refus).isInstanceOf(ReauthentificationRefusee.class);
+        assertThat(banc.comptes.natures()).containsExactly(EvenementAcces.Nature.REAUTHENTIFICATION_REFUSEE);
+    }
+
+    @Test
+    void doitRefuserSansCompteLocalApresUneVerificationFactice() {
+        // Act
+        Throwable refus = catchThrowable(() -> banc.reauthentification().traiter(locale(BON)));
+
+        // Assert
+        assertThat(refus).isInstanceOf(ReauthentificationRefusee.class);
+        assertThat(banc.hachage.factices()).isEqualTo(1);
+    }
+
+    @Test
+    void doitRefuserParLAnnuaireQuandLAnnuaireDuTenantEstInactif() {
+        // Arrange
+        banc.compteLocal("jtremblay");
+        ReauthentifierCommande parAnnuaire = new ReauthentifierCommande(TENANT, new SujetUtilisateur("jtremblay"),
+                AnnuaireBanc.preuve());
+
+        // Act
+        Throwable refus = catchThrowable(() -> banc.reauthentification().traiter(parAnnuaire));
+
+        // Assert
+        assertThat(refus).isInstanceOf(ReauthentificationRefusee.class);
+        assertThat(banc.ad.liaisons()).isZero();
+    }
+
+    @Test
+    void doitAdmettreLeBonMotDePasseDAnnuaire() {
+        // Arrange
+        banc.enrolable("jtremblay");
+
+        // Act
+        Throwable refus = catchThrowable(() -> banc.reauthentification().traiter(new ReauthentifierCommande(TENANT,
+                new SujetUtilisateur("jtremblay"), AnnuaireBanc.preuve())));
+
+        // Assert
+        assertThat(refus).isNull();
+        assertThat(banc.ad.liaisons()).isEqualTo(1);
+    }
+
+    @Test
+    void doitExigerUneAdresseSourceLisibleDansUnePlageInterne() {
+        // Arrange
+        banc.compteLocal("mlocale");
+        ReauthentifierCommande sansOrigine = new ReauthentifierCommande(TENANT, new SujetUtilisateur("mlocale"),
+                new Reauthentification(MethodeAuthentification.LOCALE, new MotDePasse(BON), Optional.empty()));
+
+        // Act
+        Throwable refus = catchThrowable(() -> banc.reauthentification().traiter(sansOrigine));
+
+        // Assert
+        assertThat(refus).isInstanceOf(EnrolementRequis.class);
+        assertThat(banc.hachage.factices()).isZero();
+    }
+}

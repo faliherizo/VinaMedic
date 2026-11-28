@@ -8,7 +8,10 @@ import ca.vinaitsolution.vinamedic.identite.application.commande.RenouvelerSessi
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.RenouvelerSessionLocaleGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.application.vue.SessionLocaleVue;
 import ca.vinaitsolution.vinamedic.identite.domaine.exception.ConnexionRefusee;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.AdresseReseau;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.MethodeAuthentification;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.SujetUtilisateur;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -38,9 +41,11 @@ public class SessionLocaleController {
 
     @PostMapping("/renouvellement")
     @ResponseStatus(HttpStatus.CREATED)
-    public SessionLocaleReponse renouveler() {
+    public SessionLocaleReponse renouveler(HttpServletRequest requete) {
+        MethodeAuthentification methode = MethodeAuthentification.parCode(session.methode()).orElseThrow(ConnexionRefusee::new);
         SessionLocaleVue nouvelle = renouvellement.traiter(new RenouvelerSessionLocaleCommande(locataire.locataireId(),
-                new SujetUtilisateur(utilisateur.acteur().sujet()), session.authentifieLe().orElseThrow(ConnexionRefusee::new)));
+                new SujetUtilisateur(utilisateur.acteur().sujet()), session.authentifieLe().orElseThrow(ConnexionRefusee::new), methode,
+                session.avecSecondFacteur(), AdresseReseau.lire(requete.getRemoteAddr())));
         return new SessionLocaleReponse(nouvelle.jeton(), nouvelle.expireLe());
     }
 }

@@ -8,13 +8,15 @@ import java.util.Optional;
  * jours. Une catégorie de preuve ou clinique garde au moins un an. Toute nouvelle catégorie exige aussi sa branche dans
  * {@code retention.archiver} (et {@code retention.purger} si elle peut être détruite directement) — ADR 0015, ADR 0031. Une
  * catégorie peut porter une durée par défaut, appliquée tant que le tenant n'a pas fixé la sienne : c'est le cas des messages
- * restés en quarantaine (VM-04, Loi 25 : un an, 10_securite.md), qui portent un contenu chiffré à ne pas garder indéfiniment.
+ * restés en quarantaine (VM-04, Loi 25 : un an, 10_securite.md), qui portent un contenu chiffré à ne pas garder indéfiniment, et
+ * du journal des accès (VM-06, 10_securite.md : deux ans), journal de preuve qui ne doit ni disparaître avant un an ni croître sans fin.
  */
 public enum CategorieRetention {
     TRACES_MESSAGES(FamilleConservation.ADMINISTRATIVE, 30, 3650),
     QUARANTAINE_MESSAGES(FamilleConservation.ADMINISTRATIVE, 30, 3650, 365),
     NOTIFICATIONS(FamilleConservation.ADMINISTRATIVE, 30, 3650),
     CONSULTATIONS_SENSIBLES(FamilleConservation.AUDIT, 365, 3650),
+    JOURNAL_ACCES(FamilleConservation.AUDIT, 365, 3650, 730),
     SEJOURS_CLOS(FamilleConservation.CLINIQUE, 365, 36_500);
 
     /** Bornes de la durée d'archivage, toutes catégories. */

@@ -24,6 +24,8 @@ import { usePermissions } from "../../configuration/ui/composant/usePermissions"
 import { PageFormulaires } from "../../configuration/ui/page/PageFormulaires";
 import { PageParametresTableauDeBord } from "../../configuration/ui/page/PageParametresTableauDeBord";
 import { PageAcces } from "../../identite/ui/page/PageAcces";
+import { PageAnnuaire } from "../../identite/ui/page/PageAnnuaire";
+import { PageSecondFacteur } from "../../identite/ui/page/PageSecondFacteur";
 import { PageIntegration } from "../../integration/ui/page/PageIntegration";
 import { PageMigration } from "../../integration/ui/page/PageMigration";
 import { PageLaboratoire } from "../../laboratoire/ui/page/PageLaboratoire";
@@ -59,6 +61,7 @@ import { PageTypesIdentifiant } from "../../referentiel/ui/page/PageTypesIdentif
 /** Groupes de la barre latérale, dans l'ordre des maquettes (UI-01 à UI-16) : seules les vues livrées y figurent. */
 const GROUPES: readonly GroupeNavigation[] = [
   { cle: "ensemble", liens: [{ chemin: "/", libelle: "tableauDeBord" }, { chemin: "/aide", libelle: "aide" }] },
+  { cle: "compte", liens: [{ chemin: "/compte/second-facteur", libelle: "secondFacteur" }] },
   { cle: "plateforme", liens: [{ chemin: "/plateforme/locataires", libelle: "locataires", permission: "plateforme.locataires.lire" },
     { chemin: "/plateforme/offres", libelle: "offres", permission: "plateforme.offres.lire" },
     { chemin: "/plateforme/facturation", libelle: "facturation", permission: "plateforme.facturation.lire" }] },
@@ -77,6 +80,7 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/administration/formulaires", libelle: "formulaires", permission: "configuration.administrer" },
     { chemin: "/administration/aides", libelle: "aidesTenant", permission: "configuration.administrer" }] },
   { cle: "administration", liens: [{ chemin: "/administration/acces", libelle: "acces", permission: "identite.lire" },
+    { chemin: "/administration/annuaire", libelle: "annuaire", permission: "identite.lire" },
     { chemin: "/administration/installations", libelle: "installations", permission: "organisation.lire" }, { chemin: "/administration/journal", libelle: "journal", permission: "audit.configuration.lire" },
     { chemin: "/administration/tableau-de-bord", libelle: "tableauDeBordTenant", permission: "configuration.administrer" },
     { chemin: "/administration/notifications", libelle: "notifications", permission: "notification.administrer" },
@@ -138,6 +142,12 @@ function groupesPermis(permissions: ReadonlySet<string> | null, estPlateforme: b
 function Antimicrobiens() {
   const permissions = usePermissions();
   return <PageAntimicrobiens peutAdministrer={permissions?.has("pharmacie.administrer") === true} />;
+}
+
+/** Annuaire et second facteur (VM-06) : écritures proposées seulement avec `identite.administrer` (le serveur refuse de toute façon). */
+function Annuaire() {
+  const permissions = usePermissions();
+  return <PageAnnuaire peutAdministrer={permissions?.has("identite.administrer") === true} />;
 }
 
 /** Antibiogramme cumulé (VM-14) : export et paramètres proposés seulement avec leur permission (le serveur refuse de toute façon). */
@@ -271,6 +281,8 @@ export const routes: RouteObject[] = [
       { path: "/administration/catalogues", element: <PageCatalogues />, handle: reperes("configuration", "catalogues") },
       { path: "/administration/antimicrobiens", element: <Antimicrobiens />, handle: reperes("configuration", "antimicrobiens") },
       { path: "/administration/acces", element: <PageAcces />, handle: reperes("administration", "acces") },
+      { path: "/administration/annuaire", element: <Annuaire />, handle: reperes("administration", "annuaire") },
+      { path: "/compte/second-facteur", element: <PageSecondFacteur />, handle: reperes("compte", "secondFacteur") },
       { path: "/administration/integration", element: <Integration />, handle: reperes("interoperabilite", "integration") },
       { path: "/administration/laboratoire", element: <PageLaboratoire />, handle: reperes("interoperabilite", "laboratoire") },
       { path: "/administration/journal", element: <PageJournal />, handle: reperes("administration", "journal") },

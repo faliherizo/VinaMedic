@@ -11,3 +11,9 @@ databaseChangeLog:
   - include:
       file: connexion-locale.sql
       relativeToChangelogFile: true
+  - include:
+      file: annuaire-second-facteur.sql
+      relativeToChangelogFile: true
+  - include:
+      file: defis-echus.sql
+      relativeToChangelogFile: true
