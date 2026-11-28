@@ -7,7 +7,10 @@
     "enrolement": "**/api/v1/connexion/second-facteur/enrolement",
     "confirmation": "**/api/v1/connexion/second-facteur/enrolement/confirmation"
   },
-  "defi": { "defi": "e2eVm06DefiSimuleQuiNOuvreAucuneRouteProtegee0", "expireLe": "2099-01-01T00:05:00Z" },
+  "defi": {
+    "defi": "e2eVm06DefiSimuleQuiNOuvreAucuneRouteProtegee0",
+    "expireLe": "2099-01-01T00:05:00Z"
+  },
   "codeFaux": "000000",
   "codeJuste": "123456",
   "enrolement": {
@@ -15,7 +18,18 @@
     "uri": "otpauth://totp/VinaMedic:developpeur-local?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=VinaMedic",
     "cote": 21
   },
-  "codesSecours": ["e2e-01", "e2e-02", "e2e-03", "e2e-04", "e2e-05", "e2e-06", "e2e-07", "e2e-08", "e2e-09", "e2e-10"],
+  "codesSecours": [
+    "e2e-01",
+    "e2e-02",
+    "e2e-03",
+    "e2e-04",
+    "e2e-05",
+    "e2e-06",
+    "e2e-07",
+    "e2e-08",
+    "e2e-09",
+    "e2e-10"
+  ],
   "annuaire": {
     "urlNonChiffree": "ldap://ad.demo.local",
     "gabaritGroupe": "CN=E2E-VM06-######,OU=Groupes,DC=demo,DC=local",
@@ -62,6 +76,7 @@
     "champLibelle": "Libellé",
     "enregistrerPlage": "Ajouter la plage",
     "plageExistante": "Cette plage est déjà déclarée.",
-    "retirerPlage": "Retirer la plage"
+    "retirerPlage": "Retirer la plage",
+    "regionSecondFacteur": "Second facteur"
   }
 }

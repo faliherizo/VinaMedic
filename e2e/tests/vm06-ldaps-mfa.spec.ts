@@ -137,23 +137,25 @@ test.describe("VM-06 — connexion : choix du mode et second facteur hors résea
     await horsReseau(page);
     const zone = await saisirCompte(page, VM02.attendus.sectionLocale);
     await zone.getByRole("button", { name: VM02.attendus.boutonConnexion }).click();
-    await expect(zone.getByRole("heading", { name: attendus.titreSecondFacteur })).toBeVisible();
-    const champ = zone.getByLabel(attendus.champCode, { exact: true });
+    // Le défi remplace la section du mot de passe par sa propre région « Second facteur ».
+    const facteur = page.getByRole("region", { name: attendus.regionSecondFacteur });
+    await expect(facteur.getByRole("heading", { name: attendus.titreSecondFacteur })).toBeVisible();
+    const champ = facteur.getByLabel(attendus.champCode, { exact: true });
     await expect(champ).toBeFocused();
     await expect(champ).toHaveAttribute("autocomplete", "one-time-code");
     await expect(champ).toHaveAttribute("inputmode", "text");
     await expect(champ).toHaveAccessibleDescription(attendus.aideCode);
     await verifierEtat(page);
     await champ.fill(VM06.codeFaux);
-    await zone.getByRole("button", { name: attendus.boutonVerifier }).click();
-    await expect(zone.getByRole("alert")).toContainText(attendus.codeInvalide);
+    await facteur.getByRole("button", { name: attendus.boutonVerifier }).click();
+    await expect(facteur.getByRole("alert")).toContainText(attendus.codeInvalide);
     await expect(champ).toHaveAttribute("aria-invalid", "true");
     await expect(champ).toBeFocused();
     await verifierEtat(page);
     await champ.fill(VM06.codeJuste);
 
     // Act
-    await zone.getByRole("button", { name: attendus.boutonVerifier }).click();
+    await facteur.getByRole("button", { name: attendus.boutonVerifier }).click();
 
     // Assert
     await expect(page.getByRole("heading", { level: 1, name: VM02.attendus.accueil })).toBeVisible();
@@ -166,10 +168,11 @@ test.describe("VM-06 — connexion : choix du mode et second facteur hors résea
     await page.route(routes.secondFacteur, (route) => probleme(route, 401, "identite.second-facteur.defi-invalide"));
     const zone = await saisirCompte(page, VM02.attendus.sectionLocale);
     await zone.getByRole("button", { name: VM02.attendus.boutonConnexion }).click();
-    await zone.getByLabel(attendus.champCode, { exact: true }).fill(VM06.codeJuste);
+    const facteur = page.getByRole("region", { name: attendus.regionSecondFacteur });
+    await facteur.getByLabel(attendus.champCode, { exact: true }).fill(VM06.codeJuste);
 
     // Act
-    await zone.getByRole("button", { name: attendus.boutonVerifier }).click();
+    await facteur.getByRole("button", { name: attendus.boutonVerifier }).click();
 
     // Assert
     await expect(zone.getByRole("alert")).toContainText(attendus.defiExpire);
@@ -246,7 +249,7 @@ test.describe("VM-06 — administration de l'annuaire et du second facteur (CA-1
     await modale.getByLabel(attendus.champGroupe).fill(groupe);
     await modale.getByLabel(attendus.champRole).selectOption({ index: 1 });
     await modale.getByRole("button", { name: attendus.enregistrerCorrespondance }).click();
-    await expect(page.getByRole("cell", { name: groupe })).toBeVisible();
+    await expect(page.getByRole("cell", { name: groupe, exact: true })).toBeVisible();
     await verifierEtat(page);
     await page.getByRole("button", { name: `${attendus.retirerCorrespondance} ${groupe}` }).click();
     await verifierConformite(page);
@@ -255,7 +258,7 @@ test.describe("VM-06 — administration de l'annuaire et du second facteur (CA-1
     await page.getByRole("dialog").getByRole("button", { name: attendus.retirerCorrespondance, exact: true }).click();
 
     // Assert
-    await expect(page.getByRole("cell", { name: groupe })).toHaveCount(0);
+    await expect(page.getByRole("cell", { name: groupe, exact: true })).toHaveCount(0);
     await verifierEtat(page);
   });
 
@@ -272,7 +275,7 @@ test.describe("VM-06 — administration de l'annuaire et du second facteur (CA-1
       return modale;
     };
     await ajouter();
-    await expect(page.getByRole("cell", { name: plage })).toBeVisible();
+    await expect(page.getByRole("cell", { name: plage, exact: true })).toBeVisible();
     const doublon = await ajouter();
     await expect(doublon.getByRole("alert")).toContainText(attendus.plageExistante);
     await verifierConformite(page);
@@ -283,7 +286,7 @@ test.describe("VM-06 — administration de l'annuaire et du second facteur (CA-1
     await page.getByRole("dialog").getByRole("button", { name: attendus.retirerPlage, exact: true }).click();
 
     // Assert
-    await expect(page.getByRole("cell", { name: plage })).toHaveCount(0);
+    await expect(page.getByRole("cell", { name: plage, exact: true })).toHaveCount(0);
     await verifierEtat(page);
   });
 });

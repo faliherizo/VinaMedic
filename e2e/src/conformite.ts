@@ -32,7 +32,9 @@ export async function verifierSansSuperposition(page: Page): Promise<void> {
     };
     const recouvre = (a: DOMRect, b: DOMRect) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > tolerance
       && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > tolerance;
-    return [...document.querySelectorAll("body, body *")].flatMap((parent) => {
+    // Les primitives d'un dessin SVG (fond, tracé d'un code QR…) s'empilent par construction : seul le <svg> entier est un élément
+    // de la page, comparé à ses voisins ; ses descendants ne le sont pas entre eux.
+    return [...document.querySelectorAll("body, body *")].filter((parent) => parent.closest("svg") === null).flatMap((parent) => {
       const enfants = [...parent.children].filter(estVisible);
       return enfants.flatMap((a, rang) => enfants.slice(rang + 1)
         .filter((b) => recouvre(a.getBoundingClientRect(), b.getBoundingClientRect()))
