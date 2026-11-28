@@ -35,7 +35,8 @@ class JournalConfigurationArchitectureTest {
             "DefinirSeuilsGestionnaire", "OuvrirCompteLocalGestionnaire", "DefinirParametresConnexionLocaleGestionnaire",
             "CreerAntimicrobienGestionnaire", "ModifierAntimicrobienGestionnaire", "DefinirDddGestionnaire",
             "PlacerSousSurveillanceGestionnaire", "RetirerDeLaSurveillanceGestionnaire", "DesignerParametresPharmacieGestionnaire",
-            "CreerRegleGestionnaire", "RedigerVersionGestionnaire", "ApprouverVersionGestionnaire", "RefuserVersionGestionnaire");
+            "CreerRegleGestionnaire", "RedigerVersionGestionnaire", "ApprouverVersionGestionnaire", "RefuserVersionGestionnaire",
+            "DefinirParametresCumulGestionnaire");
 
     private static final List<String> MODULES_CLINIQUES = List.of(".patient.", ".parcours.");
 

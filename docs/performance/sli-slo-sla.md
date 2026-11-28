@@ -133,6 +133,11 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `POST /api/v1/decision/regles/{id}/versions/{numero}/approbation` | E1 | 500 ms | à mesurer (fin de semaine) — quatre yeux |
 | `POST /api/v1/decision/regles/{id}/versions/{numero}/refus` | E1 | 500 ms | à mesurer (fin de semaine) |
 | `Dépistage d'un usager après validation de l'événement` | E1 | 500 ms | à mesurer (fin de semaine) — évaluation des règles en vigueur sur le contexte borné (90 j), après l'accusé de l'administration (VM-10, ADR 0048) |
+| `GET /api/v1/microbiologie/antibiogrammes-cumules` | T1 | 2 s | à mesurer (plan `vm14`, fin de semaine) — antibiogramme cumulé d'une année du jeu volume : une requête agrégée (premier isolat, interprétation retenue, comptes), seuil et libellés en vigueur (VM-14, ADR 0046) |
+| `GET /api/v1/microbiologie/antibiogrammes-cumules/export` | T1 | 2 s | à mesurer (plan `vm14`) — même calcul, fichier CSV ou XLSX (VM-14) |
+| `GET /api/v1/microbiologie/antibiogrammes-cumules/options` | L2 | 300 ms | à mesurer (plan `vm14`) — installations, unités, valeurs des catalogues désignés, antimicrobiens de l'antibiogramme (VM-14) |
+| `GET /api/v1/microbiologie/parametres-cumul` | L1 | 150 ms | à mesurer (plan `vm14`) — paramètres en vigueur et ETag (VM-14) |
+| `PUT /api/v1/microbiologie/parametres-cumul` | E1 | 500 ms | à mesurer (plan `vm14`) — nouvelle version en ajout seul, sur la version lue (VM-14) |
 | `GET /api/v1/laboratoire/parametres` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `POST /api/v1/laboratoire/parametres` | E1 | 500 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/pharmacie/antimicrobiens` | L2 | 300 ms | à mesurer (fin de semaine) — référentiel paginé, état et DDD en vigueur calculés au jour (VM-01) |
@@ -246,6 +251,7 @@ Les administrations d'un usager se lisent en deux requêtes par page (total, pag
 `(locataire_id, patient_id, administree_le DESC, id DESC)` ; l'état de chaque ligne par l'index unique de clôture (VM-04).
 | Antibiogrammes (VM-05) | jeu Liquibase `microbiologie volume-001` : 5 000 cultures positives sur un an (une sur quatre à deux isolats, ≈ 6 250 antibiogrammes), versions préliminaire puis finale, 20 lignes chacune (≈ 250 000 lignes) ; le plan y ajoute ses ORU^R01 à 20 antibiotiques distincts | ≈ 15 000 cultures positives par an, 3 à 4 versions chacune ; 20 lignes par isolat | `vm05` |
 | Règles et alertes (VM-10) | jeu Liquibase `decision volume-001` : échelle de 4 priorités, 20 règles approuvées, 20 000 alertes sur 10 000 usagers réparties sur les cinq états, une ligne d'historique chacune | ≈ 50 règles ; 50 à 200 alertes ouvertes par jour pour ≈ 300 lits | `vm10` |
+| Antibiogrammes cumulés (VM-14) | même jeu `microbiologie volume-001` lu sur une année (2025-11-01 → 2026-10-31) : ≈ 5 000 premiers isolats (3 organismes × usager), 20 molécules ; paramètres du tenant en ajout seul, aucune donnée supplémentaire | antibiogramme annuel d'un CISSS : ≈ 15 000 cultures positives, 30 à 60 molécules testées | `vm14` |
 
 La liste paginée des antimicrobiens lit quatre requêtes par page quel que soit le volume (total, page, DDD et périodes de la page,
 plans dans la [fiche VM-01](../stories/VM-01.md#7-plans-dexécution-explain)) ; le port publié répond par une requête indexée.
@@ -254,6 +260,9 @@ de la page par clé primaire) ; le port publié parcourt `version_antibiogramme_
 Les alertes se lisent en deux requêtes par page (total, page) par `alerte_liste_ix (locataire_id, priorite_rang, constate_le DESC, id)` ;
 les alertes d'un usager par `alerte_patient_ix` ; le dépistage d'un usager lit au plus 20 pages d'administrations, ses antibiogrammes
 et les règles du tenant (≤ 200), puis verrouille chaque clé usager × règle constatée ([fiche VM-10](../stories/VM-10.md), ADR 0048).
+L'antibiogramme cumulé se calcule en une seule requête agrégée (versions courantes de la période par
+`version_antibiogramme_preleve_ix`, premier isolat par `DISTINCT ON`, lignes des premiers isolats par clé primaire) : seuls des
+compteurs remontent ([fiche VM-14](../stories/VM-14.md), §7, ADR 0046).
 
 ## 5. SLI par tenant
 

@@ -149,6 +149,11 @@ public final class AntibiogrammesMemoire implements AntibiogrammeRepository, Ant
                 sensibilite.valeur().map(ValeurMesuree::valeur), sensibilite.unite(), sensibilite.methode());
     }
 
+    /** Antibiogrammes enregistrés (copies), pour la doublure de l'antibiogramme cumulé. */
+    public List<Antibiogramme> tous() {
+        return enregistres.stream().map(AntibiogrammesMemoire::copie).toList();
+    }
+
     /** Identifiants des antibiogrammes enregistrés, pour les essais. */
     public List<UUID> identifiants() {
         return enregistres.stream().map(antibiogramme -> antibiogramme.id().valeur()).toList();

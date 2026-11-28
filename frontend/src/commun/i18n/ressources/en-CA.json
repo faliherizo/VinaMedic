@@ -59,7 +59,8 @@
     "readmissions": "Readmissions",
     "antimicrobiens": "Antimicrobials",
     "alertes": "Alerts",
-    "reglesDepistage": "Screening rules"
+    "reglesDepistage": "Screening rules",
+    "antibiogrammeCumule": "Cumulative antibiogram"
   },
   "commun": {
     "chargement": "Loading…",
@@ -351,6 +352,17 @@
       "identite.connexion-locale.longueurMinimale-invalide": "Enter a minimum length from 8 to 64 characters.",
       "identite.connexion.debit-depasse": "Too many attempts: try again in a few moments.",
       "identite.connexion.capacite-depassee": "Service temporarily overloaded: try again in a few moments.",
+      "commun.validation.obligatoire": "This field is required.",
+      "microbiologie.cumul.periode-invalide": "The end date must be on or after the start date.",
+      "microbiologie.cumul.periode-trop-longue": "The period cannot exceed 5 years (1,827 days): bring the two dates closer.",
+      "microbiologie.cumul.trop-de-valeurs": "Choose at most 50 values in this filter.",
+      "microbiologie.cumul.antimicrobien-invalide": "Unreadable antibiotic code: choose one of the listed antibiotics.",
+      "microbiologie.cumul.classe-atc-invalide": "Unreadable ATC class: choose one of the listed classes.",
+      "microbiologie.cumul.format-invalide": "Unknown export format: choose CSV or Excel.",
+      "microbiologie.cumul.perimetre-trop-large": "The scope is too broad for the unit filter: shorten the period or select fewer units, then recalculate.",
+      "microbiologie.cumul.seuil-invalide": "Enter a whole number from 1 to 1,000.",
+      "microbiologie.cumul.specimen-inconnu": "This specimen type is not in the laboratory specimen catalogue.",
+      "microbiologie.cumul.trop-de-specimens": "Choose at most 50 screening specimen types.",
       "pharmacie.administration.medicament-sans-correspondance": "Medication code with no mapping for this source system: add the mapping to the designated medication catalogue, then replay the message.",
       "pharmacie.administration.antimicrobien-inconnu": "The value mapped from the medication code carries no antimicrobial code of the reference list: add the antimicrobial or fix the mapping, then replay the message.",
       "pharmacie.administration.voie-sans-correspondance": "Route of administration with no mapping for this source system: add the mapping to the designated route catalogue, then replay the message.",
@@ -992,6 +1004,67 @@
       "S": "Susceptible",
       "I": "Intermediate",
       "R": "Resistant"
+    },
+    "cumul": {
+      "titre": "Cumulative antibiogram",
+      "explication": "Percentage of susceptible isolates of each organism to each antibiotic over a period, computed according to CLSI M39.",
+      "filtres": {
+        "titre": "Scope of the calculation",
+        "du": "From",
+        "au": "To",
+        "aidePeriode": "Both dates included; at most 5 years (1,827 days).",
+        "precisions_one": "Refine the scope ({{count}} active filter)",
+        "precisions_other": "Refine the scope ({{count}} active filters)",
+        "indication": "No box checked in a group: all its values are kept. Several boxes checked: any of them.",
+        "installation": "Facilities",
+        "unite": "Units (at collection)",
+        "typeSpecimen": "Specimen types",
+        "organisme": "Organisms",
+        "antimicrobien": "Antibiotics",
+        "classeAtc": "ATC classes",
+        "aucuneOption": "No value available.",
+        "calculer": "Calculate the cumulative antibiogram"
+      },
+      "refus": {
+        "titre": "The calculation was refused: correct the scope.",
+        "filtre": "{{filtre}}: {{message}}"
+      },
+      "resultat": "Result",
+      "resume_one": "From {{du}} to {{au}}: {{count}} first isolate.",
+      "resume_other": "From {{du}} to {{au}}: {{count}} first isolates.",
+      "rappel": {
+        "seuil_one": "Minimum threshold: {{count}} tested isolate. A cell with fewer is masked: its percentage is not shown.",
+        "seuil_other": "Minimum threshold: {{count}} tested isolates. A cell with fewer is masked: its percentage is not shown.",
+        "premierIsolat": "First-isolate rule (CLSI M39): for each patient and each organism, only the first isolate of the period is counted, whatever its susceptibility profile; screening specimens are excluded."
+      },
+      "vide": "No isolate in this scope: widen the period or remove filters.",
+      "tableau": "Cumulative antibiogram from {{du}} to {{au}}: percentage of susceptible isolates of each organism (rows) to each antibiotic (columns)",
+      "organisme": "Organism",
+      "classe": "Class {{classe}}",
+      "premiersIsolats_one": "{{count}} first isolate",
+      "premiersIsolats_other": "{{count}} first isolates",
+      "pourcentage": "{{pourcentage}} susceptible",
+      "testes_one": "{{count}} isolate tested",
+      "testes_other": "{{count}} isolates tested",
+      "sousSeuil_one": "Fewer than {{count}} isolate",
+      "sousSeuil_other": "Fewer than {{count}} isolates",
+      "export": {
+        "csv": "Export CSV",
+        "xlsx": "Export Excel"
+      },
+      "parametres": {
+        "ouvrir": "Settings",
+        "titre": "Cumulative antibiogram settings",
+        "explication": "The minimum threshold masks cells with too few isolates; screening specimens are excluded from the calculation.",
+        "seuil": "Minimum number of tested isolates",
+        "aideSeuil": "Whole number from 1 to 1,000; CLSI M39 recommends 30.",
+        "depistage": "Screening specimen types",
+        "aideDepistage": "Isolates from these specimens (e.g. rectal swab) are excluded before the first isolate is selected.",
+        "aucunSpecimen": "No specimen type in the laboratory catalogue.",
+        "enregistrer": "Save the settings",
+        "versionCourante_one": "Current version: threshold {{seuil}}, {{count}} screening specimen type.",
+        "versionCourante_other": "Current version: threshold {{seuil}}, {{count}} screening specimen types."
+      }
     }
   },
   "audit": {
@@ -2065,6 +2138,21 @@
       "notions": [
         "Versions are never modified: each change is a new dated version.",
         "Only monitored molecules are screened."
+      ]
+    },
+    "antibiogrammeCumule": {
+      "titre": "Cumulative antibiogram",
+      "objet": "Compute the percentage of susceptible isolates of each organism to each antibiotic over a period, according to CLSI M39, and export it.",
+      "etapes": [
+        "Choose the period (at most 5 years); on opening, the last twelve full months are proposed.",
+        "Refine the scope if needed: facilities, units, specimen types, organisms, antibiotics or ATC classes.",
+        "Calculate: the page address carries the filters; share it to replay the same calculation.",
+        "Export the result as CSV or Excel."
+      ],
+      "notions": [
+        "First isolate: for each patient and each organism, only the first isolate of the period is counted.",
+        "Minimum threshold: a cell with fewer tested isolates than the threshold is masked (30 by default).",
+        "Screening specimens: excluded from the calculation, designated in the settings."
       ]
     }
   },

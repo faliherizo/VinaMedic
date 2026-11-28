@@ -16,8 +16,20 @@ import ca.vinaitsolution.vinamedic.patient.application.port.RepertoirePatients;
 import ca.vinaitsolution.vinamedic.pharmacie.application.port.ReferentielAntimicrobiens;
 import ca.vinaitsolution.vinamedic.referentiel.application.port.DesignationsCatalogues;
 import ca.vinaitsolution.vinamedic.referentiel.application.port.ValeursCatalogue;
+import ca.vinaitsolution.vinamedic.microbiologie.application.commande.gestionnaire.DefinirParametresCumulGestionnaire;
+import ca.vinaitsolution.vinamedic.microbiologie.application.port.AntibiogrammeCumuleLecture;
+import ca.vinaitsolution.vinamedic.microbiologie.application.port.ExportAntibiogrammeCumule;
+import ca.vinaitsolution.vinamedic.microbiologie.application.requete.gestionnaire.CalculerAntibiogrammeCumuleGestionnaire;
+import ca.vinaitsolution.vinamedic.microbiologie.application.requete.gestionnaire.ExporterAntibiogrammeCumuleGestionnaire;
+import ca.vinaitsolution.vinamedic.microbiologie.application.requete.gestionnaire.LireOptionsCumulGestionnaire;
+import ca.vinaitsolution.vinamedic.microbiologie.application.requete.gestionnaire.LireParametresCumulGestionnaire;
+import ca.vinaitsolution.vinamedic.microbiologie.domaine.port.ParametresCumulRepository;
+import ca.vinaitsolution.vinamedic.organisation.application.port.RepertoireInstallations;
+import ca.vinaitsolution.vinamedic.parcours.application.port.PresencesUnites;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
+import java.util.List;
 
 @Configuration
 public class ConfigurationMicrobiologie {
@@ -55,6 +67,40 @@ public class ConfigurationMicrobiologie {
     LibellesAntibiogrammeGestionnaire libellesAntibiogrammeGestionnaire(CataloguesLaboratoire laboratoire, ValeursCatalogue catalogues,
                                                               ReferentielAntimicrobiens antimicrobiens) {
         return new LibellesAntibiogrammeGestionnaire(laboratoire, catalogues, antimicrobiens);
+    }
+
+    @Bean
+    CalculerAntibiogrammeCumuleGestionnaire calculerAntibiogrammeCumuleGestionnaire(ParametresCumulRepository parametres,
+                                                                                    PresencesUnites presences,
+                                                                                    AntibiogrammeCumuleLecture lecture,
+                                                                                    LibellesAntibiogrammeGestionnaire libelles) {
+        return new CalculerAntibiogrammeCumuleGestionnaire(parametres, presences, lecture, libelles);
+    }
+
+    @Bean
+    ExporterAntibiogrammeCumuleGestionnaire exporterAntibiogrammeCumuleGestionnaire(CalculerAntibiogrammeCumuleGestionnaire calcul,
+                                                                                    List<ExportAntibiogrammeCumule> formats) {
+        return new ExporterAntibiogrammeCumuleGestionnaire(calcul, formats);
+    }
+
+    @Bean
+    LireParametresCumulGestionnaire lireParametresCumulGestionnaire(ParametresCumulRepository parametres,
+                                                                    CataloguesLaboratoire laboratoire, ValeursCatalogue catalogues) {
+        return new LireParametresCumulGestionnaire(parametres, laboratoire, catalogues);
+    }
+
+    @Bean
+    DefinirParametresCumulGestionnaire definirParametresCumulGestionnaire(ParametresCumulRepository parametres,
+                                                                          CataloguesLaboratoire laboratoire,
+                                                                          ValeursCatalogue catalogues, Horloge horloge) {
+        return new DefinirParametresCumulGestionnaire(parametres, laboratoire, catalogues, horloge);
+    }
+
+    @Bean
+    LireOptionsCumulGestionnaire lireOptionsCumulGestionnaire(RepertoireInstallations structure, CataloguesLaboratoire laboratoire,
+                                                              DesignationsCatalogues designations,
+                                                              LibellesAntibiogrammeGestionnaire libelles) {
+        return new LireOptionsCumulGestionnaire(structure, laboratoire, designations, libelles);
     }
 
     @Bean

@@ -51,6 +51,11 @@
       "titre": "Alertes"
     },
     {
+      "nom": "Antibiogramme cumulé",
+      "chemin": "/microbiologie/antibiogramme-cumule",
+      "titre": "Antibiogramme cumulé"
+    },
+    {
       "nom": "Accès et rôles",
       "chemin": "/administration/acces",
       "titre": "Accès et rôles"

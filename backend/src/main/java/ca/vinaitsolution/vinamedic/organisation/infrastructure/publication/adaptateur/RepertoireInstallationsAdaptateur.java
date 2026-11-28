@@ -9,6 +9,7 @@ import ca.vinaitsolution.vinamedic.organisation.application.vue.UniteVue;
 import ca.vinaitsolution.vinamedic.organisation.domaine.valeur.InstallationId;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -34,5 +35,17 @@ public class RepertoireInstallationsAdaptateur implements RepertoireInstallation
     public Optional<UniteVue> unite(LocataireId locataire, String installationId, String codeUnite) {
         return installations.unites(locataire, new InstallationId(UUID.fromString(installationId))).stream()
                 .filter(unite -> unite.code().equals(codeUnite)).findFirst();
+    }
+
+    @Override
+    public List<InstallationVue> installations(LocataireId locataire) {
+        return installations.lister(locataire, horloge.aujourdhui());
+    }
+
+    /** Une lecture bornée par installation : le tenant en compte quelques dizaines (référentiel borné à 200). */
+    @Override
+    public List<UniteVue> unites(LocataireId locataire) {
+        return installations(locataire).stream()
+                .flatMap(installation -> installations.unites(locataire, new InstallationId(installation.id())).stream()).toList();
     }
 }
