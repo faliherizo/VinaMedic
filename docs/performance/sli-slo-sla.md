@@ -132,7 +132,7 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `POST /api/v1/decision/regles/{id}/versions` | E1 | 500 ms | à mesurer (fin de semaine) — brouillon sur la version lue |
 | `POST /api/v1/decision/regles/{id}/versions/{numero}/approbation` | E1 | 500 ms | à mesurer (fin de semaine) — quatre yeux |
 | `POST /api/v1/decision/regles/{id}/versions/{numero}/refus` | E1 | 500 ms | à mesurer (fin de semaine) |
-| `Dépistage d'un usager après validation de l'événement` | E1 | 500 ms | à mesurer (fin de semaine) — évaluation des règles en vigueur sur le contexte borné (90 j), après l'accusé de l'administration (VM-10, ADR 0048) |
+| `Dépistage d'un usager après validation de l'événement` | E1 | 500 ms | à mesurer (plan `vm10`, fin de semaine) — un usager de la boîte d'envoi évalué dans sa transaction (règles en vigueur, contexte borné à 90 j) ; l'alerte paraît au plus un intervalle de boîte (5 s) après l'accusé, que le dépistage ne retarde pas (VM-10, ADR 0048) |
 | `GET /api/v1/microbiologie/antibiogrammes-cumules` | T1 | 2 s | à mesurer (plan `vm14`, fin de semaine) — antibiogramme cumulé d'une année du jeu volume : une requête agrégée (premier isolat, interprétation retenue, comptes), seuil et libellés en vigueur (VM-14, ADR 0046) |
 | `GET /api/v1/microbiologie/antibiogrammes-cumules/export` | T1 | 2 s | à mesurer (plan `vm14`) — même calcul, fichier CSV ou XLSX (VM-14) |
 | `GET /api/v1/microbiologie/antibiogrammes-cumules/options` | L2 | 300 ms | à mesurer (plan `vm14`) — installations, unités, valeurs des catalogues désignés, antimicrobiens de l'antibiogramme (VM-14) |
@@ -278,6 +278,16 @@ Dimensionnement : connexions nécessaires ≈ messages par seconde × durée d'u
 n'est pas borné par le code (`vinamedic.integration.mllp.ecouteurs` en accepte autant que de ports distincts) : chaque écouteur
 ajouté exige de revoir ce dimensionnement. Le hachage Argon2 de la connexion locale ne retient aucune connexion : la
 vérification du mot de passe se fait hors transaction, seule la consignation de l'issue en ouvre une (ADR 0039).
+
+Dépistage (VM-10, ADR 0048) : la réception d'une administration ou d'un antibiogramme ne tient **qu'une** connexion — l'usager
+est inscrit à la boîte du dépistage dans sa transaction (deux écritures indexées), sans évaluation ni transaction propre ; le
+budget ci-dessus est donc inchangé par VM-10. La consommation de la boîte tourne sur deux fils dédiés (`decision-`), un usager
+par transaction : elle occupe **au plus une** connexion à la fois par instance (le passage quotidien, sur le second fil, une
+connexion le temps de deux `INSERT … SELECT` par tenant). Total par instance : 16 (MLLP) + 1 (dépistage) + 1 (passage, la nuit)
+≤ 20, le reste au trafic HTTP. La profondeur de la boîte (`vinamedic.decision.boite.profondeur`) et les dépistages en échec
+(`vinamedic.decision.depistage.echecs`, `.signales`) se surveillent avec le pool : une profondeur qui croît signale une
+consommation trop lente pour le débit reçu (augmenter `vinamedic.decision.boite.lot` ou réduire l'intervalle, sans dépasser une
+connexion par fil).
 
 ## 5. SLI par tenant
 

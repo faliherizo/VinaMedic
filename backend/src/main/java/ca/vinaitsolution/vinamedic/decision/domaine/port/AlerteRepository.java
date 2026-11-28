@@ -7,8 +7,6 @@ import ca.vinaitsolution.vinamedic.decision.domaine.valeur.AlerteId;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.PatientRef;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.RegleId;
 
-import java.time.LocalDate;
-import java.util.List;
 import java.util.Optional;
 
 /**
@@ -29,7 +27,4 @@ public interface AlerteRepository {
     void enregistrer(Alerte alerte);
 
     Optional<Alerte> parId(LocataireId locataire, AlerteId id);
-
-    /** Alertes reportées dont la date est atteinte ce jour-là, au plus {@code limite}. */
-    List<Alerte> reportsEchus(LocataireId locataire, LocalDate jour, int limite);
 }

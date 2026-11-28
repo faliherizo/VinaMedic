@@ -36,6 +36,8 @@ vinamedic:
   # Passage quotidien du dépistage coupé : les tests le déclenchent eux-mêmes (VM-10).
   decision:
     passage-actif: false
+    boite:
+      active: false
   # Distribution planifiée coupée : les tests la déclenchent eux-mêmes (ST-07 a).
   transmission:
     distribution-active: false

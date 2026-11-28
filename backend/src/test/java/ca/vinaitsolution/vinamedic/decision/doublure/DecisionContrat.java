@@ -237,25 +237,6 @@ public interface DecisionContrat {
     }
 
     @Test
-    default void doitRendreLesReportsEchusParDateDeReport() {
-        // Arrange
-        LocataireId locataire = new LocataireId(UUID.randomUUID());
-        RegleDepistage regle = regleEnregistree(locataire, "DUREE");
-        Alerte echue = alerteEnregistree(locataire, new PatientRef(UUID.randomUUID()), regle, 1);
-        Alerte future = alerteEnregistree(locataire, new PatientRef(UUID.randomUUID()), regle, 2);
-        echue.reporter(AUJOURDHUI.plusDays(1), AUJOURDHUI, modification(echue, REDACTEUR));
-        future.reporter(AUJOURDHUI.plusDays(5), AUJOURDHUI, modification(future, REDACTEUR));
-        alertes().enregistrer(echue);
-        alertes().enregistrer(future);
-
-        // Act
-        List<Alerte> reports = alertes().reportsEchus(locataire, AUJOURDHUI.plusDays(2), 10);
-
-        // Assert
-        assertThat(reports).extracting(Alerte::id).containsExactly(echue.id());
-    }
-
-    @Test
     default void doitListerParRangDePrioriteEtFiltrerParEtatPrioriteNouveauteEtUsager() {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());
@@ -310,5 +291,35 @@ public interface DecisionContrat {
         assertThat(alertesUsagers().parId(new LocataireId(UUID.randomUUID()), close.id().valeur().toString())).isEmpty();
         assertThat(alertesUsagers().parId(locataire, "pas-un-identifiant")).isEmpty();
         assertThat(alertesUsagers().ouvertes(locataire, "pas-un-identifiant", new Pagination(1, 20)).elements()).isEmpty();
+    }
+
+    @Test
+    default void doitGarderLeConstatDuDepistageQuandUnePersonneAgitSurLaVersionQuElleALue() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        PatientRef patient = new PatientRef(UUID.randomUUID());
+        RegleDepistage regle = regleEnregistree(locataire, "DUREE");
+        Alerte lue = alerteEnregistree(locataire, patient, regle, 1);
+        enTransaction(() -> {
+            Alerte ouverte = alertes().verrouiller(locataire, patient, regle.id()).ouverte().orElseThrow();
+            ouverte.constater(new Emission(2, TypeCritere.DUREE_DEPASSEE, new PrioriteAlerte("P1", 1),
+                    new Motif("decision.motif.duree-depassee", Map.of("molecule", "MERO", "jours", "12")), SUGGESTION), AUJOURDHUI,
+                    MAINTENANT.plusSeconds(60));
+            alertes().enregistrer(ouverte);
+            return ouverte;
+        });
+        lue.marquerVue(modification(lue, REDACTEUR));
+
+        // Act
+        alertes().enregistrer(lue);
+
+        // Assert
+        assertThat(alertes().parId(locataire, lue.id())).hasValueSatisfying(relue -> {
+            assertThat(relue.suivi().etat()).isEqualTo(EtatAlerte.VUE);
+            assertThat(relue.emission().versionRegle()).isEqualTo(2);
+            assertThat(relue.emission().motif().arguments()).containsEntry("jours", "12");
+            assertThat(relue.suivi().constateLe()).isEqualTo(MAINTENANT.plusSeconds(60));
+            assertThat(relue.revision().version()).isEqualTo(VersionAgregat.INITIALE.suivante());
+        });
     }
 }

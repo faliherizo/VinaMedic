@@ -8,7 +8,6 @@ import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.decision.application.commande.EvaluerUsagerCommande;
 import ca.vinaitsolution.vinamedic.decision.application.port.ContexteClinique;
 import ca.vinaitsolution.vinamedic.decision.application.port.EchellePriorites;
-import ca.vinaitsolution.vinamedic.decision.application.port.SuiviUsagers;
 import ca.vinaitsolution.vinamedic.decision.application.vue.PrioriteVue;
 import ca.vinaitsolution.vinamedic.decision.domaine.entite.Alerte;
 import ca.vinaitsolution.vinamedic.decision.domaine.entite.RegleDepistage;
@@ -43,8 +42,8 @@ public class EvaluerUsagerGestionnaire {
 
     public static final String MODULE = "decision";
 
-    /** Ce que le dépistage lit : contexte clinique, échelle de priorité, usagers suivis, stratégies livrées. */
-    public record Depistage(ContexteClinique contexte, EchellePriorites echelle, SuiviUsagers suivi, PolitiquesDepistage politiques) {
+    /** Ce que le dépistage lit : contexte clinique, échelle de priorité, stratégies livrées. */
+    public record Depistage(ContexteClinique contexte, EchellePriorites echelle, PolitiquesDepistage politiques) {
     }
 
     /** Services transverses : modules inactifs du tenant, publication, identifiants, horloge. */
@@ -72,7 +71,6 @@ public class EvaluerUsagerGestionnaire {
         if (services.modules().modulesInactifs(locataire).contains(MODULE)) {
             return;
         }
-        commande.jourDonnee().ifPresent(jour -> depistage.suivi().suivre(locataire, commande.patient(), jour));
         LocalDate jour = services.horloge().aujourdhui();
         List<EnVigueur> enVigueur = regles.toutes(locataire).stream()
                 .flatMap(regle -> regle.versionEnVigueurLe(jour).map(version -> new EnVigueur(regle, version)).stream()).toList();

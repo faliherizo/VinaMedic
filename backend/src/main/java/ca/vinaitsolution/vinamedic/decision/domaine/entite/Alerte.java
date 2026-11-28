@@ -71,6 +71,7 @@ public final class Alerte {
     private final VersionAgregat versionChargee;
     private final int transitionsEnregistrees;
     private final List<TransitionAlerte> transitionsNouvelles = new ArrayList<>();
+    private boolean estConstatee;
 
     /** Reconstitution d'une alerte enregistrée, à sa révision, dont l'historique compte déjà quelques lignes. */
     public Alerte(Identite identite, Emission emission, Suivi suivi, Enregistrement enregistrement) {
@@ -91,18 +92,21 @@ public final class Alerte {
     }
 
     /**
-     * Nouveau constat sur l'alerte ouverte : motif, version de la règle et priorité actualisés, sans doublon. Un report échu
-     * ramène l'alerte à « nouvelle » ; rend {@code true} dans ce cas (réarmement).
+     * Nouveau constat sur l'alerte ouverte : motif, version de la règle et priorité actualisés, sans doublon, et sans avancer la
+     * révision (le constat ne fait pas échouer l'action d'une personne sur la version qu'elle a lue). Un report échu ramène
+     * l'alerte à « nouvelle » : la règle se vérifie encore, puisqu'elle vient d'être constatée ; rend {@code true} dans ce cas
+     * (réarmement, qui avance la révision).
      */
     public boolean constater(Emission constat, LocalDate jour, Instant maintenant) {
         exigerOuverte();
         emission = constat;
+        estConstatee = true;
         suivi = new Suivi(suivi.etat(), suivi.reporteeAu(), suivi.nouvelleDu(), suivi.closeDu(), suivi.emiseLe(), maintenant);
         return rearmerSiEchue(jour, maintenant);
     }
 
     /** Report échu (date atteinte) : l'alerte redevient « nouvelle » ce jour-là ; rend {@code true} si elle l'est devenue. */
-    public boolean rearmerSiEchue(LocalDate jour, Instant maintenant) {
+    private boolean rearmerSiEchue(LocalDate jour, Instant maintenant) {
         boolean echue = suivi.etat() == EtatAlerte.REPORTEE && suivi.reporteeAu().filter(date -> !date.isAfter(jour)).isPresent();
         if (echue) {
             suivi = new Suivi(EtatAlerte.NOUVELLE, Optional.empty(), jour, Optional.empty(), suivi.emiseLe(), suivi.constateLe());
@@ -198,6 +202,16 @@ public final class Alerte {
 
     public Revision revision() {
         return revision;
+    }
+
+    /** Un constat a actualisé l'émission (motif, règle, priorité, suggestion) depuis la reconstitution. */
+    public boolean estConstatee() {
+        return estConstatee;
+    }
+
+    /** L'état a changé depuis la reconstitution (action d'une personne ou réarmement) : la révision a avancé. */
+    public boolean estModifiee() {
+        return !revision.version().equals(versionChargee);
     }
 
     /** Version de l'alerte à sa reconstitution : l'écriture est conditionnelle à celle-ci (ADR 0040). */

@@ -19,7 +19,6 @@ import ca.vinaitsolution.vinamedic.decision.infrastructure.persistance.mappeur.D
 import ca.vinaitsolution.vinamedic.decision.infrastructure.persistance.sql.DecisionEcritureSql;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
-import org.springframework.data.domain.Limit;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
@@ -84,22 +83,42 @@ public class AlerteRepositoryAdaptateur implements AlerteRepository {
         ajouterTransitions(alerte);
     }
 
+    /**
+     * Le constat (colonnes du dépistage) et l'état (colonnes de l'action, sur la version lue) s'écrivent séparément : un constat
+     * et une action simultanés ne s'effacent pas l'un l'autre.
+     */
     @Override
     @Transactional
     public void enregistrer(Alerte alerte) {
         portee.appliquer(alerte.locataire());
         AlerteJpa.Ligne ligne = mappeur.alerte(alerte).ligne();
-        Revision revision = alerte.revision();
         entites.flush();
-        int modifiees = jdbc.sql(DecisionEcritureSql.ETAT_ALERTE)
+        if (alerte.estConstatee() && constater(ligne) == 0) {
+            throw new AlerteIntrouvable();
+        }
+        if (alerte.estModifiee()) {
+            changerEtat(alerte, ligne);
+        }
+        ajouterTransitions(alerte);
+        entites.clear();
+    }
+
+    private int constater(AlerteJpa.Ligne ligne) {
+        return jdbc.sql(DecisionEcritureSql.CONSTAT_ALERTE)
                 .param("versionRegle", ligne.versionRegle()).param("strategie", ligne.strategie())
                 .param("nature", ligne.nature()).param("prioriteCode", ligne.prioriteCode())
-                .param("prioriteRang", ligne.prioriteRang()).param("etat", ligne.etat())
-                .param("reporteeAu", ligne.reporteeAu(), Types.DATE).param("motifCode", ligne.motifCode())
+                .param("prioriteRang", ligne.prioriteRang()).param("motifCode", ligne.motifCode())
                 .param("motifArguments", ligne.motifArguments()).param("suggestionFr", ligne.suggestionFr())
-                .param("suggestionEn", ligne.suggestionEn(), Types.VARCHAR).param("nouvelleDu", ligne.nouvelleDu())
-                .param("closeDu", ligne.closeDu(), Types.DATE).param("constateLe", Timestamp.from(ligne.constateLe()))
-                .param("version", revision.version().numero())
+                .param("suggestionEn", ligne.suggestionEn(), Types.VARCHAR)
+                .param("constateLe", Timestamp.from(ligne.constateLe())).param("locataire", ligne.locataireId())
+                .param("id", ligne.id()).update();
+    }
+
+    private void changerEtat(Alerte alerte, AlerteJpa.Ligne ligne) {
+        Revision revision = alerte.revision();
+        int modifiees = jdbc.sql(DecisionEcritureSql.ETAT_ALERTE).param("etat", ligne.etat())
+                .param("reporteeAu", ligne.reporteeAu(), Types.DATE).param("nouvelleDu", ligne.nouvelleDu())
+                .param("closeDu", ligne.closeDu(), Types.DATE).param("version", revision.version().numero())
                 .param("auteur", revision.auteur().map(Acteur::sujet).orElse(null), Types.VARCHAR)
                 .param("le", Timestamp.from(revision.le())).param("locataire", ligne.locataireId()).param("id", ligne.id())
                 .param("versionLue", alerte.versionChargee().numero()).update();
@@ -109,8 +128,6 @@ public class AlerteRepositoryAdaptateur implements AlerteRepository {
                             resultat.getLong(1), resultat.getString(2), resultat.getLong(3)})).optional()
                     .<RuntimeException>map(Revision::concurrente).orElseGet(AlerteIntrouvable::new);
         }
-        ajouterTransitions(alerte);
-        entites.clear();
     }
 
     @Override
@@ -118,14 +135,6 @@ public class AlerteRepositoryAdaptateur implements AlerteRepository {
     public Optional<Alerte> parId(LocataireId locataire, AlerteId id) {
         portee.appliquer(locataire);
         return alertes.findByLocataireIdAndId(locataire.valeur(), id.valeur()).map(this::reconstituer);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<Alerte> reportsEchus(LocataireId locataire, LocalDate jour, int limite) {
-        portee.appliquer(locataire);
-        return alertes.findByLocataireIdAndEtatAndReporteeAuLessThanEqualOrderByReporteeAuAscIdAsc(locataire.valeur(),
-                EtatAlerte.REPORTEE.name(), jour, Limit.of(limite)).stream().map(this::reconstituer).toList();
     }
 
     private Alerte reconstituer(AlerteJpa ligne) {

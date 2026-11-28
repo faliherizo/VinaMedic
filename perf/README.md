@@ -73,7 +73,7 @@ renvoient à aucun récit de l'appel d'offres SQCN-SRI-2026-5126-01. Les plans d
 | `vm01` | `pharmacie` | Référentiel des antimicrobiens : liste paginée, paramètres, création, DDD datée, surveillance (VM-01) |
 | `vm04` | `integration`, `pharmacie` | RAS^O17 GespharX après admission : traduction, ajout, accusé ; lecture des administrations de l'usager (VM-04) |
 | `vm05` | `microbiologie`, `integration`, `laboratoire` | Antibiogrammes Softmic : ORU^R01 à 20 sensibilités, préliminaire puis final, fiche de l'usager (VM-05) |
-| `vm10` | `decision` | Liste de travail des alertes (pagination, filtres, fiche), échelle de priorités, règles et stratégies, en lecture sur les volumes de `volume-001` (VM-10) |
+| `vm10` | `decision`, `integration`, `pharmacie` | Dépistage (RAS^O17 d'une molécule sous surveillance → délai jusqu'à l'alerte, boîte d'envoi), liste de travail (pages en base 1, filtres, fiche), vue / report / impertinence sur la version lue, règle rédigée puis approuvée ou refusée par une autre personne (`jetonApprobateur`, identite volume-030) (VM-10) |
 
 Vérification sans API (à faire après toute modification du catalogue) : `outils/generer-donnees && outils/generer-plans`, puis
 s'assurer que chaque échantillon des plans a sa ligne au §3 de `docs/performance/sli-slo-sla.md` (sinon `verifier-slo` rend

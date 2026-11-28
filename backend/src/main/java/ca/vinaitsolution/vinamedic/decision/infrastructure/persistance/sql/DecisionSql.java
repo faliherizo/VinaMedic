@@ -46,9 +46,6 @@ public final class DecisionSql {
             + "decide_le, motif_refus FROM decision.version_regle WHERE locataire_id = :locataire AND regle_id IN (:ids) "
             + "ORDER BY regle_id, numero";
 
-    public static final String A_REEVALUER = "SELECT patient_id FROM decision.usager_suivi WHERE locataire_id = :locataire "
-            + "AND dernier_jour >= :depuis ORDER BY patient_id LIMIT :limite";
-
     private DecisionSql() {
     }
 }

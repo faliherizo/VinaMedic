@@ -238,6 +238,18 @@ class AlertesControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitReserverLaListeALaPermissionLire() throws Exception {
+        // Arrange
+        String redacteur = Jetons.porteur(locataire, "decision.regles.administrer", "decision.alertes.traiter");
+
+        // Act
+        ResultActions reponse = lire(redacteur, ALERTES);
+
+        // Assert
+        reponse.andExpect(status().isForbidden());
+    }
+
+    @Test
     void doitTenirPourIntrouvableLAlerteDUnAutreTenant() throws Exception {
         // Arrange
         String id = emise("DUREE", 1, patient);

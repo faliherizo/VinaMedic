@@ -46,10 +46,11 @@
 | Alerte | Opportunité d'intervention détectée par une règle pour un usager : une seule alerte ouverte par usager et par règle, priorité, motif nommé, suggestion ; états nouvelle, vue, reportée, impertinente, traitée | `Alerte`, `EtatAlerte` (`decision`) |
 | Avertissement | Alerte de nature « avertissement » : prescription hors des paramètres de la règle (dose, voie), nommant le paramètre franchi (EF-29) | `NatureAlerte.AVERTISSEMENT` |
 | Nouvelle du jour | Alerte émise ou réarmée le jour courant (EF-11) | `Alerte.estNouvelleDuJour` |
-| Report | Mise de côté d'une alerte jusqu'à une date (au plus un an) ; elle redevient nouvelle à échéance si la règle se vérifie encore | `Alerte.reporter`, `Alerte.rearmerSiEchue` |
-| Délai de réarmement | Nombre de jours (0 à 365) après la clôture d'une alerte pendant lesquels la même règle ne réémet pas d'alerte pour le même usager (doublon supprimé) | `ContenuRegle.delai` |
+| Report | Mise de côté d'une alerte jusqu'à une date (au plus un an). À échéance, l'usager est réévalué : l'alerte ne redevient « nouvelle » que si la règle se vérifie encore ; sinon elle reste reportée (échue) et l'usager est réévalué chaque jour | `Alerte.reporter`, `Alerte.constater` |
+| Délai de réarmement | Nombre de jours (0 à 365) après la clôture d'une alerte pendant lesquels la même règle ne réémet pas d'alerte pour le même usager (doublon supprimé) | `ContenuRegle.delaiRearmementJours` |
 | Échelle de priorités | Catalogue du référentiel que le tenant désigne pour le rôle `decision.priorites` ; le rang d'une priorité est son ordre dans le catalogue | `EchellePriorites.ROLE` |
-| Passage quotidien | Réévaluation planifiée des usagers suivis et des reports échus, une fois par jour à l'heure du tenant (ADR 0048) | `ReevaluerGestionnaire`, `PassageQuotidienAdaptateur` |
+| Passage quotidien | Inscription planifiée à la boîte du dépistage des usagers suivis et des usagers aux reports échus, une fois par jour à l'heure de la **plateforme** (`vinamedic.decision.cron`, fuseau `vinamedic.fuseau-horaire`, le même pour tous les tenants ; ADR 0048) | `ReevaluerGestionnaire`, `PassageQuotidienAdaptateur` |
+| Boîte du dépistage | Boîte d'envoi transactionnelle des usagers à dépister : un usager y est inscrit dans la transaction qui reçoit sa donnée, puis évalué à part dans sa transaction et retiré ; un échec est compté, réessayé, puis signalé (ADR 0048) | `BoiteDepistage`, `ConsommationBoiteAdaptateur` |
 | Liste de travail | Alertes et suivis présentés par portée (unité, installation) à la personne qui les traite | module `suivi` |
 | Intervention | Action de la pharmacienne ATB sur une alerte (recommandation, résultat : acceptée, refusée…) | module `intervention` |
 | Note évolutive | Note générée d'un modèle, éditable, signée, rendue en PDF et déposée au dossier de l'usager | module `intervention` |

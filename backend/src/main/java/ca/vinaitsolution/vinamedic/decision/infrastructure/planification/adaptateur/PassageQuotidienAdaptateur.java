@@ -16,8 +16,10 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.util.UUID;
 
 /**
- * Passage quotidien du dépistage (ADR 0048) : un passage par tenant actif, toutes pages du registre parcourues, chacun dans sa
- * transaction ; un tenant en échec est journalisé (sans donnée) et n'empêche pas de servir les suivants. Déclenché par
+ * Passage quotidien du dépistage (ADR 0048) : pour chaque tenant actif, toutes pages du registre parcourues, une transaction courte
+ * inscrit à la boîte du dépistage, en deux écritures sans limite, les usagers aux reports échus et les usagers suivis ; aucune
+ * évaluation n'est faite ici (chaque usager est évalué dans sa transaction à la consommation de la boîte), aucun verrou n'est tenu
+ * pendant le passage. Un tenant en échec est journalisé (sans donnée) et n'empêche pas de servir les suivants. Déclenché par
  * {@code ConfigurationPlanificationDecision}, ou directement par un essai.
  */
 public class PassageQuotidienAdaptateur {

@@ -76,12 +76,12 @@ class AlerteTest {
     }
 
     @Test
-    void doitReporterPuisRearmerLAlerteALaDateChoisie() {
+    void doitReporterPuisRearmerAuConstatDeLaDateChoisieSansAuteur() {
         // Arrange
         alerte.reporter(AUJOURDHUI.plusDays(3), AUJOURDHUI, modification(alerte, REDACTEUR));
 
         // Act
-        boolean rearmee = alerte.rearmerSiEchue(AUJOURDHUI.plusDays(3), MAINTENANT);
+        boolean rearmee = alerte.constater(emission("MERO"), AUJOURDHUI.plusDays(3), MAINTENANT);
 
         // Assert
         assertThat(rearmee).isTrue();
@@ -90,6 +90,8 @@ class AlerteTest {
         assertThat(alerte.estNouvelleDuJour(AUJOURDHUI.plusDays(3))).isTrue();
         assertThat(alerte.revision().version()).isEqualTo(new VersionAgregat(2));
         assertThat(alerte.revision().auteur()).isEmpty();
+        assertThat(alerte.estConstatee()).isTrue();
+        assertThat(alerte.estModifiee()).isTrue();
     }
 
     @Test
@@ -129,7 +131,8 @@ class AlerteTest {
         // Assert
         assertThat(rearmee).isFalse();
         assertThat(alerte.suivi().etat()).isEqualTo(EtatAlerte.NOUVELLE);
-        assertThat(alerte.rearmerSiEchue(AUJOURDHUI, MAINTENANT)).isFalse();
+        assertThat(alerte.estConstatee()).isTrue();
+        assertThat(alerte.estModifiee()).isFalse();
     }
 
     @ParameterizedTest

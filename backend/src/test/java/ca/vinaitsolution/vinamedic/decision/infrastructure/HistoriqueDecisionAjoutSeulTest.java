@@ -51,7 +51,8 @@ class HistoriqueDecisionAjoutSeulTest extends IntegrationPostgres {
     @CsvSource({"decision.regle,DELETE,false", "decision.version_regle,INSERT,true", "decision.version_regle,DELETE,false",
             "decision.alerte,INSERT,true", "decision.alerte,DELETE,false", "decision.historique_alerte,INSERT,true",
             "decision.historique_alerte,UPDATE,false", "decision.historique_alerte,DELETE,false",
-            "decision.historique_alerte,TRUNCATE,false", "decision.usager_suivi,DELETE,false"})
+            "decision.historique_alerte,TRUNCATE,false", "decision.usager_suivi,DELETE,false",
+            "decision.usager_a_depister,DELETE,true", "decision.usager_a_depister,TRUNCATE,false"})
     void doitLimiterLesDroitsDuRoleApplicatif(String table, String privilege, boolean attendu) {
         // Act
         Boolean accorde = proprietaire().sql(PRIVILEGE).param("role", ROLE_APPLICATION).param("table", table)

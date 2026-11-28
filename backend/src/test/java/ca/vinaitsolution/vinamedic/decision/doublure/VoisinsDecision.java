@@ -8,7 +8,6 @@ import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.decision.application.port.ContexteClinique;
 import ca.vinaitsolution.vinamedic.decision.application.port.EchellePriorites;
-import ca.vinaitsolution.vinamedic.decision.application.port.SuiviUsagers;
 import ca.vinaitsolution.vinamedic.decision.application.vue.PrioriteVue;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.ContexteUsager;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.PatientRef;
@@ -29,17 +28,16 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Doublures des voisins du dépistage, réglées par l'essai : échelle de priorité, contexte clinique de chaque usager, usagers
- * suivis, référentiel des antimicrobiens, modules inactifs, publication des événements, annuaire des auteurs.
+ * Doublures des voisins du dépistage, réglées par l'essai : échelle de priorité, contexte clinique de chaque usager,
+ * référentiel des antimicrobiens, modules inactifs, publication des événements, annuaire des auteurs.
  */
-public final class VoisinsDecision implements EchellePriorites, ContexteClinique, SuiviUsagers, ReferentielAntimicrobiens,
+public final class VoisinsDecision implements EchellePriorites, ContexteClinique, ReferentielAntimicrobiens,
         ModulesInactifs, PublicateurEvenements, AnnuaireAuteurs {
 
     private final List<PrioriteVue> echelle = new ArrayList<>();
     private boolean echelleDesignee = true;
     private final Map<PatientRef, List<Prise>> prises = new HashMap<>();
     private final Map<PatientRef, List<ResultatAntibiogramme>> antibiogrammes = new HashMap<>();
-    private final Map<PatientRef, LocalDate> suivis = new HashMap<>();
     private final Set<String> molecules = new HashSet<>();
     private final Set<String> inactifs = new HashSet<>();
     private final Map<String, String> noms = new HashMap<>();
@@ -83,10 +81,6 @@ public final class VoisinsDecision implements EchellePriorites, ContexteClinique
         return List.copyOf(publies);
     }
 
-    public Map<PatientRef, LocalDate> suivis() {
-        return Map.copyOf(suivis);
-    }
-
     @Override
     public boolean estDesignee(LocataireId locataire) {
         return echelleDesignee;
@@ -101,17 +95,6 @@ public final class VoisinsDecision implements EchellePriorites, ContexteClinique
     public ContexteUsager contexte(LocataireId locataire, PatientRef patient, LocalDate jour) {
         return new ContexteUsager(patient, jour, prises.getOrDefault(patient, List.of()),
                 antibiogrammes.getOrDefault(patient, List.of()));
-    }
-
-    @Override
-    public void suivre(LocataireId locataire, PatientRef patient, LocalDate jourDonnee) {
-        suivis.merge(patient, jourDonnee, (ancien, nouveau) -> ancien.isAfter(nouveau) ? ancien : nouveau);
-    }
-
-    @Override
-    public List<PatientRef> aReevaluer(LocataireId locataire, LocalDate depuis, int limite) {
-        return suivis.entrySet().stream().filter(suivi -> !suivi.getValue().isBefore(depuis)).map(Map.Entry::getKey)
-                .limit(limite).toList();
     }
 
     @Override

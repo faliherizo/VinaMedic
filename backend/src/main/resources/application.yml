@@ -127,11 +127,20 @@ vinamedic:
       microbiologie: [laboratoire, pharmacie]
       parcours: [integration]
       decision: [pharmacie]
-  # Passage quotidien du dépistage (VM-10, ADR 0048) : reports échus réarmés, usagers suivis réévalués ; cron Spring dans le fuseau
-  # de la plateforme. Idempotent : un passage de plus ne crée aucun doublon.
+  # Dépistage (VM-10, ADR 0048). Passage quotidien : usagers suivis et reports échus inscrits à la boîte du dépistage ; cron Spring
+  # dans le fuseau de la PLATEFORME (vinamedic.fuseau-horaire), le même pour tous les tenants. Boîte : consommée à intervalle court
+  # sur un exécuteur dédié, chaque usager dans sa transaction ; un usager en échec est réessayé (délai × rang de l'essai), puis
+  # signalé après essais-maximum. Idempotent : un passage de plus ne crée aucun doublon.
   decision:
     passage-actif: ${VINAMEDIC_DECISION_PASSAGE_ACTIF:true}
     cron: ${VINAMEDIC_DECISION_CRON:0 15 0 * * *}
+    boite:
+      active: ${VINAMEDIC_DECISION_BOITE_ACTIVE:true}
+      intervalle: ${VINAMEDIC_DECISION_BOITE_INTERVALLE:PT5S}
+      lot: ${VINAMEDIC_DECISION_BOITE_LOT:100}
+      essais-maximum: ${VINAMEDIC_DECISION_BOITE_ESSAIS:5}
+      delai-reessai: ${VINAMEDIC_DECISION_BOITE_DELAI_REESSAI:PT1M}
+      reservation: ${VINAMEDIC_DECISION_BOITE_RESERVATION:PT2M}
   sauvegardes:
     retention: ${VINAMEDIC_SAUVEGARDES_RETENTION:P35D}
 

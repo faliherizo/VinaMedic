@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { violations } from "../../../test/accessibilite";
 import { rendreRoute } from "../../../test/rendu";
+import type { LienNavigation } from "./NavigationPrincipale";
 
 /** Petit écran simulé : `matchMedia` ne correspond jamais à la largeur de bureau. */
 function petitEcran(): void {
@@ -12,6 +13,15 @@ function petitEcran(): void {
 describe("NavigationPrincipale", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it("refuse à la compilation un lien qui porte à la fois une permission et des permissions", () => {
+    // Act
+    // @ts-expect-error -- permission ET permissions : l'une exclut l'autre (VM-10).
+    const invalide: LienNavigation = { chemin: "/x", libelle: "x", permission: "a.lire", permissions: ["b.lire"] };
+
+    // Assert
+    expect(invalide.chemin).toBe("/x");
   });
 
   it("ferme puis rouvre la navigation par le bouton Menu", async () => {

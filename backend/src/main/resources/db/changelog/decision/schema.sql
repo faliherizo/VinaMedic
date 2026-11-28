@@ -211,3 +211,40 @@ CREATE TRIGGER historique_alerte_sans_troncature BEFORE TRUNCATE ON decision.his
 --rollback DROP TRIGGER version_regle_ajout_seul ON decision.version_regle;
 --rollback DROP FUNCTION decision.refuser_troncature();
 --rollback DROP FUNCTION decision.refuser_reecriture();
+
+--changeset vinamedic:decision:004-boite-depistage
+-- ADR 0048 (révisé) : boîte d'envoi transactionnelle du dépistage. L'usager à dépister est inscrit dans la transaction de la
+-- réception (une réception annulée n'inscrit rien, l'accusé HL7 n'attend pas l'évaluation) ; un traitement planifié le consomme,
+-- chaque usager dans sa transaction. Une ligne par usager : une réinscription avance la séquence et remet les essais à zéro.
+-- Ce n'est pas un historique : une ligne se retire quand l'usager est dépisté.
+CREATE TABLE decision.usager_a_depister (
+    locataire_id    UUID        NOT NULL,
+    patient_id      UUID        NOT NULL,
+    cause           VARCHAR(40) NOT NULL,
+    inscrit_le      TIMESTAMPTZ NOT NULL,
+    sequence        BIGINT      NOT NULL DEFAULT 1,
+    essais          INTEGER     NOT NULL DEFAULT 0 CONSTRAINT usager_a_depister_essais_ck CHECK (essais >= 0),
+    prochain_essai  TIMESTAMPTZ NOT NULL,
+    reserve_jusqua  TIMESTAMPTZ,
+    derniere_erreur VARCHAR(80),
+    CONSTRAINT usager_a_depister_pk PRIMARY KEY (locataire_id, patient_id)
+);
+CREATE INDEX usager_a_depister_du_ix ON decision.usager_a_depister (locataire_id, prochain_essai, patient_id);
+ALTER TABLE decision.usager_a_depister ENABLE ROW LEVEL SECURITY;
+ALTER TABLE decision.usager_a_depister FORCE ROW LEVEL SECURITY;
+CREATE POLICY isolation_locataire ON decision.usager_a_depister
+    USING (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)
+    WITH CHECK (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid);
+GRANT SELECT, INSERT, DELETE ON decision.usager_a_depister TO ${role_application};
+GRANT UPDATE (cause, inscrit_le, sequence, essais, prochain_essai, reserve_jusqua, derniere_erreur)
+    ON decision.usager_a_depister TO ${role_application};
+--rollback DROP TABLE decision.usager_a_depister;
+
+--changeset vinamedic:decision:005-index-filtres-alertes
+-- Filtres de la liste de travail (VM-10) : par état, puis dans l'ordre de la liste ; nouvelles du jour par leur jour.
+CREATE INDEX alerte_etat_ix ON decision.alerte (locataire_id, etat, priorite_rang, constate_le DESC, id);
+CREATE INDEX alerte_priorite_ix ON decision.alerte (locataire_id, priorite_code, priorite_rang, constate_le DESC, id);
+CREATE INDEX alerte_nouvelle_ix ON decision.alerte (locataire_id, nouvelle_du) WHERE etat = 'NOUVELLE';
+--rollback DROP INDEX decision.alerte_nouvelle_ix;
+--rollback DROP INDEX decision.alerte_priorite_ix;
+--rollback DROP INDEX decision.alerte_etat_ix;

@@ -16,7 +16,6 @@ import ca.vinaitsolution.vinamedic.decision.domaine.exception.AlerteIntrouvable;
 import ca.vinaitsolution.vinamedic.decision.domaine.port.AlerteRepository;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.AlerteId;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.Emission;
-import ca.vinaitsolution.vinamedic.decision.domaine.valeur.EtatAlerte;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.PatientRef;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.RegleId;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.TransitionAlerte;
@@ -77,24 +76,22 @@ public final class AlertesMemoire implements AlerteRepository, AlerteLecture, Al
     public void enregistrer(Alerte alerte) {
         Ligne ligne = Optional.ofNullable(lignes.get(alerte.id())).filter(trouvee -> trouvee.identite().cle().locataire()
                 .equals(alerte.locataire())).orElseThrow(AlerteIntrouvable::new);
-        if (!ligne.revision().version().equals(alerte.versionChargee())) {
+        if (alerte.estModifiee() && !ligne.revision().version().equals(alerte.versionChargee())) {
             throw ligne.revision().concurrente();
         }
-        lignes.put(alerte.id(), new Ligne(alerte.identite(), alerte.emission(), alerte.suivi(), alerte.revision()));
+        Ligne constat = alerte.estConstatee() ? new Ligne(ligne.identite(), alerte.emission(), new Alerte.Suivi(ligne.suivi().etat(),
+                ligne.suivi().reporteeAu(), ligne.suivi().nouvelleDu(), ligne.suivi().closeDu(), ligne.suivi().emiseLe(),
+                alerte.suivi().constateLe()), ligne.revision()) : ligne;
+        Ligne etat = alerte.estModifiee() ? new Ligne(ligne.identite(), constat.emission(), new Alerte.Suivi(alerte.suivi().etat(),
+                alerte.suivi().reporteeAu(), alerte.suivi().nouvelleDu(), alerte.suivi().closeDu(), ligne.suivi().emiseLe(),
+                constat.suivi().constateLe()), alerte.revision()) : constat;
+        lignes.put(alerte.id(), etat);
         historique.get(alerte.id()).addAll(alerte.transitionsNouvelles());
     }
 
     @Override
     public Optional<Alerte> parId(LocataireId locataire, AlerteId id) {
         return ligne(locataire, id.valeur()).map(this::alerte);
-    }
-
-    @Override
-    public List<Alerte> reportsEchus(LocataireId locataire, LocalDate jour, int limite) {
-        return duTenant(locataire).filter(ligne -> ligne.suivi().etat() == EtatAlerte.REPORTEE
-                        && !ligne.suivi().reporteeAu().orElseThrow().isAfter(jour))
-                .sorted(Comparator.comparing((Ligne ligne) -> ligne.suivi().reporteeAu().orElseThrow()))
-                .limit(limite).map(this::alerte).toList();
     }
 
     @Override
@@ -125,6 +122,12 @@ public final class AlertesMemoire implements AlerteRepository, AlerteLecture, Al
     public Optional<AlertePublieeVue> parId(LocataireId locataire, String alerteId) {
         return lignes.values().stream().filter(ligne -> ligne.identite().id().valeur().toString().equals(alerteId)
                 && ligne.identite().cle().locataire().equals(locataire)).findFirst().map(ligne -> publiee(vue(ligne, LocalDate.EPOCH)));
+    }
+
+    /** Usagers dont une alerte reportée est échue au jour donné (lu par la doublure de la boîte du dépistage). */
+    public List<PatientRef> usagersAuxReportsEchus(LocataireId locataire, LocalDate jour) {
+        return duTenant(locataire).filter(ligne -> ligne.suivi().reporteeAu().filter(date -> !date.isAfter(jour)).isPresent())
+                .map(ligne -> ligne.identite().cle().patient()).distinct().toList();
     }
 
     private Stream<Ligne> duTenant(LocataireId locataire) {

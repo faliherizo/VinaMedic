@@ -141,3 +141,25 @@ SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, p.permission
 FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id)
 CROSS JOIN (VALUES ('decision.alertes.lire'), ('decision.alertes.traiter'), ('decision.regles.administrer')) AS p(permission);
 --rollback DELETE FROM identite.permission_role WHERE permission IN ('decision.alertes.lire', 'decision.alertes.traiter', 'decision.regles.administrer') AND role_id IN (SELECT md5(t.id || 'role-administrateur')::uuid FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id));
+
+--changeset vinamedic:identite:volume-030-decision-approbation context:volume
+-- VM-10 : approbatrice fictive « perf-approbateur » (jeton du plan JMeter vm10, SUJET=perf-approbateur), autre personne que le
+-- rédacteur des règles (quatre yeux, EF-23) : rôle d'approbation des règles de dépistage et lecture des alertes.
+INSERT INTO identite.role (locataire_id, id, code, nom)
+SELECT t.id::uuid, md5(t.id || 'role-approbation-depistage')::uuid, 'approbation-depistage', 'Approbation du dépistage (fictif)'
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id);
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-approbation-depistage')::uuid, p.permission
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id)
+CROSS JOIN (VALUES ('decision.regles.approuver'), ('decision.alertes.lire')) AS p(permission);
+INSERT INTO identite.utilisateur (locataire_id, id, sujet, nom_affiche, est_actif)
+SELECT t.id::uuid, md5(t.id || 'perf-approbateur')::uuid, 'perf-approbateur', 'Approbatrice de mesure', true
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id);
+INSERT INTO identite.attribution (locataire_id, id, utilisateur_id, role_id)
+SELECT t.id::uuid, md5(t.id || 'attribution-approbation-depistage')::uuid, md5(t.id || 'perf-approbateur')::uuid,
+       md5(t.id || 'role-approbation-depistage')::uuid
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id);
+--rollback DELETE FROM identite.attribution WHERE id IN (SELECT md5(t.id || 'attribution-approbation-depistage')::uuid FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id));
+--rollback DELETE FROM identite.utilisateur WHERE id IN (SELECT md5(t.id || 'perf-approbateur')::uuid FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id));
+--rollback DELETE FROM identite.permission_role WHERE role_id IN (SELECT md5(t.id || 'role-approbation-depistage')::uuid FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id));
+--rollback DELETE FROM identite.role WHERE id IN (SELECT md5(t.id || 'role-approbation-depistage')::uuid FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id));

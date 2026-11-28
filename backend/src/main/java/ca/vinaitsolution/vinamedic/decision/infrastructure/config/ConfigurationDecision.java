@@ -9,6 +9,7 @@ import ca.vinaitsolution.vinamedic.decision.application.commande.gestionnaire.Ap
 import ca.vinaitsolution.vinamedic.decision.application.commande.gestionnaire.CreerRegleGestionnaire;
 import ca.vinaitsolution.vinamedic.decision.application.commande.gestionnaire.DeclarerAlerteImpertinenteGestionnaire;
 import ca.vinaitsolution.vinamedic.decision.application.commande.gestionnaire.EvaluerUsagerGestionnaire;
+import ca.vinaitsolution.vinamedic.decision.application.commande.gestionnaire.InscrireUsagerGestionnaire;
 import ca.vinaitsolution.vinamedic.decision.application.commande.gestionnaire.MarquerAlerteVueGestionnaire;
 import ca.vinaitsolution.vinamedic.decision.application.commande.gestionnaire.RedigerVersionGestionnaire;
 import ca.vinaitsolution.vinamedic.decision.application.commande.gestionnaire.ReevaluerGestionnaire;
@@ -18,7 +19,7 @@ import ca.vinaitsolution.vinamedic.decision.application.port.AlerteLecture;
 import ca.vinaitsolution.vinamedic.decision.application.port.ContexteClinique;
 import ca.vinaitsolution.vinamedic.decision.application.port.EchellePriorites;
 import ca.vinaitsolution.vinamedic.decision.application.port.RegleLecture;
-import ca.vinaitsolution.vinamedic.decision.application.port.SuiviUsagers;
+import ca.vinaitsolution.vinamedic.decision.application.port.BoiteDepistage;
 import ca.vinaitsolution.vinamedic.decision.application.requete.gestionnaire.LireAlerteGestionnaire;
 import ca.vinaitsolution.vinamedic.decision.application.requete.gestionnaire.LireRegleGestionnaire;
 import ca.vinaitsolution.vinamedic.decision.application.requete.gestionnaire.ListerAlertesGestionnaire;
@@ -30,13 +31,15 @@ import ca.vinaitsolution.vinamedic.decision.domaine.politique.PolitiquesDepistag
 import ca.vinaitsolution.vinamedic.decision.domaine.port.AlerteRepository;
 import ca.vinaitsolution.vinamedic.decision.domaine.port.RegleRepository;
 import ca.vinaitsolution.vinamedic.decision.infrastructure.evenement.DepistageEcouteur;
+import ca.vinaitsolution.vinamedic.decision.infrastructure.planification.adaptateur.ConsommationBoiteAdaptateur;
 import ca.vinaitsolution.vinamedic.decision.infrastructure.planification.adaptateur.PassageQuotidienAdaptateur;
+import ca.vinaitsolution.vinamedic.decision.infrastructure.proprietes.ProprietesDecision;
 import ca.vinaitsolution.vinamedic.locataire.application.port.RepertoireLocatairesActifs;
 import ca.vinaitsolution.vinamedic.pharmacie.application.port.ReferentielAntimicrobiens;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** Câblage du module decision : seule cette classe choisit les implémentations (inversion des dépendances). */
@@ -91,9 +94,9 @@ public class ConfigurationDecision {
     }
 
     @Bean
-    EvaluerUsagerGestionnaire.Depistage lecturesDepistage(ContexteClinique contexte, EchellePriorites echelle, SuiviUsagers suivi,
+    EvaluerUsagerGestionnaire.Depistage lecturesDepistage(ContexteClinique contexte, EchellePriorites echelle,
                                                           PolitiquesDepistage politiques) {
-        return new EvaluerUsagerGestionnaire.Depistage(contexte, echelle, suivi, politiques);
+        return new EvaluerUsagerGestionnaire.Depistage(contexte, echelle, politiques);
     }
 
     @Bean
@@ -110,9 +113,13 @@ public class ConfigurationDecision {
     }
 
     @Bean
-    ReevaluerGestionnaire reevaluerGestionnaire(AlerteRepository alertes, EvaluerUsagerGestionnaire evaluation, SuiviUsagers suivi,
-                                                EvaluerUsagerGestionnaire.Services services) {
-        return new ReevaluerGestionnaire(alertes, evaluation, suivi, services);
+    ReevaluerGestionnaire reevaluerGestionnaire(BoiteDepistage boite, ModulesInactifs modules, Horloge horloge) {
+        return new ReevaluerGestionnaire(boite, modules, horloge);
+    }
+
+    @Bean
+    InscrireUsagerGestionnaire inscrireUsagerGestionnaire(BoiteDepistage boite, ModulesInactifs modules, Horloge horloge) {
+        return new InscrireUsagerGestionnaire(boite, modules, horloge);
     }
 
     @Bean
@@ -145,12 +152,23 @@ public class ConfigurationDecision {
         return new ListerStrategiesGestionnaire(politiques);
     }
 
-    /** Évaluation après validation de la transaction de l'événement, dans une transaction propre (ADR 0048). */
+    /** Inscription à la boîte du dépistage dans la transaction de la réception (ADR 0048). */
     @Bean
-    DepistageEcouteur depistageEcouteur(EvaluerUsagerGestionnaire evaluation, PlatformTransactionManager transactions) {
-        TransactionTemplate propre = new TransactionTemplate(transactions);
-        propre.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
-        return new DepistageEcouteur(evaluation, propre);
+    DepistageEcouteur depistageEcouteur(InscrireUsagerGestionnaire inscription) {
+        return new DepistageEcouteur(inscription);
+    }
+
+    /** Consommation de la boîte : chaque usager dans sa transaction (ADR 0048). */
+    @Bean
+    ConsommationBoiteAdaptateur consommationBoiteAdaptateur(RepertoireLocatairesActifs locataires, EvaluerUsagerGestionnaire evaluation,
+                                                            BoiteDepistage boite, ConsommationBoiteAdaptateur.Moyens moyens) {
+        return new ConsommationBoiteAdaptateur(locataires, evaluation, boite, moyens);
+    }
+
+    @Bean
+    ConsommationBoiteAdaptateur.Moyens moyensConsommationBoite(PlatformTransactionManager transactions, Horloge horloge,
+                                                               MeterRegistry mesures, ProprietesDecision proprietes) {
+        return new ConsommationBoiteAdaptateur.Moyens(new TransactionTemplate(transactions), horloge, mesures, proprietes.boite());
     }
 
     @Bean

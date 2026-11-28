@@ -1,12 +1,9 @@
 package ca.vinaitsolution.vinamedic.decision.infrastructure.persistance.depot;
 
 import ca.vinaitsolution.vinamedic.decision.infrastructure.persistance.jpa.AlerteJpa;
-import org.springframework.data.domain.Limit;
 import org.springframework.data.repository.Repository;
 
-import java.time.LocalDate;
 import java.util.Collection;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -17,7 +14,4 @@ public interface AlerteDepot extends Repository<AlerteJpa, UUID> {
 
     Optional<AlerteJpa> findByLocataireIdAndPatientIdAndRegleIdAndEtatIn(UUID locataireId, UUID patientId, UUID regleId,
                                                                          Collection<String> etats);
-
-    List<AlerteJpa> findByLocataireIdAndEtatAndReporteeAuLessThanEqualOrderByReporteeAuAscIdAsc(UUID locataireId, String etat,
-                                                                                               LocalDate jour, Limit limite);
 }
