@@ -14,10 +14,10 @@ import java.util.UUID;
  * organismes (vides : pas de filtre), spécimens de dépistage exclus et, si un filtre d'unité est demandé, les intervalles de
  * présence des séjours dans ces unités (une liste vide ne retient alors aucun isolat).
  */
-public record PerimetreCumul(PeriodeAnalyse periode, Set<UUID> installations, Set<UUID> typesSpecimen, Set<UUID> organismes,
+public record CriteresPerimetreCumul(PeriodeAnalyse periode, Set<UUID> installations, Set<UUID> typesSpecimen, Set<UUID> organismes,
                              Set<UUID> specimensExclus, Optional<List<PresenceUniteVue>> presences) {
 
-    public PerimetreCumul {
+    public CriteresPerimetreCumul {
         Objects.requireNonNull(periode, "periode");
         installations = Set.copyOf(installations);
         typesSpecimen = Set.copyOf(typesSpecimen);
@@ -27,7 +27,7 @@ public record PerimetreCumul(PeriodeAnalyse periode, Set<UUID> installations, Se
     }
 
     /** Périmètre de la période seule, sans filtre ni exclusion. */
-    public static PerimetreCumul de(PeriodeAnalyse periode) {
-        return new PerimetreCumul(periode, Set.of(), Set.of(), Set.of(), Set.of(), Optional.empty());
+    public static CriteresPerimetreCumul de(PeriodeAnalyse periode) {
+        return new CriteresPerimetreCumul(periode, Set.of(), Set.of(), Set.of(), Set.of(), Optional.empty());
     }
 }

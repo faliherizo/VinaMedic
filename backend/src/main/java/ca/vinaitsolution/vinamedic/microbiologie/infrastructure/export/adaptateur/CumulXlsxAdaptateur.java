@@ -56,7 +56,7 @@ public class CumulXlsxAdaptateur implements ExportAntibiogrammeCumule {
     }
 
     /** Octets écrits par l'écriture ; une erreur d'entrée-sortie devient une erreur non vérifiée. */
-    static byte[] octets(Ecriture ecriture) {
+    public static byte[] octets(Ecriture ecriture) {
         ByteArrayOutputStream sortie = new ByteArrayOutputStream();
         try {
             ecriture.ecrire(sortie);
@@ -68,7 +68,7 @@ public class CumulXlsxAdaptateur implements ExportAntibiogrammeCumule {
 
     /** Écriture d'un classeur dans un flux. */
     @FunctionalInterface
-    interface Ecriture {
+    public interface Ecriture {
         void ecrire(OutputStream sortie) throws IOException;
     }
 

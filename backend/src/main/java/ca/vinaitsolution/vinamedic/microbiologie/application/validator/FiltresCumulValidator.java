@@ -1,8 +1,8 @@
 package ca.vinaitsolution.vinamedic.microbiologie.application.validator;
 
 import ca.vinaitsolution.vinamedic.commun.application.validator.ErreursValidation;
-import ca.vinaitsolution.vinamedic.microbiologie.application.critere.CritereCumul;
-import ca.vinaitsolution.vinamedic.microbiologie.application.critere.FiltresCumul;
+import ca.vinaitsolution.vinamedic.microbiologie.application.critere.CriteresCumulValides;
+import ca.vinaitsolution.vinamedic.microbiologie.application.critere.CriteresCumul;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.valeur.CodeAntimicrobien;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.valeur.PeriodeAnalyse;
 
@@ -29,7 +29,7 @@ public final class FiltresCumulValidator {
     }
 
     /** @throws ca.vinaitsolution.vinamedic.commun.domaine.exception.ValidationEchouee au moins un filtre invalide */
-    public static CritereCumul valider(FiltresCumul filtres) {
+    public static CriteresCumulValides valider(CriteresCumul filtres) {
         ErreursValidation erreurs = new ErreursValidation();
         requis(erreurs, "du", filtres.du());
         requis(erreurs, "au", filtres.au());
@@ -47,7 +47,7 @@ public final class FiltresCumulValidator {
             erreurs.ajouter("classeAtc", CLASSE_INVALIDE);
         }
         erreurs.verifier();
-        return new CritereCumul(periode.orElseThrow(), Set.copyOf(filtres.installations()), Set.copyOf(filtres.unites()),
+        return new CriteresCumulValides(periode.orElseThrow(), Set.copyOf(filtres.installations()), Set.copyOf(filtres.unites()),
                 Set.copyOf(filtres.typesSpecimen()), Set.copyOf(filtres.organismes()), antimicrobiens,
                 Set.copyOf(filtres.classesAtc()));
     }

@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinamedic.microbiologie.application.requete.gestionnaire;
 
+import ca.vinaitsolution.vinamedic.commun.application.annotation.ReferentielBorne;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinamedic.microbiologie.application.port.ExportAntibiogrammeCumule;
 import ca.vinaitsolution.vinamedic.microbiologie.application.requete.CalculerAntibiogrammeCumuleRequete;
@@ -26,6 +27,7 @@ public class ExporterAntibiogrammeCumuleGestionnaire {
         this.formats = List.copyOf(formats);
     }
 
+    @ReferentielBorne
     public FichierCumulVue traiter(ExporterAntibiogrammeCumuleRequete requete) {
         ExportAntibiogrammeCumule export = formats.stream()
                 .filter(format -> requete.format().filter(format.format()::equals).isPresent()).findFirst()

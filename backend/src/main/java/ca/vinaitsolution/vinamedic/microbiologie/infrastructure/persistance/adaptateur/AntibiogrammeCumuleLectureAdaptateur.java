@@ -2,7 +2,7 @@ package ca.vinaitsolution.vinamedic.microbiologie.infrastructure.persistance.ada
 
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.locataire.PorteeLocataire;
-import ca.vinaitsolution.vinamedic.microbiologie.application.critere.PerimetreCumul;
+import ca.vinaitsolution.vinamedic.microbiologie.application.critere.CriteresPerimetreCumul;
 import ca.vinaitsolution.vinamedic.microbiologie.application.port.AntibiogrammeCumuleLecture;
 import ca.vinaitsolution.vinamedic.microbiologie.application.vue.CompteurCumulVue;
 import ca.vinaitsolution.vinamedic.microbiologie.infrastructure.persistance.sql.AntibiogrammeCumuleSql;
@@ -34,7 +34,7 @@ public class AntibiogrammeCumuleLectureAdaptateur implements AntibiogrammeCumule
 
     @Override
     @Transactional(readOnly = true)
-    public List<CompteurCumulVue> compter(LocataireId locataire, PerimetreCumul perimetre) {
+    public List<CompteurCumulVue> compter(LocataireId locataire, CriteresPerimetreCumul perimetre) {
         portee.appliquer(locataire);
         List<PresenceUniteVue> presences = perimetre.presences().orElse(List.of());
         return jdbc.sql(AntibiogrammeCumuleSql.COMPTEURS).param("locataire", locataire.valeur())

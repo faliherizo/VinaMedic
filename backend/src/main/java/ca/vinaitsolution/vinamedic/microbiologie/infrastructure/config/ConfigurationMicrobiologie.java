@@ -97,15 +97,10 @@ public class ConfigurationMicrobiologie {
     }
 
     @Bean
-    LireOptionsCumulGestionnaire.Catalogues cataloguesOptionsCumul(ValeursCatalogue valeurs, DesignationsCatalogues designations) {
-        return new LireOptionsCumulGestionnaire.Catalogues(valeurs, designations);
-    }
-
-    @Bean
     LireOptionsCumulGestionnaire lireOptionsCumulGestionnaire(RepertoireInstallations structure, CataloguesLaboratoire laboratoire,
-                                                              LireOptionsCumulGestionnaire.Catalogues catalogues,
+                                                              DesignationsCatalogues designations,
                                                               LibellesAntibiogrammeGestionnaire libelles) {
-        return new LireOptionsCumulGestionnaire(structure, laboratoire, catalogues, libelles);
+        return new LireOptionsCumulGestionnaire(structure, laboratoire, designations, libelles);
     }
 
     @Bean

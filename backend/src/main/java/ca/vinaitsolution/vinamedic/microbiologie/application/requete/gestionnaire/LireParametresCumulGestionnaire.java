@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinamedic.microbiologie.application.requete.gestionnaire;
 
+import ca.vinaitsolution.vinamedic.commun.application.annotation.ReferentielBorne;
 import ca.vinaitsolution.vinamedic.laboratoire.application.port.CataloguesLaboratoire;
 import ca.vinaitsolution.vinamedic.microbiologie.application.requete.LireParametresCumulRequete;
 import ca.vinaitsolution.vinamedic.microbiologie.application.vue.ParametresCumulVue;
@@ -24,6 +25,7 @@ public class LireParametresCumulGestionnaire {
         this.catalogues = catalogues;
     }
 
+    @ReferentielBorne
     public ParametresCumulVue traiter(LireParametresCumulRequete requete) {
         ParametresCumul enVigueur = parametres.charger(requete.locataire());
         List<ValeurCatalogueVue> specimens = laboratoire.catalogueSpecimens(requete.locataire())

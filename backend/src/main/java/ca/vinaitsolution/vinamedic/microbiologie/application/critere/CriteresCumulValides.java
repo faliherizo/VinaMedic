@@ -8,10 +8,10 @@ import java.util.Set;
 import java.util.UUID;
 
 /** Filtres validés d'un antibiogramme cumulé : un ensemble vide ne filtre pas. */
-public record CritereCumul(PeriodeAnalyse periode, Set<UUID> installations, Set<UUID> unites, Set<UUID> typesSpecimen,
+public record CriteresCumulValides(PeriodeAnalyse periode, Set<UUID> installations, Set<UUID> unites, Set<UUID> typesSpecimen,
                            Set<UUID> organismes, Set<CodeAntimicrobien> antimicrobiens, Set<String> classesAtc) {
 
-    public CritereCumul {
+    public CriteresCumulValides {
         Objects.requireNonNull(periode, "periode");
         installations = Set.copyOf(installations);
         unites = Set.copyOf(unites);

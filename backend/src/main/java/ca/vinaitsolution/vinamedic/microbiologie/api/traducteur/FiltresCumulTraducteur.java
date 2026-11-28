@@ -2,7 +2,7 @@ package ca.vinaitsolution.vinamedic.microbiologie.api.traducteur;
 
 import ca.vinaitsolution.vinamedic.commun.application.validator.ErreursValidation;
 import ca.vinaitsolution.vinamedic.microbiologie.api.dto.FiltresCumulDemande;
-import ca.vinaitsolution.vinamedic.microbiologie.application.critere.FiltresCumul;
+import ca.vinaitsolution.vinamedic.microbiologie.application.critere.CriteresCumul;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -26,7 +26,7 @@ public final class FiltresCumulTraducteur {
     }
 
     /** @throws ca.vinaitsolution.vinamedic.commun.domaine.exception.ValidationEchouee au moins un paramètre illisible */
-    public static FiltresCumul filtres(FiltresCumulDemande demande) {
+    public static CriteresCumul filtres(FiltresCumulDemande demande) {
         ErreursValidation erreurs = new ErreursValidation();
         Optional<LocalDate> du = date(erreurs, "du", demande.du());
         Optional<LocalDate> au = date(erreurs, "au", demande.au());
@@ -35,7 +35,7 @@ public final class FiltresCumulTraducteur {
         List<UUID> typesSpecimen = uuids(erreurs, "typeSpecimen", demande.typeSpecimen());
         List<UUID> organismes = uuids(erreurs, "organisme", demande.organisme());
         erreurs.verifier();
-        return new FiltresCumul(du, au, installations, unites, typesSpecimen, organismes, textes(demande.antimicrobien()),
+        return new CriteresCumul(du, au, installations, unites, typesSpecimen, organismes, textes(demande.antimicrobien()),
                 textes(demande.classeAtc()));
     }
 

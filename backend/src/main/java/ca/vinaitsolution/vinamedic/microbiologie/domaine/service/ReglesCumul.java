@@ -21,8 +21,9 @@ import java.util.stream.Collectors;
  */
 public final class ReglesCumul {
 
+    /** Départage par la forme textuelle de l'identifiant : l'ordre des octets, celui de PostgreSQL (UUID#compareTo est signé). */
     private static final Comparator<IsolatCandidat> CHRONOLOGIE = Comparator.comparing(IsolatCandidat::preleveLe)
-            .thenComparing(IsolatCandidat::antibiogramme);
+            .thenComparing(candidat -> candidat.antibiogramme().toString());
 
     private ReglesCumul() {
     }

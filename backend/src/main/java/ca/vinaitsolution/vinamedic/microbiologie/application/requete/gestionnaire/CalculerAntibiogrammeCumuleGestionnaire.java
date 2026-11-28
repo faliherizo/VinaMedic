@@ -1,8 +1,9 @@
 package ca.vinaitsolution.vinamedic.microbiologie.application.requete.gestionnaire;
 
+import ca.vinaitsolution.vinamedic.commun.application.annotation.ReferentielBorne;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
-import ca.vinaitsolution.vinamedic.microbiologie.application.critere.CritereCumul;
-import ca.vinaitsolution.vinamedic.microbiologie.application.critere.PerimetreCumul;
+import ca.vinaitsolution.vinamedic.microbiologie.application.critere.CriteresCumulValides;
+import ca.vinaitsolution.vinamedic.microbiologie.application.critere.CriteresPerimetreCumul;
 import ca.vinaitsolution.vinamedic.microbiologie.application.port.AntibiogrammeCumuleLecture;
 import ca.vinaitsolution.vinamedic.microbiologie.application.requete.CalculerAntibiogrammeCumuleRequete;
 import ca.vinaitsolution.vinamedic.microbiologie.application.validator.FiltresCumulValidator;
@@ -53,11 +54,13 @@ public class CalculerAntibiogrammeCumuleGestionnaire {
         this.libelles = libelles;
     }
 
+    /** Borné par les référentiels du tenant : organismes du catalogue × molécules du formulaire. */
+    @ReferentielBorne
     public AntibiogrammeCumuleVue traiter(CalculerAntibiogrammeCumuleRequete requete) {
         LocataireId locataire = requete.locataire();
-        CritereCumul critere = FiltresCumulValidator.valider(requete.filtres());
+        CriteresCumulValides critere = FiltresCumulValidator.valider(requete.filtres());
         ParametresCumul enVigueur = parametres.charger(locataire);
-        List<CompteurCumulVue> compteurs = lecture.compter(locataire, new PerimetreCumul(critere.periode(), critere.installations(),
+        List<CompteurCumulVue> compteurs = lecture.compter(locataire, new CriteresPerimetreCumul(critere.periode(), critere.installations(),
                 critere.typesSpecimen(), critere.organismes(), enVigueur.definition().specimensDepistage(),
                 presencesDemandees(locataire, critere)));
         Map<String, AntimicrobienPublieVue> referentiel = libelles.antimicrobiens(locataire,
@@ -71,7 +74,7 @@ public class CalculerAntibiogrammeCumuleGestionnaire {
                                 compteur.intermediaires(), compteur.resistants()), enVigueur.definition().seuil())).toList());
     }
 
-    private Optional<List<PresenceUniteVue>> presencesDemandees(LocataireId locataire, CritereCumul critere) {
+    private Optional<List<PresenceUniteVue>> presencesDemandees(LocataireId locataire, CriteresCumulValides critere) {
         if (critere.unites().isEmpty()) {
             return Optional.empty();
         }
@@ -84,7 +87,7 @@ public class CalculerAntibiogrammeCumuleGestionnaire {
         return Optional.of(lues);
     }
 
-    private static boolean estColonneRetenue(CritereCumul critere, String code, Map<String, AntimicrobienPublieVue> referentiel) {
+    private static boolean estColonneRetenue(CriteresCumulValides critere, String code, Map<String, AntimicrobienPublieVue> referentiel) {
         boolean estDemande = critere.antimicrobiens().isEmpty() || critere.antimicrobiens().contains(new CodeAntimicrobien(code));
         Optional<String> codeAtc = Optional.ofNullable(referentiel.get(code)).map(AntimicrobienPublieVue::codeAtc);
         boolean estDeLaClasse = critere.classesAtc().isEmpty()

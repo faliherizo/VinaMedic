@@ -10,10 +10,10 @@ import java.util.UUID;
  * Filtres d'un antibiogramme cumulé tels que demandés (EF-04 : chacun facultatif, à valeurs multiples), avant validation : période,
  * installations, unités, types de spécimen, organismes (valeurs de catalogue), codes d'antimicrobien et classes ATC.
  */
-public record FiltresCumul(Optional<LocalDate> du, Optional<LocalDate> au, List<UUID> installations, List<UUID> unites,
+public record CriteresCumul(Optional<LocalDate> du, Optional<LocalDate> au, List<UUID> installations, List<UUID> unites,
                            List<UUID> typesSpecimen, List<UUID> organismes, List<String> antimicrobiens, List<String> classesAtc) {
 
-    public FiltresCumul {
+    public CriteresCumul {
         Objects.requireNonNull(du, "du");
         Objects.requireNonNull(au, "au");
         installations = List.copyOf(installations);

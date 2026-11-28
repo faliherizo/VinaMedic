@@ -1,7 +1,8 @@
 package ca.vinaitsolution.vinamedic.microbiologie.application.port;
 
+import ca.vinaitsolution.vinamedic.commun.application.annotation.ReferentielBorne;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
-import ca.vinaitsolution.vinamedic.microbiologie.application.critere.PerimetreCumul;
+import ca.vinaitsolution.vinamedic.microbiologie.application.critere.CriteresPerimetreCumul;
 import ca.vinaitsolution.vinamedic.microbiologie.application.vue.CompteurCumulVue;
 
 import java.util.List;
@@ -13,5 +14,7 @@ import java.util.List;
  */
 public interface AntibiogrammeCumuleLecture {
 
-    List<CompteurCumulVue> compter(LocataireId locataire, PerimetreCumul perimetre);
+    /** Borné par les couples organisme × molécule des référentiels du tenant. */
+    @ReferentielBorne
+    List<CompteurCumulVue> compter(LocataireId locataire, CriteresPerimetreCumul perimetre);
 }
