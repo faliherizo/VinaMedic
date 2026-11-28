@@ -157,3 +157,31 @@ FROM (VALUES ('7c3f1e8d-0000-4000-8000-0000000007a1', '7c3f1e8d-0000-4000-8000-0
      AS v(id, catalogue, code, libelles, ordre);
 --rollback DELETE FROM referentiel.valeur_catalogue WHERE catalogue_id IN ('7c3f1e8d-0000-4000-8000-0000000007a0', '7c3f1e8d-0000-4000-8000-0000000007b0');
 --rollback DELETE FROM referentiel.catalogue WHERE id IN ('7c3f1e8d-0000-4000-8000-0000000007a0', '7c3f1e8d-0000-4000-8000-0000000007b0');
+
+--changeset vinamedic:referentiel:demo-007-antibiotiques-antibiogramme context:demo
+-- VM-05 : catalogue de DÉMONSTRATION des antibiotiques de l'antibiogramme (une valeur par antimicrobien fictif de pharmacie
+-- demo-027, de même code), correspondances des codes du SIL fictif SIL-P, désigné pour le rôle microbiologie.antibiotiques. En
+-- production, le tenant les crée (gabarit d'amorçage, ADR 0005) ; aucun code Softmic n'est dans le logiciel.
+SELECT set_config('app.locataire_id', '0f3c2b1a-0000-4000-8000-00000000d3a0', true);
+INSERT INTO referentiel.catalogue (locataire_id, id, code, libelles)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', '7c3f1e8d-0000-4000-8000-0000000008a0', 'antibiotique-antibiogramme',
+        '{"fr-CA": "Antibiotiques de l''antibiogramme", "en-CA": "Antibiogram antibiotics"}');
+INSERT INTO referentiel.valeur_catalogue (locataire_id, id, catalogue_id, code, libelles, ordre, effet_du)
+SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid, v.id::uuid, '7c3f1e8d-0000-4000-8000-0000000008a0'::uuid, v.code,
+       v.libelles::jsonb, v.ordre, DATE '2020-01-01'
+FROM (VALUES ('7c3f1e8d-0000-4000-8000-0000000008a1', 'PIP-TAZO', '{"fr-CA": "Pipéracilline-tazobactam", "en-CA": "Piperacillin-tazobactam"}', 1),
+             ('7c3f1e8d-0000-4000-8000-0000000008a2', 'VANCO', '{"fr-CA": "Vancomycine", "en-CA": "Vancomycin"}', 2),
+             ('7c3f1e8d-0000-4000-8000-0000000008a3', 'MERO', '{"fr-CA": "Méropénem", "en-CA": "Meropenem"}', 3),
+             ('7c3f1e8d-0000-4000-8000-0000000008a4', 'CEFTRI', '{"fr-CA": "Ceftriaxone", "en-CA": "Ceftriaxone"}', 4))
+     AS v(id, code, libelles, ordre);
+INSERT INTO referentiel.correspondance_code (locataire_id, id, catalogue_id, systeme_source, code_source, valeur_catalogue_id, effet_du)
+SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid, md5('vm05' || c.source)::uuid, '7c3f1e8d-0000-4000-8000-0000000008a0'::uuid,
+       'SIL-P', c.source, c.valeur::uuid, DATE '2020-01-01'
+FROM (VALUES ('PTZ', '7c3f1e8d-0000-4000-8000-0000000008a1'), ('VAN', '7c3f1e8d-0000-4000-8000-0000000008a2'),
+             ('MEM', '7c3f1e8d-0000-4000-8000-0000000008a3'), ('CRO', '7c3f1e8d-0000-4000-8000-0000000008a4')) AS c(source, valeur);
+INSERT INTO referentiel.designation_catalogue (locataire_id, role, catalogue_id)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', 'microbiologie.antibiotiques', '7c3f1e8d-0000-4000-8000-0000000008a0');
+--rollback DELETE FROM referentiel.designation_catalogue WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND role = 'microbiologie.antibiotiques' AND catalogue_id = '7c3f1e8d-0000-4000-8000-0000000008a0';
+--rollback DELETE FROM referentiel.correspondance_code WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND catalogue_id = '7c3f1e8d-0000-4000-8000-0000000008a0';
+--rollback DELETE FROM referentiel.valeur_catalogue WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND catalogue_id = '7c3f1e8d-0000-4000-8000-0000000008a0';
+--rollback DELETE FROM referentiel.catalogue WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND id = '7c3f1e8d-0000-4000-8000-0000000008a0';

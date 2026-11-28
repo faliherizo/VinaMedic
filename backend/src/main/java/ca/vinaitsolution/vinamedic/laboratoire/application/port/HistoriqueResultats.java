@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinamedic.laboratoire.application.vue.ResultatHistoriqu
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -20,4 +21,7 @@ public interface HistoriqueResultats {
      * réponse, une culture négative y figure sans organisme. L'appelant borne le nombre de résultats demandés.
      */
     Map<UUID, List<UUID>> organismes(LocataireId locataire, Set<UUID> resultats);
+
+    /** Version courante du résultat de cette origine (système source, identifiant chez la source), s'il a été reçu (VM-05). */
+    Optional<ResultatHistoriqueVue> parOrigine(LocataireId locataire, String systemeSource, String identifiantSource);
 }

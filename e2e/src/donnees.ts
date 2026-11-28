@@ -45,6 +45,7 @@ import vm01 from "../donnees/vm01-antimicrobiens.json" with { type: "json" };
 import ef003 from "../donnees/ef003-edition-concurrente.json" with { type: "json" };
 import vm02 from "../donnees/vm02-connexion-locale.json" with { type: "json" };
 import vm06 from "../donnees/vm06-ldaps-mfa.json" with { type: "json" };
+import vm05 from "../donnees/vm05-antibiogrammes.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
 /** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
@@ -655,3 +656,38 @@ function matriceQr(cote: number): readonly string[] {
  * réelle étant ouverte par le compte local de VM-02.
  */
 export const VM06 = { ...vm06, enrolement: { ...vm06.enrolement, qr: matriceQr(vm06.enrolement.cote) } };
+
+const LABO_VM05 = vm05.laboratoire;
+exiger(LABO_VM05.catalogues.specimens.code === st01bis.catalogues.specimens.code
+  && LABO_VM05.catalogues.organismes.code === st01bis.catalogues.organismes.code
+  && JSON.stringify(LABO_VM05.codesObservationOrganisme) === JSON.stringify(st01bis.codesObservationOrganisme)
+  && vm05.connecteur.systemeSource === st01bis.connecteur.systemeSource,
+"VM-05 : paramètres du laboratoire identiques à ST-01 bis (désignation unique par tenant, partagée par les deux scénarios)");
+valeursAuGabarit(vm05.patient.gabaritDossier);
+valeursAuGabarit(vm05.resultat.gabaritIdentifiant);
+valeursAuGabarit(vm05.gabaritControle);
+valeursAuGabarit(vm05.antibiotiques.gabaritCodeSourceInconnu);
+vm05.antibiotiques.liste.forEach((antibiotique) => {
+  valeursAuGabarit(antibiotique.gabaritCode);
+  valeursAuGabarit(antibiotique.gabaritCodeSource);
+  exiger(/^[A-Z0-9][A-Z0-9_.#-]{0,39}$/.test(antibiotique.gabaritCode), `VM-05 : ${antibiotique.cle}, code d'antimicrobien conforme`);
+});
+exiger(/^\d{8}$/.test(vm05.patient.naissance), "VM-05 : patient.naissance au format HL7 AAAAMMJJ");
+Object.entries(vm05.messages).forEach(([nom, segments]) => {
+  exiger(segments[0]?.includes("ORU^R01|{controle}|") === true, `VM-05 : messages.${nom}, ORU^R01 et {controle} en MSH-10`);
+  exiger(segments.some((segment) => segment.startsWith(`OBX|1|CWE|${LABO_VM05.codesObservationOrganisme[0] ?? ""}^`)),
+    `VM-05 : messages.${nom}, OBX d'organisme portant le code d'observation du laboratoire`);
+  exiger(segments.filter((segment) => segment.startsWith("OBX|") && segment.split("|")[2] === "SN")
+    .every((segment) => ["S", "I", "R"].includes(segment.split("|")[8] ?? "") && (segment.split("|")[17] ?? "") !== ""),
+  `VM-05 : messages.${nom}, sensibilités à interprétation S/I/R en OBX-8 et méthode en OBX-17`);
+});
+
+/** VM-05 — antibiogrammes Softmic (ORU^R01) : paramètres partagés avec ST-01 bis, antimicrobiens et correspondances propres au tir. */
+export const VM05 = {
+  ...vm05,
+  tenant: texte(vm05.tenant, "tenant"),
+  messages: { preliminaire: { evenement: "R01", segments: vm05.messages.preliminaire } satisfies GabaritHl7,
+    final: { evenement: "R01", segments: vm05.messages.final } satisfies GabaritHl7 },
+  attendus: Object.fromEntries(Object.entries(vm05.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
+    Readonly<Record<keyof typeof vm05.attendus, string>>,
+};
