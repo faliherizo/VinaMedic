@@ -8,7 +8,7 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Entité JPA de {@code identite.journal_acces} : ajout seul (ADR 0045). */
+/** Entité JPA de {@code identite.journal_acces} : ajout seul (ADR 0045) ; la lecture ne rend que les colonnes affichées. */
 @Entity
 @Table(schema = "identite", name = "journal_acces")
 public class JournalAccesJpa {
@@ -47,14 +47,6 @@ public class JournalAccesJpa {
         this.methode = valeurs.methode();
         this.origine = valeurs.origine();
         this.detail = valeurs.detail();
-    }
-
-    public UUID id() {
-        return id;
-    }
-
-    public UUID locataireId() {
-        return locataireId;
     }
 
     public Instant horodatage() {

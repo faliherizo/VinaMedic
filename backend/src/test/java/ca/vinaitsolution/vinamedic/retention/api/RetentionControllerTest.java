@@ -50,9 +50,10 @@ class RetentionControllerTest extends IntegrationPostgres {
         // Assert
         reponse.andExpect(status().isNoContent());
         lire(administrateur, POLITIQUE).andExpect(jsonPath("$.durees.NOTIFICATIONS").value(90))
-                .andExpect(jsonPath("$.durees.TRACES_MESSAGES").doesNotExist()).andExpect(jsonPath("$.categories", hasSize(5)))
-                .andExpect(jsonPath("$.categories[3].minimum").value(365)).andExpect(jsonPath("$.categories[4].famille").value("CLINIQUE"))
-                .andExpect(jsonPath("$.categories[4].estProtegee").value(true)).andExpect(jsonPath("$.archivageMinimum").value(30));
+                .andExpect(jsonPath("$.durees.TRACES_MESSAGES").doesNotExist()).andExpect(jsonPath("$.categories", hasSize(6)))
+                .andExpect(jsonPath("$.categories[3].minimum").value(365)).andExpect(jsonPath("$.categories[4].nom").value("JOURNAL_ACCES"))
+                .andExpect(jsonPath("$.categories[4].famille").value("AUDIT")).andExpect(jsonPath("$.categories[5].famille").value("CLINIQUE"))
+                .andExpect(jsonPath("$.categories[5].estProtegee").value(true)).andExpect(jsonPath("$.archivageMinimum").value(30));
         lire(administrateur, "/api/v1/audit/configuration?famille=retention.politique").andExpect(jsonPath("$.total").value(1));
         lire(Jetons.porteur(UUID.randomUUID(), "retention.administrer"), POLITIQUE).andExpect(jsonPath("$.durees").isEmpty());
     }

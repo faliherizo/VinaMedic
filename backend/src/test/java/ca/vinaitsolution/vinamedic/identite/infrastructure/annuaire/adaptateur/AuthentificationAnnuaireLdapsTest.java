@@ -114,6 +114,27 @@ class AuthentificationAnnuaireLdapsTest {
             sn: Deux
             userPassword: Annuaire-Essai-2026
 
+            dn: uid=triple,ou=utilisateurs,dc=demo,dc=local
+            objectClass: inetOrgPerson
+            uid: triple
+            cn: Triple Un
+            sn: Un
+            userPassword: Annuaire-Essai-2026
+
+            dn: uid=triple,ou=autres,dc=demo,dc=local
+            objectClass: inetOrgPerson
+            uid: triple
+            cn: Triple Deux
+            sn: Deux
+            userPassword: Annuaire-Essai-2026
+
+            dn: uid=triple,ou=groupes,dc=demo,dc=local
+            objectClass: inetOrgPerson
+            uid: triple
+            cn: Triple Trois
+            sn: Trois
+            userPassword: Annuaire-Essai-2026
+
             dn: cn=pharmaciens,ou=groupes,dc=demo,dc=local
             objectClass: groupOfNames
             cn: pharmaciens
@@ -163,8 +184,12 @@ class AuthentificationAnnuaireLdapsTest {
     }
 
     private static ParametresAnnuaire.Configuration configuration(int port, CertificatAutorite autorite) {
+        return configuration(port, autorite, "dc=demo,dc=local");
+    }
+
+    private static ParametresAnnuaire.Configuration configuration(int port, CertificatAutorite autorite, String basePersonnes) {
         return new ParametresAnnuaire.Configuration(UrlAnnuaire.lire("ldaps://localhost:" + port),
-                new ParametresAnnuaire.Recherche(new NomDistinctif("dc=demo,dc=local"), new AttributAnnuaire("uid"),
+                new ParametresAnnuaire.Recherche(new NomDistinctif(basePersonnes), new AttributAnnuaire("uid"),
                         new NomDistinctif(AnnuaireFabrique.GROUPES)), new NomDistinctif("cn=admin,dc=demo,dc=local"), autorite);
     }
 
@@ -236,6 +261,52 @@ class AuthentificationAnnuaireLdapsTest {
 
         // Assert
         assertThat(personne).isEmpty();
+    }
+
+    /** Trois homonymes : l'annuaire dépasse le plafond de 2 résultats demandé (sizeLimitExceeded) — ambigu, donc refusé, sans panne. */
+    @Test
+    void doitRefuserUnIdentifiantPorteParPlusDeDeuxEntrees() {
+        // Act
+        Optional<PersonneAnnuaireVue> personne = authentifier(adaptateur(), "triple", MOT_DE_PASSE);
+
+        // Assert
+        assertThat(personne).isEmpty();
+    }
+
+    /** Base de recherche absente de l'annuaire (noSuchObject) : configuration à corriger, jamais un « identifiant inconnu ». */
+    @Test
+    void doitSignalerIndisponibleUneBaseDeRechercheAbsenteDeLAnnuaire() {
+        // Arrange
+        ParametresAnnuaire.Configuration baseAbsente = configuration(annuaire.getMappedPort(636),
+                CertificatAutorite.lire(AnnuaireFabrique.AUTORITE.certificatPem()), "ou=inexistante,dc=demo,dc=local");
+
+        // Act & Assert
+        assertThatExceptionOfType(AnnuaireIndisponible.class).isThrownBy(() -> adaptateur().authentifier(TENANT, baseAbsente,
+                new SujetUtilisateur("jtremblay"), new MotDePasse(MOT_DE_PASSE)));
+    }
+
+    @Test
+    void doitEcarterUnNomRenduParLAnnuaireQueLaPlateformeNeSaitPasComparer() {
+        // Act
+        Optional<NomDistinctif> nom = AuthentificationAnnuaireLdapsAdaptateur.lire("uid=" + "a".repeat(600) + ",dc=demo,dc=local");
+
+        // Assert
+        assertThat(nom).isEmpty();
+    }
+
+    /** Fil interrompu pendant l'attente d'un permis : refus de capacité, et l'interruption est rendue au fil (jamais avalée). */
+    @Test
+    void doitRefuserEtRendreLInterruptionQuandLAttenteDuPermisEstInterrompue() {
+        // Arrange
+        AuthentificationAnnuaireLdapsAdaptateur adaptateur = adaptateur();
+        Thread.currentThread().interrupt();
+
+        // Act
+        Throwable refus = catchThrowable(() -> authentifier(adaptateur, "jtremblay", MOT_DE_PASSE));
+
+        // Assert
+        assertThat(Thread.interrupted()).isTrue();
+        assertThat(refus).isInstanceOf(CapaciteDepassee.class);
     }
 
     @Test

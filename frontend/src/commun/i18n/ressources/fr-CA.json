@@ -1184,6 +1184,7 @@
       "QUARANTAINE_MESSAGES": "Messages restés en quarantaine (contenu chiffré)",
       "NOTIFICATIONS": "Notifications envoyées ou en échec",
       "CONSULTATIONS_SENSIBLES": "Journal des consultations sensibles",
+      "JOURNAL_ACCES": "Journal des accès (connexions, second facteur)",
       "SEJOURS_CLOS": "Séjours clos (et leurs mouvements)"
     },
     "registre": {

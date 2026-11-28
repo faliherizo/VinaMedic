@@ -40,7 +40,8 @@ class AnnuaireValeursTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @ValueSource(strings = {"ldap://annuaire.cisss.local", "ldap://annuaire:389", "https://annuaire", "annuaire.cisss.local:636"})
+    @ValueSource(strings = {"ldap://annuaire.cisss.local", "ldap://annuaire:389", "https://annuaire", "annuaire.cisss.local:636",
+            "annuaire.cisss.local", "//annuaire.cisss.local:636"})
     void doitRefuserLdapEnClairEtToutAutreSchema(String texte) {
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> UrlAnnuaire.lire(texte))
@@ -50,7 +51,7 @@ class AnnuaireValeursTest {
 
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = {"ldaps://annuaire/dc=demo", "ldaps://admin:secret@annuaire", "ldaps://annuaire?uid", "ldaps://annuaire#x",
-            "ldaps:///", "ldaps://a b", " "})
+            "ldaps:///", "ldaps://a b", " ", "ldaps:annuaire.cisss.local"})
     void doitRefuserUneAdresseLdapsPorteuseDAutreChoseQueLHote(String texte) {
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> UrlAnnuaire.lire(texte))
@@ -79,10 +80,13 @@ class AnnuaireValeursTest {
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new UrlAnnuaire("hote", port));
     }
 
-    @Test
-    void doitExigerUnHote() {
+    @ParameterizedTest(name = "« {0} »")
+    @NullAndEmptySource
+    @ValueSource(strings = " ")
+    void doitExigerUnHote(String hote) {
         // Act & Assert
-        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new UrlAnnuaire(" ", 636));
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new UrlAnnuaire(hote, 636))
+                .satisfies(refus -> assertThat(refus.erreurs().getFirst().code()).isEqualTo(UrlAnnuaire.INVALIDE));
     }
 
     @Test
@@ -145,8 +149,9 @@ class AnnuaireValeursTest {
         assertThat(autorite.pem()).startsWith("-----BEGIN CERTIFICATE-----");
         assertThat(autorite).isEqualTo(CertificatAutorite.lire(AnnuaireFabrique.AUTORITE.certificatPem()))
                 .hasSameHashCodeAs(CertificatAutorite.lire(AnnuaireFabrique.AUTORITE.certificatPem()))
-                .isNotEqualTo(AnnuaireFabrique.AUTORITE.certificatPem());
-        assertThat(autorite.toString()).isEqualTo("CertificatAutorite[1 certificat(s)]");
+                .isNotEqualTo(AnnuaireFabrique.AUTORITE.certificatPem())
+                .isNotEqualTo(CertificatAutorite.lire(CertificatsEssai.autorite("AC d'un autre établissement").certificatPem()));
+        assertThat(autorite.toString()).isEqualTo("CertificatAutorite[1 certificat(s)]").doesNotContain("BEGIN");
     }
 
     @Test
@@ -166,6 +171,17 @@ class AnnuaireValeursTest {
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> CertificatAutorite.lire(texte))
                 .satisfies(refus -> assertThat(refus.erreurs().getFirst().champ()).isEqualTo(CertificatAutorite.CHAMP));
+    }
+
+    /** Enveloppe PKCS #7 {@code signedData} sans aucun certificat, sous un en-tête PEM de certificat : aucune AC à qui se fier. */
+    @Test
+    void doitRefuserUneEnveloppeSansAucunCertificat() {
+        // Arrange
+        String vide = "-----BEGIN CERTIFICATE-----\nMCMGCSqGSIb3DQEHAqAWMBQCAQExADALBgkqhkiG9w0BBwExAA==\n-----END CERTIFICATE-----\n";
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> CertificatAutorite.lire(vide))
+                .satisfies(refus -> assertThat(refus.erreurs().getFirst().code()).isEqualTo(CertificatAutorite.INVALIDE));
     }
 
     @Test
@@ -211,7 +227,8 @@ class AnnuaireValeursTest {
         assertThat(plage.texte()).isEqualTo("2001:db8:0:0:0:0:0:0/32");
         assertThat(plage.toString()).isEqualTo(plage.texte());
         assertThat(plage).isEqualTo(PlageReseau.lire("2001:db8:0:0::/32")).hasSameHashCodeAs(PlageReseau.lire("2001:db8::/32"))
-                .isNotEqualTo(PlageReseau.lire("2001:db8::/33")).isNotEqualTo(PlageReseau.lire("10.0.0.0/8")).isNotEqualTo("x");
+                .isNotEqualTo(PlageReseau.lire("2001:db8::/33")).isNotEqualTo(PlageReseau.lire("2001:db9::/32"))
+                .isNotEqualTo(PlageReseau.lire("10.0.0.0/8")).isNotEqualTo("x");
         assertThat(PlageReseau.lireSiValable("0.0.0.0/0")).isEmpty();
         assertThat(PlageReseau.lireSiValable("10.0.0.0/8")).contains(PlageReseau.lire("10.0.0.0/8"));
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> PlageReseau.lire(null));

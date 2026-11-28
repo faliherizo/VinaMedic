@@ -78,6 +78,23 @@ class ArchivageAdaptateurTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitArchiverEnFamilleAuditLesEntreesEchuesDuJournalDesAcces() {
+        // Arrange
+        acces(locataire, "2024-01-10T10:00:00Z");
+        acces(locataire, "2026-01-10T10:00:00Z");
+
+        // Act
+        int archivees = archivage.archiver(new LocataireId(locataire), "JOURNAL_ACCES", LIMITE, 1000);
+
+        // Assert
+        assertThat(archivees).isEqualTo(1);
+        assertThat(compter("identite.journal_acces", locataire)).isEqualTo(1);
+        assertThat(archive.lister(new LocataireId(locataire), Optional.of("JOURNAL_ACCES"), new Pagination(1, 20)).elements())
+                .singleElement().satisfies(document -> assertThat(document.famille()).isEqualTo("AUDIT"));
+        assertThat(archivage.disposer(new LocataireId(locataire), "JOURNAL_ACCES", Instant.now().plusSeconds(60), 1000)).isEqualTo(1);
+    }
+
+    @Test
     void doitDetruireLesArchivesEchuesDeLaCategorieSeulement() {
         // Arrange
         sejour(locataire, "2024-01-10 08:00", "2024-01-20 10:00");
@@ -152,6 +169,12 @@ class ArchivageAdaptateurTest extends IntegrationPostgres {
         proprietaire().sql("INSERT INTO audit.consultation_sensible (locataire_id, id, acteur, nature, patient_id, element_id, horodatage) "
                 + "VALUES (?, ?, 'archiviste', 'DEMASQUAGE_IDENTIFIANT', ?, ?, ?::timestamptz)").params(tenant, UUID.randomUUID(),
                 UUID.randomUUID(), UUID.randomUUID(), horodatage).update();
+    }
+
+    private void acces(UUID tenant, String horodatage) {
+        proprietaire().sql("INSERT INTO identite.journal_acces (locataire_id, id, horodatage, nature, sujet, methode, origine) "
+                + "VALUES (:l, :id, CAST(:h AS timestamptz), 'CONNEXION', 'jtremblay', 'ANNUAIRE', '10.20.0.7')").param("l", tenant)
+                .param("id", UUID.randomUUID()).param("h", horodatage).update();
     }
 
     private long compter(String table, UUID tenant) {

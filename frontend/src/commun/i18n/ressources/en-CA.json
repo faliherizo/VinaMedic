@@ -1184,6 +1184,7 @@
       "QUARANTAINE_MESSAGES": "Messages left in quarantine (encrypted content)",
       "NOTIFICATIONS": "Sent or failed notifications",
       "CONSULTATIONS_SENSIBLES": "Sensitive access log",
+      "JOURNAL_ACCES": "Access log (sign-ins, second factor)",
       "SEJOURS_CLOS": "Closed stays (and their movements)"
     },
     "registre": {

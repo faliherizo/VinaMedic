@@ -129,4 +129,19 @@ class RetentionDomaineTest {
         assertThat(limite).contains(MAINTENANT.minus(java.time.Duration.ofDays(30)));
         assertThat(CategorieRetention.QUARANTAINE_MESSAGES.parDefaut()).contains(365);
     }
+
+    @Test
+    void doitBornerLeJournalDesAccesEntreUnEtDixAnsEtLeGarderDeuxAnsSansDureeDuTenant() {
+        // Arrange
+        DureesRetention politique = DureesRetention.aucune(LOCATAIRE);
+
+        // Act
+        Optional<Instant> limite = politique.limite(CategorieRetention.JOURNAL_ACCES, MAINTENANT);
+
+        // Assert
+        assertThat(limite).contains(MAINTENANT.minus(java.time.Duration.ofDays(730)));
+        assertThat(CategorieRetention.JOURNAL_ACCES.admet(364)).isFalse();
+        assertThat(CategorieRetention.JOURNAL_ACCES.admet(365)).isTrue();
+        assertThat(CategorieRetention.JOURNAL_ACCES.admet(3651)).isFalse();
+    }
 }

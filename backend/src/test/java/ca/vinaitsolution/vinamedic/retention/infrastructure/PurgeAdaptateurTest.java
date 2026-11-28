@@ -112,6 +112,31 @@ class PurgeAdaptateurTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitDetruireLesEntreesEchuesDuJournalDesAccesDuSeulTenant() {
+        // Arrange
+        acces(locataire, "2024-06-01T00:00:00Z");
+        acces(locataire, "2026-10-02T00:00:00Z");
+        acces(autre, "2024-06-01T00:00:00Z");
+
+        // Act
+        int detruites = destruction.detruire(new LocataireId(locataire), "JOURNAL_ACCES", LIMITE, 1000);
+
+        // Assert
+        assertThat(detruites).isEqualTo(1);
+        assertThat(compter("identite.journal_acces", locataire)).isEqualTo(1);
+        assertThat(compter("identite.journal_acces", autre)).isEqualTo(1);
+    }
+
+    @Test
+    void doitRefuserAuRoleApplicatifToutDeleteDirectDuJournalDesAcces() {
+        // Act & Assert
+        assertThatExceptionOfType(DataAccessException.class).isThrownBy(() -> transaction.executeWithoutResult(etat -> {
+            portee.appliquer(new LocataireId(locataire));
+            applicatif.sql("DELETE FROM identite.journal_acces").update();
+        }));
+    }
+
+    @Test
     void doitRefuserUneCategorieHorsListeBlanche() {
         // Act & Assert
         assertThatExceptionOfType(DataAccessException.class).isThrownBy(() -> destruction.detruire(new LocataireId(locataire),
@@ -176,6 +201,12 @@ class PurgeAdaptateurTest extends IntegrationPostgres {
         proprietaire().sql("INSERT INTO audit.consultation_sensible (locataire_id, id, acteur, nature, patient_id, element_id, horodatage) "
                 + "VALUES (:l, :id, 'admin-1', 'DEMASQUAGE', :p, :e, CAST(:h AS timestamptz))").param("l", tenant).param("id", UUID.randomUUID())
                 .param("p", UUID.randomUUID()).param("e", UUID.randomUUID()).param("h", horodatage).update();
+    }
+
+    private void acces(UUID tenant, String horodatage) {
+        proprietaire().sql("INSERT INTO identite.journal_acces (locataire_id, id, horodatage, nature, sujet, methode, origine) "
+                + "VALUES (:l, :id, CAST(:h AS timestamptz), 'CONNEXION', 'jtremblay', 'ANNUAIRE', '10.20.0.7')").param("l", tenant)
+                .param("id", UUID.randomUUID()).param("h", horodatage).update();
     }
 
     private long compter(String table, UUID tenant) {
