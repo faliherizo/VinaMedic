@@ -82,6 +82,21 @@ class PurgeAdaptateurTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitDetruireAvecLaQuarantaineUneTraceReserveeOrpheline() {
+        // Arrange
+        UUID connecteur = connecteur(locataire);
+        message(locataire, connecteur, "RECU", "2026-09-04T00:00:00Z");
+        message(locataire, connecteur, "RECU", "2026-10-05T00:00:00Z");
+
+        // Act
+        int detruites = destruction.detruire(new LocataireId(locataire), "QUARANTAINE_MESSAGES", LIMITE, 1000);
+
+        // Assert
+        assertThat(detruites).isEqualTo(1);
+        assertThat(compter("integration.message", locataire)).isEqualTo(1);
+    }
+
+    @Test
     void doitDetruireParLotsLesNotificationsTermineesEtGarderLesAttentes() {
         // Arrange
         notification(locataire, "ENVOYEE", "2026-09-01T00:00:00Z");

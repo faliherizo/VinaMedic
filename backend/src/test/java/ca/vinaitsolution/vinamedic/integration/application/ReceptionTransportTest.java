@@ -68,6 +68,21 @@ class ReceptionTransportTest {
     }
 
     @Test
+    void doitAccuserARUneReceptionQuiAttendTropLaTraceDUneConcurrente() {
+        // Arrange
+        banc.occuperLaReception();
+
+        // Act
+        AccuseVue accuse = recevoir(RasFabrique.ras("GX-AR-1").texte());
+
+        // Assert
+        assertThat(accuse.code()).isEqualTo("AR");
+        assertThat(accuse.motif()).contains("integration.message.reception-occupee");
+        assertThat(accuse.contenu()).contains("MSA|AR|GX-AR-1");
+        assertThat(banc.messages(locataire)).isEmpty();
+    }
+
+    @Test
     void doitAccuserAAUneOrdonnanceSansEffet() {
         // Act
         AccuseVue accuse = recevoir("MSH|^~\\&|GESPHARX|PHARM|VinaMedic|SQO|20261127101500||RDE^O11|GX-AA-1|P|2.5.1");
