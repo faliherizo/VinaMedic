@@ -167,4 +167,13 @@ class ConnexionLocaleValeursTest {
         // Act & Assert
         assertThatNullPointerException().isThrownBy(() -> new CleDebit(null, "203.0.113.7"));
     }
+
+    @Test
+    void doitTaireLOrigineEtLIdentifiantDUneCleDeDebit() {
+        // Act
+        String texte = new CleDebit(CleDebit.Portee.ORIGINE_IDENTIFIANT, "203.0.113.7/jtremblay").toString();
+
+        // Assert
+        assertThat(texte).isEqualTo("CleDebit[ORIGINE_IDENTIFIANT]");
+    }
 }

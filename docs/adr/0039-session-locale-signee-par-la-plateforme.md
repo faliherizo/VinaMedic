@@ -1,7 +1,8 @@
 # ADR 0039 — Connexion par compte local : session signée par la plateforme (RS256), hachage Argon2id
 
 - **Statut :** Accepté · **Date :** 2026-11-27 · **Complète :** [ADR 0026](0026-authentification-par-annuaire-ldap.md),
-  [ADR 0036](0036-fournisseur-identite-par-tenant.md) · **Story :** [VM-02](../stories/VM-02.md)
+  [ADR 0036](0036-fournisseur-identite-par-tenant.md) · **Story :** [VM-02](../stories/VM-02.md) · **Complété par :**
+  [ADR 0044](0044-connexion-locale-nat-duree-absolue-garde-demarrage.md) (NAT des établissements, durée absolue, garde de démarrage)
 
 ## Contexte
 DV-4.3 et DV-4.5 exigent une authentification **par code utilisateur et mot de passe** en mode local (« gestion interne par

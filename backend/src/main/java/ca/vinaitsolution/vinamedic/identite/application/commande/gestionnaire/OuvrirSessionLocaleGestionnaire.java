@@ -14,16 +14,18 @@ import ca.vinaitsolution.vinamedic.identite.domaine.port.CompteLocalRepository;
 import ca.vinaitsolution.vinamedic.identite.domaine.port.ParametresSessionRepository;
 import ca.vinaitsolution.vinamedic.identite.domaine.service.RechercheCompteLocal;
 import ca.vinaitsolution.vinamedic.identite.domaine.service.RechercheCompteLocal.CompteTrouve;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.EmpreinteMotDePasse;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.PeriodeSession;
 
-import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 
 /**
  * Connexion par compte local (DV-4.3, DV-4.5, ADR 0039). Tout refus est le même {@link ConnexionRefusee} ; un compte introuvable ou
- * qui ne peut s'authentifier coûte une vérification factice, pour que le temps de réponse ne révèle rien. Le compte est relu
- * verrouillé dans une unité de travail : des essais concurrents comptent chacun leur échec, le N-ième verrouille (CA-3). L'unité
- * rend son résultat au lieu de lever le refus, pour que l'échec consigné ne soit pas annulé avec elle.
+ * qui ne peut s'authentifier coûte une vérification factice, pour que le temps de réponse ne révèle rien. Argon2id (permis compris)
+ * s'exécute AVANT l'unité de travail (API4) : ni le verrou du compte ni une connexion du pool ne sont tenus pendant l'attente d'un
+ * permis ou le calcul. L'unité relit ensuite le compte verrouillé et consigne l'issue : des essais concurrents comptent chacun leur
+ * échec (CA-3) ; elle rend son résultat au lieu de lever le refus, pour que l'échec consigné ne soit pas annulé avec elle.
  */
 public class OuvrirSessionLocaleGestionnaire {
 
@@ -37,6 +39,10 @@ public class OuvrirSessionLocaleGestionnaire {
                            UniteDeTravail unite, Horloge horloge) {
     }
 
+    /** Issue de la vérification faite hors transaction, et l'empreinte vérifiée. */
+    private record Verification(EmpreinteMotDePasse empreinte, boolean estValide) {
+    }
+
     public OuvrirSessionLocaleGestionnaire(CodesLocataires codes, RechercheCompteLocal recherche, CompteLocalRepository comptes,
                                            Services services) {
         this.codes = codes;
@@ -46,34 +52,41 @@ public class OuvrirSessionLocaleGestionnaire {
     }
 
     public SessionLocaleVue traiter(OuvrirSessionLocaleCommande commande) {
+        Instant maintenant = services.horloge().maintenant();
         Optional<CompteTrouve> trouve = codes.actifParCode(commande.organisation().valeur())
-                .flatMap(locataire -> recherche.rechercher(locataire, commande.identifiant()));
-        Optional<SessionLocaleVue> session = trouve.isEmpty() ? Optional.empty()
-                : services.unite().executer(() -> authentifier(trouve.get(), commande));
+                .flatMap(locataire -> recherche.rechercher(locataire, commande.identifiant()))
+                .filter(candidat -> candidat.compte().peutSAuthentifier(maintenant));
         if (trouve.isEmpty()) {
             services.hachage().verifierFactice(commande.motDePasse());
+            throw new ConnexionRefusee();
         }
-        return session.orElseThrow(ConnexionRefusee::new);
+        EmpreinteMotDePasse empreinte = trouve.get().compte().etat().empreinte().orElseThrow();
+        boolean estValide = services.hachage().verifier(commande.motDePasse(), empreinte);
+        return services.unite().executer(() -> consigner(trouve.get(), commande, new Verification(empreinte, estValide)))
+                .orElseThrow(ConnexionRefusee::new);
     }
 
-    private Optional<SessionLocaleVue> authentifier(CompteTrouve trouve, OuvrirSessionLocaleCommande commande) {
+    /**
+     * Sous le verrou du compte, l'issue de la vérification faite hors transaction est consignée — si le compte n'a pas changé entre-temps
+     * (mot de passe redéfini, délai d'attente imposé par un essai concurrent) ; sinon le refus n'est pas compté.
+     */
+    private Optional<SessionLocaleVue> consigner(CompteTrouve trouve, OuvrirSessionLocaleCommande commande, Verification verification) {
         Instant maintenant = services.horloge().maintenant();
-        Optional<CompteLocal> verrouille = comptes.chargerPourModification(trouve.compte().locataire(), trouve.compte().utilisateur())
-                .filter(compte -> compte.peutSAuthentifier(maintenant));
-        if (verrouille.isEmpty()) {
-            services.hachage().verifierFactice(commande.motDePasse());
+        Optional<CompteLocal> inchange = comptes.chargerPourModification(trouve.compte().locataire(), trouve.compte().utilisateur())
+                .filter(compte -> compte.peutSAuthentifier(maintenant) && compte.etat().empreinte().equals(Optional.of(verification.empreinte())));
+        if (inchange.isEmpty()) {
             return Optional.empty();
         }
-        CompteLocal compte = verrouille.get();
-        if (!services.hachage().verifier(commande.motDePasse(), compte.etat().empreinte().orElseThrow())) {
+        CompteLocal compte = inchange.get();
+        if (!verification.estValide()) {
             compte.enregistrerEchec(maintenant, trouve.parametres());
             comptes.enregistrer(compte);
             return Optional.empty();
         }
         compte.enregistrerSucces();
         comptes.enregistrer(compte);
-        Duration duree = services.sessions().charger(compte.locataire()).orElseGet(() -> ParametresSession.parDefaut(compte.locataire()))
-                .inactivite().duree();
-        return Optional.of(services.emetteur().emettre(compte.locataire(), commande.identifiant(), compte.etat().generation(), duree));
+        PeriodeSession periode = services.sessions().charger(compte.locataire())
+                .orElseGet(() -> ParametresSession.parDefaut(compte.locataire())).periode(maintenant);
+        return Optional.of(services.emetteur().emettre(compte.locataire(), commande.identifiant(), compte.etat().generation(), periode));
     }
 }

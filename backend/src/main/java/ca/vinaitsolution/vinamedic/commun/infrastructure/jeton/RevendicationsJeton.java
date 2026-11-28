@@ -23,6 +23,9 @@ public final class RevendicationsJeton {
     /** Génération du compte local à l'ouverture de la session (ADR 0039) : un changement de mot de passe la périme. */
     public static final String GENERATION = "generation";
 
+    /** Instant de l'authentification qui a ouvert la session (OIDC {@code auth_time}, secondes) : borne sa durée absolue. */
+    public static final String AUTHENTIFIE_LE = "auth_time";
+
     /** Sujet d'une personne authentifiée sans compte : l'espace, interdit dans un sujet, exclut toute confusion avec un compte. */
     public static final String PREFIXE_NON_RATTACHE = "non rattache ";
 

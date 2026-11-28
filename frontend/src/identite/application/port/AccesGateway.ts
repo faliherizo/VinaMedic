@@ -1,5 +1,6 @@
 import type {
-  Attribution, IdentiteExterne, InstallationPortee, Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur, PageUtilisateurs, Role,
+  Attribution, IdentiteExterne, InstallationPortee, Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur, PageUtilisateurs, ParametresSession, Role,
+  SaisieParametresSession,
 } from "../../domaine/modele/Acces";
 
 /** Administration des accès du tenant (MT-07) : rôles, utilisateurs, attributions. */
@@ -19,9 +20,10 @@ export interface AccesGateway {
   detacherIdentite(utilisateur: string, identite: string): Promise<void>;
   /** Code d'invitation à usage unique, valable 72 heures ; il remplace l'invitation précédente du compte. */
   inviter(utilisateur: string): Promise<Invitation>;
-  /** Délai d'inactivité du tenant, en minutes (ST-25). */
-  lireDelaiInactivite(): Promise<number>;
-  definirDelaiInactivite(minutes: number | null): Promise<void>;
+  /** Délai d'inactivité (ST-25) et durée absolue de session (VM-02b) du tenant, en minutes. */
+  lireParametresSession(): Promise<ParametresSession>;
+  /** Remplace les deux paramètres : la durée absolue est toujours envoyée, null pour celle de la plateforme. */
+  definirParametresSession(saisie: SaisieParametresSession): Promise<void>;
   /** Installations du tenant proposées comme portée. */
   listerInstallations(): Promise<readonly InstallationPortee[]>;
 }
