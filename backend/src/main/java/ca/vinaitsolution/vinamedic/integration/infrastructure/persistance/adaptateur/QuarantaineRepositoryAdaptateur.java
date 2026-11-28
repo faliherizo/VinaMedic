@@ -5,7 +5,7 @@ import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.vinamedic.integration.domaine.port.QuarantaineRepository;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessageId;
-import ca.vinaitsolution.vinamedic.integration.infrastructure.chiffrement.adaptateur.ChiffrementQuarantaineAdaptateur;
+import ca.vinaitsolution.vinamedic.integration.infrastructure.chiffrement.ChiffrementQuarantaine;
 import ca.vinaitsolution.vinamedic.integration.infrastructure.persistance.depot.QuarantaineDepot;
 import ca.vinaitsolution.vinamedic.integration.infrastructure.persistance.jpa.QuarantaineJpa;
 import jakarta.persistence.EntityManager;
@@ -22,11 +22,11 @@ public class QuarantaineRepositoryAdaptateur implements QuarantaineRepository {
     @PersistenceContext
     private EntityManager entites;
     private final QuarantaineDepot depot;
-    private final ChiffrementQuarantaineAdaptateur chiffrement;
+    private final ChiffrementQuarantaine chiffrement;
     private final PorteeLocataire portee;
     private final Horloge horloge;
 
-    public QuarantaineRepositoryAdaptateur(QuarantaineDepot depot, ChiffrementQuarantaineAdaptateur chiffrement,
+    public QuarantaineRepositoryAdaptateur(QuarantaineDepot depot, ChiffrementQuarantaine chiffrement,
                                            PorteeLocataire portee, Horloge horloge) {
         this.depot = depot;
         this.chiffrement = chiffrement;

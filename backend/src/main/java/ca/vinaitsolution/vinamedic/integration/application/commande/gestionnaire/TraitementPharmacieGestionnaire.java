@@ -4,6 +4,7 @@ import ca.vinaitsolution.vinamedic.commun.domaine.exception.ExceptionMetier;
 import ca.vinaitsolution.vinamedic.integration.domaine.entite.Connecteur;
 import ca.vinaitsolution.vinamedic.integration.domaine.exception.DoseNonPriseEnCharge;
 import ca.vinaitsolution.vinamedic.integration.domaine.exception.EvenementNonPrisEnCharge;
+import ca.vinaitsolution.vinamedic.integration.domaine.exception.IdentifiantSourceInvalide;
 import ca.vinaitsolution.vinamedic.integration.domaine.exception.SegmentObligatoireAbsent;
 import ca.vinaitsolution.vinamedic.integration.domaine.exception.SejourAutrePatient;
 import ca.vinaitsolution.vinamedic.integration.domaine.exception.SejourInconnu;
@@ -51,7 +52,8 @@ public class TraitementPharmacieGestionnaire {
         if (!"O17".equals(message.evenement())) {
             return new EvenementNonPrisEnCharge();
         }
-        return new SegmentObligatoireAbsent();
+        return message.defaut() == MessagePharmacieIncomplet.Defaut.IDENTIFIANT_SOURCE_INVALIDE ? new IdentifiantSourceInvalide()
+                : new SegmentObligatoireAbsent();
     }
 
     public StatutMessage appliquer(Connecteur connecteur, MessageOrdonnance message) {

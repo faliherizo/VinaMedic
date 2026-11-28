@@ -6,6 +6,9 @@ import ca.vinaitsolution.vinamedic.integration.domaine.exception.MessageIntrouva
 import ca.vinaitsolution.vinamedic.integration.domaine.exception.MessageNonRejouable;
 import ca.vinaitsolution.vinamedic.integration.domaine.exception.PatientNonRapproche;
 import ca.vinaitsolution.vinamedic.integration.domaine.exception.ContenuIndechiffrable;
+import ca.vinaitsolution.vinamedic.integration.domaine.exception.IdentifiantSourceInvalide;
+import ca.vinaitsolution.vinamedic.integration.domaine.exception.ReceptionOccupee;
+import ca.vinaitsolution.vinamedic.integration.domaine.exception.RejeuNonJournalise;
 import ca.vinaitsolution.vinamedic.integration.domaine.exception.SegmentObligatoireAbsent;
 import ca.vinaitsolution.vinamedic.integration.domaine.service.AnalyseurHl7;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessageAdministration;
@@ -128,7 +131,6 @@ class AnalyseurPharmacieTest {
                 Arguments.of("quantité trop longue", message(orc, "RXA|0|1|202611270800||GX|" + "1".repeat(21) + "|g", "RXR|IV")),
                 Arguments.of("RXA sans unité", message(orc, "RXA|0|1|202611270800||GX|1|", "RXR|IV")),
                 Arguments.of("statut trop long", message(orc, RXA + "|||||||||||||COMPLETE-XYZ", "RXR|IV")),
-                Arguments.of("identifiant trop long", message("ORC|RE||" + "E".repeat(61), RXA, "RXR|IV")),
                 Arguments.of("ordonnance trop longue", message("ORC|RE|" + "O".repeat(61) + "|EXE-1", RXA, "RXR|IV")),
                 Arguments.of("fréquence trop longue", message(orc, "TQ1|1||" + "Q".repeat(21), RXA, "RXR|IV")),
                 Arguments.of("trop d'ordres", message(Stream.generate(() -> String.join("\r", orc, RXA, "RXR|IV")).limit(21)
@@ -145,7 +147,39 @@ class AnalyseurPharmacieTest {
         MessageHl7 message = AnalyseurHl7.analyser(brut);
 
         // Assert
-        assertThat(message).isEqualTo(new MessagePharmacieIncomplet("O17", "GX-1"));
+        assertThat(message).isEqualTo(new MessagePharmacieIncomplet("O17", "GX-1",
+                MessagePharmacieIncomplet.Defaut.SEGMENT_OBLIGATOIRE_ABSENT));
+    }
+
+    static Stream<Arguments> identifiantsInvalides() {
+        String orc = "ORC|RE||EXE-1";
+        return Stream.of(Arguments.of("RXA-2 non numérique (HL7 NM)", message(orc, "RXA|0|A1|202611270800||GX|1|g", "RXR|IV")),
+                Arguments.of("RXA-2 décimal", message(orc, "RXA|0|1.5|202611270800||GX|1|g", "RXR|IV")),
+                Arguments.of("clé plus longue que la colonne (60)", message("ORC|RE||" + "E".repeat(59), RXA, "RXR|IV")),
+                Arguments.of("ORC-3 plus long que la colonne", message("ORC|RE||" + "E".repeat(61), RXA, "RXR|IV")));
+    }
+
+    @ParameterizedTest(name = "{0} : identifiant source invalide")
+    @MethodSource("identifiantsInvalides")
+    void doitSignalerUnIdentifiantSourceInvalide(String cas, String brut) {
+        // Act
+        MessageHl7 message = AnalyseurHl7.analyser(brut);
+
+        // Assert
+        assertThat(message).isEqualTo(new MessagePharmacieIncomplet("O17", "GX-1",
+                MessagePharmacieIncomplet.Defaut.IDENTIFIANT_SOURCE_INVALIDE));
+    }
+
+    @Test
+    void doitAdmettreUneCleQuiTientExactementDansLaColonne() {
+        // Arrange
+        String brut = message("ORC|RE||" + "E".repeat(58), RXA, "RXR|IV");
+
+        // Act
+        MessageAdministration ras = (MessageAdministration) AnalyseurHl7.analyser(brut);
+
+        // Assert
+        assertThat(ras.doses().getFirst().identifiant()).hasSize(60);
     }
 
     @Test
@@ -170,7 +204,12 @@ class AnalyseurPharmacieTest {
                 Arguments.of((Supplier<RuntimeException>) PatientNonRapproche::new, "integration.patient.non-rapproche"),
                 Arguments.of((Supplier<RuntimeException>) SegmentObligatoireAbsent::new,
                         "integration.message.segment-obligatoire-absent"),
-                Arguments.of((Supplier<RuntimeException>) ContenuIndechiffrable::new, "integration.message.contenu-indechiffrable"));
+                Arguments.of((Supplier<RuntimeException>) ContenuIndechiffrable::new, "integration.message.contenu-indechiffrable"),
+                Arguments.of((Supplier<RuntimeException>) IdentifiantSourceInvalide::new,
+                        "integration.pharmacie.identifiant-source-invalide"),
+                Arguments.of((Supplier<RuntimeException>) RejeuNonJournalise::new, "integration.message.rejeu-non-journalise"),
+                Arguments.of((Supplier<RuntimeException>) () -> new ReceptionOccupee(java.time.Duration.ofSeconds(2)),
+                        "integration.message.reception-occupee"));
     }
 
     @ParameterizedTest(name = "{1}")

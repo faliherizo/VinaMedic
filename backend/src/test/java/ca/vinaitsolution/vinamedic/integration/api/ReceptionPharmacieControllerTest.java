@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinamedic.integration.application.commande.RejouerMessa
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.RecevoirMessageGestionnaire;
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.RejouerMessageGestionnaire;
 import ca.vinaitsolution.vinamedic.integration.application.vue.ReceptionVue;
+import ca.vinaitsolution.vinamedic.integration.domaine.exception.RejeuNonJournalise;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessageId;
 import ca.vinaitsolution.vinamedic.integration.doublure.RasFabrique;
 import ca.vinaitsolution.vinamedic.support.IntegrationPostgres;
@@ -225,7 +226,7 @@ class ReceptionPharmacieControllerTest extends IntegrationPostgres {
         Throwable refus = catchThrowable(() -> rejeu.traiter(commande));
 
         // Assert
-        assertThat(refus).isInstanceOf(IllegalArgumentException.class);
+        assertThat(refus).isInstanceOf(RejeuNonJournalise.class).hasMessage("integration.message.rejeu-non-journalise");
         assertThat(compter("pharmacie.administration")).isZero();
         assertThat(compter("integration.quarantaine")).isEqualTo(1);
         lire(administrateur, EXCEPTIONS).andExpect(jsonPath("$.elements[0].id").value(message));
@@ -306,7 +307,7 @@ class ReceptionPharmacieControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitMettreEnQuarantaineRejouableUnRasSansSegmentObligatoire() throws Exception {
+    void doitMettreEnQuarantaineNonRejouableUnRasSansSegmentObligatoire() throws Exception {
         // Arrange
         String sansVoie = RasFabrique.ras("GX-000150").texte().replace("\rRXR|IV", "");
 
@@ -316,7 +317,8 @@ class ReceptionPharmacieControllerTest extends IntegrationPostgres {
         // Assert
         reponse.andExpect(status().isOk()).andExpect(jsonPath("$.statut").value("EXCEPTION"))
                 .andExpect(jsonPath("$.motif").value("integration.message.segment-obligatoire-absent"));
-        lire(administrateur, EXCEPTIONS).andExpect(jsonPath("$.elements[0].estRejouable").value(true));
+        lire(administrateur, EXCEPTIONS).andExpect(jsonPath("$.elements[0].estRejouable").value(false));
+        assertThat(compter("integration.quarantaine")).isZero();
     }
 
     @Test

@@ -69,6 +69,18 @@ contraire à l'ADR 0013) ; **événement publié dans la transaction de l'effet*
    illisible est rejeté (AR).
 8. **Usager jamais inscrit par la pharmacie** : non rapproché, le message est mis en quarantaine (`integration.patient.non-rapproche`).
 
+## Précisions VM-04b
+- La réservation de la trace exige l'unité de travail de l'appelant (`Propagation.MANDATORY`) : une trace `RECU` n'est jamais validée
+  seule ; une trace orpheline (arrêt brutal) est purgée avec `QUARANTAINE_MESSAGES`.
+- L'attente du verrou d'une trace est bornée (`lock_timeout`, 2 s par défaut) : au-delà, refus temporaire
+  `integration.message.reception-occupee` (503 / ACK AR), sans trace ni quarantaine ; la source rejoue.
+- Un refus que seule la source peut corriger (`RefusDuContenu` : segment obligatoire absent, identifiant source invalide — RXA-2
+  non numérique ou clé plus longue que sa colonne) n'est pas proposé au rejeu depuis l'écran et son contenu n'est pas conservé ;
+  un renvoi du même MSH-10 par la source le retraite (`09_integrations_hl7.md` §2, ENF-14).
+- Un refus du journal de configuration pendant un rejeu annule le rejeu sous le motif `integration.message.rejeu-non-journalise`.
+- `MessageEnException` n'est annoncé qu'à l'entrée d'une trace en exception (une seule annonce pour des refus répétés).
+- HKDF-SHA-256 est implémenté une fois (`commun.infrastructure.chiffrement.DerivationCles`), clés dérivées inchangées.
+
 ## Conséquences
 - (+) EF-22 servi par configuration ; un autre système de pharmacie se branche par un connecteur et ses correspondances.
 - (+) Aucun double compte, même sous réceptions parallèles (essais `CyclicBarrier` sur PostgreSQL) ; indicateurs reproductibles.

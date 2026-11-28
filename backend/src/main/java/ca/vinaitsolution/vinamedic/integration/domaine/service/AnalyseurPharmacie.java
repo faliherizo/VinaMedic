@@ -1,6 +1,7 @@
 package ca.vinaitsolution.vinamedic.integration.domaine.service;
 
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ValidationEchouee;
+import ca.vinaitsolution.vinamedic.integration.domaine.exception.IdentifiantSourceInvalide;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessageAdministration;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessageHl7;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessagePharmacieIncomplet;
@@ -40,7 +41,11 @@ final class AnalyseurPharmacie {
         try {
             return administrations(entete, segments);
         } catch (ValidationEchouee incomplet) {
-            return new MessagePharmacieIncomplet(entete.evenement(), entete.controle());
+            return new MessagePharmacieIncomplet(entete.evenement(), entete.controle(),
+                    MessagePharmacieIncomplet.Defaut.SEGMENT_OBLIGATOIRE_ABSENT);
+        } catch (IdentifiantSourceInvalide invalide) {
+            return new MessagePharmacieIncomplet(entete.evenement(), entete.controle(),
+                    MessagePharmacieIncomplet.Defaut.IDENTIFIANT_SOURCE_INVALIDE);
         }
     }
 
@@ -75,7 +80,7 @@ final class AnalyseurPharmacie {
     private static List<MessageAdministration.Dose> doses(List<String[]> ordre) {
         String[] orc = ordre.getFirst();
         Optional<String> ordonnance = borne(premiere(orc, 2), LONGUEUR_ORDONNANCE);
-        String execute = exiger(premiere(orc, 3), LONGUEUR_IDENTIFIANT);
+        String execute = exiger(premiere(orc, 3), LONGUEUR_CODE);
         String voie = segment(ordre, "RXR").map(rxr -> premiere(rxr, 1)).filter(code -> !code.isEmpty())
                 .orElseThrow(AnalyseurHl7::illisible);
         Contexte contexte = new Contexte(execute, ordonnance, frequence(ordre), exiger(voie, LONGUEUR_CODE));
@@ -88,12 +93,23 @@ final class AnalyseurPharmacie {
     }
 
     private static MessageAdministration.Dose dose(Contexte contexte, String[] rxa) {
-        String rang = exiger(champ(rxa, 2), LONGUEUR_TABLE);
-        String identifiant = exiger(contexte.execute() + "-" + rang, LONGUEUR_IDENTIFIANT);
+        String identifiant = identifiant(contexte.execute(), exiger(champ(rxa, 2), LONGUEUR_TABLE));
         MessageAdministration.Produit produit = new MessageAdministration.Produit(exiger(premiere(rxa, 5), LONGUEUR_CODE),
                 quantite(champ(rxa, 6)), exiger(premiere(rxa, 7), LONGUEUR_CODE), contexte.voie());
         return new MessageAdministration.Dose(identifiant, contexte.ordonnance(), contexte.frequence(),
                 AnalyseurHl7.horodatage(champ(rxa, 3)), produit, table(premiere(rxa, 20)), table(premiere(rxa, 21)));
+    }
+
+    /**
+     * Clé de l'administration chez la source : ORC-3.1, « - », RXA-2. RXA-2 est un nombre (HL7 NM) et la clé tient dans la colonne
+     * qui la conserve ; sinon aucun rejeu du même contenu ne pourrait réussir (VM-04b).
+     */
+    static String identifiant(String ordre, String rang) {
+        String identifiant = ordre + "-" + rang;
+        if (!rang.matches("\\d{1,10}") || identifiant.length() > LONGUEUR_IDENTIFIANT) {
+            throw new IdentifiantSourceInvalide();
+        }
+        return identifiant;
     }
 
     /** TQ1-3.1 (motif de répétition), à défaut l'intervalle de RXE-1 (composante 2, première sous-composante). */

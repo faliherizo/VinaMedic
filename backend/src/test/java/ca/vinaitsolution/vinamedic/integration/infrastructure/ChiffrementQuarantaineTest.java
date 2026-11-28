@@ -4,7 +4,7 @@ import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.proprietes.ProprietesChiffrement;
 import ca.vinaitsolution.vinamedic.integration.domaine.exception.ContenuIndechiffrable;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessageId;
-import ca.vinaitsolution.vinamedic.integration.infrastructure.chiffrement.adaptateur.ChiffrementQuarantaineAdaptateur;
+import ca.vinaitsolution.vinamedic.integration.infrastructure.chiffrement.ChiffrementQuarantaine;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -20,11 +20,11 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
  * message authentifiés, version de clé en préfixe — un contenu déplacé, altéré ou d'une version inconnue ne se déchiffre pas et
  * le refus porte un code stable.
  */
-class ChiffrementQuarantaineAdaptateurTest {
+class ChiffrementQuarantaineTest {
 
     private static final String CLE = Base64.getEncoder().encodeToString("cle-maitresse-de-test-32-octets!".getBytes());
     private static final String CONTENU = "MSH|^~\\&|GESPHARX\rPID|1||TREJ85041299^^^RAMQ^JHN||Tremblay^Jeanne";
-    private final ChiffrementQuarantaineAdaptateur chiffrement = new ChiffrementQuarantaineAdaptateur(
+    private final ChiffrementQuarantaine chiffrement = new ChiffrementQuarantaine(
             new ProprietesChiffrement(CLE, CLE));
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final MessageId message = new MessageId(UUID.randomUUID());

@@ -237,6 +237,18 @@ plans dans la [fiche VM-01](../stories/VM-01.md#7-plans-dexécution-explain)) ; 
 Les antibiogrammes d'un usager se lisent en quatre requêtes par page (total des cultures, page des cultures par `antibiogramme_patient_ix`, versions et lignes
 de la page par clé primaire) ; le port publié parcourt `version_antibiogramme_preleve_ix` ([fiche VM-05](../stories/VM-05.md), §8).
 
+### 4.2 Pool de connexions et réception HL7 (VM-04b)
+
+| Paramètre | Valeur par défaut | Variable | Raison |
+|---|---|---|---|
+| `spring.datasource.hikari.maximum-pool-size` | 20 | `VINAMEDIC_DB_POOL_MAXIMUM` | Chaque message HL7 tient une connexion le temps de son unité de travail ; la réception MLLP traite chaque connexion dans un fil virtuel (ADR 0030) : le nombre de fils n'est pas une borne, le pool l'est. 20 couvre 4 écouteurs × 4 connexions MLLP (16) et le trafic HTTP courant. |
+| `spring.datasource.hikari.minimum-idle` | 5 | `VINAMEDIC_DB_POOL_MINIMUM` | Connexions prêtes pour les rafales de messages. |
+| `spring.datasource.hikari.connection-timeout` | 10 000 ms | `VINAMEDIC_DB_POOL_ATTENTE_MS` | Au-delà, la requête échoue au lieu d'attendre indéfiniment. |
+| `vinamedic.integration.reception.attente-verrou-maximale` | 2 s (100 ms à 30 s) | `VINAMEDIC_RECEPTION_ATTENTE_VERROU` | `lock_timeout` de la réservation MSH-10 : un doublon concurrent qui attend plus longtemps reçoit un refus temporaire (503 + `Retry-After`, ACK AR) que la source rejoue ; il ne retient jamais une connexion plus de 2 s. |
+
+Dimensionnement : connexions nécessaires ≈ messages par seconde × durée d'une unité de travail (p95 de `RAS^O17 → administration`)
++ trafic HTTP ; à revoir au tir `vm04` (en fin de semaine) et si le nombre d'écouteurs MLLP augmente.
+
 ## 5. SLI par tenant
 
 Les requêtes HTTP sont mesurées par Micrometer (`http.server.requests`) avec l'étiquette `locataire` (identifiant du tenant, `plateforme`

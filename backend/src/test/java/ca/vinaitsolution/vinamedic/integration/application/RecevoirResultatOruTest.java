@@ -10,7 +10,6 @@ import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementMessageGestionnaire;
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementOruGestionnaire;
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementPharmacieGestionnaire;
-import ca.vinaitsolution.vinamedic.integration.application.port.UniteDeTravail;
 import ca.vinaitsolution.vinamedic.integration.application.vue.ReceptionVue;
 import ca.vinaitsolution.vinamedic.integration.domaine.entite.Connecteur;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.StatutMessage;
@@ -34,7 +33,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Supplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
@@ -55,7 +53,7 @@ class RecevoirResultatOruTest {
                     new JournalMessagesGestionnaire.Outils(UUID::randomUUID, horloge(), evenement -> { })),
             new TraitementMessageGestionnaire(new TraitementAdtGestionnaire(voisins, rapprochement, voisins),
                     new TraitementOruGestionnaire(rapprochement, voisins, voisins, voisins),
-                        new TraitementPharmacieGestionnaire(rapprochement, voisins, voisins)), new ParTransaction());
+                        new TraitementPharmacieGestionnaire(rapprochement, voisins, voisins)), memoire);
 
     @BeforeEach
     void configurer() {
@@ -236,11 +234,4 @@ class RecevoirResultatOruTest {
         };
     }
 
-    private static final class ParTransaction implements UniteDeTravail {
-
-        @Override
-        public <T> T executer(Supplier<T> traitement) {
-            return traitement.get();
-        }
-    }
 }
