@@ -686,6 +686,9 @@ VM04 = plan("VM-04 — administrations reçues de GespharX (RAS^O17) et lecture 
            + requete("GET /api/v1/integration/exceptions", INTEGRATION + "/exceptions?taille=1", "200",
                      enfants=extraire("messageARejouer", "$.elements[0].id"))
            + requete("POST /api/v1/integration/exceptions/{id}/rejeu", INTEGRATION + "/exceptions/${messageARejouer}/rejeu", "200")),
+])
+
+
 def contenu_attendu(texte):
     """Assertion sur le corps de la réponse (sous-chaîne) : l'issue métier, pas seulement le code HTTP."""
     nom = escape(texte, {'"': '&quot;'})
