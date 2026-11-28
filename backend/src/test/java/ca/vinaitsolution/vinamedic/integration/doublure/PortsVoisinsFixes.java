@@ -131,6 +131,16 @@ public final class PortsVoisinsFixes implements RepertoireInstallations, Reperto
     }
 
     @Override
+    public List<InstallationVue> installations(LocataireId locataire) {
+        return List.copyOf(installations.values());
+    }
+
+    @Override
+    public List<UniteVue> unites(LocataireId locataire) {
+        return List.copyOf(unites.values());
+    }
+
+    @Override
     public List<String> rapprocher(LocataireId locataire, String codeType, String valeur) {
         return patients.getOrDefault(codeType + "/" + valeur, List.of());
     }
