@@ -105,12 +105,14 @@ vinamedic:
   # Rétention des sauvegardes déclarée par l'exploitation : annoncée dans l'attestation de destruction d'un tenant (MT-09 b, ADR 0017).
   # MT-10 a (ADR 0019) : modules jamais désactivables par la console, et modules dont chacun a besoin pour rester actif.
   # Les modules connus sont déduits des ReglesAcces : pharmacie (VM-01, référentiel des antimicrobiens) est activable par tenant,
-  # hors socle et sans dépendance ; consommation et decision en dépendront (VM-07, VM-10). microbiologie (VM-05) dépend du
-  # laboratoire (résultats, organismes) et de la pharmacie (référentiel des antimicrobiens) ; inactive par défaut (ADR 0043).
+  # hors socle et sans dépendance ; decision en dépendra (VM-10). microbiologie (VM-05) dépend du laboratoire (résultats,
+  # organismes) et de la pharmacie (référentiel des antimicrobiens) ; inactive par défaut (ADR 0043). consommation (VM-07, ADR
+  # 0047) calcule DDD, DOT et LOT à partir des administrations et des DDD (pharmacie) et des présences (parcours) ; active par défaut.
   modules:
     socle: [identite, patient, referentiel, organisation, audit, configuration, portabilite, retention, incident]
     dependances:
       laboratoire: [integration]
+      consommation: [pharmacie, parcours]
       microbiologie: [laboratoire, pharmacie]
       parcours: [integration]
   sauvegardes:

@@ -125,3 +125,11 @@ INSERT INTO identite.permission_role (locataire_id, role_id, permission)
 SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, 'microbiologie.lire'
 FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id);
 --rollback DELETE FROM identite.permission_role WHERE permission = 'microbiologie.lire' AND role_id IN (SELECT md5(t.id || 'role-administrateur')::uuid FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id));
+
+--changeset vinamedic:identite:volume-028-consommation context:volume
+-- VM-07 : le rôle d'administration fictif consulte la consommation des antimicrobiens (tir JMeter vm07).
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, p.permission
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id)
+CROSS JOIN (VALUES ('consommation.lire'), ('consommation.usager.lire'), ('consommation.parametrer')) AS p(permission);
+--rollback DELETE FROM identite.permission_role WHERE permission IN ('consommation.lire', 'consommation.usager.lire', 'consommation.parametrer') AND role_id IN (SELECT md5(t.id || 'role-administrateur')::uuid FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id));

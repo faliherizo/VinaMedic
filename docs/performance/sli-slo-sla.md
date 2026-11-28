@@ -133,6 +133,11 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/patients/{id}/administrations` | L2 | 300 ms | à mesurer (fin de semaine) — antibiotiques administrés à un usager, paginés, état calculé (VM-04) |
 | `POST /api/v1/integration/exceptions/{id}/rejeu` | E1 | 500 ms | à mesurer (fin de semaine) — rejeu d'un message en quarantaine, journalisé (VM-04) |
 | `RAS^O17 → administration` | E1 | 500 ms | à mesurer (plan `vm04`) — dépôt `POST …/connecteurs/{code}/messages` d'une dose GespharX : traduction, ajout, accusé (VM-04) |
+| `GET /api/v1/consommation/indicateurs` | T1 | 2 s | à mesurer (plan `vm07`, fin de semaine) — DDD, DOT, LOT pour 1 000 jours-présence calculés à la lecture (ADR 0047) : un mois du jeu volume, 60 000 administrations et 2 000 présences, au plus 200 000 de chaque (422 au-delà) (VM-07) |
+| `GET /api/v1/consommation/dimensions` | L2 | 300 ms | à mesurer (plan `vm07`) — installations, unités, molécules, classes ATC et voies proposées aux filtres (référentiels bornés) (VM-07) |
+| `GET /api/v1/consommation/conversions` | L2 | 300 ms | à mesurer (plan `vm07`) — conversions d'unités du tenant, paginées (VM-07) |
+| `POST /api/v1/consommation/conversions` | E1 | 500 ms | à mesurer (plan `vm07`) — conversion en ajout seul, paire non orientée unique, journal de configuration (VM-07) |
+| `GET /api/v1/patients/{id}/antibiotiques-infection` | L2 | 300 ms | à mesurer (fin de semaine) — antibiotiques d'un usager avant et pendant un épisode, au plus 365 + 365 jours et 5 000 administrations (VM-07, EF-26) |
 | `GET /api/v1/audit/configuration` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/audit/configuration/versions` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/audit/configuration/verification` | T1 | 2 s | à mesurer (fin de semaine) — chaîne entière, par pages de 100 |
@@ -231,6 +236,7 @@ plans dans la [fiche VM-01](../stories/VM-01.md#7-plans-dexécution-explain)) ; 
 Les administrations d'un usager se lisent en deux requêtes par page (total, page) par l'index
 `(locataire_id, patient_id, administree_le DESC, id DESC)` ; l'état de chaque ligne par l'index unique de clôture (VM-04).
 | Antibiogrammes (VM-05) | jeu Liquibase `microbiologie volume-001` : 5 000 cultures positives sur un an (une sur quatre à deux isolats, ≈ 6 250 antibiogrammes), versions préliminaire puis finale, 20 lignes chacune (≈ 250 000 lignes) ; le plan y ajoute ses ORU^R01 à 20 antibiotiques distincts | ≈ 15 000 cultures positives par an, 3 à 4 versions chacune ; 20 lignes par isolat | `vm05` |
+| Consommation (VM-07) | aucune table de volume propre (indicateurs calculés à la lecture, ADR 0047) : les 60 000 administrations de VM-04 et 2 000 séjours (jeu Liquibase `parcours volume-001` : admission le 2026-09-28 dans une unité des 22 installations de mesure, un sur trois transféré le 2026-10-05, un sur deux sorti le 2026-10-20) ; 3 conversions d'unités (`consommation volume-001`) | 3 sites, ≈ 300 lits : ≈ 9 000 jours-présence et 30 000 à 60 000 doses par mois | `vm07` |
 
 La liste paginée des antimicrobiens lit quatre requêtes par page quel que soit le volume (total, page, DDD et périodes de la page,
 plans dans la [fiche VM-01](../stories/VM-01.md#7-plans-dexécution-explain)) ; le port publié répond par une requête indexée.

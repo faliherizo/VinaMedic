@@ -33,9 +33,9 @@ public record FiltresConsommation(Set<UUID> installations, Set<UUID> unites, Set
         List<ErreurChamp> erreurs = new ArrayList<>();
         borner(erreurs, "installation", installations);
         borner(erreurs, "unite", unites);
-        verifier(erreurs, "molecule", molecules, CodeDimension::estValide, MOLECULE_INVALIDE);
-        verifier(erreurs, "classeAtc", classesAtc, prefixe -> PREFIXE_ATC.matcher(prefixe).matches(), CLASSE_INVALIDE);
-        verifier(erreurs, "voie", voies, CodeDimension::estValide, VOIE_INVALIDE);
+        verifier(erreurs, "molecule", molecules, new Forme(CodeDimension::estValide, MOLECULE_INVALIDE));
+        verifier(erreurs, "classeAtc", classesAtc, new Forme(prefixe -> PREFIXE_ATC.matcher(prefixe).matches(), CLASSE_INVALIDE));
+        verifier(erreurs, "voie", voies, new Forme(CodeDimension::estValide, VOIE_INVALIDE));
         if (!erreurs.isEmpty()) {
             throw new ValidationEchouee(erreurs);
         }
@@ -49,6 +49,16 @@ public record FiltresConsommation(Set<UUID> installations, Set<UUID> unites, Set
     public boolean retient(Molecule molecule) {
         return (molecules.isEmpty() || molecules.contains(molecule.code()))
                 && (classesAtc.isEmpty() || classesAtc.stream().anyMatch(molecule::appartientA));
+    }
+
+    /** Un filtre de lieu restreint-il la population ? Une administration hors séjour connu n'y est alors pas attribuable. */
+    public boolean restreintLesLieux() {
+        return !installations.isEmpty() || !unites.isEmpty();
+    }
+
+    /** Un filtre de molécule ou de classe ATC restreint-il les antimicrobiens lus ? */
+    public boolean restreintLesMolecules() {
+        return !molecules.isEmpty() || !classesAtc.isEmpty();
     }
 
     public boolean retientVoie(String voie) {
@@ -66,11 +76,14 @@ public record FiltresConsommation(Set<UUID> installations, Set<UUID> unites, Set
         }
     }
 
-    private static void verifier(List<ErreurChamp> erreurs, String champ, Set<String> valeurs, Predicate<String> forme,
-                                 String code) {
+    private static void verifier(List<ErreurChamp> erreurs, String champ, Set<String> valeurs, Forme forme) {
         borner(erreurs, champ, valeurs);
-        if (!valeurs.stream().allMatch(forme)) {
-            erreurs.add(new ErreurChamp(champ, code));
+        if (!valeurs.stream().allMatch(forme.test())) {
+            erreurs.add(new ErreurChamp(champ, forme.code()));
         }
+    }
+
+    /** Forme attendue des valeurs d'un filtre et code d'erreur qui la nomme. */
+    private record Forme(Predicate<String> test, String code) {
     }
 }

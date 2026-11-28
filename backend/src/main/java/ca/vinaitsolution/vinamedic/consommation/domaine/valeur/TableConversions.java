@@ -7,8 +7,8 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Conversions d'unités du tenant, lues dans les deux sens (sens inverse : 1 ÷ facteur, 20 chiffres significatifs). Même unité →
- * quantité inchangée ; aucune autre conversion n'est déduite (ni transitivité, ni facteur du logiciel) : sinon, non convertible.
+ * Conversions d'unités du tenant, lues dans les deux sens (sens inverse : 1 ÷ facteur, 34 chiffres significatifs,
+ * DECIMAL128). Même unité → quantité inchangée ; aucune autre conversion n'est déduite (ni transitivité, ni facteur du logiciel) : sinon, non convertible.
  */
 public record TableConversions(List<Conversion> conversions) {
 
