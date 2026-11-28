@@ -83,6 +83,19 @@ describe("routes", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Catalogues et correspondances" })).toBeInTheDocument();
   });
 
+  it.each([["Annuaire et second facteur", "Annuaire et second facteur"], ["Second facteur", "Second facteur d'authentification"]])(
+    "mène à « %s » depuis la navigation (VM-06)", async (lien, titre) => {
+      // Arrange
+      const utilisateur = userEvent.setup();
+      rendreRoute("/patients");
+
+      // Act
+      await utilisateur.click(await screen.findByRole("link", { name: lien }));
+
+      // Assert
+      expect(await screen.findByRole("heading", { level: 1, name: titre })).toBeInTheDocument();
+    });
+
   it("mène à l'administration des accès depuis la navigation", async () => {
     // Arrange
     const utilisateur = userEvent.setup();

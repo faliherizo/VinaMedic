@@ -16,13 +16,13 @@ public final class SessionsLocalesFixes implements SessionsLocales {
     private final Map<List<Object>, Etat> comptes = new HashMap<>();
 
     public void preparer(LocataireId locataire, SessionsLocalesContrat.Compte compte) {
-        comptes.put(List.of(locataire, compte.sujet()), new Etat(compte.generation(), compte.estUtilisateurActif(),
-                compte.estModeActif()));
+        comptes.put(List.of(locataire, compte.sujet(), compte.methode()), new Etat(compte.generation(),
+                compte.etats().estUtilisateurActif(), compte.etats().estModeActif()));
     }
 
     @Override
-    public boolean estEnVigueur(LocataireId locataire, String sujet, int generation) {
-        Etat etat = comptes.get(List.of(locataire, sujet));
+    public boolean estEnVigueur(LocataireId locataire, String sujet, String methode, int generation) {
+        Etat etat = comptes.get(List.of(locataire, sujet, methode));
         return etat != null && etat.generation() == generation && etat.estUtilisateurActif() && etat.estModeActif();
     }
 }

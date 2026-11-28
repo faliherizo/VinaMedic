@@ -156,6 +156,46 @@ run "cle_des_sessions_locales_partagee_par_le_coffre" {
   }
 }
 
+run "secrets_de_l_annuaire_et_du_second_facteur_lus_dans_le_coffre" {
+  command = plan
+  assert {
+    condition = alltrue([for nom in ["VINAMEDIC_SECOND_FACTEUR_CLE", "VINAMEDIC_ANNUAIRE_COMPTES_SERVICE"] :
+    contains([for s in local.secrets_api : s.name], nom)])
+    error_message = "La clé du second facteur et les secrets des comptes de service des annuaires viennent du coffre (ADR 0045)."
+  }
+  assert {
+    condition     = !contains([for e in local.environnement_api : e.name], "VINAMEDIC_ANNUAIRE_COMPTES_SERVICE")
+    error_message = "Les secrets des comptes de service ne figurent jamais en clair dans la définition de tâche."
+  }
+}
+
+run "annuaires_limites_aux_reseaux_declares" {
+  command = plan
+  variables {
+    cidr_annuaires = ["10.20.0.0/24", "10.30.1.0/28"]
+  }
+  assert {
+    condition     = contains([for e in local.environnement_api : "${e.name}=${e.value}"], "VINAMEDIC_ANNUAIRE_RESEAUX_PERMIS=10.20.0.0/24,10.30.1.0/28")
+    error_message = "L'API ne joint que les annuaires des réseaux déclarés (SSRF, ADR 0045)."
+  }
+}
+
+run "reseau_d_annuaire_trop_large_refuse" {
+  command = plan
+  variables {
+    cidr_annuaires = ["10.0.0.0/8"]
+  }
+  expect_failures = [var.cidr_annuaires]
+}
+
+run "reseau_d_annuaire_mal_forme_refuse" {
+  command = plan
+  variables {
+    cidr_annuaires = ["10.20.0.5/24"]
+  }
+  expect_failures = [var.cidr_annuaires]
+}
+
 run "connexion_locale_limitee_par_le_pare_feu" {
   command = plan
   assert {
@@ -174,6 +214,23 @@ run "sorties_etablissement_exemptees_de_la_limite_locale" {
     condition     = contains(aws_wafv2_ip_set.sorties_etablissement.addresses, "203.0.113.0/28")
     error_message = "Les sorties NAT déclarées de l'établissement doivent être exemptées de la limite de la connexion locale (VM-02b)."
   }
+}
+
+run "x_forwarded_for_cru_du_seul_repartiteur_et_du_client_web" {
+  command = plan
+  assert {
+    condition = contains([for e in local.environnement_api : "${e.name}=${e.value}"],
+    "VINAMEDIC_MANDATAIRES_INTERNES=10[.]40[.]0[.][0-9]+|10[.]40[.]1[.][0-9]+|10[.]40[.]10[.][0-9]+|10[.]40[.]11[.][0-9]+")
+    error_message = "L'API ne croit X-Forwarded-For que du répartiteur et du client web, jamais d'un poste du réseau privé (ADR 0045)."
+  }
+}
+
+run "vpc_autre_qu_un_slash_16_refuse" {
+  command = plan
+  variables {
+    cidr_vpc = "10.40.0.0/20"
+  }
+  expect_failures = [var.cidr_vpc]
 }
 
 run "repartiteur_ajoute_x_forwarded_for" {

@@ -1,0 +1,88 @@
+package ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire;
+
+import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.identite.application.commande.ReauthentifierCommande;
+import ca.vinaitsolution.vinamedic.identite.application.port.AuthentificationAnnuaire;
+import ca.vinaitsolution.vinamedic.identite.application.port.HachageMotDePasse;
+import ca.vinaitsolution.vinamedic.identite.application.port.JournalAcces;
+import ca.vinaitsolution.vinamedic.identite.domaine.entite.ParametresAnnuaire;
+import ca.vinaitsolution.vinamedic.identite.domaine.exception.EnrolementRequis;
+import ca.vinaitsolution.vinamedic.identite.domaine.exception.ReauthentificationRefusee;
+import ca.vinaitsolution.vinamedic.identite.domaine.politique.PolitiqueSecondFacteur;
+import ca.vinaitsolution.vinamedic.identite.domaine.port.ParametresAnnuaireRepository;
+import ca.vinaitsolution.vinamedic.identite.domaine.port.PlageReseauRepository;
+import ca.vinaitsolution.vinamedic.identite.domaine.service.RechercheCompteAnnuaire;
+import ca.vinaitsolution.vinamedic.identite.domaine.service.RechercheCompteLocal;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.EvenementAcces;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.MethodeAuthentification;
+
+import java.time.Instant;
+import java.util.Optional;
+
+/**
+ * Ré-authentification avant un geste sensible (ASVS V2.5 / V3.7.1, ADR 0045) — l'enrôlement du second facteur. Deux conditions, dans
+ * cet ordre : la demande vient d'une plage interne de l'organisme (même règle que le renouvellement d'une session sans second facteur :
+ * un jeton {@code pwd} volé et rejoué depuis Internet n'enrôle jamais son propre appareil), puis le mot de passe ressaisi est juste pour
+ * la méthode de la session — compte local (Argon2id) ou annuaire (liaison LDAPS). Un compte en délai d'attente est refusé sans
+ * vérification ; un compte introuvable coûte une vérification factice. Tout refus est inscrit au journal des accès.
+ */
+public class ReauthentifierGestionnaire {
+
+    private final Donnees donnees;
+    private final Services services;
+
+    /** Plages internes, comptes locaux, paramètres et comptes d'annuaire du tenant. */
+    public record Donnees(PlageReseauRepository plages, RechercheCompteLocal comptesLocaux, ParametresAnnuaireRepository annuaire,
+                          RechercheCompteAnnuaire comptesAnnuaire) {
+    }
+
+    /** Hachage, liaison à l'annuaire, journal des accès et horloge. */
+    public record Services(HachageMotDePasse hachage, AuthentificationAnnuaire annuaire, JournalAcces journal, Horloge horloge) {
+    }
+
+    public ReauthentifierGestionnaire(Donnees donnees, Services services) {
+        this.donnees = donnees;
+        this.services = services;
+    }
+
+    /**
+     * @throws EnrolementRequis           demande venue d'hors des plages internes (403)
+     * @throws ReauthentificationRefusee mot de passe refusé, compte introuvable ou en délai d'attente (403)
+     */
+    public void traiter(ReauthentifierCommande commande) {
+        if (PolitiqueSecondFacteur.estExige(commande.preuve().origine(), donnees.plages().plages(commande.locataire()))) {
+            throw new EnrolementRequis();
+        }
+        boolean estJuste = commande.preuve().methode() == MethodeAuthentification.ANNUAIRE ? parAnnuaire(commande) : parCompteLocal(commande);
+        if (!estJuste) {
+            services.journal().consigner(new EvenementAcces(commande.locataire(), EvenementAcces.Nature.REAUTHENTIFICATION_REFUSEE,
+                    Optional.of(commande.sujet()), Optional.of(commande.preuve().methode()), commande.preuve().origine(), ""));
+            throw new ReauthentificationRefusee();
+        }
+    }
+
+    private boolean parCompteLocal(ReauthentifierCommande commande) {
+        Instant maintenant = services.horloge().maintenant();
+        Optional<RechercheCompteLocal.CompteTrouve> trouve = donnees.comptesLocaux().rechercher(commande.locataire(), commande.sujet())
+                .filter(candidat -> candidat.compte().peutSAuthentifier(maintenant));
+        if (trouve.isEmpty()) {
+            services.hachage().verifierFactice(commande.preuve().motDePasse());
+            return false;
+        }
+        return services.hachage().verifier(commande.preuve().motDePasse(), trouve.get().compte().etat().empreinte().orElseThrow());
+    }
+
+    private boolean parAnnuaire(ReauthentifierCommande commande) {
+        LocataireId locataire = commande.locataire();
+        Instant maintenant = services.horloge().maintenant();
+        Optional<ParametresAnnuaire.Configuration> configuration = donnees.annuaire().charger(locataire).active();
+        boolean estDisponible = donnees.comptesAnnuaire().rechercher(locataire, commande.sujet())
+                .filter(compte -> !compte.estEnAttente(maintenant)).isPresent();
+        if (configuration.isEmpty() || !estDisponible) {
+            return false;
+        }
+        return services.annuaire().authentifier(locataire, configuration.get(), commande.sujet(), commande.preuve().motDePasse())
+                .isPresent();
+    }
+}

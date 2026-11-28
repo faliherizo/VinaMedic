@@ -1,38 +1,66 @@
 package ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire;
 
 import ca.vinaitsolution.vinamedic.identite.application.commande.SessionLocaleCommande;
+import ca.vinaitsolution.vinamedic.identite.application.port.JournalAcces;
 import ca.vinaitsolution.vinamedic.identite.application.port.UniteDeTravail;
+import ca.vinaitsolution.vinamedic.identite.domaine.entite.CompteAnnuaire;
 import ca.vinaitsolution.vinamedic.identite.domaine.entite.CompteLocal;
+import ca.vinaitsolution.vinamedic.identite.domaine.entite.Utilisateur;
+import ca.vinaitsolution.vinamedic.identite.domaine.port.CompteAnnuaireRepository;
 import ca.vinaitsolution.vinamedic.identite.domaine.port.CompteLocalRepository;
 import ca.vinaitsolution.vinamedic.identite.domaine.port.UtilisateurRepository;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.EvenementAcces;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.MethodeAuthentification;
+
+import java.util.Optional;
 
 /**
- * Déconnexion côté serveur (ASVS V7.4.1) : la génération du compte avance, ce qui refuse dès la requête suivante tout jeton émis avant,
- * sur tous les appareils de la personne. Sans compte local (session d'un fournisseur d'identité), rien à fermer ici.
+ * Déconnexion côté serveur (ASVS V7.4.1) : la génération du compte de la méthode de la session (local ou annuaire) avance, ce qui
+ * refuse dès la requête suivante tout jeton émis avant, sur tous les appareils de la personne. Journalisée. Sans compte de la
+ * plateforme (session d'un fournisseur d'identité), rien à fermer ici.
  */
 public class FermerSessionsLocalesGestionnaire {
 
     private final UtilisateurRepository utilisateurs;
-    private final CompteLocalRepository comptes;
+    private final Comptes comptes;
+    private final JournalAcces journal;
     private final UniteDeTravail unite;
 
-    public FermerSessionsLocalesGestionnaire(UtilisateurRepository utilisateurs, CompteLocalRepository comptes, UniteDeTravail unite) {
+    /** Comptes locaux et comptes d'annuaire du tenant. */
+    public record Comptes(CompteLocalRepository locaux, CompteAnnuaireRepository annuaire) {
+    }
+
+    public FermerSessionsLocalesGestionnaire(UtilisateurRepository utilisateurs, Comptes comptes, JournalAcces journal,
+                                             UniteDeTravail unite) {
         this.utilisateurs = utilisateurs;
         this.comptes = comptes;
+        this.journal = journal;
         this.unite = unite;
     }
 
     public void traiter(SessionLocaleCommande commande) {
-        unite.executer(() -> {
-            utilisateurs.parSujet(commande.locataire(), commande.sujet())
-                    .flatMap(utilisateur -> comptes.chargerPourModification(commande.locataire(), utilisateur.id()))
-                    .ifPresent(this::revoquer);
-            return null;
-        });
+        boolean estFermee = unite.executer(() -> utilisateurs.parSujet(commande.locataire(), commande.sujet())
+                .map(utilisateur -> revoquer(utilisateur, commande.methode())).orElse(false));
+        if (estFermee) {
+            journal.consigner(new EvenementAcces(commande.locataire(), EvenementAcces.Nature.DECONNEXION, Optional.of(commande.sujet()),
+                    Optional.of(commande.methode()), Optional.empty(), ""));
+        }
     }
 
-    private void revoquer(CompteLocal compte) {
-        compte.revoquerSessions();
-        comptes.enregistrer(compte);
+    private boolean revoquer(Utilisateur utilisateur, MethodeAuthentification methode) {
+        if (methode == MethodeAuthentification.ANNUAIRE) {
+            Optional<CompteAnnuaire> compte = comptes.annuaire().chargerPourModification(utilisateur.locataire(), utilisateur.id());
+            compte.ifPresent(trouve -> {
+                trouve.revoquerSessions();
+                comptes.annuaire().enregistrer(trouve);
+            });
+            return compte.isPresent();
+        }
+        Optional<CompteLocal> compte = comptes.locaux().chargerPourModification(utilisateur.locataire(), utilisateur.id());
+        compte.ifPresent(trouve -> {
+            trouve.revoquerSessions();
+            comptes.locaux().enregistrer(trouve);
+        });
+        return compte.isPresent();
     }
 }

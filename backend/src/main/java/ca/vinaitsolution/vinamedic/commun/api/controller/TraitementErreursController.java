@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinamedic.commun.api.traducteur.ProblemeTraducteur.Cont
 import ca.vinaitsolution.vinamedic.commun.api.traducteur.ProblemeTraducteur.Erreur;
 import ca.vinaitsolution.vinamedic.commun.application.port.AnnuaireAuteurs;
 import ca.vinaitsolution.vinamedic.commun.application.port.ContexteLocataire;
+import ca.vinaitsolution.vinamedic.commun.domaine.exception.AccesInterdit;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.AuthentificationRefusee;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.DebitDepasse;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.RefusTemporaire;
@@ -106,6 +107,12 @@ public class TraitementErreursController {
     @ExceptionHandler(RegleMetierViolee.class)
     ResponseEntity<ProblemDetail> regleViolee(RegleMetierViolee exception, HttpServletResponse reponse) {
         return traducteur.probleme(HttpStatus.UNPROCESSABLE_CONTENT, Erreur.simple(exception.code()), contexte(reponse));
+    }
+
+    /** Identité établie mais condition non remplie (second facteur à enrôler, ADR 0045) : 403 à code stable. */
+    @ExceptionHandler(AccesInterdit.class)
+    ResponseEntity<ProblemDetail> accesInterdit(AccesInterdit exception, HttpServletResponse reponse) {
+        return traducteur.probleme(HttpStatus.FORBIDDEN, Erreur.simple(exception.code()), contexte(reponse));
     }
 
     /** Identifiants refusés (connexion locale, ADR 0039) : 401 à code stable, sans indiquer lequel était faux. */

@@ -6,6 +6,9 @@ import { ContexteSession } from "../../commun/application/cas-utilisation/useSes
 import { ContexteAcces } from "../../identite/application/cas-utilisation/useAccesGateway";
 import { ContexteConnexion } from "../../identite/application/cas-utilisation/useConnexionGateway";
 import { ContexteConnexionLocale } from "../../identite/application/cas-utilisation/useConnexionLocaleGateway";
+import { ContexteConnexionAnnuaire } from "../../identite/application/cas-utilisation/useConnexionAnnuaireGateway";
+import { ContexteSecondFacteur } from "../../identite/application/cas-utilisation/useSecondFacteurGateway";
+import { ContexteAnnuaire } from "../../identite/application/cas-utilisation/useAnnuaireGateway";
 import { ContexteFournisseurIdentite } from "../../identite/application/cas-utilisation/useFournisseurIdentite";
 import { ContexteIntegration } from "../../integration/application/cas-utilisation/useIntegrationGateway";
 import { ContexteLaboratoire } from "../../laboratoire/application/cas-utilisation/useLaboratoireGateway";
@@ -43,7 +46,9 @@ function enveloppes(dependances: Dependances): readonly Enveloppe[] {
   return [avec(ContexteSession, dependances.session), avec(ContextePatient, dependances.patients),
     avec(ContexteTypesIdentifiant, dependances.typesIdentifiant), avec(ContexteOrganisation, dependances.organisation),
     avec(ContexteCatalogues, dependances.catalogues), avec(ContexteAcces, dependances.acces), avec(ContexteConnexion, dependances.connexion),
-    avec(ContexteConnexionLocale, dependances.connexionLocale), avec(ContexteFournisseurIdentite, dependances.fournisseurIdentite), avec(ContexteIntegration, dependances.integration),
+    avec(ContexteConnexionLocale, dependances.connexionLocale), avec(ContexteConnexionAnnuaire, dependances.connexionAnnuaire),
+    avec(ContexteSecondFacteur, dependances.secondFacteur), avec(ContexteAnnuaire, dependances.annuaire),
+    avec(ContexteFournisseurIdentite, dependances.fournisseurIdentite), avec(ContexteIntegration, dependances.integration),
     avec(ContexteLaboratoire, dependances.laboratoire), avec(ContextePharmacie, dependances.pharmacie), avec(ContexteParcours, dependances.parcours),
     avec(ContexteMicrobiologie, dependances.microbiologie), avec(ContexteSuivi, dependances.suivi), avec(ContexteAudit, dependances.audit),
     avec(ContexteConfiguration, dependances.configuration),

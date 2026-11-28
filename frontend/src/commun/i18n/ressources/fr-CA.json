@@ -19,6 +19,7 @@
       "administration": "Administration",
       "configuration": "Configuration VinaMedic",
       "plateforme": "Console de la plateforme",
+      "compte": "Mon compte",
       "antibiogouvernance": "Antibiogouvernance"
     },
     "tableau": {
@@ -58,6 +59,8 @@
     "aidesTenant": "Aides de l'organisation",
     "readmissions": "Réadmissions",
     "antimicrobiens": "Antimicrobiens",
+    "secondFacteur": "Second facteur",
+    "annuaire": "Annuaire et second facteur",
     "antibiogrammeCumule": "Antibiogramme cumulé"
   },
   "commun": {
@@ -350,6 +353,31 @@
       "identite.connexion-locale.longueurMinimale-invalide": "Saisissez une longueur minimale de 8 à 64 caractères.",
       "identite.connexion.debit-depasse": "Trop de tentatives : réessayez dans quelques instants.",
       "identite.connexion.capacite-depassee": "Service momentanément saturé : réessayez dans quelques instants.",
+      "identite.second-facteur.enrolement-requis": "Le second facteur est exigé hors du réseau de l'établissement ; activez-le depuis le réseau de l'établissement ou demandez à l'administrateur.",
+      "identite.annuaire.indisponible": "Annuaire de l'établissement indisponible, réessayez plus tard.",
+      "identite.second-facteur.code-invalide": "Code invalide : vérifiez le code affiché par votre application, ou utilisez un code de secours.",
+      "identite.second-facteur.code-format": "Saisissez les 6 chiffres de votre application, ou un code de secours.",
+      "identite.second-facteur.defi-invalide": "Le délai de vérification est écoulé ou le nombre d'essais est atteint : saisissez de nouveau votre mot de passe.",
+      "identite.second-facteur.deja-actif": "Le second facteur est déjà actif.",
+      "identite.second-facteur.enrolement-introuvable": "Aucune activation en cours : recommencez l'activation du second facteur.",
+      "identite.annuaire.url-non-chiffree": "Seule une adresse ldaps:// est acceptée : ldap:// et StartTLS sont refusés.",
+      "identite.annuaire.url-invalide": "Saisissez une adresse ldaps://hôte ou ldaps://hôte:port, sans chemin ni identifiants.",
+      "identite.annuaire.dn-invalide": "Saisissez un nom distinctif valide, par exemple OU=Personnel,DC=etablissement,DC=local.",
+      "identite.annuaire.attribut-invalide": "Saisissez un nom d'attribut : une lettre, puis lettres, chiffres ou traits d'union (64 caractères au plus).",
+      "identite.annuaire.certificat-invalide": "Collez un ou plusieurs certificats d'autorité X.509 au format PEM (64 Kio au plus).",
+      "identite.annuaire.champ-obligatoire": "Ce champ est obligatoire.",
+      "identite.annuaire.correspondance-existante": "Ce groupe correspond déjà à ce rôle.",
+      "identite.annuaire.correspondance-introuvable": "Cette correspondance n'existe plus.",
+      "identite.role.introuvable": "Ce rôle n'existe plus : choisissez-en un autre.",
+      "identite.reseau.plage-invalide": "Saisissez une plage CIDR valide, sur son adresse de réseau, par exemple 10.20.0.0/16.",
+      "identite.reseau.plage-trop-large": "Plage trop large : au plus large /8 en IPv4 et /16 en IPv6.",
+      "identite.reseau.plage-existante": "Cette plage est déjà déclarée.",
+      "identite.reseau.plage-introuvable": "Cette plage n'existe plus.",
+      "identite.second-facteur.introuvable": "Cet utilisateur n'a aucun second facteur à réinitialiser.",
+      "identite.second-facteur.reauthentification-refusee": "Mot de passe incorrect : saisissez le mot de passe de votre compte pour activer le second facteur.",
+      "identite.annuaire.trop-de-groupes": "Votre compte appartient à plus de 500 groupes de l'annuaire : vos rôles ne peuvent pas être établis. Demandez à l'administrateur de l'annuaire de réduire vos groupes.",
+      "identite.reseau.plage-publique": "Déclarez une plage privée (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 ou fc00::/7) : une adresse publique ne désigne pas le réseau de l'établissement.",
+      "identite.reseau.plage-interne-trop-large": "Plage interne trop large : au plus large /16 en IPv4 et /48 en IPv6.",
       "commun.validation.obligatoire": "Ce champ est obligatoire.",
       "microbiologie.cumul.periode-invalide": "La date de fin doit être égale ou postérieure à la date de début.",
       "microbiologie.cumul.periode-trop-longue": "La période ne peut dépasser 5 ans (1 827 jours) : rapprochez les deux dates.",
@@ -685,7 +713,8 @@
         "acces": "Accès de {{nom}}",
         "desactiver": "Désactiver {{nom}}",
         "reactiver": "Réactiver {{nom}}",
-        "identites": "Identités de {{nom}}"
+        "identites": "Identités de {{nom}}",
+        "secondFacteur": "Réinitialiser le second facteur de {{nom}}"
       },
       "creation": {
         "titre": "Nouvel utilisateur",
@@ -727,6 +756,12 @@
       "aideDureeAbsolue": "De 60 à 1440 minutes depuis la connexion, renouvellements compris. Laissez vide pour appliquer la durée de la plateforme ; une durée plus longue que celle-ci reste bornée par elle.",
       "enregistrer": "Enregistrer la fin de session",
       "enregistre": "Fin de session enregistrée. Elle s'applique aux sessions ouvertes."
+    },
+    "secondFacteur": {
+      "titre": "Réinitialisation du second facteur",
+      "message": "{{nom}} devra activer de nouveau son second facteur depuis le réseau de l'établissement ; ses codes de secours ne vaudront plus.",
+      "confirmer": "Réinitialiser le second facteur",
+      "reinitialise": "Second facteur de {{nom}} réinitialisé."
     }
   },
   "integration": {
@@ -1283,7 +1318,7 @@
     "titre": "Conservation et archivage",
     "explication": "Fixez, par catégorie, combien de temps les données restent actives puis archivées, selon le calendrier de conservation de votre organisation. Toute opération est consignée au registre.",
     "durees": "Durées de conservation",
-    "sansDuree": "Une catégorie sans durée active n'est jamais archivée ni détruite : aucune durée n'est fixée par défaut.",
+    "sansDuree": "Une catégorie sans durée active n'est jamais archivée ni détruite, sauf les deux qui ont une durée par défaut tant que vous n'en fixez pas : messages restés en quarantaine (1 an) et journal des accès (2 ans).",
     "aide": "En jours, de {{minimum}} à {{maximum}}. Laissez vide pour conserver sans limite.",
     "enregistrer": "Enregistrer les durées",
     "enregistrees": "Durées enregistrées.",
@@ -1292,6 +1327,7 @@
       "QUARANTAINE_MESSAGES": "Messages restés en quarantaine (contenu chiffré)",
       "NOTIFICATIONS": "Notifications envoyées ou en échec",
       "CONSULTATIONS_SENSIBLES": "Journal des consultations sensibles",
+      "JOURNAL_ACCES": "Journal des accès (connexions, second facteur)",
       "SEJOURS_CLOS": "Séjours clos (et leurs mouvements)"
     },
     "registre": {
@@ -1739,6 +1775,30 @@
       "nouveauLien": "Demander un nouveau lien",
       "succes": "Votre mot de passe est enregistré. Vous pouvez maintenant vous connecter.",
       "seConnecter": "Aller à la connexion"
+    },
+    "motDePasse": {
+      "titre": "Identifiant et mot de passe",
+      "explication": "Choisissez le type de compte que votre organisation vous a attribué, puis saisissez son identifiant et son mot de passe."
+    },
+    "annuaire": {
+      "titre": "Compte de l'établissement",
+      "explication": "Utilisez l'identifiant et le mot de passe de votre compte de l'établissement (Active Directory).",
+      "bouton": "Se connecter avec le compte de l'établissement"
+    },
+    "mode": {
+      "legende": "Type de compte",
+      "annuaire": "Compte de l'établissement (Active Directory)",
+      "locale": "Compte local"
+    },
+    "secondFacteur": {
+      "section": "Second facteur",
+      "titre": "Code de vérification requis",
+      "explication": "Vous vous connectez depuis l'extérieur du réseau de l'établissement : saisissez le code affiché par votre application d'authentification.",
+      "code": "Code de vérification",
+      "aide": "6 chiffres de votre application d'authentification, ou un code de secours.",
+      "verifier": "Vérifier",
+      "recommencer": "Recommencer",
+      "defiExpire": "Le délai de vérification est écoulé ou le nombre d'essais est atteint : saisissez de nouveau votre mot de passe."
     }
   },
   "aide": {
@@ -2147,6 +2207,32 @@
         "Sous surveillance : la molécule fait l'objet d'alertes tant que la période est en cours."
       ]
     },
+    "annuaire": {
+      "titre": "Annuaire et second facteur",
+      "objet": "Brancher l'Active Directory de l'établissement (LDAPS), donner les rôles par ses groupes et déclarer le réseau interne.",
+      "etapes": [
+        "Saisissez l'adresse ldaps:// de l'annuaire, ses bases de recherche, l'attribut de l'identifiant et le certificat de l'autorité ; l'exploitation dépose le secret du compte de service au coffre.",
+        "Associez chaque groupe de l'Active Directory au rôle qu'il donne.",
+        "Déclarez les plages du réseau de l'établissement : hors de ces plages, le second facteur est exigé."
+      ],
+      "notions": [
+        "LDAPS : connexion chiffrée à l'annuaire ; ldap:// et StartTLS sont refusés.",
+        "Révocation par groupe : retirée d'un groupe dans l'Active Directory, une personne perd le rôle à sa connexion suivante.",
+        "Second facteur : code à 6 chiffres d'une application d'authentification, exigé hors du réseau interne."
+      ]
+    },
+    "secondFacteur": {
+      "titre": "Second facteur",
+      "objet": "Activer le code de vérification demandé à la connexion hors du réseau de l'établissement.",
+      "etapes": [
+        "Choisissez « Activer le second facteur ».",
+        "Balayez le code QR avec votre application d'authentification, ou saisissez la clé affichée.",
+        "Saisissez le premier code de l'application, puis conservez les codes de secours affichés."
+      ],
+      "notions": [
+        "Code de secours : remplace une seule fois le code de l'application quand l'appareil n'est pas disponible."
+      ]
+    },
     "antibiogrammeCumule": {
       "titre": "Antibiogramme cumulé",
       "objet": "Établir le pourcentage d'isolats sensibles de chaque organisme à chaque antibiotique sur une période, selon la norme CLSI M39, et l'exporter.",
@@ -2361,6 +2447,122 @@
         "EN_VIGUEUR": "En vigueur",
         "REMPLACEE": "Remplacée par une correction",
         "ANNULEE": "Annulée par la source"
+      }
+    }
+  },
+  "compte": {
+    "secondFacteur": {
+      "titre": "Second facteur d'authentification",
+      "objet": "Hors du réseau de l'établissement, un code de votre application d'authentification est demandé après le mot de passe.",
+      "qr": "Code QR à balayer avec votre application d'authentification",
+      "actif": {
+        "titre": "Le second facteur est actif",
+        "restants": "Codes de secours restants : {{count}}.",
+        "reinitialisation": "Appareil perdu ou codes de secours épuisés : demandez à l'administrateur des accès de réinitialiser votre second facteur."
+      },
+      "inactif": {
+        "titre": "Le second facteur n'est pas activé",
+        "explication": "Activez-le depuis le réseau de l'établissement avec une application d'authentification (TOTP) : sans lui, aucune connexion n'est possible de l'extérieur.",
+        "activer": "Activer le second facteur",
+        "motDePasse": "Mot de passe de votre compte",
+        "reauthentification": "Par sécurité, ressaisissez votre mot de passe. L'activation n'est possible que depuis le réseau de l'établissement."
+      },
+      "enrolement": {
+        "titre": "Activation du second facteur",
+        "balayer": "Balayez ce code QR avec votre application d'authentification.",
+        "saisirCle": "Ou saisissez cette clé dans l'application :",
+        "confirmer": "Saisissez le code à 6 chiffres affiché par l'application pour confirmer l'activation.",
+        "bouton": "Confirmer l'activation"
+      },
+      "codes": {
+        "titre": "Codes de secours",
+        "actif": "Le second facteur est activé.",
+        "avertissement": "Conservez ces codes en lieu sûr : ils ne seront plus jamais affichés. Chacun ne sert qu'une fois, si votre appareil n'est pas disponible."
+      },
+      "fournisseur": "Votre session a été ouverte par le fournisseur d'identité de votre organisation, qui gère son propre second facteur : rien n'est à activer ici."
+    }
+  },
+  "annuaire": {
+    "titre": "Annuaire et second facteur",
+    "objet": "Annuaire Active Directory (LDAPS) de l'établissement, rôles donnés par ses groupes et plages du réseau interne.",
+    "colonne": {
+      "actions": "Actions"
+    },
+    "parametres": {
+      "titre": "Annuaire de l'établissement (LDAPS)",
+      "etat": "État",
+      "actif": "Actif",
+      "inactif": "Inactif",
+      "nonRenseigne": "Non renseigné",
+      "certificatFourni": "Fourni",
+      "certificatAbsent": "Aucun",
+      "secret": "Secret du compte de service",
+      "secretConfigure": "Configuré (déposé au coffre par l'exploitation)",
+      "secretNonConfigure": "Non configuré : fourni par l'exploitation au coffre",
+      "modifier": "Modifier les paramètres de l'annuaire",
+      "modification": "Modification des paramètres de l'annuaire",
+      "explication": "Seule une connexion chiffrée (ldaps://) est acceptée ; le certificat de l'autorité de l'établissement valide le serveur.",
+      "activer": "Annuaire actif : la connexion par le compte de l'établissement est proposée",
+      "secretAuCoffre": "Le secret du compte de service ne se saisit pas ici : l'exploitation le dépose au coffre.",
+      "enregistrer": "Enregistrer les paramètres"
+    },
+    "champ": {
+      "url": "Adresse de l'annuaire",
+      "baseRecherche": "Base de recherche des personnes (DN)",
+      "attributIdentifiant": "Attribut de l'identifiant",
+      "baseGroupes": "Base des groupes (DN)",
+      "compteService": "Compte de service (DN)",
+      "certificatAutorite": "Certificat de l'autorité de certification (PEM)"
+    },
+    "aide": {
+      "url": "ldaps:// seulement, par exemple ldaps://ad.etablissement.local:636",
+      "baseRecherche": "Par exemple OU=Personnel,DC=etablissement,DC=local",
+      "attributIdentifiant": "Par exemple sAMAccountName ou uid",
+      "baseGroupes": "Par exemple OU=Groupes,DC=etablissement,DC=local",
+      "compteService": "Par exemple CN=svc-vinamedic,OU=Services,DC=etablissement,DC=local",
+      "certificatAutorite": "Collez un ou plusieurs certificats d'autorité au format PEM (BEGIN CERTIFICATE)."
+    },
+    "groupes": {
+      "titre": "Groupes de l'annuaire et rôles",
+      "explication": "Les rôles d'une personne de l'annuaire sont relus à chaque connexion : retirée d'un groupe dans l'Active Directory, elle perd le rôle correspondant à la connexion suivante ; sans groupe correspondant, elle n'a aucun accès.",
+      "ajouter": "Ajouter une correspondance",
+      "aucune": "Aucune correspondance : aucune personne de l'annuaire ne peut se connecter.",
+      "colonne": {
+        "groupe": "Groupe (DN)",
+        "role": "Rôle"
+      },
+      "retirer": "Retirer la correspondance {{groupe}}",
+      "creation": {
+        "titre": "Nouvelle correspondance",
+        "aideGroupe": "Nom distinctif du groupe, par exemple CN=Pharmaciens,OU=Groupes,DC=etablissement,DC=local",
+        "choisirRole": "Choisir un rôle",
+        "enregistrer": "Ajouter la correspondance"
+      },
+      "retrait": {
+        "titre": "Retrait d'une correspondance",
+        "message": "Les membres du groupe {{groupe}} perdront le rôle correspondant à leur prochaine connexion.",
+        "confirmer": "Retirer la correspondance"
+      }
+    },
+    "reseaux": {
+      "titre": "Plages du réseau interne",
+      "explication": "Hors de ces plages, le second facteur est exigé ; sans plage déclarée, il l'est partout.",
+      "ajouter": "Ajouter une plage",
+      "aucune": "Aucune plage déclarée : le second facteur est exigé partout.",
+      "colonne": {
+        "plage": "Plage (CIDR)",
+        "libelle": "Libellé"
+      },
+      "retirer": "Retirer la plage {{plage}}",
+      "creation": {
+        "titre": "Nouvelle plage interne",
+        "aidePlage": "Notation CIDR, par exemple 10.20.0.0/16 (au plus large : /8 en IPv4, /16 en IPv6).",
+        "enregistrer": "Ajouter la plage"
+      },
+      "retrait": {
+        "titre": "Retrait d'une plage",
+        "message": "Depuis la plage {{plage}}, le second facteur sera exigé dès la prochaine connexion.",
+        "confirmer": "Retirer la plage"
       }
     }
   }

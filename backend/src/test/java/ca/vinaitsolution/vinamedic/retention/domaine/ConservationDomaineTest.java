@@ -43,7 +43,8 @@ class ConservationDomaineTest {
     }
 
     @ParameterizedTest(name = "{0} → {1}, protégée : {2}")
-    @CsvSource({"SEJOURS_CLOS, CLINIQUE, true", "TRACES_MESSAGES, ADMINISTRATIVE, false", "CONSULTATIONS_SENSIBLES, AUDIT, false"})
+    @CsvSource({"SEJOURS_CLOS, CLINIQUE, true", "TRACES_MESSAGES, ADMINISTRATIVE, false", "CONSULTATIONS_SENSIBLES, AUDIT, false",
+            "JOURNAL_ACCES, AUDIT, false"})
     void doitRattacherChaqueCategorieASaFamille(CategorieRetention categorie, FamilleConservation famille, boolean estProtegee) {
         // Act
         FamilleConservation rattachee = categorie.famille();

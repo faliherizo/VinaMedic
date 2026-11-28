@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { violations } from "../../../test/accessibilite";
 import { AccesMemoire } from "../../../test/AccesMemoire";
+import { AnnuaireMemoire } from "../../../test/AnnuaireMemoire";
 import { rendreRoute } from "../../../test/rendu";
 import type { Role, Utilisateur } from "../../domaine/modele/Acces";
 
@@ -257,6 +258,36 @@ describe("PageAcces", () => {
 
     // Assert
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("réinitialise le second facteur d'un utilisateur après confirmation, puis l'annonce (VM-06)", async () => {
+    // Arrange
+    const annuaire = new AnnuaireMemoire();
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute(CHEMIN, { acces: new AccesMemoire([], [JEANNE]), annuaire });
+    await utilisateur.click(await screen.findByRole("button", { name: "Réinitialiser le second facteur de Jeanne Tremblay" }));
+    expect(within(modale()).getByText(/devra activer de nouveau son second facteur/u)).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Réinitialiser le second facteur" }));
+
+    // Assert
+    expect(await screen.findByText("Second facteur de Jeanne Tremblay réinitialisé.")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(annuaire.reinitialisations).toEqual(["u-1"]);
+  });
+
+  it("annonce dans la modale un utilisateur sans second facteur (404)", async () => {
+    // Arrange
+    const inconnu: Utilisateur = { ...JEANNE, id: "inconnu" };
+    const { utilisateur } = await ouvrir("Réinitialiser le second facteur de Jeanne Tremblay", new AccesMemoire([], [inconnu]));
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Réinitialiser le second facteur" }));
+
+    // Assert
+    expect(await within(modale()).findByRole("alert")).toHaveTextContent("Cet utilisateur n'a aucun second facteur à réinitialiser.");
   });
 
   it("affiche l'administration des accès en anglais", async () => {

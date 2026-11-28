@@ -1,8 +1,11 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { ConnexionLocaleGateway } from "../../application/port/ConnexionLocaleGateway";
 import type { DefinitionMotDePasse, DemandeReinitialisation, IdentifiantsLocaux, PolitiqueMotDePasse } from "../../domaine/modele/ConnexionLocale";
+import type { IssueAuthentification } from "../../domaine/modele/SecondFacteur";
 import type { ReglesMotDePasseDto, SessionLocaleDto } from "../dto/ConnexionLocaleDto";
+import type { IssueAuthentificationDto } from "../dto/SecondFacteurDto";
 import { versPolitiqueMotDePasse } from "../mappeur/mappeurConnexionLocale";
+import { versIssueAuthentification } from "../mappeur/mappeurSecondFacteur";
 
 const RACINE = "/api/v1/connexion/locale";
 
@@ -13,8 +16,8 @@ const RACINE = "/api/v1/connexion/locale";
 export class ConnexionLocaleGatewayHttp implements ConnexionLocaleGateway {
   constructor(private readonly http: ClientHttp) {}
 
-  async ouvrirSession(identifiants: IdentifiantsLocaux): Promise<string> {
-    return (await this.http.envoyer<SessionLocaleDto>(`${RACINE}/sessions`, identifiants)).jeton;
+  async ouvrirSession(identifiants: IdentifiantsLocaux): Promise<IssueAuthentification> {
+    return versIssueAuthentification(await this.http.envoyer<IssueAuthentificationDto>(`${RACINE}/sessions`, identifiants));
   }
 
   async demanderReinitialisation(demande: DemandeReinitialisation): Promise<void> {

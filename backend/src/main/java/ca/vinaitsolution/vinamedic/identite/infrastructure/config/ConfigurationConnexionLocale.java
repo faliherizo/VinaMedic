@@ -35,6 +35,11 @@ import org.springframework.core.env.Environment;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.ControlerDebitGestionnaire;
+import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.ConclureAuthentificationGestionnaire;
+import ca.vinaitsolution.vinamedic.identite.application.port.JournalAcces;
+import ca.vinaitsolution.vinamedic.identite.domaine.port.CompteAnnuaireRepository;
+import ca.vinaitsolution.vinamedic.identite.domaine.port.PlageReseauRepository;
+import ca.vinaitsolution.vinamedic.identite.domaine.service.RechercheCompteAnnuaire;
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.FermerSessionsLocalesGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.RenouvelerSessionLocaleGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.application.port.LimiteDebit;
@@ -83,15 +88,25 @@ public class ConfigurationConnexionLocale {
     }
 
     @Bean
-    FermerSessionsLocalesGestionnaire fermerSessionsLocalesGestionnaire(UtilisateurRepository utilisateurs, CompteLocalRepository comptes) {
-        return new FermerSessionsLocalesGestionnaire(utilisateurs, comptes, unite);
+    FermerSessionsLocalesGestionnaire fermerSessionsLocalesGestionnaire(UtilisateurRepository utilisateurs, CompteLocalRepository comptes,
+                                                                        CompteAnnuaireRepository annuaire, JournalAcces journal) {
+        return new FermerSessionsLocalesGestionnaire(utilisateurs, new FermerSessionsLocalesGestionnaire.Comptes(comptes, annuaire),
+                journal, unite);
     }
 
     @Bean
-    RenouvelerSessionLocaleGestionnaire renouvelerSessionLocaleGestionnaire(RechercheCompteLocal recherche,
+    RenouvelerSessionLocaleGestionnaire renouvelerSessionLocaleGestionnaire(RenouvelerSessionLocaleGestionnaire.Recherches recherches,
+                                                                            PlageReseauRepository plages,
                                                                             ParametresSessionRepository sessions,
                                                                             EmetteurSessionLocale emetteur) {
-        return new RenouvelerSessionLocaleGestionnaire(recherche, sessions, emetteur, horloge);
+        return new RenouvelerSessionLocaleGestionnaire(recherches, plages, sessions,
+                new RenouvelerSessionLocaleGestionnaire.Emission(emetteur, horloge));
+    }
+
+    @Bean
+    RenouvelerSessionLocaleGestionnaire.Recherches recherchesRenouvellement(RechercheCompteLocal locale,
+                                                                            RechercheCompteAnnuaire annuaire) {
+        return new RenouvelerSessionLocaleGestionnaire.Recherches(locale, annuaire);
     }
 
     @Bean
@@ -132,9 +147,10 @@ public class ConfigurationConnexionLocale {
     }
 
     @Bean
-    OuvrirSessionLocaleGestionnaire.Services servicesOuvertureSessionLocale(HachageMotDePasse hachage, EmetteurSessionLocale emetteur,
-                                                                            ParametresSessionRepository sessions) {
-        return new OuvrirSessionLocaleGestionnaire.Services(hachage, emetteur, sessions, unite, horloge);
+    OuvrirSessionLocaleGestionnaire.Services servicesOuvertureSessionLocale(HachageMotDePasse hachage,
+                                                                            ConclureAuthentificationGestionnaire conclusion,
+                                                                            JournalAcces journal) {
+        return new OuvrirSessionLocaleGestionnaire.Services(hachage, conclusion, journal, unite, horloge);
     }
 
     @Bean

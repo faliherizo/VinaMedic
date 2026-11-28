@@ -20,6 +20,9 @@ import { useRetentionGateway } from "../retention/application/cas-utilisation/us
 import { useConnexionGateway } from "../identite/application/cas-utilisation/useConnexionGateway";
 import { useConnexionLocaleGateway } from "../identite/application/cas-utilisation/useConnexionLocaleGateway";
 import { useFournisseurIdentite } from "../identite/application/cas-utilisation/useFournisseurIdentite";
+import { useConnexionAnnuaireGateway } from "../identite/application/cas-utilisation/useConnexionAnnuaireGateway";
+import { useSecondFacteurGateway } from "../identite/application/cas-utilisation/useSecondFacteurGateway";
+import { useAnnuaireGateway } from "../identite/application/cas-utilisation/useAnnuaireGateway";
 import { useNotificationGateway } from "../notification/application/cas-utilisation/useNotificationGateway";
 import { useSession } from "../commun/application/cas-utilisation/useSession";
 
@@ -28,7 +31,8 @@ describe("contextes de composition", () => {
     ["organisation", useOrganisationGateway], ["catalogues", useCataloguesGateway], ["accès", useAccesGateway],
     ["intégration", useIntegrationGateway], ["laboratoire", useLaboratoireGateway], ["pharmacie", usePharmacieGateway], ["parcours", useParcoursGateway], ["microbiologie", useMicrobiologieGateway], ["suivi", useSuiviGateway], ["audit", useAuditGateway], ["configuration", useConfigurationGateway],
     ["notification", useNotificationGateway], ["retention", useRetentionGateway], ["portabilite", usePortabiliteGateway], ["plateforme", usePlateformeGateway], ["incident", useIncidentGateway],
-    ["connexion", useConnexionGateway], ["connexion locale", useConnexionLocaleGateway], ["fournisseur d'identité", useFournisseurIdentite]])(
+    ["connexion", useConnexionGateway], ["connexion locale", useConnexionLocaleGateway], ["fournisseur d'identité", useFournisseurIdentite],
+    ["connexion par l'annuaire", useConnexionAnnuaireGateway], ["second facteur", useSecondFacteurGateway], ["annuaire", useAnnuaireGateway]])(
     "signale l'absence du fournisseur %s", (_nom, crochet: () => unknown) => {
       // Act & Assert
       expect(() => renderHook(crochet)).toThrow(/absent/);
