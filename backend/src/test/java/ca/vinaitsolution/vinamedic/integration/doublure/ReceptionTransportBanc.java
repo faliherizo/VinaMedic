@@ -11,17 +11,16 @@ import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementMessageGestionnaire;
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementOruGestionnaire;
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementPharmacieGestionnaire;
-import ca.vinaitsolution.vinamedic.integration.application.port.UniteDeTravail;
 import ca.vinaitsolution.vinamedic.integration.domaine.entite.Connecteur;
 import ca.vinaitsolution.vinamedic.integration.domaine.entite.MessageEntrant;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.Supplier;
 
 /**
  * Banc de la réception par transport (ST-15) : la réception réelle de ST-01 sur doublures en mémoire, tenants actifs ou non, module
@@ -45,7 +44,7 @@ public final class ReceptionTransportBanc {
                     new JournalMessagesGestionnaire.Outils(UUID::randomUUID, horloge(), evenement -> { })),
                 new TraitementMessageGestionnaire(new TraitementAdtGestionnaire(voisins, rapprochement, voisins),
                         new TraitementOruGestionnaire(rapprochement, voisins, voisins, voisins),
-                        new TraitementPharmacieGestionnaire(rapprochement, voisins, voisins)), unite());
+                        new TraitementPharmacieGestionnaire(rapprochement, voisins, voisins)), memoire);
         reception = new ReceptionTransportGestionnaire(recevoir, new ReceptionTransportGestionnaire.Controles(registre(),
                 locataire -> sansIntegration.contains(locataire) ? Set.of(ReceptionTransportGestionnaire.MODULE) : Set.of()),
                 new ReceptionTransportGestionnaire.Outils(horloge(), () -> IDENTIFIANT_ACCUSE));
@@ -71,6 +70,11 @@ public final class ReceptionTransportBanc {
     public void desactiver(Connecteur connecteur) {
         connecteur.desactiver();
         memoire.mettreAJour(connecteur);
+    }
+
+    /** Toute réservation de trace attend trop le verrou d'une réception concurrente (VM-04b, R1). */
+    public void occuperLaReception() {
+        memoire.occuperLesReservations(Duration.ofSeconds(2));
     }
 
     public void suspendre(LocataireId locataire) {
@@ -114,12 +118,4 @@ public final class ReceptionTransportBanc {
         };
     }
 
-    private static UniteDeTravail unite() {
-        return new UniteDeTravail() {
-            @Override
-            public <T> T executer(Supplier<T> traitement) {
-                return traitement.get();
-            }
-        };
-    }
 }

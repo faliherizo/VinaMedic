@@ -116,6 +116,31 @@ class ArchivageAdaptateurTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitArchiverLesTracesEnExceptionEtReserveesOrphelinesSansLeurContenuChiffre() {
+        // Arrange
+        UUID connecteur = connecteur(locataire);
+        UUID exception = message(locataire, connecteur, "EXCEPTION", "2024-01-10T10:00:00Z");
+        proprietaire().sql("INSERT INTO integration.quarantaine (locataire_id, message_id, contenu_chiffre, conserve_le) "
+                + "VALUES (?, ?, 'v1:AAAA', now())").params(locataire, exception).update();
+        UUID reservee = message(locataire, connecteur, "RECU", "2024-01-11T10:00:00Z");
+        message(locataire, connecteur, "TRAITE", "2024-01-12T10:00:00Z");
+        message(locataire, connecteur, "RECU", "2026-01-11T10:00:00Z");
+
+        // Act
+        int archivees = archivage.archiver(new LocataireId(locataire), "QUARANTAINE_MESSAGES", LIMITE, 1000);
+
+        // Assert
+        assertThat(archivees).isEqualTo(2);
+        assertThat(compter("integration.message", locataire)).isEqualTo(2);
+        assertThat(compter("integration.quarantaine", locataire)).isZero();
+        Page<DocumentArchiveVue> page = archive.lister(new LocataireId(locataire), Optional.of("QUARANTAINE_MESSAGES"),
+                new Pagination(1, 20));
+        assertThat(page.elements()).extracting(DocumentArchiveVue::sourceId).containsExactlyInAnyOrder(exception, reservee);
+        assertThat(page.elements()).allSatisfy(document -> assertThat(archive.contenu(new LocataireId(locataire),
+                document.id().toString())).get().extracting(ContenuArchiveVue::contenu).asString().doesNotContain("v1:AAAA"));
+    }
+
+    @Test
     void doitRefuserUneCategorieHorsListeBlanche() {
         // Act & Assert
         assertThatExceptionOfType(DataAccessException.class)
@@ -152,6 +177,22 @@ class ArchivageAdaptateurTest extends IntegrationPostgres {
         proprietaire().sql("INSERT INTO audit.consultation_sensible (locataire_id, id, acteur, nature, patient_id, element_id, horodatage) "
                 + "VALUES (?, ?, 'archiviste', 'DEMASQUAGE_IDENTIFIANT', ?, ?, ?::timestamptz)").params(tenant, UUID.randomUUID(),
                 UUID.randomUUID(), UUID.randomUUID(), horodatage).update();
+    }
+
+    private UUID connecteur(UUID tenant) {
+        UUID id = UUID.randomUUID();
+        proprietaire().sql("INSERT INTO integration.connecteur (locataire_id, id, code, nom, systeme_source, installation_id, type_dossier, "
+                + "actif) VALUES (?, ?, ?, 'GespharX', 'GESPHARX', ?, 'DOSSIER', true)").params(tenant, id,
+                "GX-" + id.toString().substring(0, 8), UUID.randomUUID()).update();
+        return id;
+    }
+
+    private UUID message(UUID tenant, UUID connecteur, String statut, String recuLe) {
+        UUID id = UUID.randomUUID();
+        proprietaire().sql("INSERT INTO integration.message (locataire_id, id, connecteur_id, controle, evenement, statut, recu_le) "
+                + "VALUES (?, ?, ?, ?, 'O17', ?, ?::timestamptz)").params(tenant, id, connecteur, "C-" + id.toString().substring(0, 8),
+                statut, recuLe).update();
+        return id;
     }
 
     private long compter(String table, UUID tenant) {

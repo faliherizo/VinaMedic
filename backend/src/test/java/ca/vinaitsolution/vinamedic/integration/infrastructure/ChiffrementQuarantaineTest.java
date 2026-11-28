@@ -4,7 +4,7 @@ import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.proprietes.ProprietesChiffrement;
 import ca.vinaitsolution.vinamedic.integration.domaine.exception.ContenuIndechiffrable;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessageId;
-import ca.vinaitsolution.vinamedic.integration.infrastructure.chiffrement.adaptateur.ChiffrementQuarantaineAdaptateur;
+import ca.vinaitsolution.vinamedic.integration.infrastructure.chiffrement.ChiffrementQuarantaine;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -20,14 +20,33 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
  * message authentifiés, version de clé en préfixe — un contenu déplacé, altéré ou d'une version inconnue ne se déchiffre pas et
  * le refus porte un code stable.
  */
-class ChiffrementQuarantaineAdaptateurTest {
+class ChiffrementQuarantaineTest {
 
     private static final String CLE = Base64.getEncoder().encodeToString("cle-maitresse-de-test-32-octets!".getBytes());
     private static final String CONTENU = "MSH|^~\\&|GESPHARX\rPID|1||TREJ85041299^^^RAMQ^JHN||Tremblay^Jeanne";
-    private final ChiffrementQuarantaineAdaptateur chiffrement = new ChiffrementQuarantaineAdaptateur(
+    private final ChiffrementQuarantaine chiffrement = new ChiffrementQuarantaine(
             new ProprietesChiffrement(CLE, CLE));
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final MessageId message = new MessageId(UUID.randomUUID());
+
+    /**
+     * Non-régression du chiffrement (VM-04b) : contenu chiffré de référence produit par le code d'avant la factorisation de la
+     * dérivation (commit b8ef1da) ; un contenu déjà en quarantaine doit rester rejouable.
+     */
+    @Test
+    void doitDechiffrerUnContenuChiffreAvantLaFactorisationDeLaDerivation() {
+        // Arrange
+        LocataireId tenant = new LocataireId(UUID.fromString("0f3c2b1a-0000-4000-8000-00000000d3a0"));
+        MessageId reference = new MessageId(UUID.fromString("0f3c2b1a-2222-4000-8000-0000000000bb"));
+        String conserve = "v1:TSRmHUS8bHmy7gwsQ8wVT/hBwaZwEwqY0bPucg9zhBSjAKzf1glXow4D89Zkt5PSiHIrQSObpZDhU4CmnGvpd/L1mXUF0gCtmn5ZNPj"
+                + "bxqSZrcmYUa452mOTsNNd";
+
+        // Act
+        String clair = chiffrement.dechiffrer(tenant, reference, conserve);
+
+        // Assert
+        assertThat(clair).isEqualTo(CONTENU);
+    }
 
     @Test
     void doitRetrouverLeContenuChiffre() {

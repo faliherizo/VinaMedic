@@ -1,9 +1,10 @@
 package ca.vinaitsolution.vinamedic.integration.domaine.exception;
 
-import ca.vinaitsolution.vinamedic.commun.domaine.exception.RegleMetierViolee;
-
-/** Événement ADT non traité par ce connecteur. */
-public class EvenementNonPrisEnCharge extends RegleMetierViolee {
+/**
+ * Événement HL7 que ce type de message ne traite pas (ADT, ORU ou pharmacie). Aucune configuration du tenant ne le ferait prendre
+ * en charge et un rejeu du même contenu échouerait toujours : refus du contenu, non proposé au rejeu depuis l'écran (VM-04b, R3).
+ */
+public class EvenementNonPrisEnCharge extends RefusDuContenu {
 
     public static final String CODE = "integration.evenement-non-pris-en-charge";
 
