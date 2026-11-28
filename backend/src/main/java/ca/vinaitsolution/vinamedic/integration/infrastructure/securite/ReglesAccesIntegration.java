@@ -31,7 +31,7 @@ public class ReglesAccesIntegration implements ReglesAcces {
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
         autorisations.requestMatchers(HttpMethod.GET, CHEMIN + "/connecteurs", CHEMIN + "/exceptions", CHEMIN + "/ecouteurs").hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.POST, CHEMIN + "/connecteurs", CHEMIN + "/connecteurs/*/desactivation",
-                        CHEMIN + "/connecteurs/*/reactivation").hasAuthority(ADMINISTRER)
+                        CHEMIN + "/connecteurs/*/reactivation", CHEMIN + "/exceptions/*/rejeu").hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.POST, CHEMIN + "/connecteurs/*/messages").hasAuthority(RECEVOIR)
                 .requestMatchers(HttpMethod.POST, CHEMIN + "/connecteurs/*/lots").hasAuthority(MIGRER)
                 .requestMatchers(HttpMethod.GET, CHEMIN + "/lots").hasAuthority(MIGRER);

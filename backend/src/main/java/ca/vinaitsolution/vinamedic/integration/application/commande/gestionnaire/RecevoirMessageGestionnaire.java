@@ -17,8 +17,9 @@ import ca.vinaitsolution.vinamedic.integration.domaine.valeur.StatutMessage;
 import java.util.Optional;
 
 /**
- * Réception d'un message ADT ou ORU (ST-01, ST-01 bis) : connecteur actif du tenant du jeton (jamais celui du message), analyse, idempotence par
- * MSH-10, application atomique (tout ou rien) ou mise en exception (code stable, visible dans UI-23), trace sans contenu.
+ * Réception d'un message ADT, ORU ou de pharmacie (ST-01, ST-01 bis, VM-04) : connecteur actif du tenant du jeton (jamais celui du
+ * message), analyse, idempotence par MSH-10, application atomique (tout ou rien) ou mise en exception (code stable, visible dans
+ * UI-23, contenu en quarantaine chiffrée pour le rejeu), trace sans contenu.
  */
 public class RecevoirMessageGestionnaire {
 
@@ -45,12 +46,20 @@ public class RecevoirMessageGestionnaire {
             MessageEntrant.Reception deja = doublon.get().reception();
             return new ReceptionVue(deja.statut().name(), deja.motif(), true);
         }
-        MessageEntrant.Reception issue = appliquer(connecteur, message);
-        journal.consigner(connecteur, issue);
+        return appliquer(connecteur, message, commande.contenu());
+    }
+
+    /**
+     * Applique un message lisible et non définitif, puis consigne son issue (réception ou rejeu) : trace et quarantaine dans la
+     * même unité de travail.
+     */
+    public ReceptionVue appliquer(Connecteur connecteur, MessageHl7 message, String contenu) {
+        MessageEntrant.Reception issue = issue(connecteur, message);
+        uniteDeTravail.executer(() -> journal.consigner(connecteur, issue, contenu));
         return new ReceptionVue(issue.statut().name(), issue.motif(), false);
     }
 
-    private MessageEntrant.Reception appliquer(Connecteur connecteur, MessageHl7 message) {
+    private MessageEntrant.Reception issue(Connecteur connecteur, MessageHl7 message) {
         try {
             StatutMessage statut = uniteDeTravail.executer(() -> traitement.appliquer(connecteur, message));
             return journal.issue(message.controle(), message.evenement(), statut, Optional.empty());

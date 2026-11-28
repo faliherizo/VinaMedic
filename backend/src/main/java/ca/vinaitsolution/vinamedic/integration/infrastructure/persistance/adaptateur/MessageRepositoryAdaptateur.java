@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinamedic.commun.infrastructure.locataire.PorteeLocatai
 import ca.vinaitsolution.vinamedic.integration.domaine.entite.MessageEntrant;
 import ca.vinaitsolution.vinamedic.integration.domaine.port.MessageRepository;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.ConnecteurId;
+import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessageId;
 import ca.vinaitsolution.vinamedic.integration.infrastructure.persistance.depot.MessageEntrantDepot;
 import ca.vinaitsolution.vinamedic.integration.infrastructure.persistance.jpa.MessageEntrantJpa;
 import ca.vinaitsolution.vinamedic.integration.infrastructure.persistance.mappeur.IntegrationPersistanceMappeur;
@@ -41,5 +42,12 @@ public class MessageRepositoryAdaptateur implements MessageRepository {
         portee.appliquer(locataire);
         return depot.findByLocataireIdAndConnecteurIdAndControle(locataire.valeur(), connecteur.valeur(), controle)
                 .map(IntegrationPersistanceMappeur::message);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<MessageEntrant> parId(LocataireId locataire, MessageId id) {
+        portee.appliquer(locataire);
+        return depot.findByLocataireIdAndId(locataire.valeur(), id.valeur()).map(IntegrationPersistanceMappeur::message);
     }
 }

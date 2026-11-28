@@ -4,6 +4,7 @@ import ca.vinaitsolution.vinamedic.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.ContexteCliniqueTransmis;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessageAdt;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessageHl7;
+import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessageOrdonnance;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.PatientTransmis;
 
 import java.time.LocalDate;
@@ -19,8 +20,8 @@ import static ca.vinaitsolution.vinamedic.integration.domaine.service.SegmentsHl
 import static ca.vinaitsolution.vinamedic.integration.domaine.service.SegmentsHl7.premiere;
 
 /**
- * Analyse des sous-ensembles ADT (ST-01) et ORU (ST-01 bis) de HL7 v2, sans bibliothèque tierce (ADR de ST-01 et ST-01 bis).
- * Un message sans MSH-9 ADT ou ORU, sans MSH-10 ou sans PID est illisible ; un ADT exige aussi PV1-19.
+ * Analyse des sous-ensembles ADT (ST-01), ORU (ST-01 bis) et pharmacie (RAS, RDE, RDS : VM-04) de HL7 v2, sans bibliothèque
+ * tierce (ADR de ST-01 et ST-01 bis). Un message sans MSH-9 pris en charge, sans MSH-10 ou sans PID est illisible ; un ADT exige aussi PV1-19.
  */
 public final class AnalyseurHl7 {
 
@@ -45,6 +46,8 @@ public final class AnalyseurHl7 {
         return switch (entete.type()) {
             case "ADT" -> adt(entete, segments);
             case "ORU" -> AnalyseurOru.analyser(entete, segments);
+            case "RAS" -> AnalyseurPharmacie.administrations(entete, segments);
+            case "RDE", "RDS" -> new MessageOrdonnance(entete.type(), entete.evenement(), entete.controle());
             default -> throw illisible();
         };
     }

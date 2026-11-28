@@ -15,6 +15,7 @@ import ca.vinaitsolution.vinamedic.pharmacie.application.requete.gestionnaire.Li
 import ca.vinaitsolution.vinamedic.pharmacie.application.validator.DoseDesigneeValidator;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.port.AntimicrobienRepository;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.port.ParametresPharmacieRepository;
+import ca.vinaitsolution.vinamedic.referentiel.application.port.DesignationsCatalogues;
 import ca.vinaitsolution.vinamedic.referentiel.application.port.ValeursCatalogue;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -69,8 +70,9 @@ public class ConfigurationPharmacie {
 
     @Bean
     LireParametresPharmacieGestionnaire lireParametresPharmacieGestionnaire(ParametresPharmacieRepository parametres,
-                                                                            ValeursCatalogue catalogues) {
-        return new LireParametresPharmacieGestionnaire(parametres, catalogues);
+                                                                            ValeursCatalogue catalogues,
+                                                                            DesignationsCatalogues designations) {
+        return new LireParametresPharmacieGestionnaire(parametres, catalogues, designations);
     }
 
     @Bean

@@ -9,9 +9,11 @@ import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.JournalMessagesGestionnaire;
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.RapprochementPatientGestionnaire;
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.RecevoirMessageGestionnaire;
+import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.RejouerMessageGestionnaire;
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementAdtGestionnaire;
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementMessageGestionnaire;
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementOruGestionnaire;
+import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementPharmacieGestionnaire;
 import ca.vinaitsolution.vinamedic.integration.application.port.IntegrationLecture;
 import ca.vinaitsolution.vinamedic.integration.application.port.LotMigrationLecture;
 import ca.vinaitsolution.vinamedic.integration.application.port.UniteDeTravail;
@@ -21,11 +23,13 @@ import ca.vinaitsolution.vinamedic.integration.application.requete.gestionnaire.
 import ca.vinaitsolution.vinamedic.integration.domaine.port.ConnecteurRepository;
 import ca.vinaitsolution.vinamedic.integration.domaine.port.LotMigrationRepository;
 import ca.vinaitsolution.vinamedic.integration.domaine.port.MessageRepository;
+import ca.vinaitsolution.vinamedic.integration.domaine.port.QuarantaineRepository;
 import ca.vinaitsolution.vinamedic.laboratoire.application.port.ReceptionResultats;
 import ca.vinaitsolution.vinamedic.organisation.application.port.RepertoireInstallations;
 import ca.vinaitsolution.vinamedic.parcours.application.port.EnregistrementParcours;
 import ca.vinaitsolution.vinamedic.parcours.application.port.RepertoireSejours;
 import ca.vinaitsolution.vinamedic.patient.application.port.RepertoirePatients;
+import ca.vinaitsolution.vinamedic.pharmacie.application.port.ReceptionAdministrations;
 import ca.vinaitsolution.vinamedic.referentiel.application.port.TypeIdentifiantLecture;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -47,9 +51,21 @@ public class ConfigurationIntegration {
     }
 
     @Bean
-    JournalMessagesGestionnaire journalMessagesGestionnaire(MessageRepository messages, GenerateurIdentifiant generateur,
-                                                            Horloge horloge, PublicateurEvenements publicateur) {
-        return new JournalMessagesGestionnaire(messages, generateur, horloge, publicateur);
+    JournalMessagesGestionnaire journalMessagesGestionnaire(MessageRepository messages, QuarantaineRepository quarantaine,
+                                                            JournalMessagesGestionnaire.Outils outils) {
+        return new JournalMessagesGestionnaire(messages, quarantaine, outils);
+    }
+
+    @Bean
+    JournalMessagesGestionnaire.Outils outilsJournalMessages(GenerateurIdentifiant generateur, Horloge horloge,
+                                                             PublicateurEvenements publicateur) {
+        return new JournalMessagesGestionnaire.Outils(generateur, horloge, publicateur);
+    }
+
+    @Bean
+    RejouerMessageGestionnaire rejouerMessageGestionnaire(MessageRepository messages, QuarantaineRepository quarantaine,
+                                                          ConnecteurRepository connecteurs, RecevoirMessageGestionnaire reception) {
+        return new RejouerMessageGestionnaire(messages, quarantaine, connecteurs, reception);
     }
 
     @Bean
@@ -71,9 +87,17 @@ public class ConfigurationIntegration {
     }
 
     @Bean
+    TraitementPharmacieGestionnaire traitementPharmacieGestionnaire(RapprochementPatientGestionnaire rapprochement,
+                                                                    RepertoireSejours sejours,
+                                                                    ReceptionAdministrations administrations) {
+        return new TraitementPharmacieGestionnaire(rapprochement, sejours, administrations);
+    }
+
+    @Bean
     TraitementMessageGestionnaire traitementMessageGestionnaire(TraitementAdtGestionnaire adt,
-                                                                TraitementOruGestionnaire oru) {
-        return new TraitementMessageGestionnaire(adt, oru);
+                                                                TraitementOruGestionnaire oru,
+                                                                TraitementPharmacieGestionnaire pharmacie) {
+        return new TraitementMessageGestionnaire(adt, oru, pharmacie);
     }
 
     @Bean
