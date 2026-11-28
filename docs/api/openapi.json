@@ -1054,7 +1054,7 @@
             "description" : "No Content"
           }
         },
-        "tags" : [ "session-locale-controller" ]
+        "tags" : [ "deconnexion-locale-controller" ]
       }
     },
     "/api/v1/connexion/locale/mot-de-passe" : {
@@ -7199,6 +7199,10 @@
       "ParametresSessionDemande" : {
         "type" : "object",
         "properties" : {
+          "dureeAbsolueMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
           "inactiviteMinutes" : {
             "type" : "integer",
             "format" : "int32"
@@ -7208,6 +7212,10 @@
       "ParametresSessionReponse" : {
         "type" : "object",
         "properties" : {
+          "dureeAbsolueMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
           "inactiviteMinutes" : {
             "type" : "integer",
             "format" : "int32"

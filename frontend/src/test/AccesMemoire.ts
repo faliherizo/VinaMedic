@@ -1,7 +1,8 @@
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { AccesGateway } from "../identite/application/port/AccesGateway";
 import type {
-  Attribution, IdentiteExterne, InstallationPortee, Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur, PageUtilisateurs, Role, Utilisateur,
+  Attribution, IdentiteExterne, InstallationPortee, Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur, PageUtilisateurs, ParametresSession, Role,
+  SaisieParametresSession, Utilisateur,
 } from "../identite/domaine/modele/Acces";
 
 const PERMISSIONS = ["organisation.lire", "patient.identifiant.demasquer", "patient.lire"];
@@ -127,18 +128,26 @@ export class AccesMemoire implements AccesGateway {
   /** Lecture du délai refusée (403), comme sans identite.lire. */
   estSessionRefusee = false;
 
-  lireDelaiInactivite(): Promise<number> {
+  /** Durée absolue du tenant ; null : celle de la plateforme. */
+  dureeAbsolueMinutes: number | null = null;
+
+  lireParametresSession(): Promise<ParametresSession> {
     if (this.estSessionRefusee) return Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse", []));
-    return Promise.resolve(this.inactiviteMinutes);
+    return Promise.resolve({ inactiviteMinutes: this.inactiviteMinutes, dureeAbsolueMinutes: this.dureeAbsolueMinutes });
   }
 
-  /** Même règle que l'API : de 5 à 480 minutes. */
-  definirDelaiInactivite(minutes: number | null): Promise<void> {
+  /** Mêmes règles que l'API : délai de 5 à 480 minutes, durée absolue facultative de 60 à 1440 minutes ; erreurs par champ. */
+  definirParametresSession(saisie: SaisieParametresSession): Promise<void> {
     return this.executer(() => {
-      if (minutes === null || minutes < 5 || minutes > 480) {
-        throw new ErreurApi(400, "commun.validation.invalide", [{ champ: "inactiviteMinutes", code: "identite.session.inactivite-invalide" }]);
-      }
-      this.inactiviteMinutes = minutes;
+      const erreurs = [
+        ...(saisie.inactiviteMinutes === null || saisie.inactiviteMinutes < 5 || saisie.inactiviteMinutes > 480
+          ? [{ champ: "inactiviteMinutes", code: "identite.session.inactivite-invalide" }] : []),
+        ...(saisie.dureeAbsolueMinutes !== null && (saisie.dureeAbsolueMinutes < 60 || saisie.dureeAbsolueMinutes > 1440)
+          ? [{ champ: "dureeAbsolueMinutes", code: "identite.session.duree-absolue-invalide" }] : []),
+      ];
+      if (erreurs.length > 0) throw new ErreurApi(400, "commun.validation.invalide", erreurs);
+      this.inactiviteMinutes = saisie.inactiviteMinutes ?? this.inactiviteMinutes;
+      this.dureeAbsolueMinutes = saisie.dureeAbsolueMinutes;
     });
   }
 

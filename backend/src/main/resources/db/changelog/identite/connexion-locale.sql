@@ -75,3 +75,11 @@ VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', md5('0f3c2b1a-0000-4000-8000-000
         'developpeur-local@demo.vinamedic.invalid',
         '$argon2id$v=19$m=19456,t=2,p=1$fTUPYRmzVxCtVe++oj/iLw$HBi2NQEi3nMF/zCXiO2ojzNVzbVdrOAPLBHzYaKJzyY');
 --rollback DELETE FROM identite.compte_local WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0';
+
+--changeset vinamedic:identite:006-duree-absolue-session
+-- VM-02b (ASVS V3.3.2) : durée absolue d'une session, propre au tenant quand elle est plus stricte que celle de la plateforme ;
+-- absente = celle de la plateforme.
+ALTER TABLE identite.parametres_session ADD COLUMN duree_absolue_minutes INTEGER;
+ALTER TABLE identite.parametres_session ADD CONSTRAINT parametres_session_duree_absolue_ck
+    CHECK (duree_absolue_minutes IS NULL OR duree_absolue_minutes BETWEEN 60 AND 1440);
+--rollback ALTER TABLE identite.parametres_session DROP COLUMN duree_absolue_minutes;

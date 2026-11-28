@@ -2,8 +2,10 @@ package ca.vinaitsolution.vinamedic.commun.infrastructure.securite;
 
 import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.commun.infrastructure.horloge.adaptateur.HorlogeSystemeAdaptateur;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.jeton.CleSessionLocale;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.proprietes.ProprietesSessionLocale;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.PeriodeSession;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.SujetUtilisateur;
 import ca.vinaitsolution.vinamedic.identite.infrastructure.jeton.adaptateur.EmetteurSessionLocaleAdaptateur;
 import ca.vinaitsolution.vinamedic.support.ChaineDecodageEssai;
@@ -36,6 +38,7 @@ import java.time.ZoneOffset;
 import java.util.Base64;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -47,6 +50,7 @@ class SessionLocaleJetonTest {
 
     private static final CleSessionLocale CLE = ChaineDecodageEssai.CLE;
     private static final LocataireId TENANT = new LocataireId(UUID.randomUUID());
+    private static final Instant AUTHENTIFIE_LE = Instant.parse("2026-11-27T07:00:00Z");
 
     private static Horloge horloge(Instant instant) {
         return new Horloge() {
@@ -62,13 +66,32 @@ class SessionLocaleJetonTest {
         };
     }
 
+    private static PeriodeSession periode(Instant authentifieLe) {
+        return new PeriodeSession(Duration.ofHours(8), authentifieLe, Optional.empty());
+    }
+
     private static DecodeurSessionLocale decodeur(int generationEnVigueur) {
+        return decodeur(generationEnVigueur, new HorlogeSystemeAdaptateur(java.time.Clock.systemUTC()));
+    }
+
+    private static DecodeurSessionLocale decodeur(int generationEnVigueur, Horloge horloge) {
         return new DecodeurSessionLocale(CLE, (tenant, sujet, generation) -> tenant.equals(TENANT) && "jtremblay".equals(sujet)
-                && generation == generationEnVigueur);
+                && generation == generationEnVigueur, horloge);
+    }
+
+    /** Jeton valide authentifié à {@link #AUTHENTIFIE_LE}, d'une échéance lointaine : seule la durée absolue peut le refuser. */
+    private static String jetonAuthentifieAuMatin() throws JOSEException {
+        SignedJWT jeton = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), new JWTClaimsSet.Builder().issuer(CLE.emetteur())
+                .audience(CLE.audience()).subject("jtremblay").claim("locataire", TENANT.valeur().toString()).claim("generation", 3)
+                .claim("auth_time", AUTHENTIFIE_LE.getEpochSecond()).issueTime(Date.from(AUTHENTIFIE_LE))
+                .expirationTime(Date.from(AUTHENTIFIE_LE.plus(Duration.ofDays(1)))).build());
+        jeton.sign(new RSASSASigner(CLE.paire().getPrivate()));
+        return jeton.serialize();
     }
 
     private static String jeton(int generation) {
-        return new EmetteurSessionLocaleAdaptateur(CLE, horloge(Instant.now())).emettre(TENANT, new SujetUtilisateur("jtremblay"), generation, Duration.ofMinutes(30))
+        return new EmetteurSessionLocaleAdaptateur(CLE, horloge(Instant.now())).emettre(TENANT, new SujetUtilisateur("jtremblay"), generation,
+                periode(Instant.now()))
                 .jeton();
     }
 
@@ -104,7 +127,7 @@ class SessionLocaleJetonTest {
     void doitRefuserUneSessionExpiree() {
         // Arrange
         String expire = new EmetteurSessionLocaleAdaptateur(CLE, horloge(Instant.now().minus(Duration.ofHours(9))))
-                .emettre(TENANT, new SujetUtilisateur("jtremblay"), 3, Duration.ofHours(8)).jeton();
+                .emettre(TENANT, new SujetUtilisateur("jtremblay"), 3, periode(Instant.now())).jeton();
 
         // Act & Assert
         assertThatExceptionOfType(JwtException.class).isThrownBy(() -> decodeur(3).decode(expire));
@@ -114,7 +137,7 @@ class SessionLocaleJetonTest {
     void doitRefuserUneSessionSigneeParUneAutreCle() {
         // Arrange
         String etranger = new EmetteurSessionLocaleAdaptateur(CleSessionLocale.depuis(new ProprietesSessionLocale(null, null, null, null)),
-                horloge(Instant.now())).emettre(TENANT, new SujetUtilisateur("jtremblay"), 3, Duration.ofHours(8)).jeton();
+                horloge(Instant.now())).emettre(TENANT, new SujetUtilisateur("jtremblay"), 3, periode(Instant.now())).jeton();
 
         // Act & Assert
         assertThatExceptionOfType(JwtException.class).isThrownBy(() -> decodeur(3).decode(etranger));
@@ -125,7 +148,7 @@ class SessionLocaleJetonTest {
     void doitRefuserUneRevendicationEtrangereAUneSessionLocale(String revendication) throws JOSEException {
         // Arrange
         String forge = forger(new JWTClaimsSet.Builder().subject("jtremblay").claim("locataire", TENANT.valeur().toString())
-                .claim("generation", 3).claim(revendication, List.of("x")));
+                .claim("generation", 3).claim(revendication, List.of("x")).claim("auth_time", Instant.now().getEpochSecond()));
 
         // Act & Assert
         assertThatExceptionOfType(BadJwtException.class).isThrownBy(() -> decodeur(3).decode(forge));
@@ -143,7 +166,8 @@ class SessionLocaleJetonTest {
     @Test
     void doitRefuserUneSessionAuTenantIllisible() throws JOSEException {
         // Arrange
-        String forge = forger(new JWTClaimsSet.Builder().subject("jtremblay").claim("locataire", "pas-un-uuid").claim("generation", 3));
+        String forge = forger(new JWTClaimsSet.Builder().subject("jtremblay").claim("locataire", "pas-un-uuid").claim("generation", 3)
+                .claim("auth_time", Instant.now().getEpochSecond()));
 
         // Act & Assert
         assertThatExceptionOfType(JwtException.class).isThrownBy(() -> decodeur(3).decode(forge));
@@ -201,7 +225,7 @@ class SessionLocaleJetonTest {
 
     private static JWTClaimsSet revendicationsValides() {
         return new JWTClaimsSet.Builder().issuer(CLE.emetteur()).audience(CLE.audience()).subject("jtremblay")
-                .claim("locataire", TENANT.valeur().toString()).claim("generation", 3)
+                .claim("locataire", TENANT.valeur().toString()).claim("generation", 3).claim("auth_time", Instant.now().getEpochSecond())
                 .expirationTime(Date.from(Instant.now().plus(Duration.ofMinutes(5)))).build();
     }
 
@@ -253,5 +277,86 @@ class SessionLocaleJetonTest {
     void doitReserverLEmetteurDesSessionsLocalesAUnUrnDeLaPlateforme() {
         // Act & Assert
         assertThatIllegalArgumentException().isThrownBy(() -> new ProprietesSessionLocale("https://idp.example/", null, null, null));
+    }
+
+    @Test
+    void doitRefuserUneSessionAuDelaDeSaDureeAbsolueMemeRenouvelee() throws JOSEException {
+        // Arrange
+        String ancienne = forger(new JWTClaimsSet.Builder().subject("jtremblay").claim("locataire", TENANT.valeur().toString())
+                .claim("generation", 3).claim("auth_time", Instant.now().minus(Duration.ofHours(8)).getEpochSecond()));
+
+        // Act & Assert
+        assertThatExceptionOfType(JwtException.class).isThrownBy(() -> decodeur(3).decode(ancienne));
+    }
+
+    @Test
+    void doitRefuserUneSessionSansInstantDAuthentification() throws JOSEException {
+        // Arrange
+        String sansAuthTime = forger(new JWTClaimsSet.Builder().subject("jtremblay").claim("locataire", TENANT.valeur().toString())
+                .claim("generation", 3));
+
+        // Act & Assert
+        assertThatExceptionOfType(JwtException.class).isThrownBy(() -> decodeur(3).decode(sansAuthTime));
+    }
+
+    @Test
+    void doitReconduireLInstantDAuthentificationDansLeJeton() {
+        // Arrange
+        Instant authentifieLe = Instant.now().minus(Duration.ofHours(1)).truncatedTo(java.time.temporal.ChronoUnit.SECONDS);
+        String jeton = new EmetteurSessionLocaleAdaptateur(CLE, horloge(Instant.now())).emettre(TENANT, new SujetUtilisateur("jtremblay"), 3,
+                periode(authentifieLe)).jeton();
+
+        // Act
+        Jwt decode = decodeur(3).decode(jeton);
+
+        // Assert
+        assertThat(((Number) decode.getClaims().get("auth_time")).longValue()).isEqualTo(authentifieLe.getEpochSecond());
+    }
+
+    @Test
+    void doitAccepterLaSessionUneSecondeAvantLaDureeAbsolueSurHorlogeFixe() throws JOSEException {
+        // Arrange
+        DecodeurSessionLocale decodeur = decodeur(3, horloge(AUTHENTIFIE_LE.plus(CLE.duree()).minusSeconds(1)));
+
+        // Act
+        Jwt decode = decodeur.decode(jetonAuthentifieAuMatin());
+
+        // Assert
+        assertThat(decode.getSubject()).isEqualTo("jtremblay");
+    }
+
+    @Test
+    void doitRefuserLaSessionAuTermeExactDeLaDureeAbsolueSurHorlogeFixe() throws JOSEException {
+        // Arrange
+        DecodeurSessionLocale decodeur = decodeur(3, horloge(AUTHENTIFIE_LE.plus(CLE.duree())));
+        String jeton = jetonAuthentifieAuMatin();
+
+        // Act & Assert
+        assertThatExceptionOfType(JwtException.class).isThrownBy(() -> decodeur.decode(jeton))
+                .withMessageContaining(ValidateurDureeAbsolue.SESSION_ECHUE);
+    }
+
+    @Test
+    void doitGarderLInstantDeLHorlogeInjecteeDansUnAutreFuseau() {
+        // Arrange
+        DecodeurSessionLocale.HorlogeDuJeton horlogeDuJeton = new DecodeurSessionLocale.HorlogeDuJeton(horloge(AUTHENTIFIE_LE));
+
+        // Act
+        java.time.Clock montreal = horlogeDuJeton.withZone(java.time.ZoneId.of("America/Toronto"));
+
+        // Assert
+        assertThat(horlogeDuJeton.getZone()).isEqualTo(ZoneOffset.UTC);
+        assertThat(montreal.getZone()).isEqualTo(java.time.ZoneId.of("America/Toronto"));
+        assertThat(montreal.instant()).isEqualTo(AUTHENTIFIE_LE);
+    }
+
+    @Test
+    void doitLireLExpirationSurLHorlogeInjectee() throws JOSEException {
+        // Arrange
+        DecodeurSessionLocale decodeur = decodeur(3, horloge(AUTHENTIFIE_LE.plus(Duration.ofDays(2))));
+        String jeton = jetonAuthentifieAuMatin();
+
+        // Act & Assert
+        assertThatExceptionOfType(JwtException.class).isThrownBy(() -> decodeur.decode(jeton)).withMessageContaining("expired");
     }
 }

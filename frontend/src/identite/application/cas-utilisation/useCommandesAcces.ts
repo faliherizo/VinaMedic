@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient, type UseMutationResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
-import type { Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur } from "../../domaine/modele/Acces";
+import type { Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur, SaisieParametresSession } from "../../domaine/modele/Acces";
 import { clesIdentite } from "../cle/clesIdentite";
 import { useAccesGateway } from "./useAccesGateway";
 
@@ -55,8 +55,9 @@ export function useInviter(utilisateur: string): UseMutationResult<Invitation, E
   return useMutation({ mutationFn: () => gateway.inviter(utilisateur) });
 }
 
-/** Définit le délai d'inactivité du tenant ; les sessions ouvertes l'appliquent à la relecture suivante. */
-export function useDefinirDelaiInactivite(): UseMutationResult<void, Error, number | null> {
+/** Définit les paramètres de session du tenant ; les sessions ouvertes les appliquent à la relecture suivante. */
+export function useDefinirParametresSession(): UseMutationResult<void, Error, SaisieParametresSession> {
   const gateway = useAccesGateway();
-  return useMutation({ mutationFn: (minutes: number | null) => gateway.definirDelaiInactivite(minutes), onSuccess: useInvalidation() });
+  return useMutation({ mutationFn: (saisie: SaisieParametresSession) => gateway.definirParametresSession(saisie),
+    onSuccess: useInvalidation() });
 }

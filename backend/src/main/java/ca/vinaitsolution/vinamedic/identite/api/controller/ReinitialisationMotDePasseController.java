@@ -20,6 +20,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Optional;
+
 /**
  * Réinitialisation en libre-service (DV-4.6, DV-4.7, VM-02) : demande d'un lien (202 toujours) et définition du mot de passe par le
  * jeton du lien. Routes publiques, débit limité par origine réseau et par organisation (429).
@@ -44,7 +46,7 @@ public class ReinitialisationMotDePasseController {
     public void demander(@RequestBody ReinitialisationDemande corps, HttpServletRequest requete) {
         CodeOrganisation organisation = new CodeOrganisation(corps.organisation());
         SujetUtilisateur identifiant = new SujetUtilisateur(corps.identifiant());
-        debit.traiter(new ControlerDebitCommande(requete.getRemoteAddr(), organisation));
+        debit.traiter(new ControlerDebitCommande(requete.getRemoteAddr(), organisation, Optional.of(identifiant)));
         demande.traiter(new DemanderReinitialisationCommande(organisation, identifiant));
     }
 
@@ -52,7 +54,7 @@ public class ReinitialisationMotDePasseController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void definir(@RequestBody NouveauMotDePasseDemande corps, HttpServletRequest requete) {
         CodeOrganisation organisation = new CodeOrganisation(corps.organisation());
-        debit.traiter(new ControlerDebitCommande(requete.getRemoteAddr(), organisation));
+        debit.traiter(new ControlerDebitCommande(requete.getRemoteAddr(), organisation, Optional.empty()));
         definition.traiter(new DefinirMotDePasseCommande(organisation, new JetonReinitialisation(corps.jeton()),
                 new MotDePasse(corps.motDePasse())));
     }

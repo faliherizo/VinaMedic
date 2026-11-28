@@ -304,6 +304,7 @@
       "identite.invitation.invalide": "Invalid, used or expired invitation: ask for a new one",
       "identite.attribution.auto-attribution": "You cannot assign a role to yourself: ask another access administrator",
       "identite.session.inactivite-invalide": "Enter an inactivity timeout from 5 to 480 minutes",
+      "identite.session.duree-absolue-invalide": "Enter an absolute session duration from 60 to 1440 minutes, or leave the field empty",
       "identite.connexion.refusee": "Sign-in refused: check the organization, user name and password. After several failed attempts, the account is locked for a few minutes.",
       "identite.reinitialisation.lien-invalide": "This link has expired or has already been used. Request a new one.",
       "identite.mot-de-passe.longueur-minimale": "The password must be at least {{longueur}} characters long.",
@@ -680,11 +681,13 @@
     },
     "session": {
       "titre": "Session timeout",
-      "explication": "A session without activity closes after this delay, whatever the sign-in method.",
+      "explication": "A session without activity closes after the inactivity timeout, whatever the sign-in method. A local session also closes at the end of its absolute duration, even when active.",
       "inactivite": "Inactivity timeout (minutes)",
       "aide": "From 5 to 480 minutes; 30 by default.",
-      "enregistrer": "Save the timeout",
-      "enregistre": "Timeout saved. It applies to open sessions."
+      "dureeAbsolue": "Absolute session duration (minutes, optional)",
+      "aideDureeAbsolue": "From 60 to 1440 minutes after sign-in, renewals included. Leave empty to apply the platform duration; a longer duration remains capped by it.",
+      "enregistrer": "Save the session timeout",
+      "enregistre": "Session timeout saved. It applies to open sessions."
     }
   },
   "integration": {

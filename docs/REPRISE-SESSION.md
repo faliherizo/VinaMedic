@@ -57,6 +57,7 @@ de démonstration (contexte Liquibase `demo`) : les éprouver en démarrant l'AP
 | Preuve e2e EF-017 (portée par installation) supprimée avec les cas de surveillance | `e2e/` | Couverte côté Java (`ReadmissionsControllerTest`) ; à rejouer en e2e sur les listes de travail |
 | `.claude/settings.json` hérité : permissions d'autres projets | `.claude/` | Non modifié volontairement ; à épurer par l'utilisateur |
 | Chiffres gitnexus de `CLAUDE.md`/`AGENTS.md` (index d'origine) | racine | Relancer `gitnexus analyze .` dans VinaMedic |
+| `limit_req_zone $binary_remote_addr` compte l'adresse du nœud ALB (aucun `real_ip_header` / `set_real_ip_from`) : tout le trafic partage un compteur | `frontend/docker/nginx/vinamedic.conf.template:10` | Relevé par la contre-revue de VM-02 ; ticket séparé (configurer `real_ip_header X-Forwarded-For` limité au réseau du répartiteur) |
 
 ## Portes à passer avant de dire « fini »
 
