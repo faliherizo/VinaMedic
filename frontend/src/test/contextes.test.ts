@@ -6,6 +6,7 @@ import { useIntegrationGateway } from "../integration/application/cas-utilisatio
 import { useLaboratoireGateway } from "../laboratoire/application/cas-utilisation/useLaboratoireGateway";
 import { usePharmacieGateway } from "../pharmacie/application/cas-utilisation/usePharmacieGateway";
 import { useMicrobiologieGateway } from "../microbiologie/application/cas-utilisation/useMicrobiologieGateway";
+import { useSuiviGateway } from "../suivi/application/cas-utilisation/useSuiviGateway";
 import { useParcoursGateway } from "../parcours/application/cas-utilisation/useParcoursGateway";
 import { useConfigurationGateway } from "../configuration/application/cas-utilisation/useConfigurationGateway";
 import { useAuditGateway } from "../audit/application/cas-utilisation/useAuditGateway";
@@ -28,7 +29,7 @@ import { useSession } from "../commun/application/cas-utilisation/useSession";
 describe("contextes de composition", () => {
   it.each([["session", useSession], ["patients", usePatientGateway], ["types d'identifiant", useTypesIdentifiantGateway],
     ["organisation", useOrganisationGateway], ["catalogues", useCataloguesGateway], ["accès", useAccesGateway],
-    ["intégration", useIntegrationGateway], ["laboratoire", useLaboratoireGateway], ["pharmacie", usePharmacieGateway], ["parcours", useParcoursGateway], ["microbiologie", useMicrobiologieGateway], ["audit", useAuditGateway], ["configuration", useConfigurationGateway],
+    ["intégration", useIntegrationGateway], ["laboratoire", useLaboratoireGateway], ["pharmacie", usePharmacieGateway], ["parcours", useParcoursGateway], ["microbiologie", useMicrobiologieGateway], ["suivi", useSuiviGateway], ["audit", useAuditGateway], ["configuration", useConfigurationGateway],
     ["notification", useNotificationGateway], ["retention", useRetentionGateway], ["portabilite", usePortabiliteGateway], ["plateforme", usePlateformeGateway], ["incident", useIncidentGateway],
     ["connexion", useConnexionGateway], ["connexion locale", useConnexionLocaleGateway], ["fournisseur d'identité", useFournisseurIdentite],
     ["connexion par l'annuaire", useConnexionAnnuaireGateway], ["second facteur", useSecondFacteurGateway], ["annuaire", useAnnuaireGateway]])(

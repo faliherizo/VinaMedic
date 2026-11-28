@@ -816,8 +816,22 @@ VM14 = plan("VM-14 — antibiogramme cumulé : calcul d'une année (premier isol
 ])
 
 
+# VM-08 : ligne du temps d'usagers du jeu « volume » (administrations de pharmacie volume-002 du 1er au 10 octobre 2026),
+# composée à la lecture (ADR 0049) et consignée à chaque consultation (EF-34) ; fenêtre de 14 jours, puis la fenêtre par défaut.
+VM08 = plan("VM-08 — ligne du temps de l'usager : composition des quatre familles, consultation consignée", [
+    groupe("Pharmaciennes ATB (revue de la ligne du temps)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Recherches", "st13-recherches.csv")
+           + requete("POST /api/v1/patients/recherches", PATIENTS + "/recherches", "200",
+                     '{"nom": "${prefixe}", "taille": 1, "tri": "nom"}', extraire("usager", "$.elements[0].id"))
+           + requete("GET /api/v1/patients/{id}/ligne-temps", PATIENTS + "/${usager}/ligne-temps?du=2026-10-01&au=2026-10-14",
+                     "200", enfants=contenu_attendu('"antibiotiques"'))
+           + requete("GET /api/v1/patients/{id}/ligne-temps", PATIENTS + "/${usager}/ligne-temps", "200")),
+])
+
+
 if __name__ == "__main__":
     (PLANS / "vm14.jmx").write_text(VM14, encoding="utf-8")
+    (PLANS / "vm08.jmx").write_text(VM08, encoding="utf-8")
     (PLANS / "vm04.jmx").write_text(VM04, encoding="utf-8")
     (PLANS / "vm05.jmx").write_text(VM05, encoding="utf-8")
     (PLANS / "vm06.jmx").write_text(VM06, encoding="utf-8")

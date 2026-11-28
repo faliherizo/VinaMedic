@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinamedic.laboratoire.application.vue.ResultatVue;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.entite.ParametresLaboratoire;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.entite.Resultat;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.CatalogueRef;
+import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.Classement;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.CodesObservation;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.OrigineResultat;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.PatientRef;
@@ -27,6 +28,12 @@ public final class LaboratoirePersistanceMappeur {
     private LaboratoirePersistanceMappeur() {
     }
 
+    /** Résultat vers ses lignes JPA ; les mesures suivies sont sérialisées en JSON (VM-08). */
+    public static ResultatJpa jpa(Resultat resultat) {
+        return new ResultatJpa(resultat, resultat.versions().stream().map(version -> new VersionResultatJpa(
+                resultat.locataire().valeur(), version, MesuresJsonMappeur.ecrire(version.constats().mesures()))).toList());
+    }
+
     public static Resultat resultat(ResultatJpa jpa) {
         return new Resultat(new ResultatId(jpa.id()), new LocataireId(jpa.locataireId()),
                 new Resultat.Rattachement(new PatientRef(jpa.patientId()),
@@ -37,7 +44,9 @@ public final class LaboratoirePersistanceMappeur {
     private static VersionResultat version(VersionResultatJpa jpa) {
         return new VersionResultat(StatutResultat.valueOf(jpa.statut()), Optional.ofNullable(jpa.sejourId()).map(SejourRef::new),
                 new VersionResultat.Constats(new ValeurRef(jpa.typeSpecimenId()), jpa.preleveLe(),
-                        Arrays.stream(jpa.organismes()).map(ValeurRef::new).toList()), jpa.recuLe());
+                        Arrays.stream(jpa.organismes()).map(ValeurRef::new).toList(), MesuresJsonMappeur.lire(jpa.mesures()),
+                        new Classement(jpa.estCulture(), Optional.ofNullable(jpa.identifiantParent()))),
+                jpa.recuLe());
     }
 
     public static ResultatVue resultatVue(ResultatJpa jpa) {

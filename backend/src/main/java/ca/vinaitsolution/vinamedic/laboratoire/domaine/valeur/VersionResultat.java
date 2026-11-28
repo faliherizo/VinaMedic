@@ -12,13 +12,34 @@ import java.util.Optional;
  */
 public record VersionResultat(StatutResultat statut, Optional<SejourRef> sejour, Constats constats, Instant recuLe) {
 
-    /** Ce que le laboratoire a constaté sur le spécimen. */
-    public record Constats(ValeurRef specimen, LocalDateTime preleveLe, List<ValeurRef> organismes) {
+    /**
+     * Ce que le laboratoire a constaté sur le spécimen : organismes et, depuis VM-08, mesures des analyses que le tenant suit (au
+     * plus {@value #MESURES_MAXIMALES}).
+     */
+    public record Constats(ValeurRef specimen, LocalDateTime preleveLe, List<ValeurRef> organismes, List<Mesure> mesures,
+                           Classement classement) {
+
+        public static final int MESURES_MAXIMALES = 100;
 
         public Constats {
             Objects.requireNonNull(specimen, "specimen");
             Objects.requireNonNull(preleveLe, "preleveLe");
             organismes = List.copyOf(organismes);
+            mesures = List.copyOf(mesures);
+            Objects.requireNonNull(classement, "classement");
+            if (mesures.size() > MESURES_MAXIMALES) {
+                throw new IllegalArgumentException("Trop de mesures pour une version");
+            }
+        }
+
+        /** Constats sans classement (ni culture désignée, ni OBR enfant). */
+        public Constats(ValeurRef specimen, LocalDateTime preleveLe, List<ValeurRef> organismes, List<Mesure> mesures) {
+            this(specimen, preleveLe, organismes, mesures, Classement.AUCUN);
+        }
+
+        /** Constats sans analyse suivie ni classement. */
+        public Constats(ValeurRef specimen, LocalDateTime preleveLe, List<ValeurRef> organismes) {
+            this(specimen, preleveLe, organismes, List.of());
         }
     }
 

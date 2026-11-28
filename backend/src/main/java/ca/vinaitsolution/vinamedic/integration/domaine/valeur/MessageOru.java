@@ -20,13 +20,17 @@ public record MessageOru(String evenement, String controle, PatientTransmis pati
         demandes = List.copyOf(demandes);
     }
 
-    /** Groupe OBR : identifiant chez la source (OBR-3.1), statut (OBR-25), prélèvement, spécimen, observations codées. */
+    /**
+     * Groupe OBR : identifiant chez la source (OBR-3.1), statut (OBR-25), prélèvement, spécimen, observations codées, parent d'un
+     * OBR enfant et code de l'analyse demandée (OBR-4.1, vide s'il n'est pas transmis ; VM-08).
+     */
     public record Demande(String identifiant, String statut, LocalDateTime preleveLe, String codeSpecimen,
-                          List<Observation> observations, Optional<Parent> parent) {
+                          List<Observation> observations, Optional<Parent> parent, String codeAnalyse) {
 
         public Demande {
             observations = List.copyOf(observations);
             Objects.requireNonNull(parent, "parent");
+            Objects.requireNonNull(codeAnalyse, "codeAnalyse");
         }
     }
 

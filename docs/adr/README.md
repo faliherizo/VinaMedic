@@ -51,6 +51,8 @@ le faut, ce que la décision devient ici. Les nouvelles décisions de VinaMedic 
 | [0044](0044-connexion-locale-nat-duree-absolue-garde-demarrage.md) | Connexion locale derrière le NAT des établissements (quotas, pare-feu), durée absolue de session, garde de démarrage en liste blanche ; complète 0039 | Accepté |
 | [0045](0045-annuaire-ldaps-direct-et-second-facteur-hors-reseau.md) | Annuaire Active Directory joint en LDAPS par l'API, rôles par groupe relus à chaque connexion ; second facteur TOTP hors des plages internes ; journal des accès ; remplace en partie 0026 | Accepté |
 | [0046](0046-antibiogramme-cumule-calcule-a-la-lecture.md) | Antibiogramme cumulé (CLSI M39) calculé à la lecture en une requête agrégée, règles au domaine sous contrat partagé, paramètres du tenant en ajout seul, unité par les présences du parcours | Accepté |
+| [0049](0049-ligne-du-temps-composee-a-la-lecture.md) | Ligne du temps de l'usager composée à la lecture des ports publiés (aucune donnée copiée), mesures des analyses suivies retenues au laboratoire par catalogue désigné, consultation consignée avant la divulgation | Accepté |
+| [0050](0050-lecture-composee-bornee.md) | Lecture composée bornée : annotation `@LectureComposeeBornee` qui énonce la borne réelle, admise par la règle de pagination ; composants hors des gestionnaires de requête | Accepté |
 
 **Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
 aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à

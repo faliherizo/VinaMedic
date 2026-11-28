@@ -21,6 +21,16 @@ public interface SejourDepot extends JpaRepository<SejourJpa, UUID> {
 
     List<SejourJpa> findFirst200ByLocataireIdAndPatientIdOrderByAdmisLeDesc(UUID locataireId, UUID patientId);
 
+    /**
+     * Séjours du patient qui chevauchent {@code [debut, fin[} (VM-08) : admis avant la fin, pas sortis avant le début ; filtrés en
+     * SQL, puis bornés à 200 (aucun usager n'a 200 séjours sur une fenêtre de 92 jours).
+     */
+    @Query(value = "SELECT * FROM parcours.sejour s WHERE s.locataire_id = :locataire AND s.patient_id = :patient "
+            + "AND s.admis_le < :fin AND (s.sorti_le IS NULL OR s.sorti_le >= :debut) ORDER BY s.admis_le, s.id LIMIT 200",
+            nativeQuery = true)
+    List<SejourJpa> chevauchant(@Param("locataire") UUID locataire, @Param("patient") UUID patient,
+                                @Param("debut") LocalDateTime debut, @Param("fin") LocalDateTime fin);
+
     /** Séjour en cours à ce moment (ST-17) : admis au plus tard à ce moment, sorti après ou pas encore sorti ; le plus récent. */
     @Query(value = "SELECT * FROM parcours.sejour s WHERE s.locataire_id = :locataire AND s.patient_id = :patient AND s.admis_le <= :moment "
             + "AND (s.sorti_le IS NULL OR s.sorti_le > :moment) ORDER BY s.admis_le DESC LIMIT 1", nativeQuery = true)

@@ -48,6 +48,7 @@ import vm06 from "../donnees/vm06-ldaps-mfa.json" with { type: "json" };
 import vm04 from "../donnees/vm04-administrations.json" with { type: "json" };
 import vm05 from "../donnees/vm05-antibiogrammes.json" with { type: "json" };
 import vm14 from "../donnees/vm14-antibiogramme-cumule.json" with { type: "json" };
+import vm08 from "../donnees/vm08-ligne-du-temps.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
 /** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
@@ -750,4 +751,16 @@ export const VM14 = {
   organisme: texte(vm14.organisme, "organisme"),
   attendus: Object.fromEntries(Object.entries(vm14.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
     Readonly<Record<keyof typeof vm14.attendus, string>>,
+};
+
+/** VM-08 — ligne du temps : usager de démonstration (contexte `demo`, `patient:demo-vm08-usager`), fenêtres refusées par l'API. */
+exiger(/^[0-9a-f-]{36}$/.test(vm08.usagerDemonstration), "VM-08 : usagerDemonstration est un UUID");
+exiger(vm08.fenetreInversee.au < vm08.fenetreInversee.du, "VM-08 : fenetreInversee finit avant de commencer");
+exiger((Date.parse(vm08.fenetreTropLongue.au) - Date.parse(vm08.fenetreTropLongue.du)) / 86_400_000 >= 92,
+  "VM-08 : fenetreTropLongue compte plus de 92 jours");
+export const VM08 = {
+  ...vm08,
+  tenant: texte(vm08.tenant, "tenant"),
+  attendus: Object.fromEntries(Object.entries(vm08.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
+    Readonly<Record<keyof typeof vm08.attendus, string>>,
 };

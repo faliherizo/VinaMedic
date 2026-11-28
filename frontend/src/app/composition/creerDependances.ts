@@ -37,6 +37,8 @@ import type { PharmacieGateway } from "../../pharmacie/application/port/Pharmaci
 import { PharmacieGatewayHttp } from "../../pharmacie/infrastructure/http/PharmacieGatewayHttp";
 import type { MicrobiologieGateway } from "../../microbiologie/application/port/MicrobiologieGateway";
 import { MicrobiologieGatewayHttp } from "../../microbiologie/infrastructure/http/MicrobiologieGatewayHttp";
+import type { SuiviGateway } from "../../suivi/application/port/SuiviGateway";
+import { SuiviGatewayHttp } from "../../suivi/infrastructure/http/SuiviGatewayHttp";
 import type { ParcoursGateway } from "../../parcours/application/port/ParcoursGateway";
 import { ParcoursGatewayHttp } from "../../parcours/infrastructure/http/ParcoursGatewayHttp";
 import type { OrganisationGateway } from "../../organisation/application/port/OrganisationGateway";
@@ -74,6 +76,7 @@ export interface Dependances {
   readonly parcours: ParcoursGateway;
   /** Antibiogrammes reçus (VM-05). */
   readonly microbiologie: MicrobiologieGateway;
+  readonly suivi: SuiviGateway;
   readonly audit: AuditGateway;
   readonly configuration: ConfigurationGateway;
   readonly notification: NotificationGateway;
@@ -103,6 +106,7 @@ export function creerDependances(session: Session, langue: () => string, transpo
     pharmacie: new PharmacieGatewayHttp(http),
     parcours: new ParcoursGatewayHttp(http),
     microbiologie: new MicrobiologieGatewayHttp(http),
+    suivi: new SuiviGatewayHttp(http),
     audit: new AuditGatewayHttp(http),
     configuration: new ConfigurationGatewayHttp(http),
     notification: new NotificationGatewayHttp(http),

@@ -33,6 +33,7 @@ import { PageAntimicrobiens } from "../../pharmacie/ui/page/PageAntimicrobiens";
 import { SectionAdministrations } from "../../pharmacie/ui/composant/SectionAdministrations";
 import { SectionAntibiogrammes } from "../../microbiologie/ui/composant/SectionAntibiogrammes";
 import { PageAntibiogrammeCumule } from "../../microbiologie/ui/page/PageAntibiogrammeCumule";
+import { SectionLigneTemps } from "../../suivi/ui/composant/SectionLigneTemps";
 import { SectionParcours } from "../../parcours/ui/composant/SectionParcours";
 import { PageInstallations } from "../../organisation/ui/page/PageInstallations";
 import { PageFichePatient } from "../../patient/ui/page/PageFichePatient";
@@ -156,7 +157,8 @@ function AntibiogrammeCumule() {
 
 /**
  * Sections de la fiche usager composées ici (un module n'en importe jamais un autre) : parcours, antibiotiques
- * administrés avec `pharmacie.administration.lire` (VM-04), antibiogrammes avec `microbiologie.lire` (VM-05).
+ * administrés avec `pharmacie.administration.lire` (VM-04), antibiogrammes avec `microbiologie.lire` (VM-05), ligne du temps
+ * avec `suivi.ligne-temps.lire` (VM-08).
  */
 function ComplementsFichePatient() {
   const permissions = usePermissions();
@@ -164,6 +166,7 @@ function ComplementsFichePatient() {
     <>
       <SectionParcours />
       {permissions?.has("pharmacie.administration.lire") === true && <SectionAdministrations />}
+      {permissions?.has("suivi.ligne-temps.lire") === true && <SectionLigneTemps />}
       {permissions?.has("microbiologie.lire") === true && <SectionAntibiogrammes />}
     </>
   );
