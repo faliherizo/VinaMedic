@@ -61,7 +61,8 @@
     "antimicrobiens": "Antimicrobiens",
     "secondFacteur": "Second facteur",
     "annuaire": "Annuaire et second facteur",
-    "antibiogrammeCumule": "Antibiogramme cumulé"
+    "antibiogrammeCumule": "Antibiogramme cumulé",
+    "consommation": "Consommation des antimicrobiens"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -414,7 +415,9 @@
       "suivi.patient-introuvable": "Cet usager est introuvable.",
       "suivi.ligne-temps.periode-invalide": "Indiquez une période d'au plus 92 jours, la fin le jour du début ou après.",
       "suivi.ligne-temps.trop-volumineuse": "Trop d'administrations pour cette période : réduisez-la.",
-      "laboratoire.historique.limite-depassee": "Trop de résultats de laboratoire pour cette période : réduisez-la."
+      "laboratoire.historique.limite-depassee": "Trop de résultats de laboratoire pour cette période : réduisez-la.",
+      "consommation.patient.introuvable": "Cet usager est introuvable.",
+      "consommation.volume.depasse": "Le calcul porte sur trop d'administrations ou de présences : réduisez la période ou la population."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -2247,6 +2250,22 @@
         "Seuil minimal : une case qui compte moins d'isolats testés que le seuil est masquée (30 par défaut).",
         "Spécimens de dépistage : exclus du calcul, désignés dans les paramètres."
       ]
+    },
+    "consommation": {
+      "titre": "Consommation des antimicrobiens",
+      "objet": "Mesurer la consommation des antimicrobiens d'une population et d'une période : DDD, DOT et LOT pour 1 000 jours-présence, avec leurs numérateurs et le dénominateur.",
+      "etapes": [
+        "Choisissez la période (au plus 366 jours) ; le mois précédent est proposé.",
+        "Affinez au besoin la population : installations, unités, molécules, classes ATC, voies ; plusieurs valeurs d'un même filtre s'additionnent.",
+        "Choisissez les axes de ventilation, puis affichez : l'adresse de la page conserve les filtres et peut être partagée.",
+        "Lisez l'encadré des administrations non calculables : elles sont comptées à part, jamais ignorées."
+      ],
+      "notions": [
+        "DDD : dose définie journalière de l'OMS de la molécule et de la voie, en vigueur au jour de l'administration.",
+        "DOT : jours de traitement, un par usager, jour et molécule ; LOT : jours avec au moins un antimicrobien, toutes molécules confondues.",
+        "Jours-présence : jours passés par les usagers dans la population ; le jour d'admission compte, le jour de sortie non.",
+        "Indicateur pour 1 000 jours-présence : numérateur × 1 000 ÷ jours-présence, arrondi au centième ; absent si aucun jour-présence."
+      ]
     }
   },
   "vitrine": {
@@ -2565,5 +2584,116 @@
         "confirmer": "Retirer la plage"
       }
     }
+  },
+  "consommation": {
+    "titre": "Consommation des antimicrobiens",
+    "explication": "DDD, DOT et LOT pour 1 000 jours-présence de la population et de la période choisies, avec leurs numérateurs et le dénominateur.",
+    "resultats": "Indicateurs de consommation",
+    "tiret": "—",
+    "filtres": {
+      "libelle": "Filtres de la consommation",
+      "du": "Du",
+      "au": "Au (inclus)",
+      "affiner_one": "Affiner la population : installations, unités, molécules, classes ATC, voies ({{count}} filtre actif)",
+      "affiner_other": "Affiner la population : installations, unités, molécules, classes ATC, voies ({{count}} filtres actifs)",
+      "installations": "Installations",
+      "unites": "Unités",
+      "molecules": "Molécules",
+      "voies": "Voies",
+      "classeAtc": "Classes ATC (préfixes)",
+      "aideClasseAtc": "Un ou plusieurs préfixes ATC séparés par des espaces ou des virgules, par exemple J01D ou J01DD J01XA.",
+      "regrouperPar": "Ventiler par",
+      "afficher": "Afficher la consommation",
+      "aucuneValeur": "Aucune valeur proposée.",
+      "installationDe": "{{code}} — {{nom}}",
+      "uniteDe": "{{installation}} — {{unite}}"
+    },
+    "axe": {
+      "INSTALLATION": "Installation",
+      "UNITE": "Unité",
+      "MOLECULE": "Molécule",
+      "CLASSE_ATC": "Classe ATC",
+      "VOIE": "Voie"
+    },
+    "colonne": {
+      "population": "Population",
+      "joursPresence": "Jours-présence (dénominateur)",
+      "ddd": "DDD (numérateur)",
+      "dddPour1000": "DDD pour 1 000 jours-présence",
+      "dot": "DOT (jours de traitement)",
+      "dotPour1000": "DOT pour 1 000 jours-présence",
+      "lot": "LOT (durée de traitement)",
+      "lotPour1000": "LOT pour 1 000 jours-présence",
+      "administrations": "Administrations",
+      "administrationsSansDdd": "Administrations sans DDD"
+    },
+    "tableau": "Consommation du {{du}} au {{au}}, {{ventilation}}",
+    "ventilation": "ventilée par {{axes}}",
+    "sansVentilation": "total de la population",
+    "total": "Total de la population",
+    "indicateurAbsent": "Non calculable : aucun jour-présence",
+    "lieuRetire": "Lieu retiré de l'organisation",
+    "nonPrecise": "Non précisé",
+    "aucune": "Aucune consommation d'antimicrobien pour ces filtres et cette période.",
+    "nonCalculables": {
+      "titre": "Attention : administrations non calculables",
+      "introduction": "Ces administrations ne sont pas ignorées : elles sont comptées à part, avec leur effet sur chaque indicateur.",
+      "ligne_one": "{{motif}} : {{count}} administration ({{molecules}}). {{effet}}",
+      "ligne_other": "{{motif}} : {{count}} administrations ({{molecules}}). {{effet}}",
+      "motif": {
+        "DDD_ABSENTE": "Aucune DDD de référence en vigueur pour la voie au jour de l'administration",
+        "UNITE_NON_CONVERTIBLE": "Unité sans conversion vers celle de la DDD",
+        "SEJOUR_INCONNU": "Hors de tout séjour connu",
+        "HORS_SEJOUR_NON_ATTRIBUABLE": "Hors séjour, non attribuable à la population filtrée"
+      },
+      "effet": {
+        "DDD_ABSENTE": "Exclues du numérateur DDD, comptées dans DOT et LOT.",
+        "UNITE_NON_CONVERTIBLE": "Exclues du numérateur DDD, comptées dans DOT et LOT.",
+        "SEJOUR_INCONNU": "Exclues des trois indicateurs (DDD, DOT, LOT) : leur population est inconnue.",
+        "HORS_SEJOUR_NON_ATTRIBUABLE": "Exclues des trois indicateurs : aucun séjour connu ne les rattache aux lieux filtrés ; comptées pour tout le tenant, imputées à aucun lieu."
+      }
+    },
+    "erreur": {
+      "dateRequise": "Saisissez la date au format AAAA-MM-JJ.",
+      "dateInvalide": "Cette date n'existe pas : saisissez une date valide au format AAAA-MM-JJ.",
+      "periodeInversee": "La date de fin doit être égale ou postérieure à la date de début.",
+      "periodeTropLongue": "La période ne peut dépasser 366 jours : rapprochez les deux dates.",
+      "classeAtcInvalide": "Chaque préfixe ATC suit les niveaux de l'ATC, de 1 à 7 caractères (J, J01, J01D, J01DD, J01DD04) : corrigez le préfixe.",
+      "tropDeValeurs": "Choisissez au plus 50 valeurs pour ce filtre.",
+      "joursHorsBornes": "Saisissez un nombre entier de jours, de 1 à 365.",
+      "filtreRefuse": "Valeur refusée : corrigez ce filtre."
+    },
+    "infection": {
+      "titre": "Antibiotiques avant et pendant l'infection",
+      "explication": "Antibiotiques reçus par l'usager avant un épisode infectieux et pendant son traitement, autour de la date que vous choisissez.",
+      "formulaire": "Fenêtres autour de l'épisode infectieux",
+      "episodeLe": "Date de l'épisode infectieux",
+      "aideEpisode": "Typiquement la date du prélèvement positif qui l'a révélé, au format AAAA-MM-JJ.",
+      "raccourcis": "Dates de prélèvement des antibiogrammes de l'usager :",
+      "utiliserDate": "Prélèvement du {{date}}",
+      "joursAvant": "Jours avant l'épisode",
+      "joursPendant": "Jours de traitement, à partir de l'épisode",
+      "aideJours": "Nombre entier de 1 à 365.",
+      "afficher": "Afficher les antibiotiques",
+      "avant": "Avant l'infection",
+      "pendant": "Pendant le traitement",
+      "periode": "du {{du}} au {{au}}",
+      "titreFenetre": "{{fenetre}}, {{periode}}",
+      "legende_one": "{{fenetre}} : antibiotiques reçus {{periode}} — LOT de la fenêtre : {{count}} jour",
+      "legende_other": "{{fenetre}} : antibiotiques reçus {{periode}} — LOT de la fenêtre : {{count}} jours",
+      "aucune": "Aucun antibiotique reçu pendant cette fenêtre.",
+      "dddAbsente": "Non calculable : aucune administration avec DDD",
+      "colonne": {
+        "molecule": "Molécule",
+        "jours": "Jours (DOT)",
+        "administrations": "Administrations",
+        "ddd": "DDD",
+        "administrationsSansDdd": "Administrations sans DDD",
+        "premierJour": "Premier jour",
+        "dernierJour": "Dernier jour",
+        "voies": "Voies"
+      }
+    },
+    "noteAttribution": "La somme des lignes par unité peut différer du total : une dose est attribuée à l'unité où se trouvait l'usager à l'instant de l'administration, un jour-présence à l'unité où il se trouvait à minuit ; DOT et LOT d'une journée partagée entre deux unités comptent dans chacune, une seule fois au total."
   }
 }

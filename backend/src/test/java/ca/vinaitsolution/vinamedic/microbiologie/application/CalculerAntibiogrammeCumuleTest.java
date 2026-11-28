@@ -26,6 +26,7 @@ import ca.vinaitsolution.vinamedic.microbiologie.doublure.JeuCumulReference;
 import ca.vinaitsolution.vinamedic.microbiologie.doublure.ParametresCumulMemoire;
 import ca.vinaitsolution.vinamedic.microbiologie.doublure.VoisinsMicrobiologie;
 import ca.vinaitsolution.vinamedic.parcours.application.port.PresencesUnites;
+import ca.vinaitsolution.vinamedic.parcours.application.vue.LotPresencesVue;
 import ca.vinaitsolution.vinamedic.parcours.application.vue.PresenceUniteVue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -64,9 +65,9 @@ class CalculerAntibiogrammeCumuleTest {
     private final VoisinsMicrobiologie voisins = new VoisinsMicrobiologie(locataire);
     private final List<PresenceUniteVue> presences = new ArrayList<>();
     private final List<Set<String>> unitesDemandees = new ArrayList<>();
-    private final PresencesUnites parcours = (tenant, unites, periode, limite) -> {
-        unitesDemandees.add(unites);
-        return List.copyOf(presences);
+    private final PresencesUnites parcours = (tenant, perimetre, periode, limite) -> {
+        unitesDemandees.add(perimetre.unites().orElseThrow());
+        return new LotPresencesVue(presences.stream().limit(limite).toList(), presences.size() > limite);
     };
     private final CalculerAntibiogrammeCumuleGestionnaire calcul = new CalculerAntibiogrammeCumuleGestionnaire(parametres, parcours,
             new AntibiogrammeCumuleMemoire(stockage), new LibellesAntibiogrammeGestionnaire(voisins, voisins, voisins));
@@ -203,7 +204,7 @@ class CalculerAntibiogrammeCumuleTest {
     void doitAttribuerLesIsolatsAuxUnitesSelonLesPresencesDuParcours() {
         // Arrange
         UUID unite = UUID.randomUUID();
-        presences.add(new PresenceUniteVue(SEJOUR_P1, unite, LocalDateTime.parse("2026-01-01T00:00"),
+        presences.add(new PresenceUniteVue(SEJOUR_P1, UUID.randomUUID(), UUID.randomUUID(), unite, LocalDateTime.parse("2026-01-01T00:00"),
                 LocalDateTime.parse("2026-02-01T00:00")));
 
         // Act
@@ -219,7 +220,7 @@ class CalculerAntibiogrammeCumuleTest {
     void doitRefuserUnPerimetreDUnitesTropLarge() {
         // Arrange
         presences.addAll(Collections.nCopies(CalculerAntibiogrammeCumuleGestionnaire.PRESENCES_MAXIMUM + 1,
-                new PresenceUniteVue(SEJOUR_P1, UUID.randomUUID(), LocalDateTime.parse("2026-01-01T00:00"),
+                new PresenceUniteVue(SEJOUR_P1, UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), LocalDateTime.parse("2026-01-01T00:00"),
                         LocalDateTime.parse("2026-02-01T00:00"))));
         CriteresCumul demande = filtres(List.of(UUID.randomUUID()), List.of(), List.of());
 

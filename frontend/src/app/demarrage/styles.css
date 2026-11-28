@@ -279,6 +279,24 @@ main.connexion { max-width: 40rem; margin: 0 auto; padding: var(--espace); }
 .rappels-cumul { padding-inline-start: 1.25rem; }
 .pourcentage-sensible, .mention-seuil { display: block; font-weight: 700; }
 .mention-seuil { font-style: italic; }
+ * VM-07 : consommation des antimicrobiens. Filtres repliables (cases de 44 px en grille, ≥ 8 px entre elles), tableaux défilant dans
+ * leur région focalisable, nombres alignés à droite, total en pied de tableau ; l'avertissement des non calculables est écrit
+ * (« Attention : … »), sa bordure le double (1.4.1). Un tiret absent est doublé d'un texte réservé aux technologies d'assistance.
+ */
+.visuellement-masque { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%);
+  white-space: nowrap; border: 0; }
+.periode-consommation { display: flex; flex-wrap: wrap; gap: 0.5rem var(--espace); }
+.periode-consommation .champ { flex: 1 1 14rem; }
+.filtres-affines { display: grid; gap: 0.5rem; }
+.filtres-affines summary { min-height: var(--cible); padding-block: 0.625rem; cursor: pointer; font-weight: 600; color: var(--primaire); }
+.filtres-affines[open] summary { margin-bottom: 0.5rem; }
+.cases { display: grid; gap: 0.5rem var(--espace); grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+.defilement-horizontal table.tableau-consommation { min-width: 60rem; table-layout: auto; }
+.tableau-consommation caption { text-align: start; font-weight: 600; padding-bottom: 0.5rem; }
+.tableau-consommation .nombre { text-align: end; font-variant-numeric: tabular-nums; }
+.tableau-consommation tfoot th, .tableau-consommation tfoot td { font-weight: 700; border-top: 2px solid var(--bordure); }
+main section.avertissement { border-inline-start: 6px solid var(--erreur); }
+.fenetre-infection + .fenetre-infection { margin-top: calc(var(--espace) * 1.5); }
 
 /*
  * VM-08 : ligne du temps — graphique de type Gantt (un jour par colonne, chaque case dit en texte ce que sa couleur montre, 1.4.1)

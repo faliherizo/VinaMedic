@@ -2,6 +2,7 @@ package ca.vinaitsolution.vinamedic.parcours.infrastructure;
 
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.parcours.application.port.PresencesUnites;
+import ca.vinaitsolution.vinamedic.parcours.application.vue.LotPresencesVue;
 import ca.vinaitsolution.vinamedic.parcours.application.vue.PresenceUniteVue;
 import ca.vinaitsolution.vinamedic.parcours.domaine.entite.Sejour;
 import ca.vinaitsolution.vinamedic.parcours.domaine.port.SejourRepository;
@@ -19,13 +20,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Présences par unité (VM-14) sur PostgreSQL réel, RLS comprise : intervalles des mouvements effectifs, bornés à la période. */
+/** Présences par unité (VM-14, VM-07) sur PostgreSQL réel, RLS comprise : intervalles des mouvements effectifs, bornés à la période. */
 class PresencesUnitesAdaptateurTest extends IntegrationPostgres {
 
     private static final LocalDateTime MATIN = LocalDateTime.parse("2026-03-02T08:00");
@@ -41,12 +41,14 @@ class PresencesUnitesAdaptateurTest extends IntegrationPostgres {
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final UniteRef uniteA = new UniteRef(UUID.randomUUID());
     private final UniteRef uniteB = new UniteRef(UUID.randomUUID());
+    private final UUID patient = UUID.randomUUID();
+    private final UUID installation = UUID.randomUUID();
     private Sejour sejour;
 
     @BeforeEach
     void admettreTransfererSortir() {
-        sejour = Sejour.admettre(new SejourId(UUID.randomUUID()), locataire, new ContexteSejour(new PatientRef(UUID.randomUUID()),
-                new InstallationRef(UUID.randomUUID()), new NumeroVisite("V-" + UUID.randomUUID().toString().substring(0, 8))),
+        sejour = Sejour.admettre(new SejourId(UUID.randomUUID()), locataire, new ContexteSejour(new PatientRef(patient),
+                new InstallationRef(installation), new NumeroVisite("V-" + UUID.randomUUID().toString().substring(0, 8))),
                 new Mouvement(uniteA, MATIN, NatureMouvement.ADMISSION));
         sejours.ajouter(sejour);
         sejour.transferer(uniteB, MATIN.plusDays(2));
@@ -57,13 +59,13 @@ class PresencesUnitesAdaptateurTest extends IntegrationPostgres {
     @Test
     void doitRendreLIntervalleDePresenceDansChaqueUniteDemandee() {
         // Act
-        List<PresenceUniteVue> lues = presences.presences(locataire, Set.of(uniteA.valeur().toString(),
-                uniteB.valeur().toString()), MARS, 10);
+        LotPresencesVue lues = presences.presences(locataire, PresencesUnites.Perimetre.unites(Set.of(uniteA.valeur().toString(),
+                uniteB.valeur().toString())), MARS, 10);
 
         // Assert
-        assertThat(lues).containsExactlyInAnyOrder(
-                new PresenceUniteVue(sejour.id().valeur(), uniteA.valeur(), MATIN, MATIN.plusDays(2)),
-                new PresenceUniteVue(sejour.id().valeur(), uniteB.valeur(), MATIN.plusDays(2), MATIN.plusDays(5)));
+        assertThat(lues.depasse()).isFalse();
+        assertThat(lues.elements()).containsExactlyInAnyOrder(presence(uniteA, MATIN, MATIN.plusDays(2)),
+                presence(uniteB, MATIN.plusDays(2), MATIN.plusDays(5)));
     }
 
     @Test
@@ -72,39 +74,54 @@ class PresencesUnitesAdaptateurTest extends IntegrationPostgres {
         PresencesUnites.Periode journee = new PresencesUnites.Periode(MATIN.plusDays(1), MATIN.plusDays(1).plusHours(12));
 
         // Act
-        List<PresenceUniteVue> lues = presences.presences(locataire, Set.of(uniteA.valeur().toString()), journee, 10);
+        LotPresencesVue lues = presences.presences(locataire, PresencesUnites.Perimetre.unites(Set.of(uniteA.valeur().toString())),
+                journee, 10);
 
         // Assert
-        assertThat(lues).containsExactly(new PresenceUniteVue(sejour.id().valeur(), uniteA.valeur(), MATIN.plusDays(1),
-                MATIN.plusDays(1).plusHours(12)));
+        assertThat(lues.elements()).containsExactly(presence(uniteA, MATIN.plusDays(1), MATIN.plusDays(1).plusHours(12)));
     }
 
     @Test
-    void doitLireUneLigneDePlusQueLaLimite() {
+    void doitSignalerLeDepassementDeLaLimiteSansRendrePlusQueLaLimite() {
         // Act
-        List<PresenceUniteVue> lues = presences.presences(locataire, Set.of(uniteA.valeur().toString(),
-                uniteB.valeur().toString()), MARS, 1);
+        LotPresencesVue lues = presences.presences(locataire, PresencesUnites.Perimetre.unites(Set.of(uniteA.valeur().toString(),
+                uniteB.valeur().toString())), MARS, 1);
 
         // Assert
-        assertThat(lues).hasSize(2);
+        assertThat(lues.depasse()).isTrue();
+        assertThat(lues.elements()).hasSize(1);
     }
 
     @Test
     void doitTenirUnIdentifiantMalFormePourAucuneUnite() {
         // Act
-        List<PresenceUniteVue> lues = presences.presences(locataire, Set.of("pas-un-uuid"), MARS, 10);
+        LotPresencesVue lues = presences.presences(locataire, PresencesUnites.Perimetre.unites(Set.of("pas-un-uuid")), MARS, 10);
 
         // Assert
-        assertThat(lues).isEmpty();
+        assertThat(lues.elements()).isEmpty();
+        assertThat(lues.depasse()).isFalse();
     }
 
     @Test
     void doitCloisonnerLesPresencesParTenant() {
         // Act
-        List<PresenceUniteVue> lues = presences.presences(new LocataireId(UUID.randomUUID()), Set.of(uniteA.valeur().toString()),
-                MARS, 10);
+        LotPresencesVue lues = presences.presences(new LocataireId(UUID.randomUUID()), PresencesUnites.Perimetre.toutes(), MARS, 10);
 
         // Assert
-        assertThat(lues).isEmpty();
+        assertThat(lues.elements()).isEmpty();
+    }
+
+    @Test
+    void doitRendreLesPresencesDeToutesLesUnitesDuTenant() {
+        // Act
+        LotPresencesVue lues = presences.presences(locataire, PresencesUnites.Perimetre.toutes(), MARS, 10);
+
+        // Assert
+        assertThat(lues.elements()).containsExactly(presence(uniteA, MATIN, MATIN.plusDays(2)),
+                presence(uniteB, MATIN.plusDays(2), MATIN.plusDays(5)));
+    }
+
+    private PresenceUniteVue presence(UniteRef unite, LocalDateTime debut, LocalDateTime fin) {
+        return new PresenceUniteVue(sejour.id().valeur(), patient, installation, unite.valeur(), debut, fin);
     }
 }

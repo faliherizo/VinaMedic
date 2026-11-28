@@ -816,6 +816,27 @@ VM14 = plan("VM-14 — antibiogramme cumulé : calcul d'une année (premier isol
 ])
 
 
+# VM-07 : consommation calculée à la lecture (ADR 0047) sur le jeu « volume » : octobre 2026 entier (60 000 administrations de
+# pharmacie volume-002, 2 000 séjours de parcours volume-001), ventilé par unité puis par molécule ; valeurs proposées aux
+# filtres ; conversions du tenant. L'administrateur ajoute une conversion propre au tir (paire inédite : 201, jamais 409).
+CONSOMMATION = "/api/v1/consommation"
+OCTOBRE = "?du=2026-10-01&au=2026-10-31"
+
+VM07 = plan("VM-07 — consommation des antimicrobiens : DDD, DOT, LOT pour 1 000 jours-présence d'un mois du jeu volume", [
+    groupe("Pharmaciennes et gestionnaire du programme (indicateurs)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/consommation/indicateurs", CONSOMMATION + "/indicateurs" + OCTOBRE + "&regrouperPar=UNITE&taille=20",
+                   "200")
+           + requete("GET /api/v1/consommation/indicateurs", CONSOMMATION + "/indicateurs" + OCTOBRE
+                     + "&regrouperPar=MOLECULE&classeAtc=J01&taille=20", "200")
+           + requete("GET /api/v1/consommation/dimensions", CONSOMMATION + "/dimensions", "200")),
+    groupe("Administrateur des conversions d'unités", "1", "${__P(duree,120)}",
+           compteur("compteurConversion")
+           + requete("GET /api/v1/consommation/conversions", CONSOMMATION + "/conversions?page=1&taille=20", "200")
+           + requete("POST /api/v1/consommation/conversions", CONSOMMATION + "/conversions", "201",
+                     '{"uniteSource": "PERF-${__P(tir)}-${compteurConversion}", "uniteCible": "G", "facteur": 0.5}')),
+])
+
+
 # VM-08 : ligne du temps d'usagers du jeu « volume » (administrations de pharmacie volume-002 du 1er au 10 octobre 2026),
 # composée à la lecture (ADR 0049) et consignée à chaque consultation (EF-34) ; fenêtre de 14 jours, puis la fenêtre par défaut.
 VM08 = plan("VM-08 — ligne du temps de l'usager : composition des quatre familles, consultation consignée", [
@@ -831,6 +852,7 @@ VM08 = plan("VM-08 — ligne du temps de l'usager : composition des quatre famil
 
 if __name__ == "__main__":
     (PLANS / "vm14.jmx").write_text(VM14, encoding="utf-8")
+    (PLANS / "vm07.jmx").write_text(VM07, encoding="utf-8")
     (PLANS / "vm08.jmx").write_text(VM08, encoding="utf-8")
     (PLANS / "vm04.jmx").write_text(VM04, encoding="utf-8")
     (PLANS / "vm05.jmx").write_text(VM05, encoding="utf-8")

@@ -126,7 +126,7 @@ public interface AntibiogrammeCumuleContrat {
     default void doitAttribuerLIsolatALUniteOuSeTrouvaitLUsagerAuPrelevement() {
         // Arrange
         LocataireId locataire = jeu(new LocataireId(UUID.randomUUID()));
-        PresenceUniteVue janvier = new PresenceUniteVue(SEJOUR_P1, UUID.randomUUID(), LocalDateTime.parse("2026-01-01T00:00"),
+        PresenceUniteVue janvier = new PresenceUniteVue(SEJOUR_P1, UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), LocalDateTime.parse("2026-01-01T00:00"),
                 LocalDateTime.parse("2026-02-01T00:00"));
 
         // Act
