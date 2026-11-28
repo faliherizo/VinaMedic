@@ -1,0 +1,82 @@
+{
+  "libelles": {
+    "suite": "VM-07 — consommation des antimicrobiens",
+    "indicateurs": "les indicateurs pour 1 000 jours-présence de l'unité filtrée par l'URL sont exacts au centième et les non calculables signalés (CA-1, CA-4, CA-9)",
+    "filtres": "les filtres choisis à l'écran sont portés par l'URL en paramètres répétés (EF-04, CA-9)",
+    "usager": "la fiche de l'usager présente les antibiotiques reçus avant et pendant l'infection (CA-6, CA-9)"
+  },
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "installation": { "code": "E2E-VM07", "nom": "Hôpital E2E (consommation)" },
+  "connecteurAdt": { "code": "E2E-ADT-VM07", "nom": "Clinibase E2E (consommation)", "systemeSource": "CLINIBASE", "typeDossier": "DOSSIER",
+    "typeProvincial": "NAM" },
+  "connecteurPharmacie": { "gabaritCode": "E2E-GX07-######", "nom": "GespharX E2E (consommation)", "systemeSource": "GESPHARX",
+    "typeDossier": "DOSSIER" },
+  "unite": { "gabaritCode": "C07-######", "nom": "Unité E2E consommation" },
+  "patient": { "gabaritDossier": "E2E-C-######", "nom": "Fictif", "prenom": "Basile", "naissance": "19600101" },
+  "gabarits": { "visite": "V07-######", "controle": "VM07-######", "ordonnance": "ORD07-######", "ordre": "EXE07-######" },
+  "periode": { "du": "2026-07-01", "au": "2026-07-10" },
+  "admission": {
+    "evenement": "A01",
+    "segments": [
+      "MSH|^~\\&|CLINIBASE|E2E|VinaMedic|SQO|202607010800||ADT^A01|{controle}|P|2.5",
+      "EVN|A01|202607010800",
+      "PID|1||{dossier}^^^E2E^MR||{nom}^{prenom}||{naissance}|M",
+      "PV1|1|I|{unite}^^^E2E||||||||||||||||{visite}|||||||||||||||||||||||||202607010800"
+    ]
+  },
+  "administration": {
+    "segments": [
+      "MSH|^~\\&|GESPHARX|PHARM|VINAMEDIC|CISSS|{moment}00||RAS^O17^RAS_O17|{controle}|P|2.5.1",
+      "PID|1||{dossier}^^^^MR||{nom}^{prenom}||{naissance}",
+      "PV1|1|I",
+      "ORC|RE|{ordonnance}|{ordre}",
+      "TQ1|1||Q8H",
+      "RXE|^^^{jour}|{medicament}^Antimicrobien E2E|{quantite}||{unite}",
+      "RXA|0|1|{moment}|{moment}|{medicament}^Antimicrobien E2E|{quantite}|{unite}|||||||||||||CP|A",
+      "RXR|{voie}"
+    ]
+  },
+  "administrations": [
+    { "cas": "PIP-TAZO 4,5 g IV le 2 juillet au matin : 4,5/14 DDD", "moment": "202607020800", "medicament": "GX-PIPTAZ45", "quantite": "4.5",
+      "unite": "g", "voie": "IV" },
+    { "cas": "PIP-TAZO 4,5 g IV le 2 juillet en après-midi : même jour, un seul DOT", "moment": "202607021600", "medicament": "GX-PIPTAZ45",
+      "quantite": "4.5", "unite": "g", "voie": "IV" },
+    { "cas": "PIP-TAZO 4 500 mg IV le 3 juillet : converti en grammes (MG → G = 0,001)", "moment": "202607030800", "medicament": "GX-PIPTAZ45",
+      "quantite": "4500", "unite": "mg", "voie": "IV" },
+    { "cas": "VANCO 1 g IM le 3 juillet : aucune DDD pour la voie IM (DDD_ABSENTE), compté dans DOT et LOT", "moment": "202607030900",
+      "medicament": "GX-VANCO1G", "quantite": "1", "unite": "g", "voie": "IM" }
+  ],
+  "usager": { "episodeLe": "2026-07-03" },
+  "attendus": {
+    "traite": "TRAITE",
+    "titre": "Consommation des antimicrobiens",
+    "tableau": "Consommation du 1 juillet 2026 au 10 juillet 2026, ventilée par Molécule",
+    "ventilerPar": "Ventiler par",
+    "ventilationMolecule": "Molécule",
+    "afficher": "Afficher la consommation",
+    "affiner": "Affiner la population",
+    "lignes": [
+      { "entete": "PIP-TAZO — Pipéracilline-tazobactam", "cellules": ["10", "0,96", "96,43", "2", "200,00", "2", "200,00", "3", "0"] },
+      { "entete": "VANCO — Vancomycine", "cellules": ["10", "0,00", "0,00", "1", "100,00", "1", "100,00", "1", "1"] },
+      { "entete": "Total de la population", "cellules": ["10", "0,96", "96,43", "3", "300,00", "2", "200,00", "4", "1"] }
+    ],
+    "nonCalculables": {
+      "titre": "Attention : administrations non calculables",
+      "motifs": ["Aucune DDD de référence en vigueur pour la voie au jour de l'administration : 1 administration (VANCO — Vancomycine). Exclues du numérateur DDD, comptées dans DOT et LOT."]
+    },
+    "section": "Antibiotiques avant et pendant l'infection",
+    "episodeLe": "Date de l'épisode infectieux",
+    "afficherUsager": "Afficher les antibiotiques",
+    "avant": {
+      "legende": "Avant l'infection : antibiotiques reçus du 3 juin 2026 au 2 juillet 2026 — LOT de la fenêtre : 1 jour",
+      "lignes": [{ "entete": "PIP-TAZO — Pipéracilline-tazobactam", "cellules": ["1", "2", "0,64", "0", "2 juillet 2026", "2 juillet 2026", "IV"] }]
+    },
+    "pendant": {
+      "legende": "Pendant le traitement : antibiotiques reçus du 3 juillet 2026 au 16 juillet 2026 — LOT de la fenêtre : 1 jour",
+      "lignes": [
+        { "entete": "PIP-TAZO — Pipéracilline-tazobactam", "cellules": ["1", "1", "0,32", "0", "3 juillet 2026", "3 juillet 2026", "IV"] },
+        { "entete": "VANCO — Vancomycine", "cellules": ["1", "1", "—Non calculable : aucune administration avec DDD", "1", "3 juillet 2026", "3 juillet 2026", "IM"] }
+      ]
+    }
+  }
+}

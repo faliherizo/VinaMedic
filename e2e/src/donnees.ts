@@ -46,6 +46,7 @@ import ef003 from "../donnees/ef003-edition-concurrente.json" with { type: "json
 import vm02 from "../donnees/vm02-connexion-locale.json" with { type: "json" };
 import vm04 from "../donnees/vm04-administrations.json" with { type: "json" };
 import vm05 from "../donnees/vm05-antibiogrammes.json" with { type: "json" };
+import vm07 from "../donnees/vm07-consommation.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
 /** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
@@ -696,4 +697,41 @@ export const VM05 = {
     final: { evenement: "R01", segments: vm05.messages.final } satisfies GabaritHl7 },
   attendus: Object.fromEntries(Object.entries(vm05.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
     Readonly<Record<keyof typeof vm05.attendus, string>>,
+};
+
+structureFixe(vm07.installation, "vm07.installation");
+structure(vm07.unite, "vm07.unite");
+structure(vm07.connecteurPharmacie, "vm07.connecteurPharmacie");
+exiger(vm07.connecteurAdt.code !== vm07.connecteurPharmacie.gabaritCode, "VM-07 : connecteurs ADT et pharmacie distincts");
+valeursAuGabarit(vm07.patient.gabaritDossier);
+Object.values(vm07.gabarits).forEach(valeursAuGabarit);
+exiger(DATE.test(vm07.periode.du) && DATE.test(vm07.periode.au) && vm07.periode.du <= vm07.periode.au, "VM-07 : période AAAA-MM-JJ, dans l'ordre");
+exiger(DATE.test(vm07.usager.episodeLe), "VM-07 : usager.episodeLe au format AAAA-MM-JJ");
+exiger(/^\d{8}$/.test(vm07.patient.naissance), "VM-07 : patient.naissance au format HL7 AAAAMMJJ");
+exiger(vm07.admission.segments.some((segment) => segment.startsWith("PV1|") && segment.split("|")[3] === "{unite}^^^E2E"),
+  "VM-07 : admission dans l'unité propre au tir ({unite} en PV1-3)");
+exiger(vm07.administration.segments[0]?.includes("RAS^O17^RAS_O17|{controle}|") === true, "VM-07 : RAS^O17 et {controle} en MSH-10");
+exiger(vm07.administration.segments.some((segment) => segment.startsWith("RXA|") && segment.split("|")[3] === "{moment}"
+  && segment.split("|")[6] === "{quantite}" && segment.split("|")[7] === "{unite}"), "VM-07 : {moment}, {quantite} et {unite} dans RXA");
+exiger(vm07.administration.segments.includes("RXR|{voie}"), "VM-07 : {voie} en RXR-1");
+exiger(!vm07.administration.segments.some((segment) => segment.startsWith("PV1|") && (segment.split("|")[19] ?? "") !== ""),
+  "VM-07 : PV1-19 vide dans le RAS (un numéro de visite inconnu mettrait le message en quarantaine)");
+vm07.administrations.forEach((administration) => {
+  exiger(/^\d{12}$/.test(administration.moment), `VM-07 : « ${administration.cas} », moment AAAAMMJJHHMM`);
+  const jour = `${administration.moment.slice(0, 4)}-${administration.moment.slice(4, 6)}-${administration.moment.slice(6, 8)}`;
+  exiger(jour >= vm07.periode.du && jour <= vm07.periode.au, `VM-07 : « ${administration.cas} » dans la période`);
+});
+exiger([...vm07.attendus.lignes, ...vm07.attendus.avant.lignes, ...vm07.attendus.pendant.lignes]
+  .every((ligne) => ligne.entete.trim() !== "" && ligne.cellules.length > 0), "VM-07 : lignes attendues nommées et renseignées");
+exiger(vm07.attendus.lignes.every((ligne) => ligne.cellules.length === 9), "VM-07 : neuf colonnes numériques par ligne d'indicateurs");
+
+/**
+ * VM-07 — consommation des antimicrobiens : unité et usager propres au tir (admission ADT dans l'unité le 1er juillet 2026), puis
+ * administrations RAS^O17 au jour près dans la période ; valeurs attendues calculées à la main (DDD PIP-TAZO IV 14 g, VANCO sans DDD IM).
+ */
+export const VM07 = {
+  ...vm07,
+  tenant: texte(vm07.tenant, "tenant"),
+  admission: gabaritHl7(vm07.admission, "admission"),
+  administration: { evenement: "O17", segments: vm07.administration.segments } satisfies GabaritHl7,
 };

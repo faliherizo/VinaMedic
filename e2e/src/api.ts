@@ -317,3 +317,19 @@ export async function creerAntimicrobien(api: APIRequestContext, tenant: string,
   if (!reponse.ok()) throw new Error(`Création de l'antimicrobien refusée : ${String(reponse.status())}`);
   return ((await reponse.json()) as { id: string }).id;
 }
+
+interface DimensionsConsommationLues {
+  readonly installations: readonly { readonly code: string; readonly unites: readonly { readonly id: string; readonly code?: string }[] }[];
+}
+
+/** Identifiant d'une unité, lu dans les valeurs proposées aux filtres de la consommation (VM-07) : l'URL de l'écran le porte. */
+export async function uniteDeConsommation(api: APIRequestContext, tenant: string, lieu: { readonly installation: string;
+  readonly unite: string }): Promise<string> {
+  const reponse = await api.get(`${ADRESSE_API}/api/v1/consommation/dimensions`, { headers: { Authorization: `Bearer ${jeton(tenant)}` } });
+  if (reponse.status() !== 200) throw new Error(`Lecture des dimensions refusée : ${String(reponse.status())} ${await reponse.text()}`);
+  const dimensions = (await reponse.json()) as DimensionsConsommationLues;
+  const unite = dimensions.installations.find((installation) => installation.code === lieu.installation)?.unites
+    .find((candidate) => candidate.code === lieu.unite);
+  if (unite === undefined) throw new Error(`Unité ${lieu.unite} absente des dimensions de la consommation`);
+  return unite.id;
+}

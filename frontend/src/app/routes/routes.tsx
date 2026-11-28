@@ -30,6 +30,9 @@ import { PageLaboratoire } from "../../laboratoire/ui/page/PageLaboratoire";
 import { PageAntimicrobiens } from "../../pharmacie/ui/page/PageAntimicrobiens";
 import { SectionAdministrations } from "../../pharmacie/ui/composant/SectionAdministrations";
 import { SectionAntibiogrammes } from "../../microbiologie/ui/composant/SectionAntibiogrammes";
+import { DatesPrelevementUsager } from "../../microbiologie/ui/composant/DatesPrelevementUsager";
+import { PageConsommation } from "../../consommation/ui/page/PageConsommation";
+import { SectionAntibiotiquesInfection } from "../../consommation/ui/composant/SectionAntibiotiquesInfection";
 import { SectionParcours } from "../../parcours/ui/composant/SectionParcours";
 import { PageInstallations } from "../../organisation/ui/page/PageInstallations";
 import { PageFichePatient } from "../../patient/ui/page/PageFichePatient";
@@ -61,6 +64,7 @@ const GROUPES: readonly GroupeNavigation[] = [
   { cle: "patients", liens: [{ chemin: "/patients", libelle: "patients", permission: "patient.lire" },
     { chemin: "/parcours/sejours", libelle: "sejours", permission: "parcours.lire" },
     { chemin: "/parcours/readmissions", libelle: "readmissions", permission: "parcours.lire" }] },
+  { cle: "antibiogouvernance", liens: [{ chemin: "/consommation", libelle: "consommation", permission: "consommation.lire" }] },
   { cle: "interoperabilite", liens: [{ chemin: "/administration/integration", libelle: "integration", permission: "integration.lire" },
     { chemin: "/administration/laboratoire", libelle: "laboratoire", permission: "laboratoire.lire" },
     { chemin: "/administration/migration", libelle: "migration", permission: "integration.migrer" }] },
@@ -135,16 +139,30 @@ function Antimicrobiens() {
 }
 
 /**
+ * Antibiotiques avant et pendant l'infection (VM-07) : avec `microbiologie.lire`, les dates de prélèvement des antibiogrammes de
+ * l'usager sont proposées comme date de l'épisode ; sans elle, la date se saisit seule.
+ */
+function AntibiotiquesInfection({ estAvecPrelevements }: { readonly estAvecPrelevements: boolean }) {
+  if (!estAvecPrelevements) return <SectionAntibiotiquesInfection datesProposees={[]} />;
+  return <DatesPrelevementUsager>{(dates) => <SectionAntibiotiquesInfection datesProposees={dates} />}</DatesPrelevementUsager>;
+}
+
+/**
  * Sections de la fiche usager composées ici (un module n'en importe jamais un autre) : parcours, antibiotiques
- * administrés avec `pharmacie.administration.lire` (VM-04), antibiogrammes avec `microbiologie.lire` (VM-05).
+ * administrés avec `pharmacie.administration.lire` (VM-04), antibiogrammes avec `microbiologie.lire` (VM-05), antibiotiques avant
+ * et pendant l'infection avec `consommation.usager.lire` (VM-07).
  */
 function ComplementsFichePatient() {
   const permissions = usePermissions();
+  const avecAdministrations = permissions?.has("pharmacie.administration.lire") === true;
+  const avecAntibiogrammes = permissions?.has("microbiologie.lire") === true;
+  const avecAntibiotiquesInfection = permissions?.has("consommation.usager.lire") === true;
   return (
     <>
       <SectionParcours />
-      {permissions?.has("pharmacie.administration.lire") === true && <SectionAdministrations />}
-      {permissions?.has("microbiologie.lire") === true && <SectionAntibiogrammes />}
+      {avecAdministrations && <SectionAdministrations />}
+      {avecAntibiogrammes && <SectionAntibiogrammes />}
+      {avecAntibiotiquesInfection && <AntibiotiquesInfection estAvecPrelevements={avecAntibiogrammes} />}
     </>
   );
 }
@@ -236,6 +254,7 @@ export const routes: RouteObject[] = [
       { path: "/patients/:id", element: <PageFichePatient complements={<ComplementsFichePatient />} />, handle: reperes("patients", "patients", "patientsFiche") },
       { path: "/parcours/sejours", element: <PageSejours />, handle: reperes("patients", "sejours") },
       { path: "/parcours/readmissions", element: <PageReadmissions />, handle: reperes("patients", "readmissions") },
+      { path: "/consommation", element: <PageConsommation />, handle: reperes("antibiogouvernance", "consommation") },
       { path: "/administration/patients", element: <PageParametresPatient />, handle: reperes("configuration", "parametresPatients") },
       { path: "/administration/types-identifiant", element: <PageTypesIdentifiant />, handle: reperes("configuration", "typesIdentifiant") },
       { path: "/administration/installations", element: <PageInstallations />, handle: reperes("administration", "installations") },

@@ -26,6 +26,7 @@ describe("creerDependances", () => {
     expect(dependances.pharmacie).toBeDefined();
     expect(dependances.parcours).toBeDefined();
     expect(dependances.microbiologie).toBeDefined();
+    expect(dependances.consommation).toBeDefined();
     expect(dependances.audit).toBeDefined();
     expect(dependances.configuration).toBeDefined();
   });
