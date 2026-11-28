@@ -1,0 +1,22 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "chemin": "/microbiologie/antibiogramme-cumule",
+  "periode": {
+    "du": "2026-01-01",
+    "au": "2026-06-30"
+  },
+  "antimicrobiens": ["VANCO", "MERO"],
+  "organisme": "Escherichia coli",
+  "attendus": {
+    "titre": "Antibiogramme cumulé",
+    "legende": "^Antibiogramme cumulé du ",
+    "caseLisible": "^(Moins de \\d+ isolats?|\\d+([,.]\\d{1,2})?\\s?% sensibles)",
+    "testes": "\\d+ isolats? testés?",
+    "rappelSeuil": "^Seuil minimal : \\d+ isolats? testés?\\.",
+    "rappelPremierIsolat": "Règle du premier isolat (CLSI M39)",
+    "precisions": "^Préciser le périmètre",
+    "calculer": "Calculer l'antibiogramme cumulé",
+    "exportCsv": "Exporter CSV",
+    "fichierCsv": "\\.csv$"
+  }
+}
