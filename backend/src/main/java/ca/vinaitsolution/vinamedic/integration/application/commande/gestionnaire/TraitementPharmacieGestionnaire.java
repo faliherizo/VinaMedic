@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire;
 
+import ca.vinaitsolution.vinamedic.commun.domaine.exception.ExceptionMetier;
 import ca.vinaitsolution.vinamedic.integration.domaine.entite.Connecteur;
 import ca.vinaitsolution.vinamedic.integration.domaine.exception.DoseNonPriseEnCharge;
 import ca.vinaitsolution.vinamedic.integration.domaine.exception.EvenementNonPrisEnCharge;
@@ -42,10 +43,15 @@ public class TraitementPharmacieGestionnaire {
         this.administrations = administrations;
     }
 
-    /** RAS dont un segment ou un champ obligatoire manque : quarantaine rejouable (09_integrations_hl7.md §2), jamais illisible. */
-    public StatutMessage appliquer(Connecteur connecteur, MessagePharmacieIncomplet message) {
-        exigerEvenement("RAS", message.evenement());
-        throw new SegmentObligatoireAbsent();
+    /**
+     * Refus d'un RAS dont un segment ou un champ obligatoire manque : quarantaine rejouable (09_integrations_hl7.md §2), jamais
+     * illisible ; un événement autre qu'O17 garde son propre motif.
+     */
+    public ExceptionMetier refus(MessagePharmacieIncomplet message) {
+        if (!"O17".equals(message.evenement())) {
+            return new EvenementNonPrisEnCharge();
+        }
+        return new SegmentObligatoireAbsent();
     }
 
     public StatutMessage appliquer(Connecteur connecteur, MessageOrdonnance message) {

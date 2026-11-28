@@ -112,6 +112,21 @@ class RecevoirAdministrationRasTest {
         assertThat(voisins.administrations()).isEmpty();
     }
 
+    @ParameterizedTest(name = "RAS^{0} sans ordre → {1}")
+    @CsvSource({"O17,integration.message.segment-obligatoire-absent", "O11,integration.evenement-non-pris-en-charge"})
+    void doitMettreEnQuarantaineUnRasIncomplet(String evenement, String motif) {
+        // Arrange
+        String incomplet = "MSH|^~\\&|GESPHARX|PHARM|VinaMedic|SQO|20261127101500||RAS^" + evenement + "|GX-20|P|2.5.1\r"
+                + "PID|1||TREJ85041299^^^RAMQ^JHN||Tremblay^Jeanne";
+
+        // Act
+        ReceptionVue vue = recevoir(incomplet);
+
+        // Assert
+        assertThat(vue).isEqualTo(new ReceptionVue("EXCEPTION", Optional.of(motif), false));
+        assertThat(memoire.contenu(locataire, trace("GX-20").id())).contains(incomplet);
+    }
+
     @Test
     void doitAcquitterSansEffetUnMessageDontAucuneDoseNEstEnregistree() {
         // Arrange

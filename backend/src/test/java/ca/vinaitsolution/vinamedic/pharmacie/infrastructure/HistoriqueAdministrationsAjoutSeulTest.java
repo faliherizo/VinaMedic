@@ -3,6 +3,7 @@ package ca.vinaitsolution.vinamedic.pharmacie.infrastructure;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.entite.Administration;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.entite.Antimicrobien;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.HistoriqueIncoherent;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.port.AdministrationRepository;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.port.AntimicrobienRepository;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.PatientRef;
@@ -79,6 +80,23 @@ class HistoriqueAdministrationsAjoutSeulTest extends IntegrationPostgres {
         // Act & Assert
         assertThatExceptionOfType(DataAccessException.class).isThrownBy(() -> proprietaire().sql(troncature).update())
                 .havingRootCause().withMessageContaining("TRUNCATE refusé");
+    }
+
+    @Test
+    void doitSignalerUnHistoriqueIncoherentPlutotQuEchouer() {
+        // Arrange
+        Administration premiere = enregistree();
+        Administration autre = AdministrationFabrique.ajout(premiere.faits(), premiere.locataire(), "EXE-AUTRE");
+        administrations.ajouter(autre);
+        proprietaire().sql("INSERT INTO pharmacie.administration SELECT a.locataire_id, gen_random_uuid(), a.patient_id, a.sejour_id, "
+                + "a.connecteur, a.systeme_source, a.identifiant_source, 'MSG-CORROMPU', 'REMPLACEMENT', b.id, a.antimicrobien_id, "
+                + "a.antimicrobien_code, a.quantite, a.unite, a.voie, a.administree_le, a.jour, a.frequence, a.ordonnance_source, "
+                + "a.recue_le FROM pharmacie.administration a JOIN pharmacie.administration b ON b.id = :autre WHERE a.id = :id")
+                .param("id", premiere.id().valeur()).param("autre", autre.id().valeur()).update();
+
+        // Act & Assert
+        assertThatExceptionOfType(HistoriqueIncoherent.class).isThrownBy(() -> administrations.enVigueur(premiere.locataire(),
+                premiere.origine().cle()));
     }
 
     @ParameterizedTest(name = "{0}")

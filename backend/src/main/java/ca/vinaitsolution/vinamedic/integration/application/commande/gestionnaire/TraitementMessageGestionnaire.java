@@ -29,7 +29,7 @@ public class TraitementMessageGestionnaire {
             case MessageOru resultat -> oru.appliquer(connecteur, resultat);
             case MessageAdministration administration -> pharmacie.appliquer(connecteur, administration);
             case MessageOrdonnance ordonnance -> pharmacie.appliquer(connecteur, ordonnance);
-            case MessagePharmacieIncomplet incomplet -> pharmacie.appliquer(connecteur, incomplet);
+            case MessagePharmacieIncomplet incomplet -> throw pharmacie.refus(incomplet);
         };
     }
 }
