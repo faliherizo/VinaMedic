@@ -226,18 +226,17 @@ class RecevoirAdministrationGestionnaireTest {
                 .hasMessage(AdministrationRefusee.ORIGINALE);
     }
 
-    @ParameterizedTest(name = "{0} / {1} / {2} / {3} : {4}")
-    @CsvSource({"GX-INCONNU,4.5,g,IV,pharmacie.administration.medicament-sans-correspondance",
-            "GX-ORPHELIN,4.5,g,IV,pharmacie.administration.antimicrobien-inconnu",
-            "GX-MALFORME,4.5,g,IV,pharmacie.administration.antimicrobien-inconnu",
-            "GX-PIPTAZ45,4.5,g,PO,pharmacie.administration.voie-sans-correspondance",
-            "GX-PIPTAZ45,4.5,g,IV-MAL,pharmacie.administration.voie-sans-correspondance",
-            "GX-PIPTAZ45,4.5,mg,IV,pharmacie.administration.unite-sans-correspondance",
-            "GX-PIPTAZ45,4.5,g-mal,IV,pharmacie.administration.unite-sans-correspondance"})
-    void doitRefuserUnCodeSansCorrespondanceUtilisable(String medicament, String quantite, String unite, String voie,
-                                                        String code) {
+    @ParameterizedTest(name = "{0} / {1} / {2} : {3}")
+    @CsvSource({"GX-INCONNU,g,IV,pharmacie.administration.medicament-sans-correspondance",
+            "GX-ORPHELIN,g,IV,pharmacie.administration.antimicrobien-inconnu",
+            "GX-MALFORME,g,IV,pharmacie.administration.antimicrobien-inconnu",
+            "GX-PIPTAZ45,g,PO,pharmacie.administration.voie-sans-correspondance",
+            "GX-PIPTAZ45,g,IV-MAL,pharmacie.administration.voie-sans-correspondance",
+            "GX-PIPTAZ45,mg,IV,pharmacie.administration.unite-sans-correspondance",
+            "GX-PIPTAZ45,g-mal,IV,pharmacie.administration.unite-sans-correspondance"})
+    void doitRefuserUnCodeSansCorrespondanceUtilisable(String medicament, String unite, String voie, String code) {
         // Arrange
-        AdministrationRecueVue administration = recue("AJOUT", true, dose(medicament, quantite, unite, voie));
+        AdministrationRecueVue administration = recue("AJOUT", true, dose(medicament, "4.5", unite, voie));
 
         // Act & Assert
         assertThatThrownBy(() -> recevoir(administration)).isInstanceOf(AdministrationRefusee.class).hasMessage(code);
