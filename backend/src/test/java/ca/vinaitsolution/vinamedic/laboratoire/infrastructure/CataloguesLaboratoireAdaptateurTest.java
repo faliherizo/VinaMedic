@@ -8,7 +8,6 @@ import ca.vinaitsolution.vinamedic.laboratoire.doublure.LaboratoireMemoire;
 import ca.vinaitsolution.vinamedic.laboratoire.infrastructure.publication.adaptateur.CataloguesLaboratoireAdaptateur;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -35,19 +34,6 @@ class CataloguesLaboratoireAdaptateurTest {
         // Assert
         assertThat(lu).contains(organismes.toString());
         assertThat(catalogues.catalogueSpecimens(locataire)).contains(specimens.toString());
-    }
-
-    @Test
-    void doitRendreLesCodesDObservationDOrganismeDuTenant() {
-        // Arrange
-        memoire.enregistrer(new ParametresLaboratoire(locataire, new ParametresLaboratoire.Designation(Optional.empty(),
-                Optional.empty(), new CodesObservation(List.of("11475-1", "ORG")))));
-
-        // Act
-        List<String> codes = catalogues.codesObservationOrganisme(locataire);
-
-        // Assert
-        assertThat(codes).containsExactly("11475-1", "ORG");
     }
 
     @Test

@@ -2,7 +2,7 @@ import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import type { Sensibilite } from "../../domaine/modele/Antibiogramme";
 import { lignesAntibiotiques, type Culture, type IsolatCourant } from "../../domaine/regle/culture";
-import { useLibellesAntibiogramme } from "./useLibellesAntibiogramme";
+import { useLibellesAntibiogramme } from "../../application/cas-utilisation/useLibellesAntibiogramme";
 
 /**
  * Une région qui défile doit recevoir le focus pour que le clavier la fasse défiler (2.1.1, règle axe « scrollable-region-focusable ») :
@@ -11,8 +11,8 @@ import { useLibellesAntibiogramme } from "./useLibellesAntibiogramme";
 const REGION_DEFILANTE_FOCALISABLE = 0;
 
 function EnteteIsolat({ isolat }: { readonly isolat: IsolatCourant }) {
-  const { t } = useTranslation();
-  const libelles = useLibellesAntibiogramme();
+  const { t, i18n } = useTranslation();
+  const libelles = useLibellesAntibiogramme(t, i18n.language);
   const { courante, antibiogramme } = isolat;
   return (
     <th scope="col">
@@ -28,8 +28,8 @@ function EnteteIsolat({ isolat }: { readonly isolat: IsolatCourant }) {
 
 /** Interprétation doublée de son texte (jamais la seule couleur), puis valeur, unité et méthode transmises. */
 export function CelluleSensibilite({ sensibilite }: { readonly sensibilite: Sensibilite | null }) {
-  const { t } = useTranslation();
-  const libelles = useLibellesAntibiogramme();
+  const { t, i18n } = useTranslation();
+  const libelles = useLibellesAntibiogramme(t, i18n.language);
   if (sensibilite === null) return <td>{t("microbiologie.nonTeste")}</td>;
   const detail = libelles.detail(sensibilite);
   return (
@@ -42,8 +42,8 @@ export function CelluleSensibilite({ sensibilite }: { readonly sensibilite: Sens
 
 /** Antibiotique × isolat sur la version courante de chaque isolat ; le tableau défile dans sa région, jamais la page. */
 export function TableauAntibiogramme({ culture }: { readonly culture: Culture }) {
-  const { t } = useTranslation();
-  const libelles = useLibellesAntibiogramme();
+  const { t, i18n } = useTranslation();
+  const libelles = useLibellesAntibiogramme(t, i18n.language);
   const titre = useId();
   return (
     <div className="defilement-horizontal" role="region" aria-labelledby={titre} tabIndex={REGION_DEFILANTE_FOCALISABLE}>

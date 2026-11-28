@@ -27,8 +27,8 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Doublures des ports voisins de la microbiologie (laboratoire, référentiel, pharmacie, patient), réglées par l'essai ; un seul
- * tenant, système source quelconque.
+ * Doublures des ports voisins de la microbiologie (laboratoire, référentiel, pharmacie, patient), réglées par l'essai, pour un
+ * seul tenant : un autre tenant n'y trouve ni résultat ni code d'observation (contrats des ports publiés du laboratoire).
  */
 public final class VoisinsMicrobiologie implements CataloguesLaboratoire, HistoriqueResultats, DesignationsCatalogues,
         ValeursCatalogue, ReferentielAntimicrobiens, RepertoirePatients, ModulesInactifs {
@@ -42,6 +42,11 @@ public final class VoisinsMicrobiologie implements CataloguesLaboratoire, Histor
     private final Set<String> inactifs = new HashSet<>();
     private Optional<String> organismes = Optional.empty();
     private Optional<UUID> antibiotiques = Optional.empty();
+    private final LocataireId locataire;
+
+    public VoisinsMicrobiologie(LocataireId locataire) {
+        this.locataire = locataire;
+    }
 
     public UUID catalogueOrganismes() {
         UUID catalogue = UUID.randomUUID();
@@ -70,8 +75,12 @@ public final class VoisinsMicrobiologie implements CataloguesLaboratoire, Histor
                 abreviation, "J01CR05", "J01CR"));
     }
 
-    public void resultat(String identifiantSource, ResultatHistoriqueVue resultat) {
-        resultats.put(identifiantSource, resultat);
+    public void resultat(String systemeSource, String identifiantSource, ResultatHistoriqueVue resultat) {
+        resultats.put(systemeSource + "/" + identifiantSource, resultat);
+    }
+
+    public void codesObservation(List<String> codes) {
+        codesOrganisme.addAll(codes);
     }
 
     public void patient(UUID patient) {
@@ -98,8 +107,8 @@ public final class VoisinsMicrobiologie implements CataloguesLaboratoire, Histor
     }
 
     @Override
-    public List<String> codesObservationOrganisme(LocataireId locataire) {
-        return List.copyOf(codesOrganisme);
+    public List<String> codesObservationOrganisme(LocataireId demande) {
+        return locataire.equals(demande) ? List.copyOf(codesOrganisme) : List.of();
     }
 
     @Override
@@ -113,8 +122,8 @@ public final class VoisinsMicrobiologie implements CataloguesLaboratoire, Histor
     }
 
     @Override
-    public Optional<ResultatHistoriqueVue> parOrigine(LocataireId locataire, String systemeSource, String identifiantSource) {
-        return Optional.ofNullable(resultats.get(identifiantSource));
+    public Optional<ResultatHistoriqueVue> parOrigine(LocataireId demande, String systemeSource, String identifiantSource) {
+        return Optional.ofNullable(resultats.get(systemeSource + "/" + identifiantSource)).filter(vue -> locataire.equals(demande));
     }
 
     @Override

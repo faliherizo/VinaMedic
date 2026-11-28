@@ -173,6 +173,8 @@
       "microbiologie.antibiogramme.origine-invalide": "Identifiant du résultat chez la source invalide.",
       "microbiologie.antibiogramme.statut-invalide": "Statut d'antibiogramme invalide.",
       "microbiologie.antibiogramme.installation-invalide": "Installation du connecteur invalide.",
+      "microbiologie.sensibilite.en-double": "Le même antibiotique figure deux fois, par la même méthode, dans un isolat : faites corriger le message par le laboratoire, puis faites-le renvoyer.",
+      "microbiologie.historique.limite-depassee": "Trop d'antibiogrammes pour la période demandée : réduisez-la.",
       "microbiologie.patient-introuvable": "Cet usager est introuvable.",
       "parcours.annulation-impossible": "Le dernier mouvement du séjour n'est pas celui que l'annulation vise : vérifiez l'ordre des messages, puis faites renvoyer le message.",
       "audit.journal.contenu-trop-volumineux": "Cette modification est trop volumineuse pour être journalisée ; elle n'a pas été enregistrée.",
@@ -914,7 +916,8 @@
     "statut": {
       "PRELIMINAIRE": "Préliminaire",
       "FINAL": "Final",
-      "CORRIGE": "Corrigé"
+      "CORRIGE": "Corrigé",
+      "RETIRE": "Retiré"
     },
     "interpretation": {
       "S": "Sensible",

@@ -7,12 +7,12 @@ import { useAntibiogrammes } from "../../application/cas-utilisation/useAntibiog
 import type { PageAntibiogrammes } from "../../domaine/modele/Antibiogramme";
 import { culturesDe, type Culture } from "../../domaine/regle/culture";
 import { TableauAntibiogramme } from "./TableauAntibiogramme";
-import { useLibellesAntibiogramme } from "./useLibellesAntibiogramme";
+import { useLibellesAntibiogramme } from "../../application/cas-utilisation/useLibellesAntibiogramme";
 import { VersionsAnterieures } from "./VersionsAnterieures";
 
 function CarteCulture({ culture }: { readonly culture: Culture }) {
-  const { t } = useTranslation();
-  const libelles = useLibellesAntibiogramme();
+  const { t, i18n } = useTranslation();
+  const libelles = useLibellesAntibiogramme(t, i18n.language);
   const titre = `culture-${culture.resultatId}`;
   return (
     <article aria-labelledby={titre} className="culture">

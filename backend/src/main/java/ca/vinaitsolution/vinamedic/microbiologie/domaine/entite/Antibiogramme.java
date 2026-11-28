@@ -11,6 +11,7 @@ import ca.vinaitsolution.vinamedic.microbiologie.domaine.valeur.ResultatRef;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.valeur.StatutAntibiogramme;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.valeur.VersionAntibiogramme;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -74,6 +75,22 @@ public final class Antibiogramme {
             throw new VersionsEpuisees();
         }
         versions.add(new VersionAntibiogramme(versions.size() + 1, reception.statut(), reception.constats(), reception.recuLe()));
+        return true;
+    }
+
+    /**
+     * La culture définitive ne déclare plus l'isolat : une version de retrait, sans ligne, s'ajoute (l'antibiogramme cumulé ne le
+     * compte plus) ; rend {@code false} s'il est déjà retiré.
+     */
+    public boolean retirer(Instant recuLe) {
+        if (courante().statut() == StatutAntibiogramme.RETIRE) {
+            return false;
+        }
+        if (versions.size() >= VERSIONS_MAXIMALES) {
+            throw new VersionsEpuisees();
+        }
+        versions.add(new VersionAntibiogramme(versions.size() + 1, StatutAntibiogramme.RETIRE, courante().constats().sansLigne(),
+                recuLe));
         return true;
     }
 

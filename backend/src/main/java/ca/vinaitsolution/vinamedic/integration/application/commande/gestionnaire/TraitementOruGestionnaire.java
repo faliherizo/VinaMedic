@@ -60,7 +60,9 @@ public class TraitementOruGestionnaire {
                 connecteur.parametres().installation().toString(), demande.observations().stream()
                 .map(observation -> new AntibiogrammesRecusVue.Observation(observation.code(),
                         observation.detail().sousIdentifiant(), observation.valeur(), observation.detail().unite(),
-                        observation.detail().interpretation(), observation.detail().methode())).toList());
+                        observation.detail().interpretation(), observation.detail().methode())).toList(),
+                demande.parent().map(parent -> new AntibiogrammesRecusVue.Parent(parent.identifiant(), parent.isolat(),
+                        parent.codeOrganisme())));
     }
 
     private String sejour(Connecteur connecteur, String numero, String patient) {

@@ -181,7 +181,7 @@ FROM (VALUES ('PTZ', '7c3f1e8d-0000-4000-8000-0000000008a1'), ('VAN', '7c3f1e8d-
              ('MEM', '7c3f1e8d-0000-4000-8000-0000000008a3'), ('CRO', '7c3f1e8d-0000-4000-8000-0000000008a4')) AS c(source, valeur);
 INSERT INTO referentiel.designation_catalogue (locataire_id, role, catalogue_id)
 VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', 'microbiologie.antibiotiques', '7c3f1e8d-0000-4000-8000-0000000008a0');
---rollback DELETE FROM referentiel.designation_catalogue WHERE role = 'microbiologie.antibiotiques';
---rollback DELETE FROM referentiel.correspondance_code WHERE catalogue_id = '7c3f1e8d-0000-4000-8000-0000000008a0';
---rollback DELETE FROM referentiel.valeur_catalogue WHERE catalogue_id = '7c3f1e8d-0000-4000-8000-0000000008a0';
---rollback DELETE FROM referentiel.catalogue WHERE id = '7c3f1e8d-0000-4000-8000-0000000008a0';
+--rollback DELETE FROM referentiel.designation_catalogue WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND role = 'microbiologie.antibiotiques' AND catalogue_id = '7c3f1e8d-0000-4000-8000-0000000008a0';
+--rollback DELETE FROM referentiel.correspondance_code WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND catalogue_id = '7c3f1e8d-0000-4000-8000-0000000008a0';
+--rollback DELETE FROM referentiel.valeur_catalogue WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND catalogue_id = '7c3f1e8d-0000-4000-8000-0000000008a0';
+--rollback DELETE FROM referentiel.catalogue WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND id = '7c3f1e8d-0000-4000-8000-0000000008a0';

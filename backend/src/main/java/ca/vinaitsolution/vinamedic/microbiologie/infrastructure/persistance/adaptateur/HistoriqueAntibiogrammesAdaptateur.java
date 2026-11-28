@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinamedic.microbiologie.application.port.HistoriqueAnti
 import ca.vinaitsolution.vinamedic.microbiologie.application.vue.AntibiogrammePublieVue;
 import ca.vinaitsolution.vinamedic.microbiologie.application.vue.PeriodePrelevementVue;
 import ca.vinaitsolution.vinamedic.microbiologie.application.vue.PerimetreIsolatsVue;
+import ca.vinaitsolution.vinamedic.microbiologie.domaine.exception.HistoriqueTropVolumineux;
 import ca.vinaitsolution.vinamedic.microbiologie.infrastructure.persistance.mappeur.MicrobiologieLigneMappeur.LigneSensibilite;
 import ca.vinaitsolution.vinamedic.microbiologie.infrastructure.persistance.mappeur.MicrobiologieLigneMappeur;
 import ca.vinaitsolution.vinamedic.microbiologie.infrastructure.persistance.sql.MicrobiologieSql;
@@ -24,7 +25,8 @@ import java.util.regex.Pattern;
 
 /**
  * Port publié des antibiogrammes (VM-05) en SQL : deux requêtes (versions courantes de la période, puis leurs lignes) quel que soit
- * le nombre d'antibiogrammes ; un identifiant mal formé vaut « aucun résultat », une limite hors bornes est ramenée aux bornes.
+ * le nombre d'antibiogrammes ; un identifiant mal formé vaut « aucun résultat », une limite hors bornes est ramenée aux bornes ;
+ * plus d'antibiogrammes que la limite : {@link HistoriqueTropVolumineux} (l'appelant réduit la période).
  */
 @Repository
 public class HistoriqueAntibiogrammesAdaptateur implements HistoriqueAntibiogrammes {
@@ -53,9 +55,9 @@ public class HistoriqueAntibiogrammesAdaptateur implements HistoriqueAntibiogram
             return List.of();
         }
         portee.appliquer(locataire);
-        return publier(locataire, jdbc.sql(MicrobiologieSql.COURANTES_DU_PATIENT).param("locataire", locataire.valeur())
-                .param("patient", UUID.fromString(patientId)).param("debut", periode.debut()).param("fin", periode.fin()).param("limite", borner(limite))
-                .query((ligne, rang) -> courante(ligne)).list());
+        return publier(locataire, limite, jdbc.sql(MicrobiologieSql.COURANTES_DU_PATIENT).param("locataire", locataire.valeur())
+                .param("patient", UUID.fromString(patientId)).param("debut", periode.debut()).param("fin", periode.fin())
+                .param("limite", borner(limite) + 1).query((ligne, rang) -> courante(ligne)).list());
     }
 
     @Override
@@ -67,14 +69,18 @@ public class HistoriqueAntibiogrammesAdaptateur implements HistoriqueAntibiogram
             return List.of();
         }
         portee.appliquer(locataire);
-        return publier(locataire, jdbc.sql(MicrobiologieSql.COURANTES_DU_PERIMETRE).param("locataire", locataire.valeur())
+        return publier(locataire, limite, jdbc.sql(MicrobiologieSql.COURANTES_DU_PERIMETRE).param("locataire", locataire.valeur())
                 .param("debut", perimetre.periode().debut()).param("fin", perimetre.periode().fin())
                 .param("installation", perimetre.installationId().orElse(null), Types.VARCHAR)
-                .param("specimen", perimetre.typeSpecimenId().orElse(null), Types.VARCHAR).param("limite", borner(limite))
+                .param("specimen", perimetre.typeSpecimenId().orElse(null), Types.VARCHAR).param("limite", borner(limite) + 1)
                 .query((ligne, rang) -> courante(ligne)).list());
     }
 
-    private List<AntibiogrammePublieVue> publier(LocataireId locataire, List<Courante> courantes) {
+    /** Une ligne de plus que la limite est lue : la dépasser est une erreur explicite, jamais une troncature silencieuse. */
+    private List<AntibiogrammePublieVue> publier(LocataireId locataire, int limite, List<Courante> courantes) {
+        if (courantes.size() > borner(limite)) {
+            throw new HistoriqueTropVolumineux();
+        }
         List<UUID> ids = courantes.stream().map(Courante::antibiogramme).toList();
         List<LigneSensibilite> sensibilites = ids.isEmpty() ? List.of() : jdbc.sql(MicrobiologieSql.SENSIBILITES)
                 .param("locataire", locataire.valeur()).param("ids", ids)

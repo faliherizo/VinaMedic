@@ -1,4 +1,4 @@
-package ca.vinaitsolution.vinamedic.microbiologie.application.mappeur;
+package ca.vinaitsolution.vinamedic.microbiologie.application.commande.gestionnaire;
 
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.laboratoire.application.port.CataloguesLaboratoire;
@@ -23,7 +23,7 @@ import java.util.UUID;
  * {@value #ROLE_ANTIBIOTIQUES}, dont la valeur porte le code de l'antimicrobien du référentiel (VM-01). Aucun code n'a de valeur par
  * défaut.
  */
-public class TraductionAntibiogrammeMappeur {
+public class TraductionAntibiogrammeGestionnaire {
 
     public static final String ROLE_ANTIBIOTIQUES = "microbiologie.antibiotiques";
 
@@ -32,7 +32,7 @@ public class TraductionAntibiogrammeMappeur {
     private final ReferentielAntimicrobiens antimicrobiens;
     private final CataloguesLaboratoire laboratoire;
 
-    public TraductionAntibiogrammeMappeur(DesignationsCatalogues designations, ValeursCatalogue catalogues,
+    public TraductionAntibiogrammeGestionnaire(DesignationsCatalogues designations, ValeursCatalogue catalogues,
                                                ReferentielAntimicrobiens antimicrobiens, CataloguesLaboratoire laboratoire) {
         this.designations = designations;
         this.catalogues = catalogues;

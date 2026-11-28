@@ -2,7 +2,6 @@ package ca.vinaitsolution.vinamedic.microbiologie.application.requete.gestionnai
 
 import ca.vinaitsolution.vinamedic.commun.application.pagination.Page;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
-import ca.vinaitsolution.vinamedic.microbiologie.application.mappeur.LibellesAntibiogrammeMappeur;
 import ca.vinaitsolution.vinamedic.microbiologie.application.port.AntibiogrammeLecture;
 import ca.vinaitsolution.vinamedic.microbiologie.application.requete.ListerAntibiogrammesRequete;
 import ca.vinaitsolution.vinamedic.microbiologie.application.vue.AntibiogrammeDetailVue;
@@ -18,10 +17,10 @@ public class ListerAntibiogrammesGestionnaire {
 
     private final AntibiogrammeLecture lecture;
     private final RepertoirePatients patients;
-    private final LibellesAntibiogrammeMappeur libelles;
+    private final LibellesAntibiogrammeGestionnaire libelles;
 
     public ListerAntibiogrammesGestionnaire(AntibiogrammeLecture lecture, RepertoirePatients patients,
-                                            LibellesAntibiogrammeMappeur libelles) {
+                                            LibellesAntibiogrammeGestionnaire libelles) {
         this.lecture = lecture;
         this.patients = patients;
         this.libelles = libelles;

@@ -9,7 +9,9 @@ import java.util.List;
 
 /**
  * Port publié aux autres modules (VM-05) : antibiogrammes reçus, dans leur version courante, par ordre de prélèvement. Entrées en
- * types neutres ; un identifiant mal formé vaut « aucun résultat » ; {@code limite} est bornée de 1 à {@value #LIMITE_MAXIMALE}.
+ * types neutres ; un identifiant mal formé vaut « aucun résultat » ; {@code limite} est bornée de 1 à {@value #LIMITE_MAXIMALE} ;
+ * au-delà de la limite, {@code HistoriqueTropVolumineux} (code stable), jamais une liste tronquée. Les isolats retirés (version
+ * {@code RETIRE}) ne sont pas des isolats testés.
  */
 public interface HistoriqueAntibiogrammes {
 

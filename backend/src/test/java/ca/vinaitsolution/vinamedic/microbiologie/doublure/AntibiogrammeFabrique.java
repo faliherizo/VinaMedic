@@ -45,6 +45,20 @@ public final class AntibiogrammeFabrique {
         return new VersionAntibiogramme.Reception(statut, constats, RECU_LE);
     }
 
+    /** Culture d'un usager : le résultat de laboratoire qui porte les isolats. */
+    public record Culture(UUID patient, UUID resultat) {
+    }
+
+    /** Antibiogramme final de cet isolat de ce résultat (origine SIL-P / L-1), reçu à cet instant. */
+    public static Antibiogramme isolat(LocataireId locataire, Culture culture, String isolat, Instant recuLe) {
+        return Antibiogramme.recevoir(new AntibiogrammeId(UUID.randomUUID()), locataire, new Antibiogramme.Rattachement(
+                        new PatientRef(culture.patient()), new ResultatRef(culture.resultat()),
+                        new OrigineAntibiogramme("SIL-P", "L-" + culture.resultat()),
+                        new NumeroIsolat(isolat), INSTALLATION),
+                new VersionAntibiogramme.Reception(StatutAntibiogramme.FINAL, constats(PRELEVEMENT,
+                        sensibilite("VANCO", Interpretation.S)), recuLe));
+    }
+
     /** Antibiogramme préliminaire de l'isolat 1, une ligne PIP-TAZO sensible, prélevé à cet instant. */
     public static Antibiogramme antibiogramme(LocataireId locataire, UUID patient, LocalDateTime preleveLe) {
         return Antibiogramme.recevoir(new AntibiogrammeId(UUID.randomUUID()), locataire, new Antibiogramme.Rattachement(

@@ -1,4 +1,4 @@
-package ca.vinaitsolution.vinamedic.microbiologie.application.mappeur;
+package ca.vinaitsolution.vinamedic.microbiologie.application.requete.gestionnaire;
 
 import ca.vinaitsolution.vinamedic.commun.application.pagination.Page;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
@@ -22,13 +22,13 @@ import java.util.stream.Collectors;
  * (≤ 200 valeurs) et une lecture indexée par antimicrobien distinct de la page (au plus le nombre de lignes distinctes, borné par
  * le formulaire de l'établissement). Une valeur absente n'a pas de libellé.
  */
-public class LibellesAntibiogrammeMappeur {
+public class LibellesAntibiogrammeGestionnaire {
 
     private final CataloguesLaboratoire laboratoire;
     private final ValeursCatalogue catalogues;
     private final ReferentielAntimicrobiens antimicrobiens;
 
-    public LibellesAntibiogrammeMappeur(CataloguesLaboratoire laboratoire, ValeursCatalogue catalogues,
+    public LibellesAntibiogrammeGestionnaire(CataloguesLaboratoire laboratoire, ValeursCatalogue catalogues,
                                         ReferentielAntimicrobiens antimicrobiens) {
         this.laboratoire = laboratoire;
         this.catalogues = catalogues;

@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinamedic.microbiologie.domaine.entite.Antibiogramme;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.exception.ReceptionConcurrente;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.port.AntibiogrammeRepository;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.valeur.NumeroIsolat;
+import ca.vinaitsolution.vinamedic.microbiologie.domaine.valeur.OrigineAntibiogramme;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.valeur.ResultatRef;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.valeur.VersionAntibiogramme;
 import ca.vinaitsolution.vinamedic.microbiologie.infrastructure.persistance.depot.AntibiogrammeDepot;
@@ -21,6 +22,7 @@ import jakarta.persistence.PersistenceContext;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.IntStream;
@@ -54,10 +56,21 @@ public class AntibiogrammeRepositoryAdaptateur implements AntibiogrammeRepositor
     public Optional<Antibiogramme> parIsolat(LocataireId locataire, ResultatRef resultat, NumeroIsolat isolat) {
         portee.appliquer(locataire);
         return antibiogrammes.findByLocataireIdAndResultatIdAndNumeroIsolat(locataire.valeur(), resultat.valeur(), isolat.valeur())
-                .map(entete -> MicrobiologiePersistanceMappeur.antibiogramme(entete,
-                        versions.findByLocataireIdAndAntibiogrammeIdOrderByNumeroAsc(locataire.valeur(), entete.id()),
-                        sensibilites.findByLocataireIdAndAntibiogrammeIdOrderByNumeroVersionAscRangAsc(locataire.valeur(),
-                                entete.id())));
+                .map(this::reconstituer);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Antibiogramme> parOrigine(LocataireId locataire, OrigineAntibiogramme origine) {
+        portee.appliquer(locataire);
+        return antibiogrammes.findByLocataireIdAndSystemeSourceAndIdentifiantSourceOrderByNumeroIsolatAsc(locataire.valeur(),
+                origine.systemeSource(), origine.identifiant()).stream().map(this::reconstituer).toList();
+    }
+
+    private Antibiogramme reconstituer(AntibiogrammeJpa entete) {
+        return MicrobiologiePersistanceMappeur.antibiogramme(entete,
+                versions.findByLocataireIdAndAntibiogrammeIdOrderByNumeroAsc(entete.locataireId(), entete.id()),
+                sensibilites.findByLocataireIdAndAntibiogrammeIdOrderByNumeroVersionAscRangAsc(entete.locataireId(), entete.id()));
     }
 
     @Override

@@ -35,7 +35,7 @@ Versions :
 lignes numérotées par rang — retenue ; un renvoi au contenu identique n'ajoute rien (idempotence de contenu, en plus de MSH-10).
 
 Interprétation : catalogue du tenant ou énumération ? S, I et R sont les catégories **de la norme** (HL7 0078, CLSI), non une
-donnée de l'organisme : **énumération `Interpretation`**, toute autre valeur en quarantaine ; élargir (SDD, NS) passera par un ADR.
+donnée de l'organisme : **énumération `Interpretation`** ; une OBX dont OBX-8 sort de S, I, R n'est pas une sensibilité ; élargir (SDD, NS) passera par un ADR.
 
 ## Décision
 - Module `microbiologie` (paquets imposés), agrégat `Antibiogramme` ; `integration` remet chaque groupe OBR au port
@@ -46,18 +46,39 @@ donnée de l'organisme : **énumération `Interpretation`**, toute autre valeur 
 - Quarantaine à motif nommé (code stable) pour chaque code non traduit ; message entier annulé (ADR 0012) ; rejeu = renvoi du même
   message après correction (un message en exception n'est pas définitif).
 - Port publié `HistoriqueAntibiogrammes` (version courante, types neutres, borné) et événement `AntibiogrammeRecu`.
-- `microbiologie` n'est **pas** déclaré dépendant de `laboratoire` dans `vinamedic.modules.dependances` : la dépendance est un
-  flux de données, et la déclarer interdirait de désactiver le laboratoire seul (comportement existant de la console) ; sans
-  laboratoire, aucun résultat n'est reçu, donc aucun antibiogramme.
-- **Module `microbiologie` désactivé pour un tenant** (ADR 0019) : `RecevoirAntibiogrammesGestionnaire` consulte
-  `ModulesInactifs` et ignore les OBX ; les cultures sont reçues par le laboratoire exactement comme avant VM-05. Module actif
-  mais catalogue des antibiotiques non désigné : quarantaine `microbiologie.parametres.incomplets`, rejouable — option écartée :
-  ignorer en silence, qui perdrait des antibiogrammes sans trace pour un tenant qui a souscrit au module.
+- **Dépendances (ADR 0019)** : `microbiologie: [laboratoire, pharmacie]` dans `vinamedic.modules.dependances`. Désactiver un module
+  ne retire que ses permissions : `integration` continuerait d'appeler la microbiologie d'un tenant sans laboratoire. Le
+  laboratoire ne se désactive donc plus seul tant que la microbiologie est active (comportement voulu des dépendances).
+- **Inactive par défaut** : le changeset `locataire:009-vm05-microbiologie-inactive-par-defaut` ajoute `microbiologie` aux
+  `modules_inactifs` de chaque tenant existant et pose la valeur par défaut de la colonne à `{microbiologie}` : un tenant créé
+  ensuite par la console naît sans elle, l'opérateur l'active (MT-10 a) quand le paramétrage est prêt. Tenants fictifs de
+  démonstration et de mesure : activée par `locataire demo-002` et `volume-002`.
+- **Module désactivé** : `RecevoirAntibiogrammesGestionnaire` consulte `ModulesInactifs` et ignore les OBX ; la culture est reçue par
+  le laboratoire exactement comme avant VM-05 (ACK AA, essai de non-régression ST-01 bis). **Module actif sans catalogue des
+  antibiotiques désigné** : quarantaine `microbiologie.parametres.incomplets`, rejouable — ignorer en silence perdrait des
+  antibiogrammes sans trace pour un tenant qui a activé le module.
+- **Reconnaissance d'une sensibilité** : OBX hors codes d'organisme dont OBX-8 vaut `S`, `I` ou `R` (catégories de la table HL7
+  0078 propres à l'antibiogramme). Option écartée : reconnaître par le catalogue des antibiotiques (OBX-3 présent dans ses
+  correspondances) — une lecture de plus par OBX de chaque message, et un antibiotique sans correspondance serait ignoré au lieu
+  d'être mis en quarantaine. Les indicateurs A, N, H, L… (hématologie, biochimie) ne déclenchent rien ; SDD et NS ne sont pas lus
+  (Q-04 : à ajouter par ADR si l'établissement les transmet). Une sensibilité qu'aucun isolat ne porte est mise en quarantaine
+  (`microbiologie.isolat.organisme-inconnu`), jamais acquittée en silence.
+- **OBR enfant** (OBR-29) : il reste un groupe à part entière pour le laboratoire (son résultat est créé comme avant VM-05, et un
+  parent absent du message est accepté comme avant) ; la microbiologie rattache ses sensibilités à l'isolat du parent (OBR-26.2,
+  organisme OBR-26.3) et au résultat parent (OBR-29), avec **le statut de l'enfant** (OBR-25).
+- **Isolat retiré** : un groupe définitif (F ou C) fait foi des isolats de la culture ; un isolat qu'il ne déclare plus reçoit une
+  version `RETIRE`, sans ligne, que le port publié exclut des isolats testés (VM-14).
+- **Une ligne par couple (antimicrobien, méthode)** dans une version (index unique en base) ; un doublon met le message en
+  quarantaine (`microbiologie.sensibilite.en-double`). Le renvoi d'un contenu identique, à l'ordre des lignes près, n'ajoute rien.
+- **Port publié** : au-delà de la limite (≤ 10 000), erreur explicite `microbiologie.historique.limite-depassee`, jamais une liste
+  tronquée. **Fiche de l'usager** : paginée par culture, une culture n'est jamais coupée entre deux pages.
+- **Analyse ORU** : la borne de ST-01 bis (100 observations à valeur par groupe) est inchangée ; les observations retenues pour leur
+  seule interprétation portent le total à 200 au plus, la taille maximale d'un antibiogramme.
 
 ## Conséquences
 - **Positives :** aucun code Softmic dans le logiciel ; versions reproductibles pour l'antibiogramme cumulé ; un seul mécanisme
   de correspondance ; `laboratoire` reste générique.
 - **Négatives :** la désignation du catalogue des antibiotiques et ses valeurs (une par antimicrobien) se font par les écrans
-  génériques du référentiel (écran dédié : story ultérieure) ; le contrat HL7 (OBX-4 non vide et OBX-8 non vide pour une
-  sensibilité, OBR-29 pour un OBR enfant) est à confirmer avec l'établissement (Q-04) ; une sensibilité mal rattachée met tout le
-  message en quarantaine.
+  génériques du référentiel (écran dédié : story ultérieure) ; le contrat HL7 (OBX-4 et OBX-8 ∈ {S, I, R} pour une sensibilité,
+  OBR-26/OBR-29 pour un OBR enfant) est à confirmer avec l'établissement (Q-04) ; une sensibilité mal rattachée met tout le
+  message en quarantaine ; l'opérateur doit activer la microbiologie de chaque tenant.

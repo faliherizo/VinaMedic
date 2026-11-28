@@ -123,6 +123,60 @@ class AntibiogrammeTest {
                 antibiogramme.rattachement(), List.of()));
     }
 
+
+    @Test
+    void doitRetirerUnIsolatQueLaCultureNeDeclarePlus() {
+        // Act
+        boolean retire = antibiogramme.retirer(AntibiogrammeFabrique.RECU_LE);
+
+        // Assert
+        assertThat(retire).isTrue();
+        assertThat(antibiogramme.courante().statut()).isEqualTo(StatutAntibiogramme.RETIRE);
+        assertThat(antibiogramme.courante().constats().sensibilites()).isEmpty();
+        assertThat(antibiogramme.versions()).hasSize(2);
+    }
+
+    @Test
+    void doitNeRetirerQuUneFois() {
+        // Arrange
+        antibiogramme.retirer(AntibiogrammeFabrique.RECU_LE);
+
+        // Act
+        boolean retire = antibiogramme.retirer(AntibiogrammeFabrique.RECU_LE);
+
+        // Assert
+        assertThat(retire).isFalse();
+        assertThat(antibiogramme.versions()).hasSize(2);
+    }
+
+    @Test
+    void doitBornerLeNombreDeVersionsAuRetrait() {
+        // Arrange
+        IntStream.range(1, Antibiogramme.VERSIONS_MAXIMALES).forEach(rang -> antibiogramme.reviser(
+                AntibiogrammeFabrique.reception(StatutAntibiogramme.PRELIMINAIRE, AntibiogrammeFabrique.constats(
+                        PRELEVEMENT.plusMinutes(rang), AntibiogrammeFabrique.sensibilite("VANCO", Interpretation.S)))));
+
+        // Act & Assert
+        assertThatExceptionOfType(VersionsEpuisees.class).isThrownBy(() -> antibiogramme.retirer(AntibiogrammeFabrique.RECU_LE));
+    }
+
+    @Test
+    void doitIgnorerUnRenvoiAuxLignesReordonnees() {
+        // Arrange
+        antibiogramme.reviser(AntibiogrammeFabrique.reception(StatutAntibiogramme.FINAL, AntibiogrammeFabrique.constats(PRELEVEMENT,
+                AntibiogrammeFabrique.sensibilite("PIP-TAZO", Interpretation.S), AntibiogrammeFabrique.sensibilite("VANCO",
+                        Interpretation.R))));
+        VersionAntibiogramme.Reception reordonnee = AntibiogrammeFabrique.reception(StatutAntibiogramme.FINAL,
+                AntibiogrammeFabrique.constats(PRELEVEMENT, AntibiogrammeFabrique.sensibilite("VANCO", Interpretation.R),
+                        AntibiogrammeFabrique.sensibilite("PIP-TAZO", Interpretation.S)));
+
+        // Act
+        boolean ajoutee = antibiogramme.reviser(reordonnee);
+
+        // Assert
+        assertThat(ajoutee).isFalse();
+    }
+
     private static VersionAntibiogramme.Reception finale(Interpretation interpretation) {
         return AntibiogrammeFabrique.reception(StatutAntibiogramme.FINAL, AntibiogrammeFabrique.constats(PRELEVEMENT,
                 AntibiogrammeFabrique.sensibilite("PIP-TAZO", interpretation)));

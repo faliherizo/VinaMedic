@@ -3,7 +3,6 @@ package ca.vinaitsolution.vinamedic.integration.domaine.service;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessageOru;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -14,13 +13,19 @@ import static ca.vinaitsolution.vinamedic.integration.domaine.service.SegmentsHl
 /**
  * Analyse d'un ORU (ST-01 bis, règle 3 ; VM-05) : PID, PV1-19 facultatif, puis un groupe par OBR (OBR-3.1, OBR-7, OBR-25, spécimen
  * SPM-4.1 ou, à défaut, OBR-15.1) avec ses OBX codées. Les segments avant le premier OBR (ORC, NTE…) sont ignorés. Un OBR enfant
- * (OBR-29 renseigné : antibiogramme en groupe distinct) rattache ses OBX au groupe parent du même message ; une OBX sans OBX-4 y
- * prend le sous-identifiant de l'isolat parent (OBR-26.2). Parent absent du message : illisible.
+ * (OBR-29 renseigné) reste un groupe à part entière, comme avant VM-05 ; il porte en plus la référence de son parent (OBR-29) et de
+ * l'isolat parent (OBR-26.2 et OBR-26.3), que lit la microbiologie.
  */
 final class AnalyseurOru {
 
     static final int DEMANDES_MAXIMALES = 20;
-    static final int OBSERVATIONS_MAXIMALES = 200;
+    /** Observations à valeur par groupe : borne de ST-01 bis, inchangée. */
+    static final int OBSERVATIONS_MAXIMALES = 100;
+    /**
+     * Toutes observations retenues par groupe, dont celles qui n'ont qu'une interprétation (VM-05) : au plus autant que de lignes
+     * d'un antibiogramme ({@code VersionAntibiogramme.SENSIBILITES_MAXIMALES}), pour borner la mémoire sans changer ST-01 bis.
+     */
+    static final int OBSERVATIONS_RETENUES_MAXIMALES = 200;
     static final int LONGUEUR_IDENTIFIANT = 50;
 
     private AnalyseurOru() {
@@ -39,56 +44,15 @@ final class AnalyseurOru {
 
     private static List<List<String[]>> groupes(List<String[]> segments) {
         List<List<String[]>> groupes = new ArrayList<>();
-        List<String[]> courant = null;
-        String isolat = "";
         for (String[] segment : segments) {
             if ("OBR".equals(segment[0])) {
-                Optional<String> parent = parent(segment);
-                courant = parent.isPresent() ? groupeParent(groupes, parent.get()) : nouveauGroupe(groupes, segment);
-                isolat = parent.isPresent() ? isolatParent(segment) : "";
-            } else if (courant != null) {
-                courant.add("OBX".equals(segment[0]) ? isole(segment, isolat) : segment);
+                groupes.add(new ArrayList<>());
+            }
+            if (!groupes.isEmpty()) {
+                groupes.getLast().add(segment);
             }
         }
         return groupes;
-    }
-
-    private static List<String[]> nouveauGroupe(List<List<String[]>> groupes, String[] obr) {
-        List<String[]> groupe = new ArrayList<>();
-        groupe.add(obr);
-        groupes.add(groupe);
-        return groupe;
-    }
-
-    /** Identifiant du résultat parent d'un OBR enfant (OBR-29.2, 1re sous-composante, sinon OBR-29.1), s'il en a un. */
-    private static Optional<String> parent(String[] obr) {
-        String[] parent = composantes(champ(obr, 29));
-        String filler = parent.length > 1 ? parent[1].split("&", -1)[0] : "";
-        String identifiant = filler.isEmpty() ? parent[0].split("&", -1)[0] : filler;
-        return identifiant.isEmpty() ? Optional.empty() : Optional.of(identifiant);
-    }
-
-    /** Groupe déjà lu dont l'OBR-3.1 est l'identifiant du parent ; absent du message : illisible. */
-    private static List<String[]> groupeParent(List<List<String[]>> groupes, String identifiant) {
-        return groupes.stream().filter(groupe -> identifiant.equals(premiere(groupe.getFirst(), 3))).findFirst()
-                .orElseThrow(AnalyseurHl7::illisible);
-    }
-
-    /** Sous-identifiant de l'isolat parent (OBR-26.2) ; texte vide si absent. */
-    private static String isolatParent(String[] obr) {
-        String[] resultatParent = composantes(champ(obr, 26));
-        return resultatParent.length > 1 ? resultatParent[1] : "";
-    }
-
-    /** OBX d'un OBR enfant : sans OBX-4, elle prend le sous-identifiant de l'isolat parent. */
-    private static String[] isole(String[] obx, String isolat) {
-        if (!champ(obx, 4).isEmpty() || isolat.isEmpty()) {
-            return obx;
-        }
-        String[] copie = Arrays.copyOf(obx, Math.max(obx.length, 5));
-        Arrays.setAll(copie, indice -> copie[indice] == null ? "" : copie[indice]);
-        copie[4] = isolat;
-        return copie;
     }
 
     private static MessageOru.Demande demande(List<String[]> groupe) {
@@ -100,12 +64,31 @@ final class AnalyseurOru {
         List<MessageOru.Observation> observations = groupe.stream().filter(segment -> "OBX".equals(segment[0]))
                 .map(AnalyseurOru::observation).filter(observation -> !observation.code().isEmpty()
                         && !(observation.valeur().isEmpty() && observation.detail().interpretation().isEmpty())).toList();
+        long valuees = observations.stream().filter(observation -> !observation.valeur().isEmpty()).count();
         boolean estIncomplet = identifiant.isEmpty() || identifiant.length() > LONGUEUR_IDENTIFIANT
-                || statut.isEmpty() || specimen.isEmpty() || observations.size() > OBSERVATIONS_MAXIMALES;
+                || statut.isEmpty() || specimen.isEmpty() || valuees > OBSERVATIONS_MAXIMALES
+                || observations.size() > OBSERVATIONS_RETENUES_MAXIMALES;
         if (estIncomplet) {
             throw AnalyseurHl7.illisible();
         }
-        return new MessageOru.Demande(identifiant, statut, AnalyseurHl7.horodatage(champ(obr, 7)), specimen, observations);
+        return new MessageOru.Demande(identifiant, statut, AnalyseurHl7.horodatage(champ(obr, 7)), specimen, observations,
+                parent(obr));
+    }
+
+    /**
+     * Parent d'un OBR enfant : résultat parent (OBR-29.2, 1re sous-composante, sinon OBR-29.1), isolat (OBR-26.2) et code de
+     * l'organisme (OBR-26.3, 1re sous-composante) ; vide sans OBR-29.
+     */
+    private static Optional<MessageOru.Parent> parent(String[] obr) {
+        String[] parent = composantes(champ(obr, 29));
+        String filler = parent.length > 1 ? parent[1].split("&", -1)[0] : "";
+        String identifiant = filler.isEmpty() ? parent[0].split("&", -1)[0] : filler;
+        if (identifiant.isEmpty()) {
+            return Optional.empty();
+        }
+        String[] resultat = composantes(champ(obr, 26));
+        return Optional.of(new MessageOru.Parent(identifiant, resultat.length > 1 ? resultat[1] : "",
+                resultat.length > 2 ? resultat[2].split("&", -1)[0] : ""));
     }
 
     /** OBX-3.1, OBX-5 (comparateur et nombre pour un type SN, sinon 1re composante), OBX-4, OBX-6.1, OBX-8 (1re répétition), OBX-17.1. */

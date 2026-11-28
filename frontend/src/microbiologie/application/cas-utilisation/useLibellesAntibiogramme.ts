@@ -1,7 +1,9 @@
-import { useTranslation } from "react-i18next";
 import { libelleTraduit } from "../../../commun/domaine/regle/libelleTraduit";
 import type { AntimicrobienTeste, OrganismeIsole, Sensibilite } from "../../domaine/modele/Antibiogramme";
 import { detailMesure } from "../../domaine/regle/valeurMesuree";
+
+/** Traduction d'une clé dans la langue courante, fournie par l'interface (la couche application ne connaît pas i18next). */
+export type Traduire = (cle: string) => string;
 
 /** Textes d'un antibiogramme dans la langue courante : jamais une cellule vide, jamais la seule couleur. */
 export interface LibellesAntibiogramme {
@@ -14,9 +16,8 @@ export interface LibellesAntibiogramme {
   readonly moment: (instant: string) => string;
 }
 
-export function useLibellesAntibiogramme(): LibellesAntibiogramme {
-  const { t, i18n } = useTranslation();
-  const langue = i18n.language;
+/** Libellés d'un antibiogramme pour cette langue, à partir de la traduction que fournit l'interface. */
+export function useLibellesAntibiogramme(t: Traduire, langue: string): LibellesAntibiogramme {
   const format = new Intl.DateTimeFormat(langue, { dateStyle: "medium", timeStyle: "short" });
   return {
     organisme: (organisme) => libelleTraduit(organisme.libelles, langue,

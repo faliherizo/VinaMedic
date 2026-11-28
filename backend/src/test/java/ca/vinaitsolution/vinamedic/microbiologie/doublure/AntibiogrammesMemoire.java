@@ -10,21 +10,27 @@ import ca.vinaitsolution.vinamedic.microbiologie.application.vue.AntibiogrammeVu
 import ca.vinaitsolution.vinamedic.microbiologie.application.vue.PeriodePrelevementVue;
 import ca.vinaitsolution.vinamedic.microbiologie.application.vue.PerimetreIsolatsVue;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.entite.Antibiogramme;
+import ca.vinaitsolution.vinamedic.microbiologie.domaine.exception.HistoriqueTropVolumineux;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.exception.ReceptionConcurrente;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.port.AntibiogrammeRepository;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.valeur.NumeroIsolat;
+import ca.vinaitsolution.vinamedic.microbiologie.domaine.valeur.OrigineAntibiogramme;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.valeur.PatientRef;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.valeur.ResultatRef;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.valeur.Sensibilite;
+import ca.vinaitsolution.vinamedic.microbiologie.domaine.valeur.StatutAntibiogramme;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.valeur.ValeurMesuree;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.valeur.VersionAntibiogramme;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 /**
  * Doublure en mémoire des ports de la microbiologie, au même contrat observable que les adaptateurs (contrats partagés) : ajout
@@ -39,6 +45,14 @@ public final class AntibiogrammesMemoire implements AntibiogrammeRepository, Ant
         return enregistres.stream().filter(antibiogramme -> antibiogramme.locataire().equals(locataire)
                 && antibiogramme.rattachement().resultat().equals(resultat) && antibiogramme.rattachement().isolat().equals(isolat))
                 .findFirst().map(AntibiogrammesMemoire::copie);
+    }
+
+    @Override
+    public List<Antibiogramme> parOrigine(LocataireId locataire, OrigineAntibiogramme origine) {
+        return enregistres.stream().filter(antibiogramme -> antibiogramme.locataire().equals(locataire)
+                && antibiogramme.rattachement().origine().equals(origine))
+                .sorted(Comparator.comparing(antibiogramme -> antibiogramme.rattachement().isolat().valeur()))
+                .map(AntibiogrammesMemoire::copie).toList();
     }
 
     @Override
@@ -63,11 +77,16 @@ public final class AntibiogrammesMemoire implements AntibiogrammeRepository, Ant
     @Override
     public Page<AntibiogrammeVue> duPatient(LocataireId locataire, PatientRef patient, Pagination pagination) {
         List<Antibiogramme> retenus = enregistres.stream().filter(antibiogramme -> antibiogramme.locataire().equals(locataire)
-                && antibiogramme.rattachement().patient().equals(patient))
-                .sorted(Comparator.comparing((Antibiogramme antibiogramme) -> antibiogramme.versions().getFirst().recuLe()).reversed()
-                        .thenComparing(antibiogramme -> antibiogramme.id().valeur())).toList();
-        return new Page<>(retenus.stream().skip(pagination.decalage()).limit(pagination.taille()).map(AntibiogrammesMemoire::vue)
-                .toList(), pagination.page(), pagination.taille(), retenus.size());
+                && antibiogramme.rattachement().patient().equals(patient)).toList();
+        Map<UUID, Instant> dernieres = retenus.stream().collect(Collectors.toMap(
+                antibiogramme -> antibiogramme.rattachement().resultat().valeur(), antibiogramme -> antibiogramme.versions().getFirst()
+                        .recuLe(), (une, autre) -> une.isAfter(autre) ? une : autre));
+        List<UUID> cultures = dernieres.keySet().stream().sorted(Comparator.comparing((UUID culture) -> dernieres.get(culture))
+                .reversed().thenComparing(Comparator.naturalOrder())).skip(pagination.decalage()).limit(pagination.taille()).toList();
+        return new Page<>(cultures.stream().flatMap(culture -> retenus.stream()
+                        .filter(antibiogramme -> antibiogramme.rattachement().resultat().valeur().equals(culture))
+                        .sorted(Comparator.comparing(antibiogramme -> antibiogramme.rattachement().isolat().valeur())))
+                .map(AntibiogrammesMemoire::vue).toList(), pagination.page(), pagination.taille(), dernieres.size());
     }
 
     @Override
@@ -78,7 +97,8 @@ public final class AntibiogrammesMemoire implements AntibiogrammeRepository, Ant
 
     @Override
     public List<AntibiogrammePublieVue> isolatsTestes(LocataireId locataire, PerimetreIsolatsVue perimetre, int limite) {
-        return publier(locataire, perimetre.periode(), limite, antibiogramme -> perimetre.installationId()
+        return publier(locataire, perimetre.periode(), limite, antibiogramme -> antibiogramme.courante().statut()
+                != StatutAntibiogramme.RETIRE && perimetre.installationId()
                 .map(installation -> antibiogramme.rattachement().installation().toString().equals(installation)).orElse(true)
                 && perimetre.typeSpecimenId().map(specimen -> antibiogramme.courante().constats().typeSpecimen().toString()
                 .equals(specimen)).orElse(true));
@@ -86,12 +106,17 @@ public final class AntibiogrammesMemoire implements AntibiogrammeRepository, Ant
 
     private List<AntibiogrammePublieVue> publier(LocataireId locataire, PeriodePrelevementVue periode, int limite,
                                                  Predicate<Antibiogramme> filtre) {
-        return enregistres.stream().filter(antibiogramme -> antibiogramme.locataire().equals(locataire)).filter(filtre)
+        List<AntibiogrammePublieVue> publies = enregistres.stream()
+                .filter(antibiogramme -> antibiogramme.locataire().equals(locataire)).filter(filtre)
                 .filter(antibiogramme -> !antibiogramme.courante().constats().preleveLe().isBefore(periode.debut())
                         && antibiogramme.courante().constats().preleveLe().isBefore(periode.fin()))
                 .sorted(Comparator.comparing((Antibiogramme antibiogramme) -> antibiogramme.courante().constats().preleveLe())
                         .thenComparing(antibiogramme -> antibiogramme.id().valeur()))
-                .limit(Math.clamp(limite, 1, LIMITE_MAXIMALE)).map(AntibiogrammesMemoire::publie).toList();
+                .map(AntibiogrammesMemoire::publie).toList();
+        if (publies.size() > Math.clamp(limite, 1, LIMITE_MAXIMALE)) {
+            throw new HistoriqueTropVolumineux();
+        }
+        return publies;
     }
 
     private static Antibiogramme copie(Antibiogramme antibiogramme) {

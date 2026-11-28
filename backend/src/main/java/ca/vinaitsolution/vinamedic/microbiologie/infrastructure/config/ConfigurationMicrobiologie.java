@@ -7,8 +7,8 @@ import ca.vinaitsolution.vinamedic.commun.application.port.PublicateurEvenements
 import ca.vinaitsolution.vinamedic.laboratoire.application.port.CataloguesLaboratoire;
 import ca.vinaitsolution.vinamedic.laboratoire.application.port.HistoriqueResultats;
 import ca.vinaitsolution.vinamedic.microbiologie.application.commande.gestionnaire.RecevoirAntibiogrammesGestionnaire;
-import ca.vinaitsolution.vinamedic.microbiologie.application.mappeur.LibellesAntibiogrammeMappeur;
-import ca.vinaitsolution.vinamedic.microbiologie.application.mappeur.TraductionAntibiogrammeMappeur;
+import ca.vinaitsolution.vinamedic.microbiologie.application.requete.gestionnaire.LibellesAntibiogrammeGestionnaire;
+import ca.vinaitsolution.vinamedic.microbiologie.application.commande.gestionnaire.TraductionAntibiogrammeGestionnaire;
 import ca.vinaitsolution.vinamedic.microbiologie.application.port.AntibiogrammeLecture;
 import ca.vinaitsolution.vinamedic.microbiologie.application.requete.gestionnaire.ListerAntibiogrammesGestionnaire;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.port.AntibiogrammeRepository;
@@ -23,11 +23,11 @@ import org.springframework.context.annotation.Configuration;
 public class ConfigurationMicrobiologie {
 
     @Bean
-    TraductionAntibiogrammeMappeur traductionAntibiogrammeMappeur(DesignationsCatalogues designations,
+    TraductionAntibiogrammeGestionnaire traductionAntibiogrammeGestionnaire(DesignationsCatalogues designations,
                                                                             ValeursCatalogue catalogues,
                                                                             ReferentielAntimicrobiens antimicrobiens,
                                                                             CataloguesLaboratoire laboratoire) {
-        return new TraductionAntibiogrammeMappeur(designations, catalogues, antimicrobiens, laboratoire);
+        return new TraductionAntibiogrammeGestionnaire(designations, catalogues, antimicrobiens, laboratoire);
     }
 
     @Bean
@@ -45,21 +45,21 @@ public class ConfigurationMicrobiologie {
 
     @Bean
     RecevoirAntibiogrammesGestionnaire recevoirAntibiogrammesGestionnaire(AntibiogrammeRepository antibiogrammes,
-                                                                          TraductionAntibiogrammeMappeur traduction,
+                                                                          TraductionAntibiogrammeGestionnaire traduction,
                                                                           RecevoirAntibiogrammesGestionnaire.Laboratoire laboratoire,
                                                                           RecevoirAntibiogrammesGestionnaire.Services services) {
         return new RecevoirAntibiogrammesGestionnaire(antibiogrammes, traduction, laboratoire, services);
     }
 
     @Bean
-    LibellesAntibiogrammeMappeur libellesAntibiogrammeMappeur(CataloguesLaboratoire laboratoire, ValeursCatalogue catalogues,
+    LibellesAntibiogrammeGestionnaire libellesAntibiogrammeGestionnaire(CataloguesLaboratoire laboratoire, ValeursCatalogue catalogues,
                                                               ReferentielAntimicrobiens antimicrobiens) {
-        return new LibellesAntibiogrammeMappeur(laboratoire, catalogues, antimicrobiens);
+        return new LibellesAntibiogrammeGestionnaire(laboratoire, catalogues, antimicrobiens);
     }
 
     @Bean
     ListerAntibiogrammesGestionnaire listerAntibiogrammesGestionnaire(AntibiogrammeLecture lecture, RepertoirePatients patients,
-                                                                      LibellesAntibiogrammeMappeur libelles) {
+                                                                      LibellesAntibiogrammeGestionnaire libelles) {
         return new ListerAntibiogrammesGestionnaire(lecture, patients, libelles);
     }
 }

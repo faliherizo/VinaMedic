@@ -21,7 +21,7 @@ export interface OrganismeAntibiogrammeDto {
 
 export interface VersionAntibiogrammeDto {
   readonly numero: number;
-  readonly statut: "PRELIMINAIRE" | "FINAL" | "CORRIGE";
+  readonly statut: "PRELIMINAIRE" | "FINAL" | "CORRIGE" | "RETIRE";
   readonly organisme: OrganismeAntibiogrammeDto;
   readonly typeSpecimenId: string;
   readonly sejourId?: string | null;

@@ -3,6 +3,7 @@ package ca.vinaitsolution.vinamedic.microbiologie.domaine;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.exception.InterpretationIllisible;
+import ca.vinaitsolution.vinamedic.microbiologie.domaine.exception.SensibiliteEnDouble;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.valeur.CodeAntimicrobien;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.valeur.InstallationRef;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.valeur.Interpretation;
@@ -16,7 +17,9 @@ import ca.vinaitsolution.vinamedic.microbiologie.doublure.AntibiogrammeFabrique;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -25,6 +28,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import static ca.vinaitsolution.vinamedic.microbiologie.doublure.AntibiogrammeFabrique.PRELEVEMENT;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -33,6 +37,9 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 
 /** Objets valeur du module microbiologie (VM-05). */
 class MicrobiologieValeursTest {
+
+    private static final VersionAntibiogramme.Constats REFERENCE = AntibiogrammeFabrique.constats(PRELEVEMENT,
+            AntibiogrammeFabrique.sensibilite("VANCO", Interpretation.S));
 
     @ParameterizedTest
     @ValueSource(strings = {"1", "1.2", "ISO_A-3"})
@@ -141,7 +148,7 @@ class MicrobiologieValeursTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    @ValueSource(strings = {"P", "final"})
+    @ValueSource(strings = {"P", "final", "RETIRE"})
     void doitRefuserUnStatutInconnu(String texte) {
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> StatutAntibiogramme.lire(texte))
@@ -169,7 +176,7 @@ class MicrobiologieValeursTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"PRELIMINAIRE,false", "FINAL,true", "CORRIGE,true"})
+    @CsvSource({"PRELIMINAIRE,false", "FINAL,true", "CORRIGE,true", "RETIRE,true"})
     void doitDireSiLeStatutEstDefinitif(StatutAntibiogramme statut, boolean attendu) {
         // Act
         boolean estDefinitif = statut.estDefinitif();
@@ -223,10 +230,62 @@ class MicrobiologieValeursTest {
     }
 
     @Test
-    void doitRefuserDesConstatsSansLigne() {
+    void doitRefuserUneVersionSansLigneQuiNEstPasUnRetrait() {
+        // Arrange
+        VersionAntibiogramme.Constats vides = new VersionAntibiogramme.Constats(UUID.randomUUID(), UUID.randomUUID(),
+                Optional.empty(), PRELEVEMENT, List.of());
+
         // Act & Assert
-        assertThatIllegalArgumentException().isThrownBy(() -> new VersionAntibiogramme.Constats(UUID.randomUUID(),
-                UUID.randomUUID(), Optional.empty(), PRELEVEMENT, List.of()));
+        assertThatIllegalArgumentException().isThrownBy(() -> new VersionAntibiogramme(1, StatutAntibiogramme.FINAL, vides,
+                Instant.EPOCH));
+    }
+
+    @Test
+    void doitRefuserUnRetraitQuiPorteDesLignes() {
+        // Arrange
+        VersionAntibiogramme.Constats constats = AntibiogrammeFabrique.constats(PRELEVEMENT,
+                AntibiogrammeFabrique.sensibilite("VANCO", Interpretation.S));
+
+        // Act & Assert
+        assertThatIllegalArgumentException().isThrownBy(() -> new VersionAntibiogramme(2, StatutAntibiogramme.RETIRE, constats,
+                Instant.EPOCH));
+    }
+
+    @Test
+    void doitRefuserDeuxFoisLeMemeAntimicrobienParLaMemeMethode() {
+        // Arrange
+        Sensibilite ligne = AntibiogrammeFabrique.sensibilite("VANCO", Interpretation.S);
+
+        // Act & Assert
+        assertThatExceptionOfType(SensibiliteEnDouble.class).isThrownBy(() -> AntibiogrammeFabrique.constats(PRELEVEMENT, ligne,
+                ligne)).extracting(SensibiliteEnDouble::code).isEqualTo(SensibiliteEnDouble.CODE);
+    }
+
+    @Test
+    void doitAccepterUnAntimicrobienTestePardeuxMethodes() {
+        // Arrange
+        Sensibilite cmi = AntibiogrammeFabrique.sensibilite("VANCO", Interpretation.S);
+        Sensibilite diffusion = new Sensibilite(new CodeAntimicrobien("VANCO"), Interpretation.S, Optional.empty(),
+                Optional.empty(), Optional.of("KB"));
+
+        // Act
+        VersionAntibiogramme.Constats constats = AntibiogrammeFabrique.constats(PRELEVEMENT, cmi, diffusion);
+
+        // Assert
+        assertThat(constats.sensibilites()).hasSize(2);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("constatsDifferents")
+    void doitDistinguerDesConstatsQuiDifferent(String difference, VersionAntibiogramme.Constats autre) {
+        // Arrange
+        VersionAntibiogramme.Constats reference = REFERENCE;
+
+        // Act
+        boolean estEquivalent = reference.estEquivalentA(autre);
+
+        // Assert
+        assertThat(estEquivalent).isFalse();
     }
 
     @Test
@@ -243,8 +302,8 @@ class MicrobiologieValeursTest {
     @Test
     void doitAccepterDeuxCentsLignes() {
         // Arrange
-        List<Sensibilite> lignes = Collections.nCopies(VersionAntibiogramme.SENSIBILITES_MAXIMALES,
-                AntibiogrammeFabrique.sensibilite("VANCO", Interpretation.S));
+        List<Sensibilite> lignes = Stream.iterate(1, rang -> rang + 1).limit(VersionAntibiogramme.SENSIBILITES_MAXIMALES)
+                .map(rang -> AntibiogrammeFabrique.sensibilite("ATB" + rang, Interpretation.S)).toList();
 
         // Act
         VersionAntibiogramme.Constats constats = new VersionAntibiogramme.Constats(UUID.randomUUID(), UUID.randomUUID(),
@@ -263,6 +322,19 @@ class MicrobiologieValeursTest {
         // Act & Assert
         assertThatIllegalArgumentException().isThrownBy(() -> new VersionAntibiogramme(0, StatutAntibiogramme.FINAL, constats,
                 Instant.EPOCH));
+    }
+
+    static Stream<Arguments> constatsDifferents() {
+        return Stream.of(
+                Arguments.of("organisme", new VersionAntibiogramme.Constats(UUID.randomUUID(), REFERENCE.typeSpecimen(),
+                        REFERENCE.sejour(), PRELEVEMENT, REFERENCE.sensibilites())),
+                Arguments.of("spécimen", new VersionAntibiogramme.Constats(REFERENCE.organisme(), UUID.randomUUID(),
+                        REFERENCE.sejour(), PRELEVEMENT, REFERENCE.sensibilites())),
+                Arguments.of("séjour", new VersionAntibiogramme.Constats(REFERENCE.organisme(), REFERENCE.typeSpecimen(),
+                        Optional.of(UUID.randomUUID()), PRELEVEMENT, REFERENCE.sensibilites())),
+                Arguments.of("prélèvement", new VersionAntibiogramme.Constats(REFERENCE.organisme(), REFERENCE.typeSpecimen(),
+                        REFERENCE.sejour(), PRELEVEMENT.plusMinutes(1), REFERENCE.sensibilites())),
+                Arguments.of("lignes", REFERENCE.sansLigne()));
     }
 
     @ParameterizedTest(name = "{0} / {1} : {2}")

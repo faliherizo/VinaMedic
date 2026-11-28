@@ -1,11 +1,11 @@
 import { useTranslation } from "react-i18next";
 import type { VersionAntibiogramme } from "../../domaine/modele/Antibiogramme";
 import type { IsolatCourant } from "../../domaine/regle/culture";
-import { useLibellesAntibiogramme } from "./useLibellesAntibiogramme";
+import { useLibellesAntibiogramme } from "../../application/cas-utilisation/useLibellesAntibiogramme";
 
 function VersionAnterieure({ version }: { readonly version: VersionAntibiogramme }) {
-  const { t } = useTranslation();
-  const libelles = useLibellesAntibiogramme();
+  const { t, i18n } = useTranslation();
+  const libelles = useLibellesAntibiogramme(t, i18n.language);
   return (
     <li>
       <p>
@@ -26,8 +26,8 @@ function VersionAnterieure({ version }: { readonly version: VersionAntibiogramme
 
 /** Versions antérieures d'un isolat (ajout seul) : repliées par défaut, chacune intacte et consultable (CA-3). */
 export function VersionsAnterieures({ isolat }: { readonly isolat: IsolatCourant }) {
-  const { t } = useTranslation();
-  const libelles = useLibellesAntibiogramme();
+  const { t, i18n } = useTranslation();
+  const libelles = useLibellesAntibiogramme(t, i18n.language);
   if (isolat.anterieures.length === 0) return null;
   return (
     <details className="versions-anterieures">

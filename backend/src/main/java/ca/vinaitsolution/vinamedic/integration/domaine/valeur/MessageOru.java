@@ -22,11 +22,19 @@ public record MessageOru(String evenement, String controle, PatientTransmis pati
 
     /** Groupe OBR : identifiant chez la source (OBR-3.1), statut (OBR-25), prélèvement, spécimen, observations codées. */
     public record Demande(String identifiant, String statut, LocalDateTime preleveLe, String codeSpecimen,
-                          List<Observation> observations) {
+                          List<Observation> observations, Optional<Parent> parent) {
 
         public Demande {
             observations = List.copyOf(observations);
+            Objects.requireNonNull(parent, "parent");
         }
+    }
+
+    /**
+     * Parent d'un OBR enfant (VM-05) : identifiant du résultat parent (OBR-29), numéro de l'isolat (OBR-26.2) et code de son
+     * organisme chez la source (OBR-26.3) ; texte vide quand la source ne les transmet pas.
+     */
+    public record Parent(String identifiant, String isolat, String codeOrganisme) {
     }
 
     /**

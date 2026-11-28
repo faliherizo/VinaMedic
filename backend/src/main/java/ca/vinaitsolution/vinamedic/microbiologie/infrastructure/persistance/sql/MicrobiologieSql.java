@@ -6,14 +6,19 @@ package ca.vinaitsolution.vinamedic.microbiologie.infrastructure.persistance.sql
  */
 public final class MicrobiologieSql {
 
-    /** Total des antibiogrammes de l'usager, pour la pagination. */
-    public static final String TOTAL_DU_PATIENT = "SELECT count(*) FROM microbiologie.antibiogramme "
+    /** Nombre de cultures (résultats) de l'usager qui portent un antibiogramme : la pagination compte des cultures. */
+    public static final String TOTAL_DU_PATIENT = "SELECT count(DISTINCT resultat_id) FROM microbiologie.antibiogramme "
             + "WHERE locataire_id = :locataire AND patient_id = :patient";
 
-    /** Une page des antibiogrammes de l'usager, les plus récemment reçus d'abord (index antibiogramme_patient_ix). */
+    /**
+     * Une page de cultures de l'usager (la plus récemment reçue d'abord), avec tous leurs isolats : une culture n'est jamais
+     * coupée entre deux pages (index antibiogramme_patient_ix).
+     */
     public static final String PAGE_DU_PATIENT = "SELECT a.id, a.resultat_id, a.identifiant_source, a.numero_isolat "
-            + "FROM microbiologie.antibiogramme a WHERE a.locataire_id = :locataire AND a.patient_id = :patient "
-            + "ORDER BY a.recu_le DESC, a.id LIMIT :taille OFFSET :decalage";
+            + "FROM microbiologie.antibiogramme a JOIN (SELECT resultat_id, max(recu_le) AS dernier FROM microbiologie.antibiogramme "
+            + "WHERE locataire_id = :locataire AND patient_id = :patient GROUP BY resultat_id ORDER BY dernier DESC, resultat_id "
+            + "LIMIT :taille OFFSET :decalage) c ON c.resultat_id = a.resultat_id "
+            + "WHERE a.locataire_id = :locataire AND a.patient_id = :patient ORDER BY c.dernier DESC, a.resultat_id, a.numero_isolat";
 
     /** Versions des antibiogrammes lus, par numéro croissant. */
     public static final String VERSIONS = "SELECT v.antibiogramme_id, v.numero, v.statut, v.organisme_id, v.type_specimen_id, "
@@ -42,7 +47,8 @@ public final class MicrobiologieSql {
     /** Isolats testés prélevés dans la période et le périmètre facultatif (port publié, VM-14). */
     public static final String COURANTES_DU_PERIMETRE = COURANTES
             + "AND (CAST(:installation AS uuid) IS NULL OR a.installation_id = CAST(:installation AS uuid)) "
-            + "AND (CAST(:specimen AS uuid) IS NULL OR v.type_specimen_id = CAST(:specimen AS uuid)) " + ORDRE_BORNE;
+            + "AND (CAST(:specimen AS uuid) IS NULL OR v.type_specimen_id = CAST(:specimen AS uuid)) AND v.statut <> 'RETIRE' "
+            + ORDRE_BORNE;
 
     private MicrobiologieSql() {
     }

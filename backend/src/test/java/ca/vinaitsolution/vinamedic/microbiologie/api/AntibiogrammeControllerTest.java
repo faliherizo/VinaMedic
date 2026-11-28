@@ -43,6 +43,7 @@ class AntibiogrammeControllerTest extends IntegrationPostgres {
     @BeforeEach
     void configurerLeTenant() throws Exception {
         configurer(administrateur);
+        activerLaMicrobiologie(locataire);
     }
 
     @Test
@@ -82,7 +83,7 @@ class AntibiogrammeControllerTest extends IntegrationPostgres {
         ResultActions reponse = antibiogrammes(administrateur, patient());
 
         // Assert
-        reponse.andExpect(jsonPath("$.total").value(2))
+        reponse.andExpect(jsonPath("$.total").value(1)).andExpect(jsonPath("$.elements", hasSize(2)))
                 .andExpect(jsonPath("$.elements[?(@.numeroIsolat == '1')].versions[0].statut").value("PRELIMINAIRE"))
                 .andExpect(jsonPath("$.elements[?(@.numeroIsolat == '1')].versions[0].sensibilites[1].interpretation").value("S"))
                 .andExpect(jsonPath("$.elements[?(@.numeroIsolat == '1')].versions[1].statut").value("FINAL"))
@@ -165,15 +166,45 @@ class AntibiogrammeControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitMettreEnQuarantaineUneInterpretationIllisible() throws Exception {
+    void doitIgnorerUneCategorieHorsDeLaNormeSIR() throws Exception {
         // Arrange
-        String brut = message("01-culture-preliminaire.hl7").replace("||S|||P", "||SDD|||P");
+        recevoir(moteur, message("01-culture-preliminaire.hl7").replace("||S|||P", "||SDD|||P"))
+                .andExpect(jsonPath("$.statut").value("TRAITE"));
 
         // Act
-        ResultActions reponse = recevoir(moteur, brut);
+        ResultActions reponse = antibiogrammes(administrateur, patient());
 
         // Assert
-        reponse.andExpect(jsonPath("$.motif").value("microbiologie.sensibilite.interpretation-illisible"));
+        reponse.andExpect(jsonPath("$.elements[0].versions[0].sensibilites", hasSize(1)))
+                .andExpect(jsonPath("$.elements[0].versions[0].sensibilites[0].antimicrobien.code").value("MERO"));
+    }
+
+    @Test
+    void doitTraiterCommeAvantLaCultureDUnTenantSansLaMicrobiologie() throws Exception {
+        // Arrange
+        String autre = administrateur(autreLocataire);
+        configurer(autre);
+
+        // Act
+        ResultActions reponse = recevoir(Jetons.porteur(autreLocataire, "integration.recevoir"),
+                message("01-culture-preliminaire.hl7"));
+
+        // Assert
+        reponse.andExpect(jsonPath("$.statut").value("TRAITE")).andExpect(jsonPath("$.doublon").value(false));
+        lire(autre, "/api/v1/patients/" + patient(autre) + "/resultats").andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.elements[0].versions[0].statut").value("PRELIMINAIRE"));
+    }
+
+    @Test
+    void doitGarderLeStatutPropreDeLObrEnfant() throws Exception {
+        // Arrange
+        String brut = message("04-obr-enfant.hl7").replace("||F|11475-1^1^MRSA", "||P|11475-1^1^MRSA");
+
+        // Act
+        recevoir(moteur, brut).andExpect(jsonPath("$.statut").value("TRAITE"));
+
+        // Assert
+        antibiogrammes(administrateur, patient()).andExpect(jsonPath("$.elements[0].versions[0].statut").value("PRELIMINAIRE"));
     }
 
     @Test
@@ -205,9 +236,11 @@ class AntibiogrammeControllerTest extends IntegrationPostgres {
     void doitTenirPourIntrouvableLUsagerDUnAutreTenant() throws Exception {
         // Arrange
         recevoir(moteur, message("01-culture-preliminaire.hl7"));
+        String autre = administrateur(autreLocataire);
+        activerLaMicrobiologie(autreLocataire);
 
         // Act
-        ResultActions reponse = antibiogrammes(administrateur(autreLocataire), patient());
+        ResultActions reponse = antibiogrammes(autre, patient());
 
         // Assert
         reponse.andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("microbiologie.patient-introuvable"));
@@ -316,7 +349,18 @@ class AntibiogrammeControllerTest extends IntegrationPostgres {
     }
 
     private String patient() throws Exception {
-        String page = envoyer(administrateur, "/api/v1/patients/recherches", "{\"identifiant\": {\"codeType\": \"DOSSIER\", "
+        return patient(administrateur);
+    }
+
+    /** L'opérateur de la plateforme active la microbiologie du tenant (inactive par défaut, ADR 0043). */
+    private void activerLaMicrobiologie(UUID tenant) throws Exception {
+        mvc.perform(post("/api/v1/plateforme/locataires/" + tenant + "/modules").header(HttpHeaders.AUTHORIZATION,
+                Jetons.porteurPlateforme("plateforme.locataires.lire", "plateforme.locataires.administrer"))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"inactifs\": []}")).andExpect(status().isNoContent());
+    }
+
+    private String patient(String jeton) throws Exception {
+        String page = envoyer(jeton, "/api/v1/patients/recherches", "{\"identifiant\": {\"codeType\": \"DOSSIER\", "
                 + "\"valeur\": \"H-123\"}}").andReturn().getResponse().getContentAsString();
         List<String> ids = JsonPath.read(page, "$.elements[*].id");
         return ids.getFirst();

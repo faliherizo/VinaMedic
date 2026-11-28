@@ -3,7 +3,7 @@ package ca.vinaitsolution.vinamedic.microbiologie.application;
 import ca.vinaitsolution.vinamedic.commun.application.pagination.Page;
 import ca.vinaitsolution.vinamedic.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
-import ca.vinaitsolution.vinamedic.microbiologie.application.mappeur.LibellesAntibiogrammeMappeur;
+import ca.vinaitsolution.vinamedic.microbiologie.application.requete.gestionnaire.LibellesAntibiogrammeGestionnaire;
 import ca.vinaitsolution.vinamedic.microbiologie.application.requete.ListerAntibiogrammesRequete;
 import ca.vinaitsolution.vinamedic.microbiologie.application.requete.gestionnaire.ListerAntibiogrammesGestionnaire;
 import ca.vinaitsolution.vinamedic.microbiologie.application.vue.AntibiogrammeDetailVue;
@@ -39,9 +39,9 @@ class ListerAntibiogrammesTest {
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final UUID patient = UUID.randomUUID();
     private final AntibiogrammesMemoire memoire = new AntibiogrammesMemoire();
-    private final VoisinsMicrobiologie voisins = new VoisinsMicrobiologie();
+    private final VoisinsMicrobiologie voisins = new VoisinsMicrobiologie(locataire);
     private final ListerAntibiogrammesGestionnaire liste = new ListerAntibiogrammesGestionnaire(memoire, voisins,
-            new LibellesAntibiogrammeMappeur(voisins, voisins, voisins));
+            new LibellesAntibiogrammeGestionnaire(voisins, voisins, voisins));
     private UUID sarm;
 
     @BeforeEach
@@ -83,7 +83,7 @@ class ListerAntibiogrammesTest {
         // Arrange
         memoire.ajouter(antibiogramme("PIP-TAZO"));
         ListerAntibiogrammesGestionnaire sansCatalogue = new ListerAntibiogrammesGestionnaire(memoire, voisins,
-                new LibellesAntibiogrammeMappeur(new VoisinsMicrobiologie(), voisins, voisins));
+                new LibellesAntibiogrammeGestionnaire(new VoisinsMicrobiologie(locataire), voisins, voisins));
 
         // Act
         Page<AntibiogrammeDetailVue> page = lire(sansCatalogue);

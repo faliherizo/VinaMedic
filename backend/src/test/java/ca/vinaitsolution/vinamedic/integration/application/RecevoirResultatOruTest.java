@@ -87,7 +87,23 @@ class RecevoirResultatOruTest {
                 .containsExactly(new ResultatRecuVue.Observation(OruFabrique.OBSERVATION_ORGANISME, "MRSA"));
         assertThat(voisins.antibiogrammes()).containsExactly(new AntibiogrammesRecusVue("CLINIBASE", "L-1", "PRELIMINAIRE",
                 installation.toString(), List.of(new AntibiogrammesRecusVue.Observation("11475-1", "", "MRSA", "", "", ""),
-                new AntibiogrammesRecusVue.Observation("VAN", "1", "", "", "R", "MIC"))));
+                new AntibiogrammesRecusVue.Observation("VAN", "1", "", "", "R", "MIC")), Optional.empty()));
+    }
+
+    @Test
+    void doitRemettreLeParentDUnObrEnfantALaMicrobiologieEtSonResultatAuLaboratoire() {
+        // Arrange
+        String enfant = OruFabrique.obr("L-1-ATB", "P", "BC", OruFabrique.PRELEVEMENT) + "|11475-1^1^MRSA|||^L-1&SIL";
+
+        // Act
+        recevoir(OruFabrique.oru("ORU-1").groupes(OruFabrique.groupe("L-1", "F", "BC", "MRSA"), enfant + "\rOBX|1|ST|VAN|||||R")
+                .texte());
+
+        // Assert
+        assertThat(voisins.resultats()).extracting(ResultatRecuVue::identifiantSource, ResultatRecuVue::statut)
+                .containsExactly(tuple("L-1", "FINAL"), tuple("L-1-ATB", "PRELIMINAIRE"));
+        assertThat(voisins.antibiogrammes()).extracting(AntibiogrammesRecusVue::parent).containsExactly(Optional.empty(),
+                Optional.of(new AntibiogrammesRecusVue.Parent("L-1", "1", "MRSA")));
     }
 
     @Test

@@ -21,13 +21,15 @@ CREATE TABLE microbiologie.antibiogramme (
 );
 CREATE INDEX antibiogramme_patient_ix ON microbiologie.antibiogramme (locataire_id, patient_id, recu_le DESC, id);
 CREATE INDEX antibiogramme_installation_ix ON microbiologie.antibiogramme (locataire_id, installation_id);
--- Une version par réception qui change le contenu : préliminaire, final, corrigé ; au plus 50 par antibiogramme.
+CREATE INDEX antibiogramme_origine_ix ON microbiologie.antibiogramme (locataire_id, systeme_source, identifiant_source);
+-- Une version par réception qui change le contenu : préliminaire, final, corrigé, ou retrait (isolat que la culture définitive ne
+-- déclare plus, sans ligne) ; au plus 50 par antibiogramme.
 CREATE TABLE microbiologie.version_antibiogramme (
     locataire_id     UUID        NOT NULL,
     antibiogramme_id UUID        NOT NULL,
     numero           INTEGER     NOT NULL CONSTRAINT version_antibiogramme_numero_ck CHECK (numero BETWEEN 1 AND 50),
     statut           VARCHAR(20) NOT NULL
-        CONSTRAINT version_antibiogramme_statut_ck CHECK (statut IN ('PRELIMINAIRE', 'FINAL', 'CORRIGE')),
+        CONSTRAINT version_antibiogramme_statut_ck CHECK (statut IN ('PRELIMINAIRE', 'FINAL', 'CORRIGE', 'RETIRE')),
     organisme_id     UUID        NOT NULL,
     type_specimen_id UUID        NOT NULL,
     sejour_id        UUID,
@@ -54,6 +56,9 @@ CREATE TABLE microbiologie.sensibilite (
     CONSTRAINT sensibilite_fk FOREIGN KEY (locataire_id, antibiogramme_id, numero_version)
         REFERENCES microbiologie.version_antibiogramme (locataire_id, antibiogramme_id, numero)
 );
+-- Au plus une ligne par couple (antimicrobien, méthode) dans une version (CMI et diffusion d'une même molécule : deux lignes).
+CREATE UNIQUE INDEX sensibilite_antimicrobien_methode_uk ON microbiologie.sensibilite
+    (locataire_id, antibiogramme_id, numero_version, antimicrobien_code, coalesce(methode, ''));
 --rollback DROP TABLE microbiologie.sensibilite;
 --rollback DROP TABLE microbiologie.version_antibiogramme;
 --rollback DROP TABLE microbiologie.antibiogramme;

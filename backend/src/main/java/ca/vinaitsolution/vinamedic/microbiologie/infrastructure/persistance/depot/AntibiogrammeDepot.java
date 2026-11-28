@@ -3,6 +3,7 @@ package ca.vinaitsolution.vinamedic.microbiologie.infrastructure.persistance.dep
 import ca.vinaitsolution.vinamedic.microbiologie.infrastructure.persistance.jpa.AntibiogrammeJpa;
 import org.springframework.data.repository.Repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -10,4 +11,8 @@ import java.util.UUID;
 public interface AntibiogrammeDepot extends Repository<AntibiogrammeJpa, AntibiogrammeJpa.Cle> {
 
     Optional<AntibiogrammeJpa> findByLocataireIdAndResultatIdAndNumeroIsolat(UUID locataireId, UUID resultatId, String numeroIsolat);
+
+    List<AntibiogrammeJpa> findByLocataireIdAndSystemeSourceAndIdentifiantSourceOrderByNumeroIsolatAsc(UUID locataireId,
+                                                                                                        String systemeSource,
+                                                                                                        String identifiantSource);
 }

@@ -94,6 +94,82 @@ class ClassementObservationsTest {
         return new ObservationSource("11475-1", isolat, code, "", "", "");
     }
 
+
+    @Test
+    void doitRefuserUneSensibiliteDansUnGroupeSansAucunIsolat() {
+        // Arrange
+        List<ObservationSource> observations = List.of(sensibilite("VAN", "1", "S"));
+
+        // Act & Assert
+        assertThatExceptionOfType(OrganismeInconnu.class).isThrownBy(() -> ClassementObservations.classer(observations, ORGANISME));
+    }
+
+    @Test
+    void doitNeLireQueLesCategoriesSIR() {
+        // Arrange
+        List<ObservationSource> observations = List.of(organisme("1", "MRSA"), sensibilite("VAN", "1", "SDD"),
+                sensibilite("MEM", "1", "N"), sensibilite("PTZ", "1", "I"));
+
+        // Act
+        List<IsolatClasse> isolats = ClassementObservations.classer(observations, ORGANISME);
+
+        // Assert
+        assertThat(isolats).singleElement().extracting(IsolatClasse::sensibilites).asInstanceOf(
+                org.assertj.core.api.InstanceOfAssertFactories.LIST).extracting("code").containsExactly("PTZ");
+    }
+
+    @Test
+    void doitRattacherLesSensibilitesDUnObrEnfantALIsolatParent() {
+        // Arrange
+        ObservationSource vanco = sensibilite("VAN", "", "R");
+
+        // Act
+        List<IsolatClasse> isolats = ClassementObservations.classerEnfant(List.of(vanco, sensibilite("11475-1", "", "S"),
+                sensibilite("GRAM", "", "")), ORGANISME, "2", "MRSA");
+
+        // Assert
+        assertThat(isolats).containsExactly(new IsolatClasse(new NumeroIsolat("2"), "MRSA", List.of(vanco)));
+    }
+
+    @Test
+    void doitNumeroterUnIsolatParentSansNumero() {
+        // Act
+        List<IsolatClasse> isolats = ClassementObservations.classerEnfant(List.of(sensibilite("VAN", "", "S")), ORGANISME, "",
+                "MRSA");
+
+        // Assert
+        assertThat(isolats).singleElement().extracting(IsolatClasse::numero).isEqualTo(new NumeroIsolat("1"));
+    }
+
+    @Test
+    void doitNeRienRattacherDUnObrEnfantSansSensibilite() {
+        // Act
+        List<IsolatClasse> isolats = ClassementObservations.classerEnfant(List.of(sensibilite("GRAM", "", "")), ORGANISME, "1", "");
+
+        // Assert
+        assertThat(isolats).isEmpty();
+    }
+
+    @Test
+    void doitRefuserUnObrEnfantDontLeParentNeNommePasLOrganisme() {
+        // Arrange
+        List<ObservationSource> observations = List.of(sensibilite("VAN", "", "S"));
+
+        // Act & Assert
+        assertThatExceptionOfType(OrganismeInconnu.class).isThrownBy(() -> ClassementObservations.classerEnfant(observations,
+                ORGANISME, "1", ""));
+    }
+
+    @Test
+    void doitListerLesIsolatsDeclaresAvecOuSansSensibilite() {
+        // Act
+        Set<String> declares = ClassementObservations.isolatsDeclares(List.of(organisme("", "MRSA"), organisme("2", "VRE"),
+                organisme("3", ""), sensibilite("VAN", "1", "S")), ORGANISME);
+
+        // Assert
+        assertThat(declares).containsExactlyInAnyOrder("1", "2");
+    }
+
     private static ObservationSource sensibilite(String antibiotique, String isolat, String interpretation) {
         return new ObservationSource(antibiotique, isolat, "<=0.5", "mg/L", interpretation, "MIC");
     }

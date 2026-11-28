@@ -1,7 +1,7 @@
 import type { Libelles } from "../../../commun/domaine/modele/Libelles";
 
 /** Statut d'une version (table HL7 0123) : ensemble fermé de la norme, jamais une donnée du tenant. */
-export type StatutAntibiogramme = "PRELIMINAIRE" | "FINAL" | "CORRIGE";
+export type StatutAntibiogramme = "PRELIMINAIRE" | "FINAL" | "CORRIGE" | "RETIRE";
 
 /** Interprétation d'une sensibilité (table HL7 0078 / CLSI) : ensemble fermé de la norme (ADR 0043). */
 export type Interpretation = "S" | "I" | "R";

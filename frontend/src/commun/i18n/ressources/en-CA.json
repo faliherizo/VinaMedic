@@ -173,6 +173,8 @@
       "microbiologie.antibiogramme.origine-invalide": "Invalid source identifier of the result.",
       "microbiologie.antibiogramme.statut-invalide": "Invalid susceptibility test status.",
       "microbiologie.antibiogramme.installation-invalide": "Invalid connector facility.",
+      "microbiologie.sensibilite.en-double": "The same antibiotic appears twice, by the same method, in an isolate: have the laboratory correct the message, then resend it.",
+      "microbiologie.historique.limite-depassee": "Too many susceptibility tests for the requested period: reduce it.",
       "microbiologie.patient-introuvable": "This patient cannot be found.",
       "parcours.annulation-impossible": "The stay's last movement is not the one the cancellation targets: check the message order, then resend the message.",
       "audit.journal.contenu-trop-volumineux": "This change is too large to be logged; it was not saved.",
@@ -914,7 +916,8 @@
     "statut": {
       "PRELIMINAIRE": "Preliminary",
       "FINAL": "Final",
-      "CORRIGE": "Corrected"
+      "CORRIGE": "Corrected",
+      "RETIRE": "Withdrawn"
     },
     "interpretation": {
       "S": "Susceptible",

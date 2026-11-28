@@ -614,6 +614,16 @@ VM01 = plan("VM-01 — référentiel des antimicrobiens : liste paginée (état 
 ])
 
 
+def contenu_attendu(texte):
+    """Assertion sur le corps de la réponse (sous-chaîne) : l'issue métier, pas seulement le code HTTP."""
+    nom = escape(texte, {'"': '&quot;'})
+    return (f'<ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Contient {nom}" '
+            f'enabled="true"><collectionProp name="Asserion.test_strings"><stringProp name="0">{escape(texte)}</stringProp>'
+            f'</collectionProp>{chaine("Assertion.custom_message", "")}{chaine("Assertion.test_field", "Assertion.response_data")}'
+            '<boolProp name="Assertion.assume_success">false</boolProp><intProp name="Assertion.test_type">16</intProp>'
+            '</ResponseAssertion><hashTree/>')
+
+
 def antibiotique_traduit(suffixe, code_source, code_atc):
     """Antimicrobien du tir (VM-01), sa valeur au catalogue des antibiotiques (même code) et la correspondance PERF → valeur."""
     code = "VM05-${__P(tir)}-" + suffixe
@@ -635,9 +645,11 @@ PID_ATB = "PID|1||M-" + NUMERO_ATB + "^^^PERF^MR||${nom}^${prenom}||${naissanceH
 OBR_ATB = ("OBR|1||A-" + NUMERO_ATB + "^SIL|600-7^Culture sanguine^LN|||202611020700" + "|" * 8 + "BC" + "|" * 10
            + "{statut}")
 OBX_ISOLAT = "OBX|1|CWE|11475-1^Microorganisme^LN|1|${organisme}^Organisme^L||||||{statut}"
+ANTIBIOTIQUES_VM05 = ["A%02d" % rang for rang in range(1, 21)]
+# Vingt antibiotiques distincts (un couple antimicrobien × méthode ne figure qu'une fois par isolat, VM-05).
 OBX_SENSIBILITES = ["OBX|" + str(rang + 2) + "|SN|" + source + "^Antibiotique^L|1|<=^" + str(rang + 1) + "|mg/L||"
                     + ("S" if rang % 3 else "R") + "|||{statut}" + "|" * 6 + "MIC"
-                    for rang, source in enumerate(["PTZ", "VAN", "MEM", "CRO"] * 5)]
+                    for rang, source in enumerate(ANTIBIOTIQUES_VM05)]
 ANTIBIOGRAMME = "\r".join([MSH_ATB, PID_ATB, "ORC|RE", OBR_ATB, OBX_ISOLAT] + OBX_SENSIBILITES)
 ANTIBIOGRAMME_PRELIMINAIRE = ANTIBIOGRAMME.replace("{statut}", "P")
 ANTIBIOGRAMME_FINAL = ANTIBIOGRAMME.replace("{statut}", "F").replace("||R|||F", "||I|||F")
@@ -660,8 +672,7 @@ VM05 = plan("VM-05 — antibiogrammes Softmic : ORU^R01 à 20 sensibilités, pr�
                 + requete("POST /api/v1/referentiels/catalogues", CATALOGUES, "201",
                           '{"code": "perf-${__P(tir)}-vm05-antibiotiques", "libelles": {"fr-CA": "Antibiotiques de mesure"}}',
                           extraire("catalogueAntibiotiques", "$.id"))
-                + antibiotique_traduit("PTZ", "PTZ", "J01CR05") + antibiotique_traduit("VAN", "VAN", "J01XA01")
-                + antibiotique_traduit("MEM", "MEM", "J01DH02") + antibiotique_traduit("CRO", "CRO", "J01DD04")
+                + "".join(antibiotique_traduit(code, code, "J01XX%s" % code[1:]) for code in ANTIBIOTIQUES_VM05)
                 + requete("POST /api/v1/referentiels/designations", "/api/v1/referentiels/designations", "204",
                           '{"role": "microbiologie.antibiotiques", "catalogueId": "${catalogueAntibiotiques}"}')),
     groupe("Moteur d'interface de Softmic (un connecteur par fil)", "${__P(fils,10)}", "${__P(duree,120)}",
@@ -673,10 +684,11 @@ VM05 = plan("VM-05 — antibiogrammes Softmic : ORU^R01 à 20 sensibilités, pr�
                       + requete("POST /api/v1/integration/connecteurs", INTEGRATION + "/connecteurs", "201",
                                 '{"code": "' + CODE_FIL + '", "nom": "Softmic de mesure", "systemeSource": "PERF", '
                                 '"installationId": "${installationAtb}", "typeDossier": "DOSSIER"}'))
+           # Réception HTTP : la réponse porte l'issue que l'ACK MLLP rendrait (TRAITE ⇔ MSA|AA, EXCEPTION ⇔ MSA|AE, ST-15).
            + requete("ORU^R01 avec antibiogramme → accusé", INTEGRATION + "/connecteurs/" + CODE_FIL + "/messages", "200",
-                     ANTIBIOGRAMME_PRELIMINAIRE, TEXTE_HL7)
+                     ANTIBIOGRAMME_PRELIMINAIRE, TEXTE_HL7 + contenu_attendu('"statut":"TRAITE"'))
            + requete("ORU^R01 avec antibiogramme → accusé", INTEGRATION + "/connecteurs/" + CODE_FIL + "/messages", "200",
-                     ANTIBIOGRAMME_FINAL, TEXTE_HL7)
+                     ANTIBIOGRAMME_FINAL, TEXTE_HL7 + contenu_attendu('"statut":"TRAITE"'))
            + requete("POST /api/v1/patients/recherches", PATIENTS + "/recherches", "200",
                      '{"identifiant": {"codeType": "DOSSIER", "valeur": "M-' + NUMERO_ATB + '"}}',
                      extraire("patientAtb", "$.elements[0].id"))

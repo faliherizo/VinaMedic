@@ -10,6 +10,7 @@ import ca.vinaitsolution.vinamedic.microbiologie.application.vue.AntibiogrammeVu
 import ca.vinaitsolution.vinamedic.microbiologie.application.vue.PeriodePrelevementVue;
 import ca.vinaitsolution.vinamedic.microbiologie.application.vue.PerimetreIsolatsVue;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.entite.Antibiogramme;
+import ca.vinaitsolution.vinamedic.microbiologie.domaine.exception.HistoriqueTropVolumineux;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.exception.ReceptionConcurrente;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.port.AntibiogrammeRepository;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.valeur.AntibiogrammeId;
@@ -27,6 +28,7 @@ import java.util.UUID;
 import static ca.vinaitsolution.vinamedic.microbiologie.doublure.AntibiogrammeFabrique.PRELEVEMENT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.tuple;
 
 /**
  * Contrat des ports de la microbiologie (VM-05, CA-3, CA-8), exécuté contre la doublure en mémoire et contre les adaptateurs
@@ -186,7 +188,7 @@ public interface AntibiogrammesContrat {
     }
 
     @Test
-    default void doitFiltrerLesIsolatsTestesParPerimetreEtBornerLaLimite() {
+    default void doitFiltrerLesIsolatsTestesParPerimetreParOrdreDePrelevement() {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());
         Antibiogramme premier = AntibiogrammeFabrique.antibiogramme(locataire, UUID.randomUUID(), PRELEVEMENT);
@@ -197,10 +199,11 @@ public interface AntibiogrammesContrat {
                 Optional.of(AntibiogrammeFabrique.INSTALLATION.toString()), Optional.of(AntibiogrammeFabrique.SPECIMEN.toString()));
 
         // Act
-        List<AntibiogrammePublieVue> publies = historique().isolatsTestes(locataire, perimetre, 0);
+        List<AntibiogrammePublieVue> publies = historique().isolatsTestes(locataire, perimetre, 2);
 
         // Assert
-        assertThat(publies).extracting(AntibiogrammePublieVue::antibiogramme).containsExactly(premier.id().valeur());
+        assertThat(publies).extracting(AntibiogrammePublieVue::antibiogramme).containsExactly(premier.id().valeur(),
+                second.id().valeur());
     }
 
     @Test
@@ -260,5 +263,75 @@ public interface AntibiogrammesContrat {
 
         // Assert
         assertThat(publies).hasSize(1);
+    }
+
+    @Test
+    default void doitRetrouverLesAntibiogrammesDUneOrigine() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        UUID resultat = UUID.randomUUID();
+        Antibiogramme deux = AntibiogrammeFabrique.isolat(locataire, new AntibiogrammeFabrique.Culture(UUID.randomUUID(), resultat), "2", AntibiogrammeFabrique.RECU_LE);
+        Antibiogramme un = AntibiogrammeFabrique.isolat(locataire, new AntibiogrammeFabrique.Culture(UUID.randomUUID(), resultat), "1", AntibiogrammeFabrique.RECU_LE);
+        antibiogrammes().ajouter(deux);
+        antibiogrammes().ajouter(un);
+
+        // Act
+        List<Antibiogramme> lus = antibiogrammes().parOrigine(locataire, un.rattachement().origine());
+
+        // Assert
+        assertThat(lus).extracting(Antibiogramme::id).containsExactly(un.id(), deux.id());
+        assertThat(antibiogrammes().parOrigine(new LocataireId(UUID.randomUUID()), un.rattachement().origine())).isEmpty();
+    }
+
+    @Test
+    default void doitPaginerParCultureSansJamaisEnCouperUne() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        UUID patient = UUID.randomUUID();
+        UUID recente = UUID.randomUUID();
+        UUID ancienne = UUID.randomUUID();
+        antibiogrammes().ajouter(AntibiogrammeFabrique.isolat(locataire, new AntibiogrammeFabrique.Culture(patient, recente), "1", AntibiogrammeFabrique.RECU_LE));
+        antibiogrammes().ajouter(AntibiogrammeFabrique.isolat(locataire, new AntibiogrammeFabrique.Culture(patient, recente), "2", AntibiogrammeFabrique.RECU_LE));
+        antibiogrammes().ajouter(AntibiogrammeFabrique.isolat(locataire, new AntibiogrammeFabrique.Culture(patient, ancienne), "1",
+                AntibiogrammeFabrique.RECU_LE.minusSeconds(3600)));
+
+        // Act
+        Page<AntibiogrammeVue> page = lecture().duPatient(locataire, new PatientRef(patient), new Pagination(1, 1));
+
+        // Assert
+        assertThat(page.total()).isEqualTo(2);
+        assertThat(page.elements()).extracting(AntibiogrammeVue::resultat, AntibiogrammeVue::numeroIsolat)
+                .containsExactly(tuple(recente, "1"), tuple(recente, "2"));
+    }
+
+    @Test
+    default void doitExclureDesIsolatsTestesUnIsolatRetire() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        Antibiogramme antibiogramme = AntibiogrammeFabrique.antibiogramme(locataire, UUID.randomUUID(), PRELEVEMENT);
+        antibiogrammes().ajouter(antibiogramme);
+        antibiogramme.retirer(AntibiogrammeFabrique.RECU_LE);
+        antibiogrammes().ajouterVersion(antibiogramme);
+
+        // Act
+        List<AntibiogrammePublieVue> publies = historique().isolatsTestes(locataire, new PerimetreIsolatsVue(NOVEMBRE,
+                Optional.empty(), Optional.empty()), 10);
+
+        // Assert
+        assertThat(publies).isEmpty();
+        assertThat(historique().duPatient(locataire, antibiogramme.rattachement().patient().valeur().toString(), NOVEMBRE, 10))
+                .singleElement().satisfies(vue -> assertThat(vue.sensibilites()).isEmpty());
+    }
+
+    @Test
+    default void doitRefuserExplicitementUneDemandeAuDelaDeLaLimite() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        antibiogrammes().ajouter(AntibiogrammeFabrique.antibiogramme(locataire, UUID.randomUUID(), PRELEVEMENT));
+        antibiogrammes().ajouter(AntibiogrammeFabrique.antibiogramme(locataire, UUID.randomUUID(), PRELEVEMENT.plusHours(1)));
+        PerimetreIsolatsVue tout = new PerimetreIsolatsVue(NOVEMBRE, Optional.empty(), Optional.empty());
+
+        // Act & Assert
+        assertThatExceptionOfType(HistoriqueTropVolumineux.class).isThrownBy(() -> historique().isolatsTestes(locataire, tout, 1));
     }
 }
