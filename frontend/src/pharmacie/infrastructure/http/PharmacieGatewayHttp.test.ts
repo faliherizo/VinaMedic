@@ -4,7 +4,13 @@ import { PharmacieGatewayHttp } from "./PharmacieGatewayHttp";
 
 const ANTIMICROBIENS = "/api/v1/pharmacie/antimicrobiens";
 const PARAMETRES = "/api/v1/pharmacie/parametres";
+const DESIGNATIONS = "/api/v1/referentiels/designations";
 const VOIE = { code: "IV", libelles: { "fr-CA": "Intraveineuse" } };
+const ADMINISTRATION = {
+  id: "ad-1", antimicrobienId: "a-1", antimicrobienCode: "PIP-TAZO", abreviation: "P/T", libelles: { "fr-CA": "Pipéracilline-tazobactam" },
+  quantite: 4.5, unite: "G", voie: "IV", administreeLe: "2026-11-27T08:00:00", jour: "2026-11-27", frequence: "Q8H",
+  ordonnanceSource: "ORD-77", identifiantSource: "EXE-77-1", sejourId: null, etat: "REMPLACEE", recueLe: "2026-11-27T15:15:00Z",
+} as const;
 const DTO = {
   id: "a-1", code: "PIP-TAZO", libelles: { "fr-CA": "Pipéracilline-tazobactam" }, abreviation: "PIP-TAZO", codeAtc: "J01CR05",
   classeAtc: "J01CR", estSousSurveillance: true, dddEnVigueur: [{ voie: "IV", quantite: 14, unite: "g", effetDu: "2019-01-01" }],
@@ -23,6 +29,9 @@ function gateway() {
     [`${ANTIMICROBIENS}/a-1/surveillance/retrait`]: () => undefined,
     [PARAMETRES]: () => ({ catalogueVoiesId: "k-voies", catalogues: [], voies: [VOIE], unites: [], version: 2 }),
     [`PUT ${PARAMETRES}`]: () => undefined,
+    [DESIGNATIONS]: () => undefined,
+    ["/api/v1/patients/p%2F1/administrations?page=2&taille=10"]: () => ({ elements: [ADMINISTRATION], page: 2, taille: 10, total: 21,
+      totalPages: 3 }),
   });
   return { http, pharmacie: new PharmacieGatewayHttp(http) };
 }
@@ -123,8 +132,44 @@ describe("PharmacieGatewayHttp", () => {
     const parametres = await pharmacie.lireParametres();
 
     // Assert
-    expect(parametres).toEqual({ catalogueVoiesId: "k-voies", catalogueUnitesId: null, catalogues: [], voies: [VOIE], unites: [],
-      version: 2 });
+    expect(parametres).toEqual({ catalogueVoiesId: "k-voies", catalogueUnitesId: null, catalogueMedicamentsId: null, catalogues: [],
+      voies: [VOIE], unites: [], version: 2 });
+  });
+
+  it("désigne le catalogue des médicaments au référentiel, pour le rôle pharmacie.medicament (VM-04)", async () => {
+    // Arrange
+    const { http, pharmacie } = gateway();
+
+    // Act
+    await pharmacie.designerCatalogueMedicaments("k-medicaments");
+
+    // Assert
+    expect(http.appels.at(-1)).toEqual({ chemin: DESIGNATIONS, corps: { role: "pharmacie.medicament", catalogueId: "k-medicaments" } });
+  });
+
+  it("retire la désignation du catalogue des médicaments sans catalogue dans le corps (VM-04)", async () => {
+    // Arrange
+    const { http, pharmacie } = gateway();
+
+    // Act
+    await pharmacie.designerCatalogueMedicaments(null);
+
+    // Assert
+    expect(http.appels.at(-1)).toEqual({ chemin: DESIGNATIONS, corps: { role: "pharmacie.medicament" } });
+  });
+
+  it("lit une page des administrations de l'usager (VM-04)", async () => {
+    // Arrange
+    const { http, pharmacie } = gateway();
+
+    // Act
+    const page = await pharmacie.listerAdministrations("p/1", 2);
+
+    // Assert
+    expect(http.appels.at(-1)?.chemin).toBe("/api/v1/patients/p%2F1/administrations?page=2&taille=10");
+    expect(page).toEqual({ page: 2, totalPages: 3, elements: [{ id: "ad-1", antimicrobienCode: "PIP-TAZO", abreviation: "P/T",
+      libelles: { "fr-CA": "Pipéracilline-tazobactam" }, quantite: 4.5, unite: "G", voie: "IV", administreeLe: "2026-11-27T08:00:00",
+      jour: "2026-11-27", frequence: "Q8H", etat: "REMPLACEE" }] });
   });
 
   it("désigne en omettant les catalogues non désignés", async () => {

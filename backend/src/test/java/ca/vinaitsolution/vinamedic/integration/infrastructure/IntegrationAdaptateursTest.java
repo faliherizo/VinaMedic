@@ -2,6 +2,7 @@ package ca.vinaitsolution.vinamedic.integration.infrastructure;
 
 import ca.vinaitsolution.vinamedic.integration.domaine.port.ConnecteurRepository;
 import ca.vinaitsolution.vinamedic.integration.domaine.port.MessageRepository;
+import ca.vinaitsolution.vinamedic.integration.domaine.port.QuarantaineRepository;
 import ca.vinaitsolution.vinamedic.integration.doublure.IntegrationRepositoryContrat;
 import ca.vinaitsolution.vinamedic.support.IntegrationPostgres;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +15,14 @@ class IntegrationAdaptateursTest extends IntegrationPostgres implements Integrat
 
     @Autowired
     private MessageRepository messages;
+
+    @Autowired
+    private QuarantaineRepository quarantaine;
+
+    @Override
+    public QuarantaineRepository quarantaine() {
+        return quarantaine;
+    }
 
     @Override
     public ConnecteurRepository connecteurs() {

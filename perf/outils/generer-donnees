@@ -98,6 +98,11 @@ def main():
     saisies = [(str(1 + hasard_vm01.randrange(pages)), f"MES{rang % 1000:03d}",
                 f"J01{hasard_vm01.choice('ABCDEFGHMX')}{hasard_vm01.choice('ABCDEFGHX')}{1 + rang % 99:02d}") for rang in range(200)]
     ecrire("vm01-antimicrobiens.csv", ["page", "abreviation", "codeAtc"], saisies)
+    # VM-04 : doses GespharX du tir, codes médicament fictifs GX-ATB-… (correspondances du jeu « volume », referentiel volume-004).
+    hasard_vm04 = random.Random(20261128)
+    doses = [(f"GX-ATB-{1 + hasard_vm04.randrange(ANTIMICROBIENS_VOLUME):03d}", str(hasard_vm04.choice([1, 2, 4.5])))
+             for _ in range(500)]
+    ecrire("vm04-administrations.csv", ["medicament", "quantite"], doses)
 
 
 def installation_volume(rang):

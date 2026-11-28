@@ -66,3 +66,41 @@ JOIN (VALUES ('voie-administration', 'IV', 1), ('voie-administration', 'PO', 2),
 WHERE k.locataire_id::text LIKE '0f3c2b1a-0000-4000-8000-0000000001f%';
 --rollback DELETE FROM referentiel.valeur_catalogue WHERE catalogue_id IN (SELECT id FROM referentiel.catalogue WHERE code IN ('voie-administration', 'unite-dose') AND locataire_id::text LIKE '0f3c2b1a-0000-4000-8000-0000000001f%');
 --rollback DELETE FROM referentiel.catalogue WHERE code IN ('voie-administration', 'unite-dose') AND locataire_id::text LIKE '0f3c2b1a-0000-4000-8000-0000000001f%';
+
+--changeset vinamedic:referentiel:volume-004-medicaments-gespharx context:volume
+-- Jeu « volume » de VM-04 : par tenant de mesure, catalogue des médicaments (400 valeurs ATB-001… : codes des antimicrobiens de
+-- pharmacie volume-001) désigné pour le rôle pharmacie.medicament, et correspondances fictives du système source GESPHARX
+-- (GX-ATB-001… → ATB-001…, voies IV/PO/IM/SC, unités g/mg). Identifiants : catalogue md5(tenant || 'K' || code), valeur
+-- md5(tenant || 'W' || code), correspondance md5(tenant || 'GX' || code source).
+INSERT INTO referentiel.catalogue (locataire_id, id, code, libelles)
+SELECT l.locataire::uuid, md5(l.locataire || 'K' || 'medicament-antimicrobien')::uuid, 'medicament-antimicrobien',
+       '{"fr-CA": "Médicaments antimicrobiens"}'::jsonb
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'),
+             ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS l(locataire);
+INSERT INTO referentiel.valeur_catalogue (locataire_id, id, catalogue_id, code, libelles, ordre, effet_du)
+SELECT k.locataire_id, md5(k.locataire_id::text || 'W' || 'ATB-' || lpad(n::text, 3, '0'))::uuid, k.id,
+       'ATB-' || lpad(n::text, 3, '0'), jsonb_build_object('fr-CA', 'Antimicrobien ' || n), n, DATE '2020-01-01'
+FROM referentiel.catalogue k CROSS JOIN generate_series(1, 400) AS n
+WHERE k.code = 'medicament-antimicrobien' AND k.locataire_id::text LIKE '0f3c2b1a-0000-4000-8000-0000000001f%';
+INSERT INTO referentiel.designation_catalogue (locataire_id, role, catalogue_id)
+SELECT k.locataire_id, 'pharmacie.medicament', k.id FROM referentiel.catalogue k
+WHERE k.code = 'medicament-antimicrobien' AND k.locataire_id::text LIKE '0f3c2b1a-0000-4000-8000-0000000001f%';
+INSERT INTO referentiel.correspondance_code (locataire_id, id, catalogue_id, systeme_source, code_source, valeur_catalogue_id,
+                                             effet_du)
+SELECT v.locataire_id, md5(v.locataire_id::text || 'GX' || 'GX-' || v.code)::uuid, v.catalogue_id, 'GESPHARX', 'GX-' || v.code,
+       v.id, DATE '2020-01-01'
+FROM referentiel.valeur_catalogue v JOIN referentiel.catalogue k ON k.locataire_id = v.locataire_id AND k.id = v.catalogue_id
+WHERE k.code = 'medicament-antimicrobien' AND k.locataire_id::text LIKE '0f3c2b1a-0000-4000-8000-0000000001f%';
+INSERT INTO referentiel.correspondance_code (locataire_id, id, catalogue_id, systeme_source, code_source, valeur_catalogue_id,
+                                             effet_du)
+SELECT v.locataire_id, md5(v.locataire_id::text || 'GX' || c.source)::uuid, v.catalogue_id, 'GESPHARX', c.source, v.id,
+       DATE '2020-01-01'
+FROM referentiel.valeur_catalogue v JOIN referentiel.catalogue k ON k.locataire_id = v.locataire_id AND k.id = v.catalogue_id
+JOIN (VALUES ('voie-administration', 'IV', 'IV'), ('voie-administration', 'PO', 'PO'), ('voie-administration', 'IM', 'IM'),
+             ('voie-administration', 'SC', 'SC'), ('unite-dose', 'g', 'G'), ('unite-dose', 'mg', 'MG')) AS c(catalogue, source, cible)
+     ON c.catalogue = k.code AND c.cible = v.code
+WHERE k.locataire_id::text LIKE '0f3c2b1a-0000-4000-8000-0000000001f%';
+--rollback DELETE FROM referentiel.correspondance_code WHERE systeme_source = 'GESPHARX' AND locataire_id::text LIKE '0f3c2b1a-0000-4000-8000-0000000001f%';
+--rollback DELETE FROM referentiel.designation_catalogue WHERE role = 'pharmacie.medicament' AND locataire_id::text LIKE '0f3c2b1a-0000-4000-8000-0000000001f%';
+--rollback DELETE FROM referentiel.valeur_catalogue WHERE catalogue_id IN (SELECT id FROM referentiel.catalogue WHERE code = 'medicament-antimicrobien' AND locataire_id::text LIKE '0f3c2b1a-0000-4000-8000-0000000001f%');
+--rollback DELETE FROM referentiel.catalogue WHERE code = 'medicament-antimicrobien' AND locataire_id::text LIKE '0f3c2b1a-0000-4000-8000-0000000001f%';

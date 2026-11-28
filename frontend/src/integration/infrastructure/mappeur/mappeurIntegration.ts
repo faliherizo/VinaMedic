@@ -1,5 +1,5 @@
-import type { Connecteur, Ecouteur, MessageEnException, NouveauConnecteur } from "../../domaine/modele/Integration";
-import type { ConnecteurDto, EcouteurDto, MessageDto } from "../dto/IntegrationDto";
+import type { Connecteur, Ecouteur, MessageEnException, NouveauConnecteur, ResultatRejeu } from "../../domaine/modele/Integration";
+import type { ConnecteurDto, EcouteurDto, MessageDto, ReceptionDto } from "../dto/IntegrationDto";
 
 export function versConnecteur(dto: ConnecteurDto): Connecteur {
   return { id: dto.id, code: dto.code, nom: dto.nom, systemeSource: dto.systemeSource, installationId: dto.installationId,
@@ -9,7 +9,11 @@ export function versConnecteur(dto: ConnecteurDto): Connecteur {
 /** Un message en exception porte toujours un motif ; « inconnu » ne devrait jamais s'afficher. */
 export function versMessage(dto: MessageDto): MessageEnException {
   return { id: dto.id, connecteurId: dto.connecteurId, controle: dto.controle, evenement: dto.evenement,
-    motif: dto.motif ?? "integration.motif-inconnu", recuLe: dto.recuLe };
+    motif: dto.motif ?? "integration.motif-inconnu", recuLe: dto.recuLe, estRejouable: dto.estRejouable === true };
+}
+
+export function versResultatRejeu(dto: ReceptionDto): ResultatRejeu {
+  return { statut: dto.statut, motif: dto.motif ?? null, estDoublon: dto.doublon };
 }
 
 const CHAMPS: readonly (keyof NouveauConnecteur)[] = ["code", "nom", "systemeSource", "installationId", "typeDossier",

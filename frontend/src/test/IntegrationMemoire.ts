@@ -2,16 +2,23 @@ import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { IntegrationGateway } from "../integration/application/port/IntegrationGateway";
 import type {
   Connecteur, Ecouteur, InstallationEmettrice, LotMigration, MessageEnException, NouveauConnecteur, PageExceptions, PageLots,
+  ResultatRejeu,
 } from "../integration/domaine/modele/Integration";
 
 /** Doublure en mémoire : mêmes refus que l'API (400 par champ, 409) ; exceptions paginées par deux. */
 export class IntegrationMemoire implements IntegrationGateway {
   private connecteurs: Connecteur[];
+  private exceptions: MessageEnException[];
   private compteur = 0;
+  /** Messages sortis de la file par un rejeu réussi : un second rejeu est refusé (409), comme pour l'API. */
+  private readonly traites = new Set<string>();
+  /** Issue du prochain rejeu (VM-04) ; par défaut, la correction a suffi et le message est traité. */
+  issueRejeu: ResultatRejeu = { statut: "TRAITE", motif: null, estDoublon: false };
 
-  constructor(connecteurs: readonly Connecteur[] = [], private readonly exceptions: readonly MessageEnException[] = [],
+  constructor(connecteurs: readonly Connecteur[] = [], exceptions: readonly MessageEnException[] = [],
     private readonly installations: readonly InstallationEmettrice[] = [], private readonly types: readonly string[] = []) {
     this.connecteurs = [...connecteurs];
+    this.exceptions = [...exceptions];
   }
 
   listerConnecteurs(): Promise<readonly Connecteur[]> {
@@ -43,6 +50,26 @@ export class IntegrationMemoire implements IntegrationGateway {
   listerExceptions(page: number): Promise<PageExceptions> {
     return Promise.resolve({ elements: this.exceptions.slice((page - 1) * 2, page * 2), page,
       totalPages: Math.ceil(this.exceptions.length / 2), total: this.exceptions.length });
+  }
+
+  /**
+   * Mêmes refus que l'API (VM-04, CA-5) : message inconnu (404), déjà traité, contenu non conservé ou connecteur désactivé (409).
+   * Un message resté en exception garde sa place dans la file avec le nouveau motif.
+   */
+  rejouer(id: string): Promise<ResultatRejeu> {
+    if (this.traites.has(id)) return Promise.reject(new ErreurApi(409, "integration.message.non-rejouable"));
+    const message = this.exceptions.find((candidat) => candidat.id === id);
+    if (message === undefined) return Promise.reject(new ErreurApi(404, "integration.message.introuvable"));
+    if (!message.estRejouable) return Promise.reject(new ErreurApi(409, "integration.message.contenu-non-conserve"));
+    if (this.connecteurs.some((connecteur) => connecteur.id === message.connecteurId && !connecteur.estActif)) {
+      return Promise.reject(new ErreurApi(409, "integration.connecteur.desactive"));
+    }
+    const issue = this.issueRejeu;
+    this.exceptions = issue.statut === "EXCEPTION"
+      ? this.exceptions.map((candidat) => (candidat.id === id ? { ...candidat, motif: issue.motif ?? candidat.motif } : candidat))
+      : this.exceptions.filter((candidat) => candidat.id !== id);
+    if (issue.statut !== "EXCEPTION") this.traites.add(id);
+    return Promise.resolve(issue);
   }
 
   listerInstallations(): Promise<readonly InstallationEmettrice[]> {

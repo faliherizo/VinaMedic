@@ -58,7 +58,8 @@ class CommandesRetentionTest {
 
         // Assert
         assertThat(detruites).isEqualTo(7);
-        assertThat(demandes).containsExactly("TRACES_MESSAGES<2026-10-13T03:00:00Z#1000", "NOTIFICATIONS<2026-08-14T03:00:00Z#1000");
+        assertThat(demandes).containsExactly("TRACES_MESSAGES<2026-10-13T03:00:00Z#1000",
+                "QUARANTAINE_MESSAGES<2025-11-12T03:00:00Z#1000", "NOTIFICATIONS<2026-08-14T03:00:00Z#1000");
         assertThat(lister()).singleElement().satisfies(vue -> {
             assertThat(vue.cible()).isEqualTo(new PurgeVue.Cible("TRACES_MESSAGES", "ADMINISTRATIVE", "DESTRUCTION"));
             assertThat(vue.detruites()).isEqualTo(7);
@@ -67,13 +68,13 @@ class CommandesRetentionTest {
     }
 
     @Test
-    void doitNeRienDetruireSansPolitique() {
+    void doitNeDetruireSansPolitiqueQueLesMessagesEnQuarantaineDepuisUnAn() {
         // Act
         int detruites = purge().traiter(new PurgerCommande(locataire));
 
         // Assert
         assertThat(detruites).isZero();
-        assertThat(demandes).isEmpty();
+        assertThat(demandes).containsExactly("QUARANTAINE_MESSAGES<2025-11-12T03:00:00Z#1000");
         assertThat(lister()).isEmpty();
     }
 
@@ -90,6 +91,7 @@ class CommandesRetentionTest {
             assertThat(politique.durees()).isEqualTo(Map.of("CONSULTATIONS_SENSIBLES", 730));
             assertThat(politique.categories()).containsExactly(
                     new CategorieVue("TRACES_MESSAGES", "ADMINISTRATIVE", false, new CategorieVue.Bornes(30, 3650)),
+                    new CategorieVue("QUARANTAINE_MESSAGES", "ADMINISTRATIVE", false, new CategorieVue.Bornes(30, 3650)),
                     new CategorieVue("NOTIFICATIONS", "ADMINISTRATIVE", false, new CategorieVue.Bornes(30, 3650)),
                     new CategorieVue("CONSULTATIONS_SENSIBLES", "AUDIT", false, new CategorieVue.Bornes(365, 3650)),
                     new CategorieVue("SEJOURS_CLOS", "CLINIQUE", true, new CategorieVue.Bornes(365, 36_500)));

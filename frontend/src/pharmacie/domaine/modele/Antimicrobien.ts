@@ -81,8 +81,13 @@ export interface ChoixDose {
   readonly unites: readonly OptionCatalogue[];
 }
 
-/** Paramètres de la pharmacie du tenant (VM-01, ADR 0041) et leur version lue (ADR 0040). */
+/**
+ * Paramètres de la pharmacie du tenant (VM-01, ADR 0041) et leur version lue (ADR 0040). `catalogueMedicamentsId` : catalogue
+ * désigné pour le rôle `pharmacie.medicament` du référentiel (VM-04, ADR 0042), dont les correspondances traduisent les codes
+ * médicament de la source ; il se désigne à part, hors de la version des paramètres.
+ */
 export interface ParametresPharmacie extends DesignationPharmacie, ChoixDose {
+  readonly catalogueMedicamentsId: string | null;
   readonly catalogues: readonly CataloguePharmacie[];
   readonly version: number;
 }

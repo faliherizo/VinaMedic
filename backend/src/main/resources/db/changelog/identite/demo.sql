@@ -154,6 +154,12 @@ FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000
 CROSS JOIN (VALUES ('pharmacie.lire'), ('pharmacie.administrer')) AS p(permission);
 --rollback DELETE FROM identite.permission_role WHERE permission IN ('pharmacie.lire', 'pharmacie.administrer') AND role_id IN (SELECT md5(t.id || 'role-administrateur')::uuid FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id));
 
+--changeset vinamedic:identite:demo-028-administrations context:demo
+-- VM-04 : le rôle d'administration fictif consulte les antibiotiques administrés aux usagers.
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, 'pharmacie.administration.lire'
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id);
+--rollback DELETE FROM identite.permission_role WHERE permission = 'pharmacie.administration.lire';
 --changeset vinamedic:identite:demo-027-microbiologie context:demo
 -- VM-05 : le rôle d'administration fictif reçoit la consultation des antibiogrammes.
 INSERT INTO identite.permission_role (locataire_id, role_id, permission)

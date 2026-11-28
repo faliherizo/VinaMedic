@@ -1,5 +1,6 @@
 /** Catégories de conservation proposées au filtre de l'archive (MT-08 b et c), dans l'ordre du serveur. */
-export const CATEGORIES_RETENTION: readonly string[] = ["TRACES_MESSAGES", "NOTIFICATIONS", "CONSULTATIONS_SENSIBLES", "SEJOURS_CLOS"];
+export const CATEGORIES_RETENTION: readonly string[] = ["TRACES_MESSAGES", "QUARANTAINE_MESSAGES", "NOTIFICATIONS",
+  "CONSULTATIONS_SENSIBLES", "SEJOURS_CLOS"];
 
 /** Contenu archivé indenté pour la lecture ; un texte qui n'est pas du JSON est rendu tel quel. */
 export function contenuLisible(contenu: string): string {

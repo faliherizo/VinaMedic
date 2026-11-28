@@ -20,7 +20,10 @@ export interface NouveauConnecteur {
   readonly typeProvincial: string;
 }
 
-/** Message en exception (UI-23) : en-tête et motif codé, jamais le contenu. */
+/**
+ * Message en exception (UI-23) : en-tête et motif codé, jamais le contenu. `estRejouable` : son contenu est conservé chiffré
+ * (VM-04, ADR 0042), l'administrateur peut le rejouer après correction ; sinon, la source doit le renvoyer.
+ */
 export interface MessageEnException {
   readonly id: string;
   readonly connecteurId: string;
@@ -28,6 +31,17 @@ export interface MessageEnException {
   readonly evenement: string;
   readonly motif: string;
   readonly recuLe: string;
+  readonly estRejouable: boolean;
+}
+
+/** Issue du traitement d'un message (réception ou rejeu). */
+export type StatutTraitement = "TRAITE" | "SANS_EFFET" | "EXCEPTION";
+
+/** Résultat d'un rejeu (VM-04, CA-5) : le message peut rester en exception, avec un nouveau motif codé. */
+export interface ResultatRejeu {
+  readonly statut: StatutTraitement;
+  readonly motif: string | null;
+  readonly estDoublon: boolean;
 }
 
 export interface PageExceptions {
