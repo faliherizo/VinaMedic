@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire
 import ca.vinaitsolution.vinamedic.integration.application.vue.AccuseVue;
 import ca.vinaitsolution.vinamedic.integration.domaine.entite.Connecteur;
 import ca.vinaitsolution.vinamedic.integration.doublure.Hl7Fabrique;
+import ca.vinaitsolution.vinamedic.integration.doublure.RasFabrique;
 import ca.vinaitsolution.vinamedic.integration.doublure.ReceptionTransportBanc;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -54,6 +55,26 @@ class ReceptionTransportTest {
         assertThat(accuse.motif()).contains("integration.unite-inconnue");
         assertThat(banc.messages(locataire)).singleElement().satisfies(message -> assertThat(message.reception().motif())
                 .contains("integration.unite-inconnue"));
+    }
+
+    @Test
+    void doitAccuserAEUneAdministrationDUnUsagerInconnu() {
+        // Act
+        AccuseVue accuse = recevoir(RasFabrique.ras("GX-AE-1").identifiants("INCO12345678^^^RAMQ^JHN").texte());
+
+        // Assert
+        assertThat(accuse.code()).isEqualTo("AE");
+        assertThat(accuse.motif()).contains("integration.patient.non-rapproche");
+    }
+
+    @Test
+    void doitAccuserAAUneOrdonnanceSansEffet() {
+        // Act
+        AccuseVue accuse = recevoir("MSH|^~\\&|GESPHARX|PHARM|VinaMedic|SQO|20261127101500||RDE^O11|GX-AA-1|P|2.5.1");
+
+        // Assert
+        assertThat(accuse.code()).isEqualTo("AA");
+        assertThat(accuse.contenu()).contains("MSA|AA|GX-AA-1");
     }
 
     @Test

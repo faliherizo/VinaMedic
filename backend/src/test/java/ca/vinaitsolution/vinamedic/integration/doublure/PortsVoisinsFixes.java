@@ -17,6 +17,8 @@ import ca.vinaitsolution.vinamedic.parcours.application.vue.PassageVue;
 import ca.vinaitsolution.vinamedic.parcours.application.vue.SejourRefVue;
 import ca.vinaitsolution.vinamedic.patient.application.port.RepertoirePatients;
 import ca.vinaitsolution.vinamedic.patient.application.vue.PatientSourceVue;
+import ca.vinaitsolution.vinamedic.pharmacie.application.port.ReceptionAdministrations;
+import ca.vinaitsolution.vinamedic.pharmacie.application.vue.AdministrationRecueVue;
 import ca.vinaitsolution.vinamedic.referentiel.application.port.TypeIdentifiantLecture;
 import ca.vinaitsolution.vinamedic.referentiel.application.vue.TypeIdentifiantVue;
 import ca.vinaitsolution.vinamedic.referentiel.domaine.valeur.TypeIdentifiantId;
@@ -31,9 +33,10 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
 
-/** Doublures des ports publiés des modules voisins (organisation, patient, parcours, laboratoire), observables par les tests. */
+/** Doublures des ports publiés des modules voisins (organisation, patient, parcours, laboratoire, pharmacie), observables par les tests. */
 public final class PortsVoisinsFixes implements RepertoireInstallations, RepertoirePatients, EnregistrementParcours,
-        TypeIdentifiantLecture, RepertoireSejours, ReceptionResultats, ReceptionAntibiogrammes {
+        TypeIdentifiantLecture, RepertoireSejours, ReceptionResultats, ReceptionAdministrations,
+        ReceptionAntibiogrammes {
 
     public static final String PATIENT_INSCRIT = UUID.randomUUID().toString();
 
@@ -51,6 +54,41 @@ public final class PortsVoisinsFixes implements RepertoireInstallations, Reperto
     private final List<ResultatRecuVue> resultats = new ArrayList<>();
     private final List<AntibiogrammesRecusVue> antibiogrammes = new ArrayList<>();
     private Optional<Supplier<RuntimeException>> refusLaboratoire = Optional.empty();
+    private final List<AdministrationRecueVue> administrations = new ArrayList<>();
+    private Optional<Supplier<RuntimeException>> refusPharmacie = Optional.empty();
+    private boolean estEnregistree = true;
+    private Optional<SejourRefVue> sejourEnCours = Optional.empty();
+
+    public void refuserLesAdministrations(Supplier<RuntimeException> refus) {
+        refusPharmacie = Optional.of(refus);
+    }
+
+    /** La correspondance manquante a été ajoutée : la pharmacie accepte de nouveau les administrations. */
+    public void accepterLesAdministrations() {
+        refusPharmacie = Optional.empty();
+    }
+
+    /** La pharmacie répond « rien d'enregistré » (ajout déjà en vigueur, dose non donnée). */
+    public void ignorerLesAdministrations() {
+        estEnregistree = false;
+    }
+
+    public void sejourEnCours(SejourRefVue sejour) {
+        sejourEnCours = Optional.of(sejour);
+    }
+
+    @Override
+    public boolean recevoir(LocataireId locataire, AdministrationRecueVue administration) {
+        refusPharmacie.ifPresent(refus -> {
+            throw refus.get();
+        });
+        administrations.add(administration);
+        return estEnregistree;
+    }
+
+    public List<AdministrationRecueVue> administrations() {
+        return List.copyOf(administrations);
+    }
 
     public void sejour(UUID installation, String numero, SejourRefVue sejour) {
         sejours.put(installation + "/" + numero, sejour);
@@ -72,7 +110,7 @@ public final class PortsVoisinsFixes implements RepertoireInstallations, Reperto
 
     @Override
     public Optional<SejourRefVue> enCoursLe(LocataireId locataire, String patientId, LocalDateTime moment) {
-        return Optional.empty();
+        return sejourEnCours;
     }
 
     @Override

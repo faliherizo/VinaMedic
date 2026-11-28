@@ -3,4 +3,6 @@ export const clesPharmacie = {
   antimicrobiens: (locataire: string) => ["pharmacie", locataire, "antimicrobiens"] as const,
   antimicrobien: (locataire: string, id: string) => ["pharmacie", locataire, "antimicrobien", id] as const,
   parametres: (locataire: string) => ["pharmacie", locataire, "parametres"] as const,
+  administrations: (locataire: string, patient: string, page: number) =>
+    ["pharmacie", locataire, "administrations", patient, page] as const,
 };

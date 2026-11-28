@@ -28,6 +28,7 @@ import { PageIntegration } from "../../integration/ui/page/PageIntegration";
 import { PageMigration } from "../../integration/ui/page/PageMigration";
 import { PageLaboratoire } from "../../laboratoire/ui/page/PageLaboratoire";
 import { PageAntimicrobiens } from "../../pharmacie/ui/page/PageAntimicrobiens";
+import { SectionAdministrations } from "../../pharmacie/ui/composant/SectionAdministrations";
 import { SectionAntibiogrammes } from "../../microbiologie/ui/composant/SectionAntibiogrammes";
 import { PageAntibiogrammeCumule } from "../../microbiologie/ui/page/PageAntibiogrammeCumule";
 import { SectionParcours } from "../../parcours/ui/composant/SectionParcours";
@@ -143,15 +144,25 @@ function AntibiogrammeCumule() {
     peutParametrer={permissions?.has("microbiologie.cumul.parametrer") === true} />;
 }
 
-/** Sections de la fiche usager composées ici (un module n'en importe jamais un autre) ; antibiogrammes avec `microbiologie.lire` (VM-05). */
+/**
+ * Sections de la fiche usager composées ici (un module n'en importe jamais un autre) : parcours, antibiotiques
+ * administrés avec `pharmacie.administration.lire` (VM-04), antibiogrammes avec `microbiologie.lire` (VM-05).
+ */
 function ComplementsFichePatient() {
   const permissions = usePermissions();
   return (
     <>
       <SectionParcours />
+      {permissions?.has("pharmacie.administration.lire") === true && <SectionAdministrations />}
       {permissions?.has("microbiologie.lire") === true && <SectionAntibiogrammes />}
     </>
   );
+}
+
+/** Intégration : le rejeu d'un message en exception est proposé seulement avec `integration.administrer` (VM-04). */
+function Integration() {
+  const permissions = usePermissions();
+  return <PageIntegration peutAdministrer={permissions?.has("integration.administrer") === true} />;
 }
 
 /** Accueil selon la portée : tableau de bord du tenant, ou console pour un opérateur de la plateforme (MT-01 bis, CA-1). */
@@ -242,7 +253,7 @@ export const routes: RouteObject[] = [
       { path: "/administration/catalogues", element: <PageCatalogues />, handle: reperes("configuration", "catalogues") },
       { path: "/administration/antimicrobiens", element: <Antimicrobiens />, handle: reperes("configuration", "antimicrobiens") },
       { path: "/administration/acces", element: <PageAcces />, handle: reperes("administration", "acces") },
-      { path: "/administration/integration", element: <PageIntegration />, handle: reperes("interoperabilite", "integration") },
+      { path: "/administration/integration", element: <Integration />, handle: reperes("interoperabilite", "integration") },
       { path: "/administration/laboratoire", element: <PageLaboratoire />, handle: reperes("interoperabilite", "laboratoire") },
       { path: "/administration/journal", element: <PageJournal />, handle: reperes("administration", "journal") },
       { path: "/administration/formulaires", element: <PageFormulaires />, handle: reperes("configuration", "formulaires") },

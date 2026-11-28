@@ -63,6 +63,25 @@ class PurgeAdaptateurTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitDetruireLesMessagesRestesEnQuarantaineEtLeurContenuChiffre() {
+        // Arrange
+        UUID connecteur = connecteur(locataire);
+        UUID ancien = message(locataire, connecteur, "EXCEPTION", "2026-09-03T00:00:00Z");
+        proprietaire().sql("INSERT INTO integration.quarantaine (locataire_id, message_id, contenu_chiffre, conserve_le) "
+                + "VALUES (:l, :m, 'v1:AAAA', now())").param("l", locataire).param("m", ancien).update();
+        message(locataire, connecteur, "TRAITE", "2026-09-01T00:00:00Z");
+        message(locataire, connecteur, "EXCEPTION", "2026-10-05T00:00:00Z");
+
+        // Act
+        int detruites = destruction.detruire(new LocataireId(locataire), "QUARANTAINE_MESSAGES", LIMITE, 1000);
+
+        // Assert
+        assertThat(detruites).isEqualTo(1);
+        assertThat(compter("integration.message", locataire)).isEqualTo(2);
+        assertThat(compter("integration.quarantaine", locataire)).isZero();
+    }
+
+    @Test
     void doitDetruireParLotsLesNotificationsTermineesEtGarderLesAttentes() {
         // Arrange
         notification(locataire, "ENVOYEE", "2026-09-01T00:00:00Z");
@@ -138,11 +157,13 @@ class PurgeAdaptateurTest extends IntegrationPostgres {
         return id;
     }
 
-    private void message(UUID tenant, UUID connecteur, String statut, String recu) {
+    private UUID message(UUID tenant, UUID connecteur, String statut, String recu) {
+        UUID id = UUID.randomUUID();
         proprietaire().sql("INSERT INTO integration.message (locataire_id, id, connecteur_id, controle, evenement, statut, recu_le) "
-                + "VALUES (:l, :id, :c, :controle, 'A01', :s, CAST(:r AS timestamptz))").param("l", tenant).param("id", UUID.randomUUID())
+                + "VALUES (:l, :id, :c, :controle, 'A01', :s, CAST(:r AS timestamptz))").param("l", tenant).param("id", id)
                 .param("c", connecteur).param("controle", UUID.randomUUID().toString().substring(0, 20)).param("s", statut).param("r", recu)
                 .update();
+        return id;
     }
 
     private void notification(UUID tenant, String statut, String preparee) {

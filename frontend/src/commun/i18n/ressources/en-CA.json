@@ -360,7 +360,26 @@
       "microbiologie.cumul.perimetre-trop-large": "The scope is too broad for the unit filter: shorten the period or select fewer units, then recalculate.",
       "microbiologie.cumul.seuil-invalide": "Enter a whole number from 1 to 1,000.",
       "microbiologie.cumul.specimen-inconnu": "This specimen type is not in the laboratory specimen catalogue.",
-      "microbiologie.cumul.trop-de-specimens": "Choose at most 50 screening specimen types."
+      "microbiologie.cumul.trop-de-specimens": "Choose at most 50 screening specimen types.",
+      "pharmacie.administration.medicament-sans-correspondance": "Medication code with no mapping for this source system: add the mapping to the designated medication catalogue, then replay the message.",
+      "pharmacie.administration.antimicrobien-inconnu": "The value mapped from the medication code carries no antimicrobial code of the reference list: add the antimicrobial or fix the mapping, then replay the message.",
+      "pharmacie.administration.voie-sans-correspondance": "Route of administration with no mapping for this source system: add the mapping to the designated route catalogue, then replay the message.",
+      "pharmacie.administration.unite-sans-correspondance": "Dose unit with no mapping for this source system: add the mapping to the designated unit catalogue, then replay the message.",
+      "pharmacie.administration.quantite-invalide": "Invalid administered quantity (zero, negative or out of range): the source must correct and resend the message.",
+      "pharmacie.administration.originale-inconnue": "Correction of an unknown administration: receive the original administration first, then replay the message.",
+      "integration.patient.non-rapproche": "No patient carries the transmitted identifiers: admit the patient, then replay the message.",
+      "integration.message.contenu-indechiffrable": "The kept content of this message can no longer be decrypted: ask the source to resend it.",
+      "integration.message.segment-obligatoire-absent": "A mandatory segment or field is missing or malformed in the message.",
+      "pharmacie.administration.historique-incoherent": "Several current administrations under the same source identifier: history to check.",
+      "pharmacie.administration.deja-annulee": "This administration was already received then cancelled: a new addition under the same identifier is refused.",
+      "pharmacie.administration.reception-concurrente": "Another reception of the same administration was just recorded; replay the message.",
+      "integration.pharmacie.statut-non-pris-en-charge": "Unsupported administration status (CP, PA, RE or NA expected).",
+      "integration.pharmacie.action-non-prise-en-charge": "Unsupported correction action (A, U or D expected).",
+      "integration.message.introuvable": "This message cannot be found.",
+      "integration.message.non-rejouable": "This message is no longer in exception: it cannot be replayed.",
+      "integration.message.contenu-non-conserve": "This message's content was not retained: have the source system resend it.",
+      "pharmacie.patient.introuvable": "This patient cannot be found.",
+      "pharmacie.administration.periode-invalide": "Choose an end date on or after the start date."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -749,8 +768,12 @@
         "recuLe": "Received",
         "connecteur": "Connector",
         "message": "Message",
-        "motif": "Reason"
-      }
+        "motif": "Reason",
+        "actions": "Actions"
+      },
+      "aideRejeu": "Correct the configuration shown, then replay the retained message; a message that was not retained must be resent by the source system.",
+      "rejouer": "Replay {{controle}}",
+      "nonRejouable": "To be resent by the source"
     },
     "indicateur": {
       "titre": "Feed indicators",
@@ -804,6 +827,17 @@
         "arrete": "Stopped"
       },
       "jamais": "None since startup"
+    },
+    "rejeu": {
+      "titre": "Replay message {{controle}}",
+      "explication": "The retained message is processed again exactly as received, with today's configuration. Once processed, its retained content is erased.",
+      "confirmer": "Replay the message",
+      "resultat": {
+        "TRAITE": "Message {{controle}} replayed: processed.",
+        "SANS_EFFET": "Message {{controle}} replayed: accepted, no effect.",
+        "EXCEPTION": "Message {{controle}} replayed: still in exception. {{motif}}",
+        "doublon": "Message {{controle}} replayed: already processed, nothing new was recorded."
+      }
     }
   },
   "laboratoire": {
@@ -1190,6 +1224,7 @@
     "enregistrees": "Retention periods saved.",
     "categorie": {
       "TRACES_MESSAGES": "Processed HL7 message traces",
+      "QUARANTAINE_MESSAGES": "Messages left in quarantine (encrypted content)",
       "NOTIFICATIONS": "Sent or failed notifications",
       "CONSULTATIONS_SENSIBLES": "Sensitive access log",
       "SEJOURS_CLOS": "Closed stays (and their movements)"
@@ -2240,7 +2275,28 @@
       "modification": "Pharmacy settings",
       "explication": "DDD routes and units are chosen among the current values of the catalogues designated here.",
       "enregistrer": "Save the settings",
-      "versionCourante": "Current version: routes {{voies}}, units {{unites}}."
+      "versionCourante": "Current version: routes {{voies}}, units {{unites}}.",
+      "medicaments": "Medication catalogue (source mappings)"
+    },
+    "administrations": {
+      "titre": "Administered antibiotics",
+      "libelleTableau": "Administered antibiotics, most recent first",
+      "aucune": "No antibiotic administration received for this patient.",
+      "quantite": "{{quantite}} {{unite}}",
+      "sansFrequence": "Not provided",
+      "colonne": {
+        "administreeLe": "Administered",
+        "molecule": "Molecule",
+        "quantite": "Quantity",
+        "voie": "Route",
+        "frequence": "Frequency",
+        "etat": "Status"
+      },
+      "etat": {
+        "EN_VIGUEUR": "Current",
+        "REMPLACEE": "Replaced by a correction",
+        "ANNULEE": "Cancelled by the source"
+      }
     }
   }
 }

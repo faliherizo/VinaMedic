@@ -188,7 +188,7 @@ class CommandesConnecteurTest {
     void doitListerLesMessagesEnException() {
         // Arrange
         MessageVue vue = new MessageVue(UUID.randomUUID(), identifiant, "M1", "A01", "EXCEPTION",
-                Optional.of("integration.unite-inconnue"), Instant.EPOCH);
+                Optional.of("integration.unite-inconnue"), Instant.EPOCH, false);
         ListerExceptionsGestionnaire liste = new ListerExceptionsGestionnaire(lecture(List.of()).avecExceptions(vue));
 
         // Act

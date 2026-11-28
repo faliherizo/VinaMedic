@@ -16,6 +16,15 @@ export interface MessageDto {
   readonly evenement: string;
   readonly motif?: string | null;
   readonly recuLe: string;
+  /** Absent d'une réponse antérieure à VM-04 : non rejouable. */
+  readonly estRejouable?: boolean;
+}
+
+/** Réponse de `POST /api/v1/integration/exceptions/{id}/rejeu` (`ReceptionReponse`). */
+export interface ReceptionDto {
+  readonly statut: "TRAITE" | "SANS_EFFET" | "EXCEPTION";
+  readonly motif?: string | null;
+  readonly doublon: boolean;
 }
 
 export interface PageMessagesDto {

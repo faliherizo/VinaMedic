@@ -135,6 +135,9 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `POST /api/v1/pharmacie/antimicrobiens/{id}/surveillance/retrait` | E1 | 500 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/pharmacie/parametres` | L2 | 300 ms | à mesurer (fin de semaine) — désignations et valeurs proposées (référentiels bornés, ≤ 200) |
 | `PUT /api/v1/pharmacie/parametres` | E1 | 500 ms | à mesurer (fin de semaine) — `If-Match` exigé (ADR 0040) |
+| `GET /api/v1/patients/{id}/administrations` | L2 | 300 ms | à mesurer (fin de semaine) — antibiotiques administrés à un usager, paginés, état calculé (VM-04) |
+| `POST /api/v1/integration/exceptions/{id}/rejeu` | E1 | 500 ms | à mesurer (fin de semaine) — rejeu d'un message en quarantaine, journalisé (VM-04) |
+| `RAS^O17 → administration` | E1 | 500 ms | à mesurer (plan `vm04`) — dépôt `POST …/connecteurs/{code}/messages` d'une dose GespharX : traduction, ajout, accusé (VM-04) |
 | `GET /api/v1/audit/configuration` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/audit/configuration/versions` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/audit/configuration/verification` | T1 | 2 s | à mesurer (fin de semaine) — chaîne entière, par pages de 100 |
@@ -226,6 +229,12 @@ voisins), pour mesurer avec la RLS et des index réellement partagés.
 | Catalogues `pathogene` / correspondances SIL-P | 300 valeurs / 5 000 correspondances | table de codes d'un laboratoire | `mt04` |
 | Antimicrobiens (VM-01) | 400 molécules, 3 DDD datées chacune (2 voies, une révision), 1 sur 4 sous surveillance (période close + période en cours) | formulaire d'un établissement : 150 à 300 molécules, révisions OMS annuelles | `vm01` |
 | Voies et unités (VM-01) | catalogues désignés de 4 voies et 4 unités | catalogues du tenant | `vm01` |
+| Administrations (VM-04) | 2 000 usagers × 30 doses sur 10 jours (60 000 lignes, dont 2 % annulées et 2 % remplacées) ; correspondances GESPHARX de 400 médicaments, 4 voies, 4 unités | 3 sites, ≈ 300 lits : 1 000 à 2 000 doses d'antibiotiques par jour | `vm04` |
+
+La liste paginée des antimicrobiens lit quatre requêtes par page quel que soit le volume (total, page, DDD et périodes de la page,
+plans dans la [fiche VM-01](../stories/VM-01.md#7-plans-dexécution-explain)) ; le port publié répond par une requête indexée.
+Les administrations d'un usager se lisent en deux requêtes par page (total, page) par l'index
+`(locataire_id, patient_id, administree_le DESC, id DESC)` ; l'état de chaque ligne par l'index unique de clôture (VM-04).
 | Antibiogrammes (VM-05) | jeu Liquibase `microbiologie volume-001` : 5 000 cultures positives sur un an (une sur quatre à deux isolats, ≈ 6 250 antibiogrammes), versions préliminaire puis finale, 20 lignes chacune (≈ 250 000 lignes) ; le plan y ajoute ses ORU^R01 à 20 antibiotiques distincts | ≈ 15 000 cultures positives par an, 3 à 4 versions chacune ; 20 lignes par isolat | `vm05` |
 | Antibiogrammes cumulés (VM-14) | même jeu `microbiologie volume-001` lu sur une année (2025-11-01 → 2026-10-31) : ≈ 5 000 premiers isolats (3 organismes × usager), 20 molécules ; paramètres du tenant en ajout seul, aucune donnée supplémentaire | antibiogramme annuel d'un CISSS : ≈ 15 000 cultures positives, 30 à 60 molécules testées | `vm14` |
 

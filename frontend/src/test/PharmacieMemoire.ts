@@ -5,15 +5,20 @@ import type {
   Antimicrobien, ChangementSurveillance, DddSaisie, DescriptionSaisie, DesignationPharmacie, NouvelAntimicrobien, PageDe,
   ParametresPharmacie,
 } from "../pharmacie/domaine/modele/Antimicrobien";
+import type { AdministrationPatient } from "../pharmacie/domaine/modele/Administration";
 import { lireQuantite } from "../pharmacie/domaine/regle/quantite";
 
 const CODE = /^[A-Z0-9][A-Z0-9_.-]{0,39}$/;
 
-/** Catalogues de démonstration des tests : voies (IV, PO) et unités (G), désignés par défaut. */
+/**
+ * Catalogues de démonstration des tests : voies (IV, PO) et unités (G), désignés par défaut ; catalogue des médicaments de la
+ * source proposé, non désigné (VM-04).
+ */
 export const PARAMETRES_DESIGNES: ParametresPharmacie = {
-  catalogueVoiesId: "k-voies", catalogueUnitesId: "k-unites",
+  catalogueVoiesId: "k-voies", catalogueUnitesId: "k-unites", catalogueMedicamentsId: null,
   catalogues: [{ id: "k-voies", code: "voie-administration", libelles: { "fr-CA": "Voies", "en-CA": "Routes" } },
-    { id: "k-unites", code: "unite-dose", libelles: { "fr-CA": "Unités" } }],
+    { id: "k-unites", code: "unite-dose", libelles: { "fr-CA": "Unités" } },
+    { id: "k-medicaments", code: "medicament-source", libelles: { "fr-CA": "Médicaments de la source" } }],
   voies: [{ code: "IV", libelles: { "fr-CA": "Intraveineuse", "en-CA": "Intravenous" } }, { code: "PO", libelles: { "fr-CA": "Orale" } }],
   unites: [{ code: "G", libelles: { "fr-CA": "g" } }],
   version: 0,
@@ -128,6 +133,26 @@ export class PharmacieMemoire implements PharmacieGateway {
     if (this.parametres.version !== version) return concurrente(this.auteurCourant);
     this.parametres = { ...this.parametres, ...designation, version: version + 1 };
     return Promise.resolve();
+  }
+
+  /** Désignation au référentiel : sans version (ADR 0042) ; un catalogue inconnu du tenant est introuvable, comme pour l'API. */
+  designerCatalogueMedicaments(catalogueId: string | null): Promise<void> {
+    if (catalogueId !== null && !this.parametres.catalogues.some((catalogue) => catalogue.id === catalogueId)) {
+      return Promise.reject(new ErreurApi(404, "referentiel.catalogue.introuvable"));
+    }
+    this.parametres = { ...this.parametres, catalogueMedicamentsId: catalogueId };
+    return Promise.resolve();
+  }
+
+  /** Administrations par usager (VM-04) ; un usager absent est introuvable (404), comme un usager d'un autre tenant pour l'API. */
+  administrations: Readonly<Record<string, readonly AdministrationPatient[]>> = {};
+
+  listerAdministrations(patient: string, page: number): Promise<PageDe<AdministrationPatient>> {
+    const administrations = this.administrations[patient];
+    if (administrations === undefined) return Promise.reject(new ErreurApi(404, "pharmacie.patient.introuvable"));
+    const triees = [...administrations].sort((a, b) => b.administreeLe.localeCompare(a.administreeLe) || b.id.localeCompare(a.id));
+    const { visibles, totalPages } = decouper(triees, page, TAILLE_PAGE);
+    return Promise.resolve({ elements: visibles, page, totalPages });
   }
 
   private remplacer(id: string, transformation: (antimicrobien: Antimicrobien) => Antimicrobien): void {

@@ -12,6 +12,7 @@ import java.util.UUID;
  * désignés — les sélecteurs de voie et d'unité de l'écran (référentiels bornés) — et version courante (ETag, ADR 0040).
  */
 public record ParametresPharmacieVue(Optional<UUID> catalogueVoiesId, Optional<UUID> catalogueUnitesId,
+                                     Optional<UUID> catalogueMedicamentsId,
                                      List<CatalogueVue> catalogues, Choix choix, long version) {
 
     /** Valeurs proposées des catalogues désignés ; vides tant que rien n'est désigné. */

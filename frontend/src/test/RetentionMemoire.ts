@@ -6,6 +6,7 @@ import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 
 const CATEGORIES: readonly CategorieRetention[] = [
   { nom: "TRACES_MESSAGES", famille: "ADMINISTRATIVE", estProtegee: false, minimum: 30, maximum: 3650 },
+  { nom: "QUARANTAINE_MESSAGES", famille: "ADMINISTRATIVE", estProtegee: false, minimum: 30, maximum: 3650 },
   { nom: "NOTIFICATIONS", famille: "ADMINISTRATIVE", estProtegee: false, minimum: 30, maximum: 3650 },
   { nom: "CONSULTATIONS_SENSIBLES", famille: "AUDIT", estProtegee: false, minimum: 365, maximum: 3650 },
   { nom: "SEJOURS_CLOS", famille: "CLINIQUE", estProtegee: true, minimum: 365, maximum: 36_500 }];

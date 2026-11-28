@@ -34,9 +34,13 @@ public record DureesRetention(LocataireId locataire, Map<CategorieRetention, Int
         return new DureesRetention(locataire, Map.of());
     }
 
-    /** Date avant laquelle la catégorie quitte les données actives, ou rien si le tenant n'a pas fixé sa durée (règle 2). */
+    /**
+     * Date avant laquelle la catégorie quitte les données actives, ou rien si le tenant n'a pas fixé sa durée et que la catégorie
+     * n'en porte aucune par défaut (règle 2).
+     */
     public Optional<Instant> limite(CategorieRetention categorie, Instant maintenant) {
-        return Optional.ofNullable(durees.get(categorie)).map(jours -> maintenant.minus(Duration.ofDays(jours)));
+        return Optional.ofNullable(durees.get(categorie)).or(categorie::parDefaut)
+                .map(jours -> maintenant.minus(Duration.ofDays(jours)));
     }
 
     /** Date avant laquelle une archive de la catégorie est échue, ou rien sans durée d'archivage (MT-08 c, règle 2). */
