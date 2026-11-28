@@ -51,12 +51,22 @@ class ConnexionLocalePublicationAdaptateursTest extends IntegrationPostgres {
             UUID utilisateur = UUID.randomUUID();
             var base = proprietaire();
             base.sql("INSERT INTO identite.utilisateur (locataire_id, id, sujet, nom_affiche, est_actif) VALUES (:t, :u, :s, 'Contrat', :a)")
-                    .param("t", locataire.valeur()).param("u", utilisateur).param("s", compte.sujet()).param("a", compte.estUtilisateurActif()).update();
+                    .param("t", locataire.valeur()).param("u", utilisateur).param("s", compte.sujet())
+                    .param("a", compte.etats().estUtilisateurActif()).update();
+            if ("annuaire".equals(compte.methode())) {
+                base.sql("INSERT INTO identite.compte_annuaire (locataire_id, utilisateur_id, generation) VALUES (:t, :u, :g)")
+                        .param("t", locataire.valeur()).param("u", utilisateur).param("g", compte.generation()).update();
+                base.sql("INSERT INTO identite.parametres_annuaire (locataire_id, est_actif, url, base_recherche, attribut_identifiant, "
+                        + "base_groupes, compte_service, certificat_autorite) VALUES (:t, :m, 'ldaps://annuaire.test:636', 'dc=test', 'uid', "
+                        + "'dc=test', 'cn=service,dc=test', 'PEM')").param("t", locataire.valeur())
+                        .param("m", compte.etats().estModeActif()).update();
+                return;
+            }
             base.sql("INSERT INTO identite.compte_local (locataire_id, utilisateur_id, courriel, generation) VALUES (:t, :u, "
                     + "'contrat@cisss.qc.ca', :g)").param("t", locataire.valeur()).param("u", utilisateur).param("g", compte.generation()).update();
             base.sql("INSERT INTO identite.parametres_connexion_locale (locataire_id, est_active, essais_maximum, verrouillage_minutes, "
                     + "validite_lien_minutes, longueur_minimale) VALUES (:t, :m, 5, 15, 15, 8)")
-                    .param("t", locataire.valeur()).param("m", compte.estModeActif()).update();
+                    .param("t", locataire.valeur()).param("m", compte.etats().estModeActif()).update();
         }
     }
 }

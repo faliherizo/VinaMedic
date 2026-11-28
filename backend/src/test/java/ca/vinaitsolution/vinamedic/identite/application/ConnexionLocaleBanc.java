@@ -1,7 +1,18 @@
 package ca.vinaitsolution.vinamedic.identite.application;
 
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.identite.application.commande.OuvrirSessionLocaleCommande;
+import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.ConclureAuthentificationGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.ControlerDebitGestionnaire;
+import ca.vinaitsolution.vinamedic.identite.application.vue.SessionLocaleVue;
+import ca.vinaitsolution.vinamedic.identite.domaine.entite.PlageReseauInterne;
+import ca.vinaitsolution.vinamedic.identite.domaine.service.RechercheCompteAnnuaire;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.AdresseReseau;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.PlageReseau;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.PlageReseauId;
+import ca.vinaitsolution.vinamedic.identite.doublure.AnnuaireMemoire;
+import ca.vinaitsolution.vinamedic.identite.doublure.CompteAnnuaireMemoire;
+import ca.vinaitsolution.vinamedic.identite.doublure.SecondFacteurMemoire;
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.DefinirMotDePasseGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.DefinirParametresConnexionLocaleGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.DemanderReinitialisationGestionnaire;
@@ -57,6 +68,11 @@ final class ConnexionLocaleBanc {
     final IdentiteMemoire identite = new IdentiteMemoire();
     final ConnexionLocaleMemoire locale = new ConnexionLocaleMemoire();
     final ParametresSessionMemoire sessions = new ParametresSessionMemoire();
+    /** Annuaire, plages internes (la machine locale y est : aucun second facteur), seconds facteurs, comptes d'annuaire, journal. */
+    final AnnuaireMemoire annuaire = new AnnuaireMemoire();
+    final SecondFacteurMemoire facteurs = new SecondFacteurMemoire();
+    final CompteAnnuaireMemoire comptesAnnuaire = new CompteAnnuaireMemoire();
+    static final Optional<AdresseReseau> ORIGINE = AdresseReseau.lire("127.0.0.1");
     final HorlogeReglable horloge = new HorlogeReglable(Instant.parse("2026-11-27T15:00:00Z"));
     final HachageMotDePasseFactice hachage = new HachageMotDePasseFactice();
     /** Calculs Argon2 faits pendant une unité de travail (verrou du compte tenu) : il n'en faut aucun (API4). */
@@ -65,6 +81,11 @@ final class ConnexionLocaleBanc {
     Runnable pendantLaVerification = () -> { };
     final GenerateurJetonReinitialisationFactice generateur = new GenerateurJetonReinitialisationFactice();
     final CodesLocatairesFixes codes = new CodesLocatairesFixes().inscrire(ORGANISATION.valeur(), TENANT, true);
+
+    ConnexionLocaleBanc() {
+        annuaire.ajouter(new PlageReseauInterne(new PlageReseauId(UUID.randomUUID()), TENANT, PlageReseau.lire("127.0.0.0/8"),
+                "Machine locale"));
+    }
     final List<String> envois = new ArrayList<>();
     /** Clés dont le quota est épuisé (doublure de la limite de débit). */
     final Set<CleDebit> epuisees = new HashSet<>();
@@ -180,7 +201,21 @@ final class ConnexionLocaleBanc {
 
     OuvrirSessionLocaleGestionnaire ouverture() {
         return new OuvrirSessionLocaleGestionnaire(codes, recherche(), locale,
-                new OuvrirSessionLocaleGestionnaire.Services(hachageObserve, emetteur, sessions, unite, horloge));
+                new OuvrirSessionLocaleGestionnaire.Services(hachageObserve, conclusion(), comptesAnnuaire, unite, horloge));
+    }
+
+    /** Connexion locale qui aboutit à une session (depuis une plage interne). */
+    SessionLocaleVue ouvrir(OuvrirSessionLocaleCommande commande) {
+        return ouverture().traiter(commande).session().orElseThrow();
+    }
+
+    ConclureAuthentificationGestionnaire conclusion() {
+        return new ConclureAuthentificationGestionnaire(new ConclureAuthentificationGestionnaire.Donnees(annuaire, facteurs, facteurs),
+                new ConclureAuthentificationGestionnaire.Services(generateur, emetteur, sessions, comptesAnnuaire, horloge));
+    }
+
+    EmetteurSessionLocaleFactice emetteur() {
+        return emetteur;
     }
 
     DemanderReinitialisationGestionnaire demande() {
@@ -198,11 +233,14 @@ final class ConnexionLocaleBanc {
     }
 
     FermerSessionsLocalesGestionnaire fermeture() {
-        return new FermerSessionsLocalesGestionnaire(identite, locale, unite);
+        return new FermerSessionsLocalesGestionnaire(identite, new FermerSessionsLocalesGestionnaire.Comptes(locale, comptesAnnuaire),
+                comptesAnnuaire, unite);
     }
 
     RenouvelerSessionLocaleGestionnaire renouvellement() {
-        return new RenouvelerSessionLocaleGestionnaire(recherche(), sessions, emetteur, horloge);
+        return new RenouvelerSessionLocaleGestionnaire(new RenouvelerSessionLocaleGestionnaire.Recherches(recherche(),
+                new RechercheCompteAnnuaire(annuaire, identite, comptesAnnuaire)), annuaire, sessions,
+                new RenouvelerSessionLocaleGestionnaire.Emission(emetteur, horloge));
     }
 
     ControlerDebitGestionnaire debit() {

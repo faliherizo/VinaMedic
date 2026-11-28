@@ -19,6 +19,7 @@
       "administration": "Administration",
       "configuration": "VinaMedic configuration",
       "plateforme": "Platform console",
+      "compte": "My account",
       "antibiogouvernance": "Antimicrobial stewardship"
     },
     "tableau": {
@@ -58,6 +59,8 @@
     "aidesTenant": "Organization help",
     "readmissions": "Readmissions",
     "antimicrobiens": "Antimicrobials",
+    "secondFacteur": "Second factor",
+    "annuaire": "Directory and second factor",
     "antibiogrammeCumule": "Cumulative antibiogram"
   },
   "commun": {
@@ -350,6 +353,31 @@
       "identite.connexion-locale.longueurMinimale-invalide": "Enter a minimum length from 8 to 64 characters.",
       "identite.connexion.debit-depasse": "Too many attempts: try again in a few moments.",
       "identite.connexion.capacite-depassee": "Service temporarily overloaded: try again in a few moments.",
+      "identite.second-facteur.enrolement-requis": "The second factor is required outside the facility network; activate it from the facility network or ask the administrator.",
+      "identite.annuaire.indisponible": "Facility directory unavailable, try again later.",
+      "identite.second-facteur.code-invalide": "Invalid code: check the code shown by your app, or use a backup code.",
+      "identite.second-facteur.code-format": "Enter the 6 digits from your app, or a backup code.",
+      "identite.second-facteur.defi-invalide": "The verification time has run out or the number of attempts was reached: enter your password again.",
+      "identite.second-facteur.deja-actif": "The second factor is already active.",
+      "identite.second-facteur.enrolement-introuvable": "No activation in progress: start the second factor activation again.",
+      "identite.annuaire.url-non-chiffree": "Only an ldaps:// address is accepted: ldap:// and StartTLS are refused.",
+      "identite.annuaire.url-invalide": "Enter an address ldaps://host or ldaps://host:port, without path or credentials.",
+      "identite.annuaire.dn-invalide": "Enter a valid distinguished name, for example OU=Staff,DC=facility,DC=local.",
+      "identite.annuaire.attribut-invalide": "Enter an attribute name: a letter, then letters, digits or hyphens (64 characters at most).",
+      "identite.annuaire.certificat-invalide": "Paste one or more X.509 certificate authority certificates in PEM format (64 KiB at most).",
+      "identite.annuaire.champ-obligatoire": "This field is required.",
+      "identite.annuaire.correspondance-existante": "This group already maps to this role.",
+      "identite.annuaire.correspondance-introuvable": "This mapping no longer exists.",
+      "identite.role.introuvable": "This role no longer exists: choose another one.",
+      "identite.reseau.plage-invalide": "Enter a valid CIDR range on its network address, for example 10.20.0.0/16.",
+      "identite.reseau.plage-trop-large": "Range too wide: at widest /8 for IPv4 and /16 for IPv6.",
+      "identite.reseau.plage-existante": "This range is already declared.",
+      "identite.reseau.plage-introuvable": "This range no longer exists.",
+      "identite.second-facteur.introuvable": "This user has no second factor to reset.",
+      "identite.second-facteur.reauthentification-refusee": "Incorrect password: enter your account password to enable the second factor.",
+      "identite.annuaire.trop-de-groupes": "Your account belongs to more than 500 directory groups: your roles cannot be established. Ask the directory administrator to reduce your groups.",
+      "identite.reseau.plage-publique": "Declare a private range (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 or fc00::/7): a public address does not designate the facility network.",
+      "identite.reseau.plage-interne-trop-large": "Internal range too wide: at widest /16 for IPv4 and /48 for IPv6.",
       "commun.validation.obligatoire": "This field is required.",
       "microbiologie.cumul.periode-invalide": "The end date must be on or after the start date.",
       "microbiologie.cumul.periode-trop-longue": "The period cannot exceed 5 years (1,827 days): bring the two dates closer.",
@@ -681,7 +709,8 @@
         "acces": "Access of {{nom}}",
         "desactiver": "Deactivate {{nom}}",
         "reactiver": "Reactivate {{nom}}",
-        "identites": "Identities of {{nom}}"
+        "identites": "Identities of {{nom}}",
+        "secondFacteur": "Reset the second factor of {{nom}}"
       },
       "creation": {
         "titre": "New user",
@@ -723,6 +752,12 @@
       "aideDureeAbsolue": "From 60 to 1440 minutes after sign-in, renewals included. Leave empty to apply the platform duration; a longer duration remains capped by it.",
       "enregistrer": "Save the session timeout",
       "enregistre": "Session timeout saved. It applies to open sessions."
+    },
+    "secondFacteur": {
+      "titre": "Second factor reset",
+      "message": "{{nom}} will have to activate the second factor again from the facility network; the backup codes will no longer work.",
+      "confirmer": "Reset the second factor",
+      "reinitialise": "Second factor of {{nom}} reset."
     }
   },
   "integration": {
@@ -1221,7 +1256,7 @@
     "titre": "Retention and archiving",
     "explication": "Set, for each category, how long data stays active and then archived, according to your organization's retention schedule. Every operation is recorded in the register.",
     "durees": "Retention periods",
-    "sansDuree": "A category with no active period is never archived or destroyed: no period is set by default.",
+    "sansDuree": "A category with no active period is never archived or destroyed, except the two with a default period until you set one: messages left in quarantine (1 year) and the access log (2 years).",
     "aide": "In days, from {{minimum}} to {{maximum}}. Leave empty to keep indefinitely.",
     "enregistrer": "Save retention periods",
     "enregistrees": "Retention periods saved.",
@@ -1230,6 +1265,7 @@
       "QUARANTAINE_MESSAGES": "Messages left in quarantine (encrypted content)",
       "NOTIFICATIONS": "Sent or failed notifications",
       "CONSULTATIONS_SENSIBLES": "Sensitive access log",
+      "JOURNAL_ACCES": "Access log (sign-ins, second factor)",
       "SEJOURS_CLOS": "Closed stays (and their movements)"
     },
     "registre": {
@@ -1677,6 +1713,30 @@
       "nouveauLien": "Request a new link",
       "succes": "Your password is saved. You can now sign in.",
       "seConnecter": "Go to sign-in"
+    },
+    "motDePasse": {
+      "titre": "User name and password",
+      "explication": "Choose the type of account your organization gave you, then enter its user name and password."
+    },
+    "annuaire": {
+      "titre": "Facility account",
+      "explication": "Use the user name and password of your facility account (Active Directory).",
+      "bouton": "Sign in with the facility account"
+    },
+    "mode": {
+      "legende": "Account type",
+      "annuaire": "Facility account (Active Directory)",
+      "locale": "Local account"
+    },
+    "secondFacteur": {
+      "section": "Second factor",
+      "titre": "Verification code required",
+      "explication": "You are signing in from outside the facility network: enter the code shown by your authenticator app.",
+      "code": "Verification code",
+      "aide": "6 digits from your authenticator app, or a backup code.",
+      "verifier": "Verify",
+      "recommencer": "Start over",
+      "defiExpire": "The verification time has run out or the number of attempts was reached: enter your password again."
     }
   },
   "aide": {
@@ -2085,6 +2145,32 @@
         "Under surveillance: the molecule triggers alerts while the period is ongoing."
       ]
     },
+    "annuaire": {
+      "titre": "Directory and second factor",
+      "objet": "Connect the facility Active Directory (LDAPS), grant roles through its groups and declare the internal network.",
+      "etapes": [
+        "Enter the ldaps:// address of the directory, its search bases, the user name attribute and the authority certificate; operations store the service account secret in the vault.",
+        "Map each Active Directory group to the role it grants.",
+        "Declare the facility network ranges: outside these ranges, the second factor is required."
+      ],
+      "notions": [
+        "LDAPS: encrypted connection to the directory; ldap:// and StartTLS are refused.",
+        "Revocation by group: removed from a group in Active Directory, a person loses the role at the next sign-in.",
+        "Second factor: 6-digit code from an authenticator app, required outside the internal network."
+      ]
+    },
+    "secondFacteur": {
+      "titre": "Second factor",
+      "objet": "Activate the verification code requested at sign-in outside the facility network.",
+      "etapes": [
+        "Choose “Activate the second factor”.",
+        "Scan the QR code with your authenticator app, or enter the key shown.",
+        "Enter the first code from the app, then keep the backup codes shown."
+      ],
+      "notions": [
+        "Backup code: replaces the app code once when the device is not available."
+      ]
+    },
     "antibiogrammeCumule": {
       "titre": "Cumulative antibiogram",
       "objet": "Compute the percentage of susceptible isolates of each organism to each antibiotic over a period, according to CLSI M39, and export it.",
@@ -2299,6 +2385,122 @@
         "EN_VIGUEUR": "Current",
         "REMPLACEE": "Replaced by a correction",
         "ANNULEE": "Cancelled by the source"
+      }
+    }
+  },
+  "compte": {
+    "secondFacteur": {
+      "titre": "Second authentication factor",
+      "objet": "Outside the facility network, a code from your authenticator app is requested after the password.",
+      "qr": "QR code to scan with your authenticator app",
+      "actif": {
+        "titre": "The second factor is active",
+        "restants": "Backup codes left: {{count}}.",
+        "reinitialisation": "Lost device or no backup codes left: ask the access administrator to reset your second factor."
+      },
+      "inactif": {
+        "titre": "The second factor is not activated",
+        "explication": "Activate it from the facility network with an authenticator app (TOTP): without it, no sign-in is possible from outside.",
+        "activer": "Activate the second factor",
+        "motDePasse": "Your account password",
+        "reauthentification": "For security, enter your password again. Activation is only possible from the facility network."
+      },
+      "enrolement": {
+        "titre": "Second factor activation",
+        "balayer": "Scan this QR code with your authenticator app.",
+        "saisirCle": "Or enter this key in the app:",
+        "confirmer": "Enter the 6-digit code shown by the app to confirm the activation.",
+        "bouton": "Confirm activation"
+      },
+      "codes": {
+        "titre": "Backup codes",
+        "actif": "The second factor is activated.",
+        "avertissement": "Keep these codes in a safe place: they will never be shown again. Each one works once, if your device is not available."
+      },
+      "fournisseur": "Your session was opened by your organization's identity provider, which manages its own second factor: nothing to activate here."
+    }
+  },
+  "annuaire": {
+    "titre": "Directory and second factor",
+    "objet": "Facility Active Directory (LDAPS), roles granted by its groups and internal network ranges.",
+    "colonne": {
+      "actions": "Actions"
+    },
+    "parametres": {
+      "titre": "Facility directory (LDAPS)",
+      "etat": "Status",
+      "actif": "Active",
+      "inactif": "Inactive",
+      "nonRenseigne": "Not set",
+      "certificatFourni": "Provided",
+      "certificatAbsent": "None",
+      "secret": "Service account secret",
+      "secretConfigure": "Configured (stored in the vault by operations)",
+      "secretNonConfigure": "Not configured: provided by operations in the vault",
+      "modifier": "Edit directory settings",
+      "modification": "Edit directory settings",
+      "explication": "Only an encrypted connection (ldaps://) is accepted; the facility certificate authority validates the server.",
+      "activer": "Directory active: sign-in with the facility account is offered",
+      "secretAuCoffre": "The service account secret is not entered here: operations store it in the vault.",
+      "enregistrer": "Save settings"
+    },
+    "champ": {
+      "url": "Directory address",
+      "baseRecherche": "People search base (DN)",
+      "attributIdentifiant": "User name attribute",
+      "baseGroupes": "Groups base (DN)",
+      "compteService": "Service account (DN)",
+      "certificatAutorite": "Certificate authority certificate (PEM)"
+    },
+    "aide": {
+      "url": "ldaps:// only, for example ldaps://ad.facility.local:636",
+      "baseRecherche": "For example OU=Staff,DC=facility,DC=local",
+      "attributIdentifiant": "For example sAMAccountName or uid",
+      "baseGroupes": "For example OU=Groups,DC=facility,DC=local",
+      "compteService": "For example CN=svc-vinamedic,OU=Services,DC=facility,DC=local",
+      "certificatAutorite": "Paste one or more certificate authority certificates in PEM format (BEGIN CERTIFICATE)."
+    },
+    "groupes": {
+      "titre": "Directory groups and roles",
+      "explication": "The roles of a directory user are read again at each sign-in: removed from a group in Active Directory, the person loses the matching role at the next sign-in; with no matching group, the person has no access.",
+      "ajouter": "Add a mapping",
+      "aucune": "No mapping: no directory user can sign in.",
+      "colonne": {
+        "groupe": "Group (DN)",
+        "role": "Role"
+      },
+      "retirer": "Remove the mapping {{groupe}}",
+      "creation": {
+        "titre": "New mapping",
+        "aideGroupe": "Distinguished name of the group, for example CN=Pharmacists,OU=Groups,DC=facility,DC=local",
+        "choisirRole": "Choose a role",
+        "enregistrer": "Add the mapping"
+      },
+      "retrait": {
+        "titre": "Remove a mapping",
+        "message": "Members of the group {{groupe}} will lose the matching role at their next sign-in.",
+        "confirmer": "Remove the mapping"
+      }
+    },
+    "reseaux": {
+      "titre": "Internal network ranges",
+      "explication": "Outside these ranges, the second factor is required; with no range declared, it is required everywhere.",
+      "ajouter": "Add a range",
+      "aucune": "No range declared: the second factor is required everywhere.",
+      "colonne": {
+        "plage": "Range (CIDR)",
+        "libelle": "Label"
+      },
+      "retirer": "Remove the range {{plage}}",
+      "creation": {
+        "titre": "New internal range",
+        "aidePlage": "CIDR notation, for example 10.20.0.0/16 (widest: /8 for IPv4, /16 for IPv6).",
+        "enregistrer": "Add the range"
+      },
+      "retrait": {
+        "titre": "Remove a range",
+        "message": "From the range {{plage}}, the second factor will be required at the next sign-in.",
+        "confirmer": "Remove the range"
       }
     }
   }

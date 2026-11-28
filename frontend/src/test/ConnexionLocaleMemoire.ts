@@ -2,6 +2,8 @@ import type { ConnexionLocaleGateway } from "../identite/application/port/Connex
 import type { DefinitionMotDePasse, DemandeReinitialisation, IdentifiantsLocaux, PolitiqueMotDePasse } from "../identite/domaine/modele/ConnexionLocale";
 import { ErreurApi, type ErreurDeChamp } from "../commun/domaine/erreur/ErreursApi";
 import { jetonDeTest } from "./ConnexionMemoire";
+import type { IssueAuthentification } from "../identite/domaine/modele/SecondFacteur";
+import { issueApresMotDePasse, ORGANISATION_HORS_RESEAU, ORGANISATION_SANS_ENROLEMENT } from "./SecondFacteurMemoire";
 
 /** Jeton de lien accepté par la doublure ; tout autre est expiré, déjà utilisé ou inconnu. */
 export const JETON_LIEN_VALIDE = "lien-valide";
@@ -23,7 +25,8 @@ function champsInvalides(saisie: Partial<IdentifiantsLocaux>): ErreurDeChamp[] {
  * ou mal formé est refusé (400) sur son champ, comme le font les objets valeur du serveur.
  */
 export class ConnexionLocaleMemoire implements ConnexionLocaleGateway {
-  comptes = new Map<string, string>([["cisss/mtremblay", "Secret-123"]]);
+  comptes = new Map<string, string>([["cisss/mtremblay", "Secret-123"], [`${ORGANISATION_HORS_RESEAU}/mtremblay`, "Secret-123"],
+    [`${ORGANISATION_SANS_ENROLEMENT}/mtremblay`, "Secret-123"]]);
   longueurMinimale = 10;
   readonly demandes: DemandeReinitialisation[] = [];
   readonly definitions: DefinitionMotDePasse[] = [];
@@ -34,8 +37,8 @@ export class ConnexionLocaleMemoire implements ConnexionLocaleGateway {
   jetonRenouvele: string | null = null;
   renouvellements = 0;
 
-  /** L'organisation « debit » simule le plafond de débit (429) ; « saturee », la capacité dépassée (503). */
-  ouvrirSession({ organisation, identifiant, motDePasse }: IdentifiantsLocaux): Promise<string> {
+  /** L'organisation « debit » simule le plafond de débit (429) ; « saturee », la capacité dépassée (503) ; hors réseau, le second facteur (VM-06). */
+  ouvrirSession({ organisation, identifiant, motDePasse }: IdentifiantsLocaux): Promise<IssueAuthentification> {
     const erreurs = champsInvalides({ organisation, identifiant, motDePasse });
     if (erreurs.length > 0) return Promise.reject(new ErreurApi(400, "commun.validation.invalide", erreurs));
     if (organisation === "debit") return Promise.reject(new ErreurApi(429, "identite.connexion.debit-depasse", []));
@@ -43,7 +46,7 @@ export class ConnexionLocaleMemoire implements ConnexionLocaleGateway {
     if (this.comptes.get(`${organisation}/${identifiant}`) !== motDePasse) {
       return Promise.reject(new ErreurApi(401, "identite.connexion.refusee", []));
     }
-    return Promise.resolve(jetonDeTest({ generation: 1, sub: identifiant, locataire: "tenant-a" }));
+    return issueApresMotDePasse(organisation, jetonDeTest({ generation: 1, sub: identifiant, locataire: "tenant-a" }));
   }
 
   /** L'organisation « panne » simule une API indisponible. */

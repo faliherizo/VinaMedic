@@ -6,8 +6,9 @@ import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 public interface SessionsLocales {
 
     /**
-     * Le compte local de ce sujet existe-t-il, avec cette génération ? Faux dès que le mot de passe a changé depuis l'ouverture de
-     * la session, ou si le compte a disparu.
+     * Le compte de ce sujet pour cette méthode ({@code locale} ou {@code annuaire}, ADR 0045) existe-t-il, avec cette génération ?
+     * Faux dès que le mot de passe a changé ou que la personne s'est déconnectée depuis l'ouverture de la session, si le compte a
+     * disparu ou si la méthode n'est plus active dans le tenant.
      */
-    boolean estEnVigueur(LocataireId locataire, String sujet, int generation);
+    boolean estEnVigueur(LocataireId locataire, String sujet, String methode, int generation);
 }

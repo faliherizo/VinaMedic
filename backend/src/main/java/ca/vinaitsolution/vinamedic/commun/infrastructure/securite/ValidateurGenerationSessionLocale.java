@@ -10,6 +10,7 @@ import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 import org.springframework.security.oauth2.jwt.Jwt;
 
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -19,6 +20,8 @@ import java.util.UUID;
 public class ValidateurGenerationSessionLocale implements OAuth2TokenValidator<Jwt> {
 
     static final String SESSION_REVOQUEE = "commun.securite.session-revoquee";
+    /** Jeton émis avant la revendication {@code methode} (ADR 0045) : session par compte local. */
+    static final String METHODE_PAR_DEFAUT = "locale";
 
     private final SessionsLocales sessions;
 
@@ -30,8 +33,9 @@ public class ValidateurGenerationSessionLocale implements OAuth2TokenValidator<J
     public OAuth2TokenValidatorResult validate(Jwt jeton) {
         Object generation = jeton.getClaims().get(RevendicationsJeton.GENERATION);
         String locataire = jeton.getClaimAsString(RevendicationsJeton.LOCATAIRE);
+        String methode = Optional.ofNullable(jeton.getClaimAsString(RevendicationsJeton.METHODE)).orElse(METHODE_PAR_DEFAUT);
         boolean estEnVigueur = generation instanceof Number nombre && ValidateurLocataire.estUuid(locataire)
-                && sessions.estEnVigueur(new LocataireId(UUID.fromString(locataire)), jeton.getSubject(), nombre.intValue());
+                && sessions.estEnVigueur(new LocataireId(UUID.fromString(locataire)), jeton.getSubject(), methode, nombre.intValue());
         return estEnVigueur ? OAuth2TokenValidatorResult.success()
                 : OAuth2TokenValidatorResult.failure(new OAuth2Error(OAuth2ErrorCodes.INVALID_TOKEN, SESSION_REVOQUEE, null));
     }

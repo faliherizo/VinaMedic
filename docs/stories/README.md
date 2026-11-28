@@ -33,7 +33,7 @@ parallèle.
 | VM-05 | Antibiogrammes reçus de Softmic : sensibilités S/I/R par antibiotique, rattachées au résultat | EF-22, (EF-18) | `microbiologie` (nouveau), `laboratoire` | VM-01 | B | À faire |
 | VM-04 | Administrations d'antibiotiques reçues de GespharX (HL7 RAS/RDE) au jour près | EF-21, EF-22, EF-25 | `pharmacie`, `integration` | VM-01 | B | À faire |
 | VM-05 | Antibiogrammes reçus de Softmic : sensibilités S/I/R par antibiotique, rattachées au résultat | EF-22, (EF-18) | `microbiologie` (nouveau), `laboratoire` | VM-01 | B | Fusionnée dans develop — [conception](VM-05.md), [ADR 0043](../adr/0043-antibiogrammes-module-microbiologie-versions-en-ajout-seul.md) |
-| VM-06 | Annuaire LDAPS (Active Directory), révocation par groupe ; MFA TOTP hors réseau | EF-30 (LDAPS), EF-31, EF-33 | `identite` | VM-02 | B | À faire |
+| VM-06 | Annuaire LDAPS (Active Directory), révocation par groupe ; MFA TOTP hors réseau | EF-30 (LDAPS), EF-31, EF-33 | `identite` | VM-02 | B | Livrée (branche `feature/VM-06-ldaps-mfa`) — [conception](VM-06.md), [ADR 0045](../adr/0045-annuaire-ldaps-direct-et-second-facteur-hors-reseau.md) |
 | VM-07 | Consommation : DDD, DOT, LOT pour 1 000 jours-présence ; antibiotiques avant et pendant l'infection | EF-08, EF-26 | `consommation` (nouveau) | VM-04 | C | À faire |
 | VM-08 | Ligne du temps de l'usager : antibiotiques, cultures, FSC, CRP, créatinine, dosages | EF-12 | `suivi` (nouveau), frontend | VM-04, VM-05 | C | À faire |
 | VM-09 | Listes de travail par unité, clinique, spécialité ; annotation ; transfert du suivi | EF-09, EF-17 | `suivi` | VM-08 | D | À faire |

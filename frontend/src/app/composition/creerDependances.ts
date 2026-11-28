@@ -20,6 +20,12 @@ import type { ConnexionGateway } from "../../identite/application/port/Connexion
 import { ConnexionGatewayHttp } from "../../identite/infrastructure/http/ConnexionGatewayHttp";
 import type { ConnexionLocaleGateway } from "../../identite/application/port/ConnexionLocaleGateway";
 import { ConnexionLocaleGatewayHttp } from "../../identite/infrastructure/http/ConnexionLocaleGatewayHttp";
+import type { ConnexionAnnuaireGateway } from "../../identite/application/port/ConnexionAnnuaireGateway";
+import { ConnexionAnnuaireGatewayHttp } from "../../identite/infrastructure/http/ConnexionAnnuaireGatewayHttp";
+import type { SecondFacteurGateway } from "../../identite/application/port/SecondFacteurGateway";
+import { SecondFacteurGatewayHttp } from "../../identite/infrastructure/http/SecondFacteurGatewayHttp";
+import type { AnnuaireGateway } from "../../identite/application/port/AnnuaireGateway";
+import { AnnuaireGatewayHttp } from "../../identite/infrastructure/http/AnnuaireGatewayHttp";
 import type { FournisseurIdentite } from "../../identite/application/port/FournisseurIdentite";
 import { FournisseurIdentiteHttp } from "../../identite/infrastructure/http/FournisseurIdentiteHttp";
 import { AccesGatewayHttp } from "../../identite/infrastructure/http/AccesGatewayHttp";
@@ -48,6 +54,12 @@ export interface Dependances {
   readonly connexion: ConnexionGateway;
   /** Connexion par compte local (VM-02, ADR 0039). */
   readonly connexionLocale: ConnexionLocaleGateway;
+  /** Connexion par l'annuaire LDAPS de l'organisme (VM-06, ADR 0045). */
+  readonly connexionAnnuaire: ConnexionAnnuaireGateway;
+  /** Second facteur TOTP : vérification du défi et enrôlement (VM-06). */
+  readonly secondFacteur: SecondFacteurGateway;
+  /** Administration de l'annuaire, des groupes et des plages internes (VM-06). */
+  readonly annuaire: AnnuaireGateway;
   /** Fournisseur d'identité de l'organisation (ST-14, ADR 0026). */
   readonly fournisseurIdentite: FournisseurIdentite;
   readonly patients: PatientGateway;
@@ -82,6 +94,9 @@ export function creerDependances(session: Session, langue: () => string, transpo
     acces: new AccesGatewayHttp(http),
     connexion: new ConnexionGatewayHttp(http),
     connexionLocale: new ConnexionLocaleGatewayHttp(http),
+    connexionAnnuaire: new ConnexionAnnuaireGatewayHttp(http),
+    secondFacteur: new SecondFacteurGatewayHttp(http),
+    annuaire: new AnnuaireGatewayHttp(http),
     fournisseurIdentite: fournisseurIdentite(),
     integration: new IntegrationGatewayHttp(http),
     laboratoire: new LaboratoireGatewayHttp(http),
