@@ -8,7 +8,6 @@ import ca.vinaitsolution.vinamedic.laboratoire.domaine.exception.ReceptionConcur
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.port.ResultatRepository;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.OrigineResultat;
 import ca.vinaitsolution.vinamedic.laboratoire.infrastructure.persistance.depot.ResultatDepot;
-import ca.vinaitsolution.vinamedic.laboratoire.infrastructure.persistance.jpa.ResultatJpa;
 import ca.vinaitsolution.vinamedic.laboratoire.infrastructure.persistance.mappeur.LaboratoirePersistanceMappeur;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -35,7 +34,7 @@ public class ResultatRepositoryAdaptateur implements ResultatRepository {
     public void ajouter(Resultat resultat) {
         portee.appliquer(resultat.locataire());
         try {
-            entites.persist(new ResultatJpa(resultat));
+            entites.persist(LaboratoirePersistanceMappeur.jpa(resultat));
             entites.flush();
         } catch (RuntimeException erreur) {
             throw ViolationUnicite.traduire(erreur, ReceptionConcurrente::new);
@@ -46,7 +45,7 @@ public class ResultatRepositoryAdaptateur implements ResultatRepository {
     @Transactional
     public void mettreAJour(Resultat resultat) {
         portee.appliquer(resultat.locataire());
-        entites.merge(new ResultatJpa(resultat));
+        entites.merge(LaboratoirePersistanceMappeur.jpa(resultat));
     }
 
     @Override

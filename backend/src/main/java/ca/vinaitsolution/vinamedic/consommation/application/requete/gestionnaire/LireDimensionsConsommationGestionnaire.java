@@ -1,6 +1,6 @@
 package ca.vinaitsolution.vinamedic.consommation.application.requete.gestionnaire;
 
-import ca.vinaitsolution.vinamedic.commun.application.annotation.ReferentielBorne;
+import ca.vinaitsolution.vinamedic.commun.application.annotation.LectureComposeeBornee;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.consommation.application.mappeur.ConsommationVueMappeur;
 import ca.vinaitsolution.vinamedic.consommation.application.requete.LireDimensionsConsommationRequete;
@@ -34,8 +34,8 @@ public class LireDimensionsConsommationGestionnaire {
         this.structure = structure;
     }
 
-    /** Référentiels bornés par leurs ports (200 installations, 5 000 molécules : refus au-delà, jamais tronqué). */
-    @ReferentielBorne
+    /** Référentiels bornés par leurs ports : refus au-delà, jamais tronqué (ADR 0050). */
+    @LectureComposeeBornee(borne = "≤ 200 installations et leurs unités, ≤ 5 000 molécules et leurs DDD")
     public DimensionsConsommationVue traiter(LireDimensionsConsommationRequete requete) {
         List<AntimicrobienDddVue> antimicrobiens = CalculerConsommationGestionnaire.catalogue(
                 catalogue.antimicrobiens(requete.locataire()));

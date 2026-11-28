@@ -36,6 +36,7 @@ import { DatesPrelevementUsager } from "../../microbiologie/ui/composant/DatesPr
 import { PageConsommation } from "../../consommation/ui/page/PageConsommation";
 import { SectionAntibiotiquesInfection } from "../../consommation/ui/composant/SectionAntibiotiquesInfection";
 import { PageAntibiogrammeCumule } from "../../microbiologie/ui/page/PageAntibiogrammeCumule";
+import { SectionLigneTemps } from "../../suivi/ui/composant/SectionLigneTemps";
 import { SectionParcours } from "../../parcours/ui/composant/SectionParcours";
 import { PageInstallations } from "../../organisation/ui/page/PageInstallations";
 import { PageFichePatient } from "../../patient/ui/page/PageFichePatient";
@@ -168,8 +169,8 @@ function AntibiotiquesInfection({ estAvecPrelevements }: { readonly estAvecPrele
 
 /**
  * Sections de la fiche usager composées ici (un module n'en importe jamais un autre) : parcours, antibiotiques
- * administrés avec `pharmacie.administration.lire` (VM-04), antibiogrammes avec `microbiologie.lire` (VM-05), antibiotiques avant
- * et pendant l'infection avec `consommation.usager.lire` (VM-07).
+ * administrés avec `pharmacie.administration.lire` (VM-04), antibiogrammes avec `microbiologie.lire` (VM-05), ligne du temps
+ * avec `suivi.ligne-temps.lire` (VM-08), antibiotiques avant et pendant l'infection avec `consommation.usager.lire` (VM-07).
  */
 function ComplementsFichePatient() {
   const permissions = usePermissions();
@@ -180,6 +181,7 @@ function ComplementsFichePatient() {
     <>
       <SectionParcours />
       {avecAdministrations && <SectionAdministrations />}
+      {permissions?.has("suivi.ligne-temps.lire") === true && <SectionLigneTemps />}
       {avecAntibiogrammes && <SectionAntibiogrammes />}
       {avecAntibiotiquesInfection && <AntibiotiquesInfection estAvecPrelevements={avecAntibiogrammes} />}
     </>

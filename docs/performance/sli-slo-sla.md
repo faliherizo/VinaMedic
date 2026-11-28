@@ -24,6 +24,7 @@
 |---|---|---:|---:|---|
 | L1 | Lecture unitaire (fiche, démasquage) | 150 ms | 400 ms | p95 ≤ 300 ms |
 | L2 | Liste, recherche paginée, référentiel borné | 300 ms | 800 ms | p95 ≤ 600 ms |
+| L3 | Lecture composée bornée (ligne du temps, ENF-24, ADR 0050) | 1 s | 2 s | p95 ≤ 1 s |
 | E1 | Écriture (création, activation) | 500 ms | 1 s | p95 ≤ 1 s |
 | T1 | Traitement analytique borné (dossier de preuves, rapport ad hoc) | 5 s | 10 s | p95 ≤ 10 s |
 | T1 | Traitement lourd (export, calcul d'indicateurs) | 2 s | 5 s | p95 ≤ 4 s |
@@ -134,6 +135,7 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/patients/{id}/sejours` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/patients/{id}/resultats` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/patients/{id}/antibiogrammes` | L2 | 300 ms | à mesurer (plan `vm05`, fin de semaine) — antibiogrammes de l'usager paginés par culture, toutes versions, libellés en vigueur (VM-05) |
+| `GET /api/v1/patients/{id}/ligne-temps` | L3 | 1 s | à mesurer (plan `vm08`, fin de semaine) — ENF-24 (ligne du temps ≤ 1 s) : composition à la lecture de ports bornés et consignation de la consultation dans la même requête (VM-08, ADR 0049, ADR 0050) |
 | `ORU^R01 avec antibiogramme → accusé` | E1 | 500 ms | à mesurer (plan `vm05`, issue `TRAITE` ⇔ ACK AA vérifiée) — résultat, isolats et sensibilités traduits et versionnés dans l'unité de travail du message (VM-05) |
 | `GET /api/v1/microbiologie/antibiogrammes-cumules` | T1 | 2 s | à mesurer (plan `vm14`, fin de semaine) — antibiogramme cumulé d'une année du jeu volume : une requête agrégée (premier isolat, interprétation retenue, comptes), seuil et libellés en vigueur (VM-14, ADR 0046) |
 | `GET /api/v1/microbiologie/antibiogrammes-cumules/export` | T1 | 2 s | à mesurer (plan `vm14`) — même calcul, fichier CSV ou XLSX (VM-14) |
@@ -259,6 +261,7 @@ Les administrations d'un usager se lisent en deux requêtes par page (total, pag
 | Antibiogrammes (VM-05) | jeu Liquibase `microbiologie volume-001` : 5 000 cultures positives sur un an (une sur quatre à deux isolats, ≈ 6 250 antibiogrammes), versions préliminaire puis finale, 20 lignes chacune (≈ 250 000 lignes) ; le plan y ajoute ses ORU^R01 à 20 antibiotiques distincts | ≈ 15 000 cultures positives par an, 3 à 4 versions chacune ; 20 lignes par isolat | `vm05` |
 | Antibiogrammes cumulés (VM-14) | même jeu `microbiologie volume-001` lu sur une année (2025-11-01 → 2026-10-31) : ≈ 5 000 premiers isolats (3 organismes × usager), 20 molécules ; paramètres du tenant en ajout seul, aucune donnée supplémentaire | antibiogramme annuel d'un CISSS : ≈ 15 000 cultures positives, 30 à 60 molécules testées | `vm14` |
 | Consommation (VM-07) | aucune table de volume propre (indicateurs calculés à la lecture, ADR 0047) : les 60 000 administrations de VM-04 et 2 000 séjours (jeu Liquibase `parcours volume-001` : admission le 2026-09-28 dans une unité des 22 installations de mesure, un sur trois transféré le 2026-10-05, un sur deux sorti le 2026-10-20) ; 3 conversions d'unités (`consommation volume-001`) | 3 sites, ≈ 300 lits : ≈ 9 000 jours-présence et 30 000 à 60 000 doses par mois | `vm07` |
+| Ligne du temps (VM-08) | aucune donnée propre (composition à la lecture, ADR 0049) : administrations de `pharmacie volume-002` (2 000 usagers, 10 jours), cultures de `microbiologie volume-001` ; mesures suivies : aucun jeu `volume` (reste à faire : les résultats du jeu n'ont pas de mesures) | par usager hospitalisé : 1 à 3 antibiotiques, 2 à 6 cultures et 20 à 60 mesures sur 14 jours ; fenêtre ≤ 92 jours | `vm08` |
 
 La liste paginée des antimicrobiens lit quatre requêtes par page quel que soit le volume (total, page, DDD et périodes de la page,
 plans dans la [fiche VM-01](../stories/VM-01.md#7-plans-dexécution-explain)) ; le port publié répond par une requête indexée.

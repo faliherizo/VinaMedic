@@ -15,5 +15,8 @@ databaseChangeLog:
       file: volume-002-administration.sql
       relativeToChangelogFile: true
   - include:
+      file: demo-vm08-administrations.sql
+      relativeToChangelogFile: true
+  - include:
       file: schema-003-index-jour.sql
       relativeToChangelogFile: true

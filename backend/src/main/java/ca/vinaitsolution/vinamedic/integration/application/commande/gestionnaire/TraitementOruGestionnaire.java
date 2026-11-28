@@ -44,15 +44,24 @@ public class TraitementOruGestionnaire {
         Optional<String> sejour = message.numeroVisite().map(numero -> sejour(connecteur, numero, patient));
         for (MessageOru.Demande demande : message.demandes()) {
             String statut = statut(demande.statut());
-            resultats.recevoir(connecteur.locataire(), new ResultatRecuVue(patient, sejour,
-                    connecteur.parametres().systemeSource(), demande.identifiant(), statut,
-                    demande.codeSpecimen(), demande.preleveLe(), demande.observations().stream()
-                    .filter(observation -> !observation.valeur().isEmpty())
-                    .map(observation -> new ResultatRecuVue.Observation(observation.code(), observation.valeur()))
-                    .toList()));
+            resultats.recevoir(connecteur.locataire(), resultat(connecteur, new Rapproche(patient, sejour), demande, statut));
             antibiogrammes.recevoir(connecteur.locataire(), antibiogrammes(connecteur, demande, statut));
         }
         return StatutMessage.TRAITE;
+    }
+
+    /** Patient et séjour déjà rapprochés. */
+    private record Rapproche(String patient, Optional<String> sejour) {
+    }
+
+    /** Résultat remis au laboratoire : OBX valuées avec leur unité, code d'analyse (OBR-4.1) et parent d'un OBR enfant (VM-08). */
+    private static ResultatRecuVue resultat(Connecteur connecteur, Rapproche rapproche, MessageOru.Demande demande, String statut) {
+        return new ResultatRecuVue(rapproche.patient(), rapproche.sejour(), connecteur.parametres().systemeSource(),
+                demande.identifiant(), statut, demande.codeSpecimen(), demande.preleveLe(), demande.observations().stream()
+                .filter(observation -> !observation.valeur().isEmpty())
+                .map(observation -> new ResultatRecuVue.Observation(observation.code(), observation.valeur(),
+                        observation.detail().unite()))
+                .toList(), new ResultatRecuVue.Demande(demande.codeAnalyse(), demande.parent().map(MessageOru.Parent::identifiant)));
     }
 
     private static AntibiogrammesRecusVue antibiogrammes(Connecteur connecteur, MessageOru.Demande demande, String statut) {

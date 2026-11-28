@@ -69,7 +69,8 @@ class RecevoirResultatOruTest {
         assertThat(vue).isEqualTo(new ReceptionVue("TRAITE", Optional.empty(), false));
         assertThat(voisins.resultats()).containsExactly(new ResultatRecuVue(PortsVoisinsFixes.PATIENT_INSCRIT,
                 Optional.empty(), "CLINIBASE", "L-1", "FINAL", "BC", PRELEVEMENT,
-                List.of(new ResultatRecuVue.Observation(OruFabrique.OBSERVATION_ORGANISME, "MRSA"))));
+                List.of(new ResultatRecuVue.Observation(OruFabrique.OBSERVATION_ORGANISME, "MRSA")),
+                new ResultatRecuVue.Demande("600-7", Optional.empty())));
         assertThat(memoire.parControle(locataire, connecteur.id(), "ORU-1")).get()
                 .extracting(message -> message.reception().evenement()).isEqualTo("R01");
     }
@@ -105,6 +106,8 @@ class RecevoirResultatOruTest {
                 .containsExactly(tuple("L-1", "FINAL"), tuple("L-1-ATB", "PRELIMINAIRE"));
         assertThat(voisins.antibiogrammes()).extracting(AntibiogrammesRecusVue::parent).containsExactly(Optional.empty(),
                 Optional.of(new AntibiogrammesRecusVue.Parent("L-1", "1", "MRSA")));
+        assertThat(voisins.resultats()).extracting(ResultatRecuVue::demande).containsExactly(
+                new ResultatRecuVue.Demande("600-7", Optional.empty()), new ResultatRecuVue.Demande("600-7", Optional.of("L-1")));
     }
 
     @Test

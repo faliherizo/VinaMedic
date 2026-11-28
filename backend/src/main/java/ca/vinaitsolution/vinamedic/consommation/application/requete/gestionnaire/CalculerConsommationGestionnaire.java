@@ -1,6 +1,6 @@
 package ca.vinaitsolution.vinamedic.consommation.application.requete.gestionnaire;
 
-import ca.vinaitsolution.vinamedic.commun.application.annotation.ReferentielBorne;
+import ca.vinaitsolution.vinamedic.commun.application.annotation.LectureComposeeBornee;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.consommation.application.mappeur.ConsommationVueMappeur;
 import ca.vinaitsolution.vinamedic.consommation.application.port.SourcesConsommation;
@@ -46,11 +46,9 @@ public class CalculerConsommationGestionnaire {
         this.structure = structure;
     }
 
-    /**
-     * Toutes les lignes, au plus {@value CalculConsommation#LIGNES_MAXIMUM} (borne du domaine, 422 au-delà) ; l'API les pagine.
-     * Exception à la pagination assumée par l'ADR 0047 (§ « Lecture composée bornée »), en attendant l'annotation commune.
-     */
-    @ReferentielBorne
+    /** Toutes les lignes (l'API les pagine) : vue composée de quatre lectures bornées, 422 au-delà (ADR 0047, ADR 0050). */
+    @LectureComposeeBornee(borne = "période ≤ 366 jours ; ≤ 200 000 administrations, ≤ 200 000 présences, ≤ 5 000 molécules, "
+            + "≤ 200 conversions lues ; ≤ 10 000 lignes rendues")
     public ConsommationVue traiter(CalculerConsommationRequete requete) {
         DemandeConsommation demande = CriteresConsommationValidator.demande(requete.criteres());
         LocataireId locataire = requete.locataire();

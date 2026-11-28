@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinamedic;
 
+import ca.vinaitsolution.vinamedic.commun.application.annotation.LectureComposeeBornee;
 import ca.vinaitsolution.vinamedic.commun.application.annotation.ReferentielBorne;
 import ca.vinaitsolution.vinamedic.commun.application.annotation.RegistrePlateforme;
 import ca.vinaitsolution.vinamedic.commun.application.pagination.Page;
@@ -187,12 +188,13 @@ class ArchitectureTest {
     // Pagination côté serveur : une lecture rend une Page ou un Optional, jamais une collection brute (sauf référentiel borné).
     @ArchTest
     static final ArchRule lecturesPaginees = methods().that(lectureExposee())
-            .should(new ArchCondition<>("retourner Page ou Optional (sauf @ReferentielBorne)") {
+            .should(new ArchCondition<>("retourner Page ou Optional (sauf @ReferentielBorne ou @LectureComposeeBornee, ADR 0050)") {
                 @Override
                 public void check(JavaMethod methode, ConditionEvents evenements) {
                     JavaClass retour = methode.getRawReturnType();
                     boolean bornee = retour.isEquivalentTo(Page.class) || retour.isEquivalentTo(Optional.class)
-                            || methode.isAnnotatedWith(ReferentielBorne.class);
+                            || methode.isAnnotatedWith(ReferentielBorne.class)
+                            || methode.isAnnotatedWith(LectureComposeeBornee.class);
                     if (!bornee) {
                         evenements.add(SimpleConditionEvent.violated(methode, methode.getFullName()
                                 + " retourne une collection non bornée"));

@@ -298,6 +298,25 @@ main.connexion { max-width: 40rem; margin: 0 auto; padding: var(--espace); }
 main section.avertissement { border-inline-start: 6px solid var(--erreur); }
 .fenetre-infection + .fenetre-infection { margin-top: calc(var(--espace) * 1.5); }
 
+/*
+ * VM-08 : ligne du temps — graphique de type Gantt (un jour par colonne, chaque case dit en texte ce que sa couleur montre, 1.4.1)
+ * puis tableau jour par jour, chacun défilant dans sa région focalisable (la page ne défile jamais). Case active : --surface sous
+ * --texte (≥ 12:1 clair comme sombre) ; bord gauche --primaire (≥ 3:1 sur --fond, 1.4.11) ; boutons ≥ 44 px, jamais collés.
+ */
+.navigation-fenetre { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem var(--espace); }
+.navigation-fenetre p { margin: 0; font-weight: 600; }
+.navigation-fenetre button { min-height: var(--cible); }
+.legende-ligne-temps { color: var(--secondaire); font-size: 0.875rem; max-width: 72rem; }
+.defilement-horizontal table.ligne-temps-gantt { min-width: 0; width: max-content; table-layout: auto; }
+.ligne-temps-gantt caption, .ligne-temps-jours caption { text-align: start; font-weight: 600; padding-bottom: 0.5rem; }
+.ligne-temps-gantt th[scope="row"] { min-width: 10rem; max-width: 16rem; }
+.ligne-temps-gantt thead th[scope="col"], .ligne-temps-gantt td { min-width: 3rem; text-align: center; font-size: 0.875rem;
+  white-space: nowrap; overflow-wrap: normal; }
+.ligne-temps-gantt td.jour-actif { background: var(--surface); box-shadow: inset 3px 0 0 var(--primaire); font-weight: 700; }
+.defilement-horizontal table.ligne-temps-jours { min-width: 40rem; }
+.liste-jour { margin: 0; padding-inline-start: 1rem; }
+.ligne-temps-jours + .ligne-temps-jours, .defilement-horizontal + .defilement-horizontal { margin-top: var(--espace); }
+
 /* Vitrine (route publique /vitrine) : mêmes jetons que l'application, clair et sombre ; rien de collé (gap ≥ 8 px), cibles ≥ 44 px. */
 .vitrine { min-height: 100vh; display: flex; flex-direction: column; background: var(--page); }
 .vitrine main { max-width: 72rem; width: 100%; margin: 0 auto; box-sizing: border-box; }

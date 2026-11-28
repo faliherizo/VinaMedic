@@ -74,6 +74,7 @@ renvoient à aucun récit de l'appel d'offres SQCN-SRI-2026-5126-01. Les plans d
 | `vm04` | `integration`, `pharmacie` | RAS^O17 GespharX après admission : traduction, ajout, accusé ; lecture des administrations de l'usager (VM-04) |
 | `vm05` | `microbiologie`, `integration`, `laboratoire` | Antibiogrammes Softmic : ORU^R01 à 20 sensibilités, préliminaire puis final, fiche de l'usager (VM-05) |
 | `vm07` | `consommation`, `pharmacie`, `parcours` | Consommation d'octobre 2026 du jeu volume : DDD, DOT, LOT par unité et par molécule, dimensions, conversions d'unités (VM-07) |
+| `vm08` | `suivi`, `pharmacie`, `laboratoire`, `microbiologie`, `parcours`, `audit` | Ligne du temps d'usagers du jeu « volume » : composition à la lecture, consultation consignée (VM-08) |
 
 Vérification sans API (à faire après toute modification du catalogue) : `outils/generer-donnees && outils/generer-plans`, puis
 s'assurer que chaque échantillon des plans a sa ligne au §3 de `docs/performance/sli-slo-sla.md` (sinon `verifier-slo` rend

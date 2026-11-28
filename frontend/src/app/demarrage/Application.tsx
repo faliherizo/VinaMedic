@@ -15,6 +15,7 @@ import { ContexteLaboratoire } from "../../laboratoire/application/cas-utilisati
 import { ContextePharmacie } from "../../pharmacie/application/cas-utilisation/usePharmacieGateway";
 import { ContexteMicrobiologie } from "../../microbiologie/application/cas-utilisation/useMicrobiologieGateway";
 import { ContexteConsommation } from "../../consommation/application/cas-utilisation/useConsommationGateway";
+import { ContexteSuivi } from "../../suivi/application/cas-utilisation/useSuiviGateway";
 import { ContexteParcours } from "../../parcours/application/cas-utilisation/useParcoursGateway";
 import { ContexteConfiguration } from "../../configuration/application/cas-utilisation/useConfigurationGateway";
 import { ContexteIncident } from "../../incident/application/cas-utilisation/useIncidentGateway";
@@ -51,7 +52,7 @@ function enveloppes(dependances: Dependances): readonly Enveloppe[] {
     avec(ContexteFournisseurIdentite, dependances.fournisseurIdentite), avec(ContexteIntegration, dependances.integration),
     avec(ContexteLaboratoire, dependances.laboratoire), avec(ContextePharmacie, dependances.pharmacie), avec(ContexteParcours, dependances.parcours),
     avec(ContexteMicrobiologie, dependances.microbiologie), avec(ContexteConsommation, dependances.consommation),
-    avec(ContexteAudit, dependances.audit),
+    avec(ContexteSuivi, dependances.suivi), avec(ContexteAudit, dependances.audit),
     avec(ContexteConfiguration, dependances.configuration),
     avec(ContexteNotification, dependances.notification),
     avec(ContexteRetention, dependances.retention),

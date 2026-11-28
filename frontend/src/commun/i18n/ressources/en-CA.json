@@ -412,6 +412,10 @@
       "integration.message.contenu-non-conserve": "This message's content was not retained: have the source system resend it.",
       "pharmacie.patient.introuvable": "This patient cannot be found.",
       "pharmacie.administration.periode-invalide": "Choose an end date on or after the start date.",
+      "suivi.patient-introuvable": "This patient cannot be found.",
+      "suivi.ligne-temps.periode-invalide": "Enter a period of at most 92 days, ending on or after its first day.",
+      "suivi.ligne-temps.trop-volumineuse": "Too many administrations for this period: reduce it.",
+      "laboratoire.historique.limite-depassee": "Too many laboratory results for this period: reduce it.",
       "consommation.patient.introuvable": "This patient cannot be found.",
       "consommation.volume.depasse": "The calculation covers too many administrations or stays: shorten the period or narrow the population."
     },
@@ -1077,6 +1081,63 @@
       }
     }
   },
+  "suivi": {
+    "titre": "Timeline",
+    "navigation": "Timeline period",
+    "precedente": "Previous period",
+    "suivante": "Next period",
+    "fenetre": "From {{du}} to {{au}}",
+    "aucune": "No antibiotic, culture or monitored test for this period.",
+    "legende": "Reading the chart: each column is a day. Stay: A admission, H in hospital, S discharge. Antibiotic: number of doses that day (0: day of the course without a dose). Culture: Pr collection, P preliminary result, F final, C corrected. Tests: value of the day. The table that follows gives the day-by-day detail.",
+    "graphique": "Timeline from {{du}} to {{au}}: one day per column",
+    "tableau": "Day-by-day timeline, from {{du}} to {{au}}",
+    "serie": "Series",
+    "sejour": "Stay (admitted on {{jour}})",
+    "culture": "Culture — {{specimen}}",
+    "specimenInconnu": "unnamed specimen",
+    "organismeInconnu": "unnamed organism",
+    "analyseRetiree": "Test removed from the catalogue",
+    "antibiotiqueRetire": "antibiotic unknown to the formulary",
+    "aucunOrganisme": "no organism",
+    "rien": "—",
+    "colonnes": {
+      "jour": "Day",
+      "sejour": "Stay",
+      "antibiotiques": "Antibiotics",
+      "cultures": "Cultures",
+      "analyses": "Monitored tests"
+    },
+    "marqueur": {
+      "ADMISSION": "A",
+      "PRESENT": "H",
+      "SORTIE": "S",
+      "PRELEVEMENT": "Pr",
+      "PRELIMINAIRE": "P",
+      "FINAL": "F",
+      "CORRIGE": "C"
+    },
+    "statut": {
+      "PRELIMINAIRE": "preliminary",
+      "FINAL": "final",
+      "CORRIGE": "corrected"
+    },
+    "texte": {
+      "ADMISSION": "Admission",
+      "PRESENT": "In hospital",
+      "SORTIE": "Discharge",
+      "doses_one": "{{antibiotique}}: {{count}} dose, {{quantite}} {{unite}}",
+      "doses_other": "{{antibiotique}}: {{count}} doses, {{quantite}} {{unite}}",
+      "sansDose": "{{antibiotique}}: no dose this day (course continued)",
+      "debut": "start",
+      "fin": "end",
+      "commenceAvant": "started before the period",
+      "continueApres": "continues after the period",
+      "prelevement": "Culture collected ({{specimen}})",
+      "version": "Culture ({{specimen}}): {{statut}} result received — {{organismes}}",
+      "isolat": "Susceptibility of {{organisme}}: {{sensibilites}}",
+      "mesure": "{{analyse}}: {{valeur}} ({{statut}} result)"
+    }
+  },
   "audit": {
     "journal": {
       "titre": "Configuration log",
@@ -1148,7 +1209,8 @@
       "natures": {
         "DEMASQUAGE_IDENTIFIANT": "Identifier unmasked",
         "EXPORT_NOMINATIF": "Named export",
-        "TRANSMISSION_EXTERNE": "External transmission"
+        "TRANSMISSION_EXTERNE": "External transmission",
+        "LIGNE_TEMPS": "Timeline consultation"
       }
     },
     "isolement": {

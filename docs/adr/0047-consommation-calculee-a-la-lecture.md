@@ -40,17 +40,17 @@ Une administration hors de tout séjour connu est exclue des trois indicateurs (
   fin de journée (cohérent avec la convention de `PresenceSejours`).
 
 ### Lecture composée bornée (exception à la pagination)
-La règle `lecturesPaginees` (ArchUnit) exige qu'une lecture rende une `Page`, un `Optional` ou un référentiel annoté
-`@ReferentielBorne` (≤ 200 éléments). Le calcul de consommation n'est pas une liste stockée qu'on pagine en base : c'est un
-résultat **composé** de quatre lectures, calculé en entier, dont le total porte sur toute la population. Il est donc rendu en
-entier au port publié (`rapport`, `decision`) et paginé en mémoire pour l'écran (`ConsommationVue.page`). Il est annoté
-`@ReferentielBorne` **par exception assumée ici**, avec sa borne réelle : **10 000 lignes** au plus (`CalculConsommation`),
-**200 000** administrations et présences lues, **5 000** molécules (`CatalogueDdd`, lot marqué `depasse`) ; au-delà, **422
-`consommation.volume.depasse`**, jamais un résultat tronqué. Les dimensions (200 installations, 5 000 molécules) suivent la même
-règle. Pourquoi pas une pagination en base : DOT et LOT ne s'additionnent pas d'une page à l'autre (couples distincts), et le
-total d'une page partielle serait faux. Cette exception sera remplacée par l'annotation commune des lectures composées bornées
-(VM-08, ADR 0050) après sa fusion, sans changer les bornes. La table des conversions, lue en entier par chaque calcul, est un
-vrai référentiel borné : au plus 200 conversions par tenant (la 201ᵉ est refusée, 422 `consommation.conversion.limite-atteinte`).
+La règle `lecturesPaginees` (ArchUnit) exige qu'une lecture rende une `Page`, un `Optional`, un référentiel `@ReferentielBorne`
+(≤ 200 éléments) ou une lecture composée `@LectureComposeeBornee` ([ADR 0050](0050-lecture-composee-bornee.md)). Le calcul de
+consommation n'est pas une liste stockée qu'on pagine en base : c'est un résultat **composé** de quatre lectures, calculé en
+entier, dont le total porte sur toute la population. Il est donc rendu en entier au port publié (`rapport`, `decision`) et paginé
+en mémoire pour l'écran (`ConsommationVue.page`). Il porte `@LectureComposeeBornee` avec sa borne réelle : période ≤ 366 jours,
+**200 000** administrations et présences lues, **5 000** molécules (`CatalogueDdd`, lot marqué `depasse`), **200** conversions,
+**10 000 lignes** rendues (`CalculConsommation`) ; au-delà, **422 `consommation.volume.depasse`**, jamais un résultat tronqué. Les
+dimensions (200 installations, 5 000 molécules) portent la même annotation. Pourquoi pas une pagination en base : DOT et LOT ne
+s'additionnent pas d'une page à l'autre (couples distincts), et le total d'une page partielle serait faux. La table des
+conversions, lue en entier par chaque calcul, reste un vrai référentiel borné (`@ReferentielBorne`) : au plus 200 conversions par
+tenant (la 201ᵉ est refusée, 422 `consommation.conversion.limite-atteinte`).
 
 ### Administrations hors séjour sous un filtre de lieu
 Sans filtre de lieu, une administration qu'aucun mouvement ne couvre est signalée `SEJOUR_INCONNU`. Sous un filtre `installation`
