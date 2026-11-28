@@ -50,6 +50,7 @@ le faut, ce que la décision devient ici. Les nouvelles décisions de VinaMedic 
 | [0043](0043-antibiogrammes-module-microbiologie-versions-en-ajout-seul.md) | Antibiogrammes : module `microbiologie` alimenté après le laboratoire, correspondance des antibiotiques par catalogue désigné, versions en ajout seul, interprétation S/I/R fermée | Accepté |
 | [0044](0044-connexion-locale-nat-duree-absolue-garde-demarrage.md) | Connexion locale derrière le NAT des établissements (quotas, pare-feu), durée absolue de session, garde de démarrage en liste blanche ; complète 0039 | Accepté |
 | [0045](0045-annuaire-ldaps-direct-et-second-facteur-hors-reseau.md) | Annuaire Active Directory joint en LDAPS par l'API, rôles par groupe relus à chaque connexion ; second facteur TOTP hors des plages internes ; journal des accès ; remplace en partie 0026 | Accepté |
+| [0046](0046-antibiogramme-cumule-calcule-a-la-lecture.md) | Antibiogramme cumulé (CLSI M39) calculé à la lecture en une requête agrégée, règles au domaine sous contrat partagé, paramètres du tenant en ajout seul, unité par les présences du parcours | Accepté |
 
 **Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
 aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à

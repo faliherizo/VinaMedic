@@ -9,136 +9,6 @@
     "description" : "Generated server url"
   } ],
   "paths" : {
-    "/api/v1/acces/annuaire" : {
-      "get" : {
-        "operationId" : "lireParametresAnnuaire",
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ParametresAnnuaireReponse"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "tags" : [ "annuaire-controller" ]
-      },
-      "put" : {
-        "operationId" : "configurerAnnuaire",
-        "parameters" : [ {
-          "description" : "Version lue (ETag), étiquette forte : \"3\"",
-          "in" : "header",
-          "name" : "If-Match",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/ParametresAnnuaireDemande"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK"
-          }
-        },
-        "summary" : "Annuaire de l'organisme, sur la version lue (If-Match)",
-        "tags" : [ "annuaire-controller" ]
-      }
-    },
-    "/api/v1/acces/annuaire/groupes" : {
-      "get" : {
-        "operationId" : "lister_17",
-        "parameters" : [ {
-          "in" : "query",
-          "name" : "page",
-          "required" : false,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int32",
-            "default" : 1
-          }
-        }, {
-          "in" : "query",
-          "name" : "taille",
-          "required" : false,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int32",
-            "default" : 20
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/PageReponseCorrespondanceGroupeReponse"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "tags" : [ "correspondance-groupe-controller" ]
-      },
-      "post" : {
-        "operationId" : "ajouter_1",
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/NouvelleCorrespondanceGroupeDemande"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "tags" : [ "correspondance-groupe-controller" ]
-      }
-    },
-    "/api/v1/acces/annuaire/groupes/{id}" : {
-      "delete" : {
-        "operationId" : "retirer_4",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK"
-          }
-        },
-        "tags" : [ "correspondance-groupe-controller" ]
-      }
-    },
     "/api/v1/acces/connexion-locale" : {
       "get" : {
         "operationId" : "lire_12",
@@ -176,43 +46,6 @@
         "tags" : [ "connexion-locale-administration-controller" ]
       }
     },
-    "/api/v1/acces/journal-acces" : {
-      "get" : {
-        "operationId" : "lister_35",
-        "parameters" : [ {
-          "in" : "query",
-          "name" : "page",
-          "required" : false,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int32",
-            "default" : 1
-          }
-        }, {
-          "in" : "query",
-          "name" : "taille",
-          "required" : false,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int32",
-            "default" : 20
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/PageReponseEntreeJournalAccesReponse"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "tags" : [ "journal-acces-controller" ]
-      }
-    },
     "/api/v1/acces/permissions" : {
       "get" : {
         "operationId" : "permissions",
@@ -232,89 +65,6 @@
           }
         },
         "tags" : [ "role-controller" ]
-      }
-    },
-    "/api/v1/acces/reseaux-internes" : {
-      "get" : {
-        "operationId" : "lister_16",
-        "parameters" : [ {
-          "in" : "query",
-          "name" : "page",
-          "required" : false,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int32",
-            "default" : 1
-          }
-        }, {
-          "in" : "query",
-          "name" : "taille",
-          "required" : false,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int32",
-            "default" : 20
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/PageReponsePlageReseauReponse"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "tags" : [ "reseau-interne-controller" ]
-      },
-      "post" : {
-        "operationId" : "ajouter",
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/NouvellePlageDemande"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "tags" : [ "reseau-interne-controller" ]
-      }
-    },
-    "/api/v1/acces/reseaux-internes/{id}" : {
-      "delete" : {
-        "operationId" : "retirer_3",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK"
-          }
-        },
-        "tags" : [ "reseau-interne-controller" ]
       }
     },
     "/api/v1/acces/roles" : {
@@ -747,29 +497,9 @@
         "tags" : [ "utilisateur-controller" ]
       }
     },
-    "/api/v1/acces/utilisateurs/{id}/second-facteur" : {
-      "delete" : {
-        "operationId" : "reinitialiser",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK"
-          }
-        },
-        "tags" : [ "second-facteur-administration-controller" ]
-      }
-    },
     "/api/v1/audit/configuration" : {
       "get" : {
-        "operationId" : "lister_34",
+        "operationId" : "lister_32",
         "parameters" : [ {
           "in" : "query",
           "name" : "famille",
@@ -870,7 +600,7 @@
     },
     "/api/v1/audit/configuration/verification" : {
       "get" : {
-        "operationId" : "verifier_1",
+        "operationId" : "verifier",
         "responses" : {
           "200" : {
             "content" : {
@@ -929,7 +659,7 @@
     },
     "/api/v1/audit/consultations" : {
       "get" : {
-        "operationId" : "lister_33",
+        "operationId" : "lister_31",
         "parameters" : [ {
           "in" : "query",
           "name" : "acteur",
@@ -1034,7 +764,7 @@
     },
     "/api/v1/configuration/aides" : {
       "get" : {
-        "operationId" : "lister_32",
+        "operationId" : "lister_30",
         "responses" : {
           "200" : {
             "content" : {
@@ -1277,44 +1007,6 @@
         "tags" : [ "tableau-de-bord-controller" ]
       }
     },
-    "/api/v1/connexion/annuaire/sessions" : {
-      "post" : {
-        "operationId" : "ouvrir_2",
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/SessionLocaleDemande"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "201" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/SessionLocaleReponse"
-                }
-              }
-            },
-            "description" : "Session ouverte (réseau interne)"
-          },
-          "202" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/DefiSecondFacteurReponse"
-                }
-              }
-            },
-            "description" : "Second facteur exigé hors réseau : défi à relever"
-          }
-        },
-        "tags" : [ "connexion-annuaire-controller" ]
-      }
-    },
     "/api/v1/connexion/compte" : {
       "get" : {
         "operationId" : "compte",
@@ -1473,51 +1165,15 @@
                 }
               }
             },
-            "description" : "Session ouverte (réseau interne)"
-          },
-          "202" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/DefiSecondFacteurReponse"
-                }
-              }
-            },
-            "description" : "Second facteur exigé hors réseau : défi à relever (ADR 0045)"
+            "description" : "Created"
           }
         },
         "tags" : [ "connexion-locale-controller" ]
       }
     },
-    "/api/v1/connexion/modes" : {
-      "get" : {
-        "operationId" : "modes",
-        "parameters" : [ {
-          "in" : "query",
-          "name" : "organisation",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ModesConnexionReponse"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "tags" : [ "connexion-annuaire-controller" ]
-      }
-    },
     "/api/v1/connexion/organisations" : {
       "get" : {
-        "operationId" : "lister_31",
+        "operationId" : "lister_29",
         "responses" : {
           "200" : {
             "content" : {
@@ -1560,96 +1216,6 @@
           }
         },
         "tags" : [ "organisation-connexion-controller" ]
-      }
-    },
-    "/api/v1/connexion/second-facteur" : {
-      "get" : {
-        "operationId" : "etat",
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/EtatSecondFacteurReponse"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "tags" : [ "etat-second-facteur-controller" ]
-      },
-      "post" : {
-        "operationId" : "verifier",
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/SecondFacteurDemande"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "201" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/SessionLocaleReponse"
-                }
-              }
-            },
-            "description" : "Created"
-          }
-        },
-        "tags" : [ "second-facteur-controller" ]
-      }
-    },
-    "/api/v1/connexion/second-facteur/enrolement" : {
-      "post" : {
-        "operationId" : "demarrer",
-        "responses" : {
-          "201" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/EnrolementReponse"
-                }
-              }
-            },
-            "description" : "Created"
-          }
-        },
-        "tags" : [ "enrolement-second-facteur-controller" ]
-      }
-    },
-    "/api/v1/connexion/second-facteur/enrolement/confirmation" : {
-      "post" : {
-        "operationId" : "confirmer",
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/ConfirmationEnrolementDemande"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/CodesSecoursReponse"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "tags" : [ "enrolement-second-facteur-controller" ]
       }
     },
     "/api/v1/connexion/session" : {
@@ -1805,7 +1371,7 @@
     },
     "/api/v1/installations/types" : {
       "get" : {
-        "operationId" : "lister_30",
+        "operationId" : "lister_28",
         "responses" : {
           "200" : {
             "content" : {
@@ -2080,7 +1646,7 @@
     },
     "/api/v1/integration/ecouteurs" : {
       "get" : {
-        "operationId" : "lister_29",
+        "operationId" : "lister_27",
         "responses" : {
           "200" : {
             "content" : {
@@ -2101,7 +1667,7 @@
     },
     "/api/v1/integration/exceptions" : {
       "get" : {
-        "operationId" : "lister_28",
+        "operationId" : "lister_26",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -2165,7 +1731,7 @@
     },
     "/api/v1/integration/lots" : {
       "get" : {
-        "operationId" : "lister_27",
+        "operationId" : "lister_25",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -2237,9 +1803,322 @@
         "tags" : [ "parametres-laboratoire-controller" ]
       }
     },
+    "/api/v1/microbiologie/antibiogrammes-cumules" : {
+      "get" : {
+        "operationId" : "calculerAntibiogrammeCumule",
+        "parameters" : [ {
+          "description" : "Premier jour de la période (AAAA-MM-JJ), obligatoire",
+          "example" : "2026-01-01",
+          "in" : "query",
+          "name" : "du",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "Premier jour de la période (AAAA-MM-JJ), obligatoire",
+            "example" : "2026-01-01"
+          }
+        }, {
+          "description" : "Dernier jour de la période, inclus, obligatoire",
+          "example" : "2026-06-30",
+          "in" : "query",
+          "name" : "au",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "Dernier jour de la période, inclus, obligatoire",
+            "example" : "2026-06-30"
+          }
+        }, {
+          "description" : "Installations (UUID), au plus 50",
+          "in" : "query",
+          "name" : "installation",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "description" : "Installations (UUID), au plus 50",
+            "items" : {
+              "type" : "string",
+              "description" : "Installations (UUID), au plus 50"
+            }
+          }
+        }, {
+          "description" : "Unités où se trouvait l'usager au prélèvement (UUID), au plus 50",
+          "in" : "query",
+          "name" : "unite",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "description" : "Unités où se trouvait l'usager au prélèvement (UUID), au plus 50",
+            "items" : {
+              "type" : "string",
+              "description" : "Unités où se trouvait l'usager au prélèvement (UUID), au plus 50"
+            }
+          }
+        }, {
+          "description" : "Types de spécimen (UUID), au plus 50",
+          "in" : "query",
+          "name" : "typeSpecimen",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "description" : "Types de spécimen (UUID), au plus 50",
+            "items" : {
+              "type" : "string",
+              "description" : "Types de spécimen (UUID), au plus 50"
+            }
+          }
+        }, {
+          "description" : "Organismes (UUID), au plus 50",
+          "in" : "query",
+          "name" : "organisme",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "description" : "Organismes (UUID), au plus 50",
+            "items" : {
+              "type" : "string",
+              "description" : "Organismes (UUID), au plus 50"
+            }
+          }
+        }, {
+          "description" : "Codes d'antimicrobien du référentiel, au plus 50",
+          "in" : "query",
+          "name" : "antimicrobien",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "description" : "Codes d'antimicrobien du référentiel, au plus 50",
+            "items" : {
+              "type" : "string",
+              "description" : "Codes d'antimicrobien du référentiel, au plus 50"
+            }
+          }
+        }, {
+          "description" : "Classes ATC (préfixe du code ATC, ex. J01D), au plus 50",
+          "in" : "query",
+          "name" : "classeAtc",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "description" : "Classes ATC (préfixe du code ATC, ex. J01D), au plus 50",
+            "items" : {
+              "type" : "string",
+              "description" : "Classes ATC (préfixe du code ATC, ex. J01D), au plus 50"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AntibiogrammeCumuleReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Premier isolat par usager et période (CLSI M39), seuil du tenant",
+        "tags" : [ "antibiogramme-cumule-controller" ]
+      }
+    },
+    "/api/v1/microbiologie/antibiogrammes-cumules/export" : {
+      "get" : {
+        "operationId" : "exporterAntibiogrammeCumule",
+        "parameters" : [ {
+          "description" : "Premier jour de la période (AAAA-MM-JJ), obligatoire",
+          "example" : "2026-01-01",
+          "in" : "query",
+          "name" : "du",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "Premier jour de la période (AAAA-MM-JJ), obligatoire",
+            "example" : "2026-01-01"
+          }
+        }, {
+          "description" : "Dernier jour de la période, inclus, obligatoire",
+          "example" : "2026-06-30",
+          "in" : "query",
+          "name" : "au",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "Dernier jour de la période, inclus, obligatoire",
+            "example" : "2026-06-30"
+          }
+        }, {
+          "description" : "Installations (UUID), au plus 50",
+          "in" : "query",
+          "name" : "installation",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "description" : "Installations (UUID), au plus 50",
+            "items" : {
+              "type" : "string",
+              "description" : "Installations (UUID), au plus 50"
+            }
+          }
+        }, {
+          "description" : "Unités où se trouvait l'usager au prélèvement (UUID), au plus 50",
+          "in" : "query",
+          "name" : "unite",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "description" : "Unités où se trouvait l'usager au prélèvement (UUID), au plus 50",
+            "items" : {
+              "type" : "string",
+              "description" : "Unités où se trouvait l'usager au prélèvement (UUID), au plus 50"
+            }
+          }
+        }, {
+          "description" : "Types de spécimen (UUID), au plus 50",
+          "in" : "query",
+          "name" : "typeSpecimen",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "description" : "Types de spécimen (UUID), au plus 50",
+            "items" : {
+              "type" : "string",
+              "description" : "Types de spécimen (UUID), au plus 50"
+            }
+          }
+        }, {
+          "description" : "Organismes (UUID), au plus 50",
+          "in" : "query",
+          "name" : "organisme",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "description" : "Organismes (UUID), au plus 50",
+            "items" : {
+              "type" : "string",
+              "description" : "Organismes (UUID), au plus 50"
+            }
+          }
+        }, {
+          "description" : "Codes d'antimicrobien du référentiel, au plus 50",
+          "in" : "query",
+          "name" : "antimicrobien",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "description" : "Codes d'antimicrobien du référentiel, au plus 50",
+            "items" : {
+              "type" : "string",
+              "description" : "Codes d'antimicrobien du référentiel, au plus 50"
+            }
+          }
+        }, {
+          "description" : "Classes ATC (préfixe du code ATC, ex. J01D), au plus 50",
+          "in" : "query",
+          "name" : "classeAtc",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "description" : "Classes ATC (préfixe du code ATC, ex. J01D), au plus 50",
+            "items" : {
+              "type" : "string",
+              "description" : "Classes ATC (préfixe du code ATC, ex. J01D), au plus 50"
+            }
+          }
+        }, {
+          "in" : "query",
+          "name" : "format",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Même calcul, en fichier CSV ou XLSX (format=csv|xlsx)",
+        "tags" : [ "antibiogramme-cumule-controller" ]
+      }
+    },
+    "/api/v1/microbiologie/antibiogrammes-cumules/options" : {
+      "get" : {
+        "operationId" : "lireOptionsAntibiogrammeCumule",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OptionsCumulReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "antibiogramme-cumule-controller" ]
+      }
+    },
+    "/api/v1/microbiologie/parametres-cumul" : {
+      "get" : {
+        "operationId" : "lireParametresCumul",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParametresCumulReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "parametres-cumul-controller" ]
+      },
+      "put" : {
+        "operationId" : "definirParametresCumul",
+        "parameters" : [ {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DefinitionParametresCumulDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Seuil et spécimens de dépistage, sur la version lue (If-Match)",
+        "tags" : [ "parametres-cumul-controller" ]
+      }
+    },
     "/api/v1/notifications" : {
       "get" : {
-        "operationId" : "lister_26",
+        "operationId" : "lister_24",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -2380,7 +2259,7 @@
     },
     "/api/v1/parcours/sejours" : {
       "get" : {
-        "operationId" : "lister_25",
+        "operationId" : "lister_23",
         "parameters" : [ {
           "in" : "query",
           "name" : "installationId",
@@ -2677,7 +2556,7 @@
     },
     "/api/v1/patients/{id}/resultats" : {
       "get" : {
-        "operationId" : "lister_24",
+        "operationId" : "lister_22",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2722,7 +2601,7 @@
     },
     "/api/v1/patients/{id}/sejours" : {
       "get" : {
-        "operationId" : "lister_23",
+        "operationId" : "lister_21",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3407,7 +3286,7 @@
     },
     "/api/v1/plateforme/modules" : {
       "get" : {
-        "operationId" : "lister_22",
+        "operationId" : "lister_20",
         "responses" : {
           "200" : {
             "content" : {
@@ -3535,7 +3414,7 @@
     },
     "/api/v1/plateforme/prefactures" : {
       "get" : {
-        "operationId" : "lister_21",
+        "operationId" : "lister_19",
         "parameters" : [ {
           "in" : "query",
           "name" : "periode",
@@ -4495,7 +4374,7 @@
     },
     "/api/v1/retention/archives" : {
       "get" : {
-        "operationId" : "lister_20",
+        "operationId" : "lister_18",
         "parameters" : [ {
           "in" : "query",
           "name" : "categorie",
@@ -4693,7 +4572,7 @@
     },
     "/api/v1/retention/purges" : {
       "get" : {
-        "operationId" : "lister_19",
+        "operationId" : "lister_17",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -4730,7 +4609,7 @@
     },
     "/api/v1/securite/evenements" : {
       "get" : {
-        "operationId" : "lister_18",
+        "operationId" : "lister_16",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -5007,6 +4886,49 @@
           }
         }
       },
+      "AntibiogrammeCumuleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "antimicrobiens" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AntimicrobienCumuleReponse"
+            }
+          },
+          "au" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "cases" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CaseCumuleeReponse"
+            }
+          },
+          "du" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "organismes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OrganismeCumuleReponse"
+            }
+          },
+          "premiersIsolats" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "seuilMinimal" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "versionParametres" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "AntibiogrammeReponse" : {
         "type" : "object",
         "properties" : {
@@ -5038,6 +4960,26 @@
           "id" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "AntimicrobienCumuleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "abreviation" : {
+            "type" : "string"
+          },
+          "classeAtc" : {
+            "type" : "string"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
           }
         }
       },
@@ -5217,6 +5159,40 @@
         "type" : "object",
         "properties" : {
           "calculees" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "CaseCumuleeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "antimicrobien" : {
+            "type" : "string"
+          },
+          "intermediaires" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "organismeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "pourcentageSensible" : {
+            "type" : "number"
+          },
+          "resistants" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sensibles" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sousSeuil" : {
+            "type" : "boolean"
+          },
+          "testes" : {
             "type" : "integer",
             "format" : "int32"
           }
@@ -5455,17 +5431,6 @@
           }
         }
       },
-      "CodesSecoursReponse" : {
-        "type" : "object",
-        "properties" : {
-          "codesSecours" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }
-      },
       "ComplementAideDemande" : {
         "type" : "object",
         "properties" : {
@@ -5510,14 +5475,6 @@
         "properties" : {
           "estRattache" : {
             "type" : "boolean"
-          }
-        }
-      },
-      "ConfirmationEnrolementDemande" : {
-        "type" : "object",
-        "properties" : {
-          "code" : {
-            "type" : "string"
           }
         }
       },
@@ -5593,22 +5550,6 @@
           }
         }
       },
-      "CorrespondanceGroupeReponse" : {
-        "type" : "object",
-        "properties" : {
-          "groupe" : {
-            "type" : "string"
-          },
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "roleId" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }
-      },
       "CorrespondanceReponse" : {
         "type" : "object",
         "properties" : {
@@ -5673,15 +5614,19 @@
           }
         }
       },
-      "DefiSecondFacteurReponse" : {
+      "DefinitionParametresCumulDemande" : {
         "type" : "object",
         "properties" : {
-          "defi" : {
-            "type" : "string"
+          "seuilMinimal" : {
+            "type" : "integer",
+            "format" : "int32"
           },
-          "expireLe" : {
-            "type" : "string",
-            "format" : "date-time"
+          "specimensDepistage" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
           }
         }
       },
@@ -6002,47 +5947,6 @@
           }
         }
       },
-      "EnrolementReponse" : {
-        "type" : "object",
-        "properties" : {
-          "cle" : {
-            "type" : "string"
-          },
-          "qr" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          },
-          "uri" : {
-            "type" : "string"
-          }
-        }
-      },
-      "EntreeJournalAccesReponse" : {
-        "type" : "object",
-        "properties" : {
-          "detail" : {
-            "type" : "string"
-          },
-          "horodatage" : {
-            "type" : "string",
-            "format" : "date-time"
-          },
-          "methode" : {
-            "type" : "string"
-          },
-          "nature" : {
-            "type" : "string"
-          },
-          "origine" : {
-            "type" : "string"
-          },
-          "sujet" : {
-            "type" : "string"
-          }
-        }
-      },
       "EntreeJournalReponse" : {
         "type" : "object",
         "properties" : {
@@ -6078,18 +5982,6 @@
           "version" : {
             "type" : "integer",
             "format" : "int32"
-          }
-        }
-      },
-      "EtatSecondFacteurReponse" : {
-        "type" : "object",
-        "properties" : {
-          "codesSecoursRestants" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "estActif" : {
-            "type" : "boolean"
           }
         }
       },
@@ -6385,6 +6277,18 @@
           }
         }
       },
+      "InstallationOptionCumulReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
       "InstallationReponse" : {
         "type" : "object",
         "properties" : {
@@ -6640,17 +6544,6 @@
           },
           "statut" : {
             "type" : "string"
-          }
-        }
-      },
-      "ModesConnexionReponse" : {
-        "type" : "object",
-        "properties" : {
-          "annuaire" : {
-            "type" : "boolean"
-          },
-          "locale" : {
-            "type" : "boolean"
           }
         }
       },
@@ -7011,18 +6904,6 @@
           }
         }
       },
-      "NouvelleCorrespondanceGroupeDemande" : {
-        "type" : "object",
-        "properties" : {
-          "groupe" : {
-            "type" : "string"
-          },
-          "roleId" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }
-      },
       "NouvelleDddDemande" : {
         "type" : "object",
         "properties" : {
@@ -7057,17 +6938,6 @@
           "typeId" : {
             "type" : "string",
             "format" : "uuid"
-          }
-        }
-      },
-      "NouvellePlageDemande" : {
-        "type" : "object",
-        "properties" : {
-          "libelle" : {
-            "type" : "string"
-          },
-          "plage" : {
-            "type" : "string"
           }
         }
       },
@@ -7182,6 +7052,47 @@
           }
         }
       },
+      "OptionsCumulReponse" : {
+        "type" : "object",
+        "properties" : {
+          "antimicrobiens" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AntimicrobienCumuleReponse"
+            }
+          },
+          "classesAtc" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "installations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/InstallationOptionCumulReponse"
+            }
+          },
+          "organismes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurOptionCumulReponse"
+            }
+          },
+          "typesSpecimen" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurOptionCumulReponse"
+            }
+          },
+          "unites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/UniteOptionCumulReponse"
+            }
+          }
+        }
+      },
       "OrganisationConnexionReponse" : {
         "type" : "object",
         "properties" : {
@@ -7222,6 +7133,28 @@
           "id" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "OrganismeCumuleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "isolats" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "libelles" : {
             "type" : "object",
@@ -7339,33 +7272,6 @@
           }
         }
       },
-      "PageReponseCorrespondanceGroupeReponse" : {
-        "type" : "object",
-        "properties" : {
-          "elements" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/CorrespondanceGroupeReponse"
-            }
-          },
-          "page" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "taille" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "total" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "totalPages" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        }
-      },
       "PageReponseCorrespondanceReponse" : {
         "type" : "object",
         "properties" : {
@@ -7427,33 +7333,6 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/DocumentArchiveReponse"
-            }
-          },
-          "page" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "taille" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "total" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "totalPages" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        }
-      },
-      "PageReponseEntreeJournalAccesReponse" : {
-        "type" : "object",
-        "properties" : {
-          "elements" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/EntreeJournalAccesReponse"
             }
           },
           "page" : {
@@ -7690,33 +7569,6 @@
           }
         }
       },
-      "PageReponsePlageReseauReponse" : {
-        "type" : "object",
-        "properties" : {
-          "elements" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/PlageReseauReponse"
-            }
-          },
-          "page" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "taille" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "total" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "totalPages" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        }
-      },
       "PageReponsePurgeReponse" : {
         "type" : "object",
         "properties" : {
@@ -7879,65 +7731,6 @@
           }
         }
       },
-      "ParametresAnnuaireDemande" : {
-        "type" : "object",
-        "properties" : {
-          "attributIdentifiant" : {
-            "type" : "string"
-          },
-          "baseGroupes" : {
-            "type" : "string"
-          },
-          "baseRecherche" : {
-            "type" : "string"
-          },
-          "certificatAutorite" : {
-            "type" : "string"
-          },
-          "compteService" : {
-            "type" : "string"
-          },
-          "estActif" : {
-            "type" : "boolean"
-          },
-          "url" : {
-            "type" : "string"
-          }
-        }
-      },
-      "ParametresAnnuaireReponse" : {
-        "type" : "object",
-        "properties" : {
-          "attributIdentifiant" : {
-            "type" : "string"
-          },
-          "baseGroupes" : {
-            "type" : "string"
-          },
-          "baseRecherche" : {
-            "type" : "string"
-          },
-          "certificatAutorite" : {
-            "type" : "string"
-          },
-          "compteService" : {
-            "type" : "string"
-          },
-          "estActif" : {
-            "type" : "boolean"
-          },
-          "secretServiceConfigure" : {
-            "type" : "boolean"
-          },
-          "url" : {
-            "type" : "string"
-          },
-          "version" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        }
-      },
       "ParametresConnexionLocaleDemande" : {
         "type" : "object",
         "properties" : {
@@ -7983,6 +7776,32 @@
           "verrouillageMinutes" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "ParametresCumulReponse" : {
+        "type" : "object",
+        "properties" : {
+          "seuilMinimal" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "specimens" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurOptionCumulReponse"
+            }
+          },
+          "specimensDepistage" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },
@@ -8198,21 +8017,6 @@
           "fin" : {
             "type" : "string",
             "format" : "date"
-          }
-        }
-      },
-      "PlageReseauReponse" : {
-        "type" : "object",
-        "properties" : {
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "libelle" : {
-            "type" : "string"
-          },
-          "plage" : {
-            "type" : "string"
           }
         }
       },
@@ -8610,20 +8414,6 @@
             "format" : "date-time"
           },
           "renseignementsVises" : {
-            "type" : "string"
-          }
-        }
-      },
-      "SecondFacteurDemande" : {
-        "type" : "object",
-        "properties" : {
-          "code" : {
-            "type" : "string"
-          },
-          "defi" : {
-            "type" : "string"
-          },
-          "organisation" : {
             "type" : "string"
           }
         }
@@ -9047,6 +8837,22 @@
           }
         }
       },
+      "UniteOptionCumulReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
       "UniteReponse" : {
         "type" : "object",
         "properties" : {
@@ -9162,6 +8968,24 @@
         "properties" : {
           "code" : {
             "type" : "string"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "ValeurOptionCumulReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
           },
           "libelles" : {
             "type" : "object",

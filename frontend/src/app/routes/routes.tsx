@@ -32,6 +32,7 @@ import { PageLaboratoire } from "../../laboratoire/ui/page/PageLaboratoire";
 import { PageAntimicrobiens } from "../../pharmacie/ui/page/PageAntimicrobiens";
 import { SectionAdministrations } from "../../pharmacie/ui/composant/SectionAdministrations";
 import { SectionAntibiogrammes } from "../../microbiologie/ui/composant/SectionAntibiogrammes";
+import { PageAntibiogrammeCumule } from "../../microbiologie/ui/page/PageAntibiogrammeCumule";
 import { SectionParcours } from "../../parcours/ui/composant/SectionParcours";
 import { PageInstallations } from "../../organisation/ui/page/PageInstallations";
 import { PageFichePatient } from "../../patient/ui/page/PageFichePatient";
@@ -64,6 +65,8 @@ const GROUPES: readonly GroupeNavigation[] = [
   { cle: "patients", liens: [{ chemin: "/patients", libelle: "patients", permission: "patient.lire" },
     { chemin: "/parcours/sejours", libelle: "sejours", permission: "parcours.lire" },
     { chemin: "/parcours/readmissions", libelle: "readmissions", permission: "parcours.lire" }] },
+  { cle: "antibiogouvernance", liens: [{ chemin: "/microbiologie/antibiogramme-cumule", libelle: "antibiogrammeCumule",
+    permission: "microbiologie.cumul.lire" }] },
   { cle: "interoperabilite", liens: [{ chemin: "/administration/integration", libelle: "integration", permission: "integration.lire" },
     { chemin: "/administration/laboratoire", libelle: "laboratoire", permission: "laboratoire.lire" },
     { chemin: "/administration/migration", libelle: "migration", permission: "integration.migrer" }] },
@@ -142,6 +145,13 @@ function Antimicrobiens() {
 function Annuaire() {
   const permissions = usePermissions();
   return <PageAnnuaire peutAdministrer={permissions?.has("identite.administrer") === true} />;
+}
+
+/** Antibiogramme cumulé (VM-14) : export et paramètres proposés seulement avec leur permission (le serveur refuse de toute façon). */
+function AntibiogrammeCumule() {
+  const permissions = usePermissions();
+  return <PageAntibiogrammeCumule peutExporter={permissions?.has("microbiologie.cumul.exporter") === true}
+    peutParametrer={permissions?.has("microbiologie.cumul.parametrer") === true} />;
 }
 
 /**
@@ -246,6 +256,7 @@ export const routes: RouteObject[] = [
       { path: "/patients/:id", element: <PageFichePatient complements={<ComplementsFichePatient />} />, handle: reperes("patients", "patients", "patientsFiche") },
       { path: "/parcours/sejours", element: <PageSejours />, handle: reperes("patients", "sejours") },
       { path: "/parcours/readmissions", element: <PageReadmissions />, handle: reperes("patients", "readmissions") },
+      { path: "/microbiologie/antibiogramme-cumule", element: <AntibiogrammeCumule />, handle: reperes("antibiogouvernance", "antibiogrammeCumule") },
       { path: "/administration/patients", element: <PageParametresPatient />, handle: reperes("configuration", "parametresPatients") },
       { path: "/administration/types-identifiant", element: <PageTypesIdentifiant />, handle: reperes("configuration", "typesIdentifiant") },
       { path: "/administration/installations", element: <PageInstallations />, handle: reperes("administration", "installations") },
