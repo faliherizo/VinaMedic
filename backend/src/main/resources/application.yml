@@ -87,6 +87,18 @@ vinamedic:
     liens-par-compte:
       maximum: 5
       fenetre: PT1H
+  # VM-06 (ADR 0045) : annuaires LDAPS des organismes. Secrets des comptes de service au coffre (JSON {"<tenant>": "<secret>"}),
+  # jamais en base ; hôtes d'annuaire limités aux réseaux déclarés par l'exploitation (destinations du tunnel IPsec, SSRF).
+  annuaire:
+    comptes-service: ${VINAMEDIC_ANNUAIRE_COMPTES_SERVICE:}
+    reseaux-permis: ${VINAMEDIC_ANNUAIRE_RESEAUX_PERMIS:}
+    delai-connexion: PT3S
+    delai-reponse: PT5S
+    liaisons-simultanees: ${VINAMEDIC_ANNUAIRE_LIAISONS_SIMULTANEES:8}
+    attente-liaison: PT0.2S
+  # VM-06 (ADR 0045) : clé maîtresse du chiffrement des secrets TOTP, fournie par le coffre. Absente = démarrage refusé.
+  second-facteur:
+    cle-maitresse: ${VINAMEDIC_SECOND_FACTEUR_CLE:}
   # Clés maîtresses des identifiants patient (ADR 0006) : fournies par le coffre de secrets. Absentes = démarrage refusé.
   chiffrement:
     cle-maitresse: ${VINAMEDIC_CHIFFREMENT_CLE_MAITRESSE:}

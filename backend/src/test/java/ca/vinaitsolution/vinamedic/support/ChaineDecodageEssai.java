@@ -20,7 +20,7 @@ public final class ChaineDecodageEssai {
     }
 
     public static ChaineDecodage avecActifs(Set<LocataireId> actifs) {
-        return new ChaineDecodage(new RegistreLocatairesFixe(actifs), new DecodeurSessionLocale(CLE, (tenant, sujet, generation) -> false,
+        return new ChaineDecodage(new RegistreLocatairesFixe(actifs), new DecodeurSessionLocale(CLE, (tenant, sujet, methode, generation) -> false,
                 new HorlogeSystemeAdaptateur(Clock.systemUTC())));
     }
 }

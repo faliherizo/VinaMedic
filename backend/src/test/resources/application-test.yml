@@ -17,6 +17,11 @@ vinamedic:
   chiffrement:
     cle-maitresse: dGVzdC1jbGUtbWFpdHJlc3NlLTMyLW9jdGV0cy0wMDA=
     cle-empreinte: dGVzdC1jbGUtZW1wcmVpbnRlLTMyLW9jdGV0cy0wMDA=
+  # VM-06 : clé de TEST du second facteur ; l'annuaire d'essai (Testcontainers) écoute sur la machine locale.
+  second-facteur:
+    cle-maitresse: dGVzdC1jbGUtc2Vjb25kLWZhY3RldXItMzItb2N0ZXQ=
+  annuaire:
+    reseaux-permis: 127.0.0.0/8,::1/128
   # Expédition planifiée coupée : les tests la déclenchent eux-mêmes (MT-08 a).
   notification:
     adresse-application: https://vinamedic.exemple.test

@@ -23,6 +23,14 @@ public final class RevendicationsJeton {
     /** Génération du compte local à l'ouverture de la session (ADR 0039) : un changement de mot de passe la périme. */
     public static final String GENERATION = "generation";
 
+    /** Méthode de la session de la plateforme (ADR 0045) : {@code locale} ou {@code annuaire} ; absente = {@code locale}. */
+    public static final String METHODE = "methode";
+
+    /** Méthodes d'authentification vérifiées (RFC 8176) : {@code pwd}, et {@code otp} après le second facteur (ADR 0045). */
+    public static final String METHODES_VERIFIEES = "amr";
+    public static final String AMR_MOT_DE_PASSE = "pwd";
+    public static final String AMR_SECOND_FACTEUR = "otp";
+
     /** Instant de l'authentification qui a ouvert la session (OIDC {@code auth_time}, secondes) : borne sa durée absolue. */
     public static final String AUTHENTIFIE_LE = "auth_time";
 

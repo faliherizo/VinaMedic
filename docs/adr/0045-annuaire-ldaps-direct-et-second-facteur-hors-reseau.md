@@ -45,6 +45,8 @@ distribuer au personnel et appareils partagés en soins) ; (d) MFA seulement par
 - **Liaison** : mot de passe vide refusé avant tout appel ; recherche `(&(objectClass=*)(<attribut>=<identifiant>))` construite par
   `Filter.createEqualityFilter` (RFC 4515), 2 résultats au plus (ambigu = refus) ; liaison au DN trouvé, sur une connexion à part ;
   groupes par `(member=<DN>)` sous la base des groupes (500 au plus), lus par le compte de service.
+- **Règle d'architecture** : la règle 6 ter d'`ArchitectureTest` (sockets et TLS du JDK confinés au transport MLLP) admet aussi le
+  paquet `identite.infrastructure.annuaire` : client sortant seulement, vers les réseaux permis ; aucun autre paquet n'y est ajouté.
 - **Coût borné comme Argon2** : sémaphore propre aux liaisons (8 par instance, attente 200 ms ⇒ 503 `identite.connexion.capacite-depassee`).
 - **Rattachement** : l'utilisateur doit exister et être actif dans le tenant avec pour sujet l'identifiant d'annuaire (inscription par
   l'administrateur, plafond de licences, ADR 0036 : aucune création automatique) ; le compte d'annuaire (génération, échecs, délai)
