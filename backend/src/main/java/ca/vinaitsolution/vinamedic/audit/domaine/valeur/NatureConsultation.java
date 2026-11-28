@@ -6,5 +6,7 @@ public enum NatureConsultation {
     /** Patient présent dans un export nominatif (ST-08, CA-3) ; l'élément est l'export. */
     EXPORT_NOMINATIF,
     /** Données du patient remises à une destination externe (ST-07 c, A-15) ; l'élément est la transmission. */
-    TRANSMISSION_EXTERNE
+    TRANSMISSION_EXTERNE,
+    /** Ligne du temps de l'usager ouverte (VM-08, EF-34, matrice des opérations) ; l'élément est l'usager. */
+    LIGNE_TEMPS
 }

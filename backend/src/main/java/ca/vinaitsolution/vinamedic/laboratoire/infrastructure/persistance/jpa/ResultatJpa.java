@@ -46,15 +46,15 @@ public class ResultatJpa {
     protected ResultatJpa() {
     }
 
-    public ResultatJpa(Resultat resultat) {
+    /** Ligne du résultat et de ses versions, déjà converties par le mappeur de persistance. */
+    public ResultatJpa(Resultat resultat, List<VersionResultatJpa> versions) {
         this.id = resultat.id().valeur();
         this.locataireId = resultat.locataire().valeur();
         this.patientId = resultat.rattachement().patient().valeur();
         this.systemeSource = resultat.rattachement().origine().systemeSource();
         this.identifiantSource = resultat.rattachement().origine().identifiant();
         this.recuLe = resultat.versions().getFirst().recuLe();
-        this.versions = new ArrayList<>(resultat.versions().stream()
-                .map(version -> new VersionResultatJpa(locataireId, version)).toList());
+        this.versions = new ArrayList<>(versions);
     }
 
     public UUID id() {

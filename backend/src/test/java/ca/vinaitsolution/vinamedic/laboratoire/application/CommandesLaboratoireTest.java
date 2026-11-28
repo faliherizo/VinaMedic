@@ -29,7 +29,10 @@ import ca.vinaitsolution.vinamedic.laboratoire.domaine.exception.CorrectionAtten
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.exception.CorrespondanceAbsente;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.exception.ParametresIncomplets;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.CatalogueRef;
+import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.Classement;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.CodesObservation;
+import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.Mesure;
+import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.ValeurMesuree;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.OrigineResultat;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.SejourRef;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.StatutResultat;
@@ -44,8 +47,11 @@ import org.junit.jupiter.api.Test;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -63,8 +69,9 @@ class CommandesLaboratoireTest {
     private final CataloguesFixes catalogues = new CataloguesFixes();
     private final UUID resultatCree = UUID.randomUUID();
     private final List<EvenementDomaine> publies = new ArrayList<>();
+    private final Map<String, UUID> designes = new HashMap<>();
     private final RecevoirResultatGestionnaire reception = new RecevoirResultatGestionnaire(memoire,
-            new TraductionResultatGestionnaire(memoire, catalogues),
+            new TraductionResultatGestionnaire(memoire, catalogues, (tenant, role) -> Optional.ofNullable(designes.get(role))),
             new RecevoirResultatGestionnaire.Services(() -> resultatCree, horloge(), publies::add));
     private final DesignerParametresLaboratoireGestionnaire designation =
             new DesignerParametresLaboratoireGestionnaire(memoire, catalogues);
@@ -111,7 +118,7 @@ class CommandesLaboratoireTest {
 
         // Act
         reception.traiter(new RecevoirResultatCommande(locataire, new ResultatRecuVue(patient, Optional.of(sejour), "SIL-P",
-                "L-1", "FINAL", "BC", PRELEVEMENT, List.of())));
+                "L-1", "FINAL", "BC", PRELEVEMENT, List.of(), ResultatRecuVue.Demande.AUCUNE)));
 
         // Assert
         assertThat(resultat().courante().sejour()).contains(new SejourRef(UUID.fromString(sejour)));
@@ -272,13 +279,132 @@ class CommandesLaboratoireTest {
         });
     }
 
+    @Test
+    void doitRetenirLesMesuresDesAnalysesSuiviesAvecLeurUnite() {
+        // Arrange
+        UUID crp = suivre("CRP-SIL");
+
+        // Act
+        reception.traiter(commande("FINAL", "BC", new ResultatRecuVue.Observation("CRP-SIL", "<5", "mg/L")));
+
+        // Assert
+        assertThat(resultat().courante().constats().mesures()).containsExactly(new Mesure(new ValeurRef(crp),
+                new ValeurMesuree("<5"), Optional.of("mg/L")));
+    }
+
+    @Test
+    void doitIgnorerUneAnalyseNonSuivieUneValeurNonNumeriqueEtUneUniteMalFormee() {
+        // Arrange
+        UUID creatinine = suivre("CREA");
+        suivre("HEMO");
+
+        // Act
+        reception.traiter(commande("FINAL", "BC", new ResultatRecuVue.Observation("NA", "140", "mmol/L"),
+                new ResultatRecuVue.Observation("HEMO", "hémolysé", ""),
+                new ResultatRecuVue.Observation("CREA", "88", "µmol|L")));
+
+        // Assert
+        assertThat(resultat().courante().constats().mesures()).containsExactly(new Mesure(new ValeurRef(creatinine),
+                new ValeurMesuree("88"), Optional.empty()));
+    }
+
+    @Test
+    void doitNeRetenirQueLaPremiereMesureDUneMemeAnalyse() {
+        // Arrange
+        suivre("CRP-SIL");
+
+        // Act
+        reception.traiter(commande("FINAL", "BC", new ResultatRecuVue.Observation("CRP-SIL", "12", "mg/L"),
+                new ResultatRecuVue.Observation("CRP-SIL", "15", "mg/L")));
+
+        // Assert
+        assertThat(resultat().courante().constats().mesures()).singleElement()
+                .satisfies(mesure -> assertThat(mesure.valeur().nombre()).isEqualByComparingTo(new BigDecimal("12")));
+    }
+
+    @Test
+    void doitNeRienRetenirSansCatalogueDesAnalysesSuiviesDesigne() {
+        // Act
+        reception.traiter(commande("FINAL", "BC", new ResultatRecuVue.Observation("CRP-SIL", "12", "mg/L")));
+
+        // Assert
+        assertThat(resultat().courante().constats().mesures()).isEmpty();
+    }
+
+    @Test
+    void doitClasserCultureUnResultatDontLAnalyseDemandeeEstDesigneeCommeCulture() {
+        // Arrange
+        classerCulture("600-7");
+
+        // Act
+        reception.traiter(demande(new ResultatRecuVue.Demande("600-7", Optional.empty())));
+
+        // Assert
+        assertThat(resultat().courante().constats().classement()).isEqualTo(new Classement(true, Optional.empty()));
+    }
+
+    @Test
+    void doitGarderLeParentDUnObrEnfantQuiNEstJamaisUneCultureAPartEntiere() {
+        // Arrange
+        classerCulture("600-7");
+
+        // Act
+        reception.traiter(demande(new ResultatRecuVue.Demande("600-7", Optional.of("L-0"))));
+
+        // Assert
+        assertThat(resultat().courante().constats().classement()).isEqualTo(new Classement(true, Optional.of("L-0")));
+        assertThat(resultat().courante().constats().classement().estCultureAPartEntiere()).isFalse();
+    }
+
+    @Test
+    void doitNePasClasserCultureUneAnalyseNonDesigneeOuSansCode() {
+        // Arrange
+        classerCulture("600-7");
+        reception.traiter(demande(new ResultatRecuVue.Demande("1988-5", Optional.empty())));
+
+        // Act
+        reception.traiter(new RecevoirResultatCommande(locataire, new ResultatRecuVue(patient, Optional.empty(), "SIL-P", "L-2",
+                "FINAL", "BC", PRELEVEMENT, List.of(), ResultatRecuVue.Demande.AUCUNE)));
+
+        // Assert
+        assertThat(resultat().courante().constats().classement()).isEqualTo(Classement.AUCUN);
+        assertThat(memoire.parOrigine(locataire, new OrigineResultat("SIL-P", "L-2")).orElseThrow().courante().constats()
+                .classement()).isEqualTo(Classement.AUCUN);
+    }
+
+    @Test
+    void doitNePasClasserCultureSansCatalogueDesigne() {
+        // Act
+        reception.traiter(demande(new ResultatRecuVue.Demande("600-7", Optional.empty())));
+
+        // Assert
+        assertThat(resultat().courante().constats().classement()).isEqualTo(Classement.AUCUN);
+    }
+
+    private void classerCulture(String codeSource) {
+        UUID cultures = designes.computeIfAbsent("laboratoire.analyses-culture", role -> catalogues.catalogue("cultures"));
+        catalogues.correspondance(cultures, codeSource, UUID.randomUUID());
+    }
+
+    private RecevoirResultatCommande demande(ResultatRecuVue.Demande demande) {
+        return new RecevoirResultatCommande(locataire, new ResultatRecuVue(patient, Optional.empty(), "SIL-P", "L-1", "FINAL",
+                "BC", PRELEVEMENT, List.of(), demande));
+    }
+
+    private UUID suivre(String codeSource) {
+        UUID analyses = designes.computeIfAbsent("laboratoire.analyses-suivies", role -> catalogues.catalogue("analyses"));
+        UUID analyse = UUID.randomUUID();
+        catalogues.correspondance(analyses, codeSource, analyse);
+        return analyse;
+    }
+
     private Resultat resultat() {
         return memoire.parOrigine(locataire, new OrigineResultat("SIL-P", "L-1")).orElseThrow();
     }
 
     private RecevoirResultatCommande commande(String statut, String specimen, ResultatRecuVue.Observation... observations) {
         return new RecevoirResultatCommande(locataire, new ResultatRecuVue(patient, Optional.empty(), "SIL-P", "L-1", statut,
-                specimen, PRELEVEMENT, List.of(observations)));
+                specimen, PRELEVEMENT, List.of(observations), ResultatRecuVue.Demande.AUCUNE));
     }
 
     private static ResultatRecuVue.Observation observation(String organisme) {

@@ -32,6 +32,10 @@ import type { PharmacieGateway } from "../pharmacie/application/port/PharmacieGa
 import { PharmacieMemoire } from "./PharmacieMemoire";
 import type { MicrobiologieGateway } from "../microbiologie/application/port/MicrobiologieGateway";
 import { MicrobiologieMemoire } from "./MicrobiologieMemoire";
+import type { ConsommationGateway } from "../consommation/application/port/ConsommationGateway";
+import { ConsommationMemoire } from "./ConsommationMemoire";
+import type { SuiviGateway } from "../suivi/application/port/SuiviGateway";
+import { SuiviMemoire } from "./SuiviMemoire";
 import type { DecisionGateway } from "../decision/application/port/DecisionGateway";
 import { DecisionMemoire } from "./DecisionMemoire";
 import type { ParcoursGateway } from "../parcours/application/port/ParcoursGateway";
@@ -86,6 +90,8 @@ interface Options {
   readonly pharmacie?: PharmacieGateway;
   readonly parcours?: ParcoursGateway;
   readonly microbiologie?: MicrobiologieGateway;
+  readonly consommation?: ConsommationGateway;
+  readonly suivi?: SuiviGateway;
   readonly decision?: DecisionGateway;
   readonly audit?: AuditGateway;
   readonly configuration?: ConfigurationGateway;
@@ -105,6 +111,8 @@ function defauts() {
     organisation: new OrganisationMemoire(), catalogues: new CataloguesMemoire(), acces: new AccesMemoire(),
     integration: new IntegrationMemoire(), laboratoire: new LaboratoireMemoire(), pharmacie: new PharmacieMemoire(), parcours: new ParcoursMemoire(),
     microbiologie: new MicrobiologieMemoire(),
+    consommation: new ConsommationMemoire(),
+    suivi: new SuiviMemoire(),
     decision: new DecisionMemoire(),
     audit: new AuditMemoire(),
     configuration: new ConfigurationMemoire(),

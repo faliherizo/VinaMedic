@@ -42,7 +42,7 @@ class AnalyseurOruTest {
                 new PatientTransmis.Identifiant("TREJ85041299", "JHN"));
         assertThat(message.numeroVisite()).isEmpty();
         assertThat(message.demandes()).containsExactly(new MessageOru.Demande("L-1", "F", PRELEVEMENT, "BC",
-                List.of(new MessageOru.Observation(OruFabrique.OBSERVATION_ORGANISME, "MRSA")), Optional.empty()));
+                List.of(new MessageOru.Observation(OruFabrique.OBSERVATION_ORGANISME, "MRSA")), Optional.empty(), "600-7"));
     }
 
     @Test

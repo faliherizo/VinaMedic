@@ -279,6 +279,43 @@ main.connexion { max-width: 40rem; margin: 0 auto; padding: var(--espace); }
 .rappels-cumul { padding-inline-start: 1.25rem; }
 .pourcentage-sensible, .mention-seuil { display: block; font-weight: 700; }
 .mention-seuil { font-style: italic; }
+ * VM-07 : consommation des antimicrobiens. Filtres repliables (cases de 44 px en grille, ≥ 8 px entre elles), tableaux défilant dans
+ * leur région focalisable, nombres alignés à droite, total en pied de tableau ; l'avertissement des non calculables est écrit
+ * (« Attention : … »), sa bordure le double (1.4.1). Un tiret absent est doublé d'un texte réservé aux technologies d'assistance.
+ */
+.visuellement-masque { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%);
+  white-space: nowrap; border: 0; }
+.periode-consommation { display: flex; flex-wrap: wrap; gap: 0.5rem var(--espace); }
+.periode-consommation .champ { flex: 1 1 14rem; }
+.filtres-affines { display: grid; gap: 0.5rem; }
+.filtres-affines summary { min-height: var(--cible); padding-block: 0.625rem; cursor: pointer; font-weight: 600; color: var(--primaire); }
+.filtres-affines[open] summary { margin-bottom: 0.5rem; }
+.cases { display: grid; gap: 0.5rem var(--espace); grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+.defilement-horizontal table.tableau-consommation { min-width: 60rem; table-layout: auto; }
+.tableau-consommation caption { text-align: start; font-weight: 600; padding-bottom: 0.5rem; }
+.tableau-consommation .nombre { text-align: end; font-variant-numeric: tabular-nums; }
+.tableau-consommation tfoot th, .tableau-consommation tfoot td { font-weight: 700; border-top: 2px solid var(--bordure); }
+main section.avertissement { border-inline-start: 6px solid var(--erreur); }
+.fenetre-infection + .fenetre-infection { margin-top: calc(var(--espace) * 1.5); }
+
+/*
+ * VM-08 : ligne du temps — graphique de type Gantt (un jour par colonne, chaque case dit en texte ce que sa couleur montre, 1.4.1)
+ * puis tableau jour par jour, chacun défilant dans sa région focalisable (la page ne défile jamais). Case active : --surface sous
+ * --texte (≥ 12:1 clair comme sombre) ; bord gauche --primaire (≥ 3:1 sur --fond, 1.4.11) ; boutons ≥ 44 px, jamais collés.
+ */
+.navigation-fenetre { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem var(--espace); }
+.navigation-fenetre p { margin: 0; font-weight: 600; }
+.navigation-fenetre button { min-height: var(--cible); }
+.legende-ligne-temps { color: var(--secondaire); font-size: 0.875rem; max-width: 72rem; }
+.defilement-horizontal table.ligne-temps-gantt { min-width: 0; width: max-content; table-layout: auto; }
+.ligne-temps-gantt caption, .ligne-temps-jours caption { text-align: start; font-weight: 600; padding-bottom: 0.5rem; }
+.ligne-temps-gantt th[scope="row"] { min-width: 10rem; max-width: 16rem; }
+.ligne-temps-gantt thead th[scope="col"], .ligne-temps-gantt td { min-width: 3rem; text-align: center; font-size: 0.875rem;
+  white-space: nowrap; overflow-wrap: normal; }
+.ligne-temps-gantt td.jour-actif { background: var(--surface); box-shadow: inset 3px 0 0 var(--primaire); font-weight: 700; }
+.defilement-horizontal table.ligne-temps-jours { min-width: 40rem; }
+.liste-jour { margin: 0; padding-inline-start: 1rem; }
+.ligne-temps-jours + .ligne-temps-jours, .defilement-horizontal + .defilement-horizontal { margin-top: var(--espace); }
 
 /* Vitrine (route publique /vitrine) : mêmes jetons que l'application, clair et sombre ; rien de collé (gap ≥ 8 px), cibles ≥ 44 px. */
 .vitrine { min-height: 100vh; display: flex; flex-direction: column; background: var(--page); }

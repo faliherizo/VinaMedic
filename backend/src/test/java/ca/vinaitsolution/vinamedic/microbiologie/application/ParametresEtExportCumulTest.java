@@ -33,6 +33,7 @@ import ca.vinaitsolution.vinamedic.pharmacie.application.vue.AntimicrobienPublie
 import ca.vinaitsolution.vinamedic.referentiel.application.vue.ValeurCatalogueVue;
 import ca.vinaitsolution.vinamedic.support.HorlogeReglable;
 import org.junit.jupiter.api.BeforeEach;
+import ca.vinaitsolution.vinamedic.parcours.application.vue.LotPresencesVue;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -192,7 +193,7 @@ class ParametresEtExportCumulTest {
 
     private ExporterAntibiogrammeCumuleGestionnaire export() {
         CalculerAntibiogrammeCumuleGestionnaire calcul = new CalculerAntibiogrammeCumuleGestionnaire(parametres,
-                (tenant, unites, periode, limite) -> List.of(), new AntibiogrammeCumuleMemoire(new AntibiogrammesMemoire()),
+                (tenant, unites, periode, limite) -> new LotPresencesVue(List.of(), false), new AntibiogrammeCumuleMemoire(new AntibiogrammesMemoire()),
                 new LibellesAntibiogrammeGestionnaire(voisins, voisins, voisins));
         return new ExporterAntibiogrammeCumuleGestionnaire(calcul, List.of(new Format("csv"), new Format("xlsx")));
     }

@@ -1,0 +1,24 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "usagerDemonstration": "5e080000-0000-4000-8000-000000000001",
+  "fenetreTropLongue": {
+    "du": "2026-01-01",
+    "au": "2026-04-03"
+  },
+  "fenetreInversee": {
+    "du": "2026-11-14",
+    "au": "2026-11-01"
+  },
+  "attendus": {
+    "section": "Ligne du temps",
+    "precedente": "Période précédente",
+    "suivante": "Période suivante",
+    "graphique": "un jour par colonne",
+    "tableau": "Ligne du temps jour par jour",
+    "vide": "Aucun antibiotique, aucune culture ni analyse suivie pour cette période.",
+    "champRefuse": "au",
+    "codeRefus": "suivi.ligne-temps.periode-invalide",
+    "natureConsignee": "LIGNE_TEMPS",
+    "codeIntrouvable": "suivi.patient-introuvable"
+  }
+}

@@ -1680,231 +1680,9 @@
         "tags" : [ "parametres-session-controller" ]
       }
     },
-    "/api/v1/decision/alertes" : {
+    "/api/v1/consommation/conversions" : {
       "get" : {
-        "operationId" : "listerAlertes",
-        "parameters" : [ {
-          "in" : "query",
-          "name" : "page",
-          "required" : false,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int32"
-          }
-        }, {
-          "in" : "query",
-          "name" : "taille",
-          "required" : false,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int32"
-          }
-        }, {
-          "in" : "query",
-          "name" : "etat",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "in" : "query",
-          "name" : "priorite",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "in" : "query",
-          "name" : "nouvellesDuJour",
-          "required" : false,
-          "schema" : {
-            "type" : "boolean"
-          }
-        }, {
-          "in" : "query",
-          "name" : "patientId",
-          "required" : false,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/PageReponseAlerteReponse"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "Alertes, par rang de priorité puis dernier constat",
-        "tags" : [ "alertes-controller" ]
-      }
-    },
-    "/api/v1/decision/alertes/{id}" : {
-      "get" : {
-        "operationId" : "lireAlerte",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/AlerteReponse"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "Une alerte et sa version courante (ETag)",
-        "tags" : [ "alertes-controller" ]
-      }
-    },
-    "/api/v1/decision/alertes/{id}/impertinence" : {
-      "post" : {
-        "operationId" : "declarerAlerteImpertinente",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }, {
-          "description" : "Version lue (ETag), étiquette forte : \"3\"",
-          "in" : "header",
-          "name" : "If-Match",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/ImpertinenceAlerteDemande"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK"
-          }
-        },
-        "summary" : "L'alerte est impertinente, avec son motif (If-Match)",
-        "tags" : [ "impertinence-alerte-controller" ]
-      }
-    },
-    "/api/v1/decision/alertes/{id}/report" : {
-      "post" : {
-        "operationId" : "reporterAlerte",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }, {
-          "description" : "Version lue (ETag), étiquette forte : \"3\"",
-          "in" : "header",
-          "name" : "If-Match",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/ReportAlerteDemande"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK"
-          }
-        },
-        "summary" : "Report de l'alerte à une date choisie (If-Match)",
-        "tags" : [ "traitement-alerte-controller" ]
-      }
-    },
-    "/api/v1/decision/alertes/{id}/vue" : {
-      "post" : {
-        "operationId" : "marquerAlerteVue",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }, {
-          "description" : "Version lue (ETag), étiquette forte : \"3\"",
-          "in" : "header",
-          "name" : "If-Match",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK"
-          }
-        },
-        "summary" : "L'alerte nouvelle a été vue (If-Match)",
-        "tags" : [ "traitement-alerte-controller" ]
-      }
-    },
-    "/api/v1/decision/priorites" : {
-      "get" : {
-        "operationId" : "listerPrioritesAlerte",
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "type" : "array",
-                  "items" : {
-                    "$ref" : "#/components/schemas/PrioriteAlerteReponse"
-                  }
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "Échelle de priorité des alertes du tenant",
-        "tags" : [ "referentiel-depistage-controller" ]
-      }
-    },
-    "/api/v1/decision/regles" : {
-      "get" : {
-        "operationId" : "listerReglesDepistage",
+        "operationId" : "listerConversionsUnites",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -1929,23 +1707,22 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/PageReponseRegleDepistageReponse"
+                  "$ref" : "#/components/schemas/PageReponseConversionUniteReponse"
                 }
               }
             },
             "description" : "OK"
           }
         },
-        "summary" : "Règles de dépistage et leurs versions, par code",
-        "tags" : [ "regles-depistage-controller" ]
+        "tags" : [ "conversions-unites-controller" ]
       },
       "post" : {
-        "operationId" : "creerRegleDepistage",
+        "operationId" : "definirConversionUnite",
         "requestBody" : {
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/NouvelleRegleDemande"
+                "$ref" : "#/components/schemas/ConversionUniteDemande"
               }
             }
           },
@@ -1956,195 +1733,143 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/RegleCreeeReponse"
+                  "$ref" : "#/components/schemas/ConversionUniteCreeeReponse"
                 }
               }
             },
             "description" : "OK"
           }
         },
-        "summary" : "Nouvelle règle et son premier brouillon",
-        "tags" : [ "creation-regle-controller" ]
+        "tags" : [ "conversions-unites-controller" ]
       }
     },
-    "/api/v1/decision/regles/{id}" : {
+    "/api/v1/consommation/dimensions" : {
       "get" : {
-        "operationId" : "lireRegleDepistage",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        } ],
+        "operationId" : "lireDimensionsConsommation",
         "responses" : {
           "200" : {
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/RegleDepistageReponse"
+                  "$ref" : "#/components/schemas/DimensionsConsommationReponse"
                 }
               }
             },
             "description" : "OK"
           }
         },
-        "summary" : "Une règle, ses versions et sa version courante (ETag)",
-        "tags" : [ "regles-depistage-controller" ]
+        "tags" : [ "consommation-controller" ]
       }
     },
-    "/api/v1/decision/regles/{id}/versions" : {
-      "post" : {
-        "operationId" : "redigerVersionRegle",
+    "/api/v1/consommation/indicateurs" : {
+      "get" : {
+        "operationId" : "calculerConsommation",
         "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
+          "in" : "query",
+          "name" : "du",
           "required" : true,
           "schema" : {
             "type" : "string",
-            "format" : "uuid"
+            "format" : "date"
           }
         }, {
-          "description" : "Version lue de la règle (ETag), étiquette forte : \"3\"",
-          "in" : "header",
-          "name" : "If-Match",
+          "in" : "query",
+          "name" : "au",
           "required" : true,
           "schema" : {
-            "type" : "string"
+            "type" : "string",
+            "format" : "date"
           }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/VersionRegleDemande"
-              }
+        }, {
+          "in" : "query",
+          "name" : "installation",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
             }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/VersionRedigeeReponse"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "Nouveau brouillon de la règle (If-Match)",
-        "tags" : [ "redaction-version-controller" ]
-      }
-    },
-    "/api/v1/decision/regles/{id}/versions/{numero}/approbation" : {
-      "post" : {
-        "operationId" : "approuverVersionRegle",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
           }
         }, {
-          "in" : "path",
-          "name" : "numero",
-          "required" : true,
+          "in" : "query",
+          "name" : "unite",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "in" : "query",
+          "name" : "molecule",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "in" : "query",
+          "name" : "classeAtc",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "in" : "query",
+          "name" : "voie",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "in" : "query",
+          "name" : "regrouperPar",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
           "schema" : {
             "type" : "integer",
             "format" : "int32"
           }
         }, {
-          "description" : "Version lue de la règle (ETag), étiquette forte : \"3\"",
-          "in" : "header",
-          "name" : "If-Match",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK"
-          }
-        },
-        "summary" : "Approbation d'un brouillon par une autre personne (If-Match)",
-        "tags" : [ "versions-regle-controller" ]
-      }
-    },
-    "/api/v1/decision/regles/{id}/versions/{numero}/refus" : {
-      "post" : {
-        "operationId" : "refuserVersionRegle",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }, {
-          "in" : "path",
-          "name" : "numero",
-          "required" : true,
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
           "schema" : {
             "type" : "integer",
             "format" : "int32"
           }
-        }, {
-          "description" : "Version lue de la règle (ETag), étiquette forte : \"3\"",
-          "in" : "header",
-          "name" : "If-Match",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
         } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/RefusVersionDemande"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK"
-          }
-        },
-        "summary" : "Refus motivé d'un brouillon (If-Match)",
-        "tags" : [ "versions-regle-controller" ]
-      }
-    },
-    "/api/v1/decision/strategies" : {
-      "get" : {
-        "operationId" : "listerStrategiesDepistage",
         "responses" : {
           "200" : {
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "type" : "array",
-                  "items" : {
-                    "$ref" : "#/components/schemas/StrategieDepistageReponse"
-                  }
+                  "$ref" : "#/components/schemas/ConsommationReponse"
                 }
               }
             },
             "description" : "OK"
           }
         },
-        "summary" : "Stratégies de dépistage livrées et leurs paramètres",
-        "tags" : [ "referentiel-depistage-controller" ]
+        "tags" : [ "consommation-controller" ]
       }
     },
     "/api/v1/developpement/profils" : {
@@ -3421,6 +3146,57 @@
         "tags" : [ "antibiogramme-controller" ]
       }
     },
+    "/api/v1/patients/{id}/antibiotiques-infection" : {
+      "get" : {
+        "operationId" : "lireAntibiotiquesInfection",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "episodeLe",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "joursAvant",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "joursPendant",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AntibiotiquesInfectionReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "antibiotiques-infection-controller" ]
+      }
+    },
     "/api/v1/patients/{id}/identifiants/{identifiantId}/demasquage" : {
       "post" : {
         "operationId" : "demasquer",
@@ -3463,6 +3239,49 @@
           }
         },
         "tags" : [ "demasquage-identifiant-controller" ]
+      }
+    },
+    "/api/v1/patients/{id}/ligne-temps" : {
+      "get" : {
+        "operationId" : "consulterLigneTempsPatient",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "du",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "au",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LigneTempsReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "ligne-temps-controller" ]
       }
     },
     "/api/v1/patients/{id}/resultats" : {
@@ -5797,63 +5616,17 @@
           }
         }
       },
-      "AlerteReponse" : {
+      "AnalyseLigneTempsReponse" : {
         "type" : "object",
         "properties" : {
-          "constateLe" : {
-            "type" : "string",
-            "format" : "date-time"
+          "analyse" : {
+            "$ref" : "#/components/schemas/LibelleLigneTempsReponse"
           },
-          "emiseLe" : {
-            "type" : "string",
-            "format" : "date-time"
-          },
-          "estNouvelleDuJour" : {
-            "type" : "boolean"
-          },
-          "etat" : {
-            "type" : "string"
-          },
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "motif" : {
-            "$ref" : "#/components/schemas/MotifAlerteReponse"
-          },
-          "nature" : {
-            "type" : "string"
-          },
-          "patientId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "priorite" : {
-            "$ref" : "#/components/schemas/RangPrioriteReponse"
-          },
-          "regle" : {
-            "$ref" : "#/components/schemas/RegleAlerteReponse"
-          },
-          "reporteeAu" : {
-            "type" : "string",
-            "format" : "date"
-          },
-          "strategie" : {
-            "type" : "string"
-          },
-          "suggestion" : {
-            "type" : "object",
-            "additionalProperties" : {
-              "type" : "string"
+          "mesures" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MesureLigneTempsReponse"
             }
-          },
-          "version" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "versionRegle" : {
-            "type" : "integer",
-            "format" : "int32"
           }
         }
       },
@@ -5922,6 +5695,60 @@
             "items" : {
               "$ref" : "#/components/schemas/VersionAntibiogrammeReponse"
             }
+          }
+        }
+      },
+      "AntibiotiqueLigneTempsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "antimicrobien" : {
+            "$ref" : "#/components/schemas/LibelleLigneTempsReponse"
+          },
+          "commenceAvant" : {
+            "type" : "boolean"
+          },
+          "continueApres" : {
+            "type" : "boolean"
+          },
+          "debut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "fin" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "jours" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/JourAdministreReponse"
+            }
+          },
+          "voie" : {
+            "type" : "string"
+          }
+        }
+      },
+      "AntibiotiquesInfectionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "avant" : {
+            "$ref" : "#/components/schemas/FenetreAntibiotiquesReponse"
+          },
+          "episodeLe" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "joursAvant" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "joursPendant" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pendant" : {
+            "$ref" : "#/components/schemas/FenetreAntibiotiquesReponse"
           }
         }
       },
@@ -6502,6 +6329,41 @@
           }
         }
       },
+      "ConsommationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "au" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "du" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "joursPresence" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "lignes" : {
+            "$ref" : "#/components/schemas/PageReponseLigneConsommationReponse"
+          },
+          "nonCalculables" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/NonCalculableReponse"
+            }
+          },
+          "regrouperPar" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "total" : {
+            "$ref" : "#/components/schemas/IndicateursConsommationReponse"
+          }
+        }
+      },
       "ConsultationReponse" : {
         "type" : "object",
         "properties" : {
@@ -6540,6 +6402,47 @@
           },
           "document" : {
             "$ref" : "#/components/schemas/DocumentArchiveReponse"
+          }
+        }
+      },
+      "ConversionUniteCreeeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "ConversionUniteDemande" : {
+        "type" : "object",
+        "properties" : {
+          "facteur" : {
+            "type" : "number"
+          },
+          "uniteCible" : {
+            "type" : "string"
+          },
+          "uniteSource" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ConversionUniteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "facteur" : {
+            "type" : "number"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "uniteCible" : {
+            "type" : "string"
+          },
+          "uniteSource" : {
+            "type" : "string"
           }
         }
       },
@@ -6593,6 +6496,38 @@
           "valeurId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "CultureLigneTempsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "isolats" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IsolatLigneTempsReponse"
+            }
+          },
+          "jourPrelevement" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "preleveLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "resultatId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "specimen" : {
+            "$ref" : "#/components/schemas/LibelleLigneTempsReponse"
+          },
+          "versions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/VersionCultureLigneTempsReponse"
+            }
           }
         }
       },
@@ -6786,6 +6721,35 @@
           },
           "systeme" : {
             "type" : "string"
+          }
+        }
+      },
+      "DimensionsConsommationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "classesAtc" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "installations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/InstallationDimensionReponse"
+            }
+          },
+          "molecules" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MoleculeConsommationReponse"
+            }
+          },
+          "voies" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         }
       },
@@ -7134,6 +7098,29 @@
           }
         }
       },
+      "FenetreAntibiotiquesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "au" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "du" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "lot" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "molecules" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MoleculeFenetreReponse"
+            }
+          }
+        }
+      },
       "FermetureInstallationDemande" : {
         "type" : "object",
         "properties" : {
@@ -7351,11 +7338,57 @@
           }
         }
       },
-      "ImpertinenceAlerteDemande" : {
+      "IndicateursConsommationReponse" : {
         "type" : "object",
         "properties" : {
-          "motif" : {
+          "administrations" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "administrationsSansDdd" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "ddd" : {
+            "type" : "number"
+          },
+          "dddPour1000" : {
+            "type" : "number"
+          },
+          "dot" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "dotPour1000" : {
+            "type" : "number"
+          },
+          "lot" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "lotPour1000" : {
+            "type" : "number"
+          }
+        }
+      },
+      "InstallationDimensionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
             "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "unites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LieuConsommationReponse"
+            }
           }
         }
       },
@@ -7413,6 +7446,27 @@
           }
         }
       },
+      "IsolatLigneTempsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "organisme" : {
+            "$ref" : "#/components/schemas/LibelleLigneTempsReponse"
+          },
+          "sensibilites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SensibiliteLigneTempsReponse"
+            }
+          },
+          "statut" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "IsolementReponse" : {
         "type" : "object",
         "properties" : {
@@ -7431,6 +7485,88 @@
             "items" : {
               "$ref" : "#/components/schemas/TableReponse"
             }
+          }
+        }
+      },
+      "JourAdministreReponse" : {
+        "type" : "object",
+        "properties" : {
+          "jour" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "nombre" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "quantiteTotale" : {
+            "type" : "number"
+          },
+          "unite" : {
+            "type" : "string"
+          }
+        }
+      },
+      "LibelleLigneTempsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "abreviation" : {
+            "type" : "string"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "LieuConsommationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
+      "LigneConsommationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "classeAtc" : {
+            "type" : "string"
+          },
+          "indicateurs" : {
+            "$ref" : "#/components/schemas/IndicateursConsommationReponse"
+          },
+          "installation" : {
+            "$ref" : "#/components/schemas/LieuConsommationReponse"
+          },
+          "joursPresence" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "molecule" : {
+            "$ref" : "#/components/schemas/MoleculeConsommationReponse"
+          },
+          "unite" : {
+            "$ref" : "#/components/schemas/LieuConsommationReponse"
+          },
+          "voie" : {
+            "type" : "string"
           }
         }
       },
@@ -7488,6 +7624,47 @@
           },
           "visiteIndex" : {
             "type" : "string"
+          }
+        }
+      },
+      "LigneTempsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "analyses" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AnalyseLigneTempsReponse"
+            }
+          },
+          "antibiotiques" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AntibiotiqueLigneTempsReponse"
+            }
+          },
+          "au" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "cultures" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CultureLigneTempsReponse"
+            }
+          },
+          "du" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "patientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sejours" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SejourLigneTempsReponse"
+            }
           }
         }
       },
@@ -7629,6 +7806,35 @@
           }
         }
       },
+      "MesureLigneTempsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "jour" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "nombre" : {
+            "type" : "number"
+          },
+          "preleveLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "resultatId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "statut" : {
+            "type" : "string"
+          },
+          "unite" : {
+            "type" : "string"
+          },
+          "valeur" : {
+            "type" : "string"
+          }
+        }
+      },
       "ModesConnexionReponse" : {
         "type" : "object",
         "properties" : {
@@ -7731,17 +7937,60 @@
           }
         }
       },
-      "MotifAlerteReponse" : {
+      "MoleculeConsommationReponse" : {
         "type" : "object",
         "properties" : {
-          "arguments" : {
+          "abreviation" : {
+            "type" : "string"
+          },
+          "classeAtc" : {
+            "type" : "string"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "libelles" : {
             "type" : "object",
             "additionalProperties" : {
               "type" : "string"
             }
+          }
+        }
+      },
+      "MoleculeFenetreReponse" : {
+        "type" : "object",
+        "properties" : {
+          "administrations" : {
+            "type" : "integer",
+            "format" : "int64"
           },
-          "code" : {
-            "type" : "string"
+          "administrationsSansDdd" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "ddd" : {
+            "type" : "number"
+          },
+          "dernierJour" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "jours" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "molecule" : {
+            "$ref" : "#/components/schemas/MoleculeConsommationReponse"
+          },
+          "premierJour" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "voies" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         }
       },
@@ -7762,6 +8011,24 @@
           "uniteId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "NonCalculableReponse" : {
+        "type" : "object",
+        "properties" : {
+          "administrations" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "molecules" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "motif" : {
+            "type" : "string"
           }
         }
       },
@@ -8071,49 +8338,6 @@
           }
         }
       },
-      "NouvelleRegleDemande" : {
-        "type" : "object",
-        "properties" : {
-          "code" : {
-            "type" : "string"
-          },
-          "delaiRearmementJours" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "effetDu" : {
-            "type" : "string",
-            "format" : "date"
-          },
-          "estActive" : {
-            "type" : "boolean"
-          },
-          "libelles" : {
-            "type" : "object",
-            "additionalProperties" : {
-              "type" : "string"
-            }
-          },
-          "parametres" : {
-            "type" : "object",
-            "additionalProperties" : {
-              "type" : "string"
-            }
-          },
-          "priorite" : {
-            "type" : "string"
-          },
-          "strategie" : {
-            "type" : "string"
-          },
-          "suggestion" : {
-            "type" : "object",
-            "additionalProperties" : {
-              "type" : "string"
-            }
-          }
-        }
-      },
       "NouvelleUniteDemande" : {
         "type" : "object",
         "properties" : {
@@ -8364,33 +8588,6 @@
           }
         }
       },
-      "PageReponseAlerteReponse" : {
-        "type" : "object",
-        "properties" : {
-          "elements" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/AlerteReponse"
-            }
-          },
-          "page" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "taille" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "total" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "totalPages" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        }
-      },
       "PageReponseAntibiogrammeReponse" : {
         "type" : "object",
         "properties" : {
@@ -8452,6 +8649,33 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/ConsultationReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseConversionUniteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ConversionUniteReponse"
             }
           },
           "page" : {
@@ -8688,6 +8912,33 @@
           }
         }
       },
+      "PageReponseLigneConsommationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LigneConsommationReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseLocataireReponse" : {
         "type" : "object",
         "properties" : {
@@ -8877,33 +9128,6 @@
           }
         }
       },
-      "PageReponseRegleDepistageReponse" : {
-        "type" : "object",
-        "properties" : {
-          "elements" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/RegleDepistageReponse"
-            }
-          },
-          "page" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "taille" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "total" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "totalPages" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        }
-      },
       "PageReponseResultatReponse" : {
         "type" : "object",
         "properties" : {
@@ -9036,26 +9260,6 @@
           "totalPages" : {
             "type" : "integer",
             "format" : "int64"
-          }
-        }
-      },
-      "ParametreStrategieReponse" : {
-        "type" : "object",
-        "properties" : {
-          "estObligatoire" : {
-            "type" : "boolean"
-          },
-          "maximum" : {
-            "type" : "number"
-          },
-          "minimum" : {
-            "type" : "number"
-          },
-          "nom" : {
-            "type" : "string"
-          },
-          "type" : {
-            "type" : "string"
           }
         }
       },
@@ -9469,24 +9673,6 @@
           }
         }
       },
-      "PrioriteAlerteReponse" : {
-        "type" : "object",
-        "properties" : {
-          "code" : {
-            "type" : "string"
-          },
-          "libelles" : {
-            "type" : "object",
-            "additionalProperties" : {
-              "type" : "string"
-            }
-          },
-          "rang" : {
-            "type" : "integer",
-            "format" : "int32"
-          }
-        }
-      },
       "ProblemDetail" : {
         "type" : "object",
         "properties" : {
@@ -9573,18 +9759,6 @@
           },
           "operation" : {
             "type" : "string"
-          }
-        }
-      },
-      "RangPrioriteReponse" : {
-        "type" : "object",
-        "properties" : {
-          "code" : {
-            "type" : "string"
-          },
-          "rang" : {
-            "type" : "integer",
-            "format" : "int32"
           }
         }
       },
@@ -9700,14 +9874,6 @@
           }
         }
       },
-      "RefusVersionDemande" : {
-        "type" : "object",
-        "properties" : {
-          "motif" : {
-            "type" : "string"
-          }
-        }
-      },
       "Reglage" : {
         "type" : "object",
         "properties" : {
@@ -9734,61 +9900,6 @@
           },
           "revendicationSujet" : {
             "type" : "string"
-          }
-        }
-      },
-      "RegleAlerteReponse" : {
-        "type" : "object",
-        "properties" : {
-          "code" : {
-            "type" : "string"
-          },
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "libelles" : {
-            "type" : "object",
-            "additionalProperties" : {
-              "type" : "string"
-            }
-          }
-        }
-      },
-      "RegleCreeeReponse" : {
-        "type" : "object",
-        "properties" : {
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }
-      },
-      "RegleDepistageReponse" : {
-        "type" : "object",
-        "properties" : {
-          "code" : {
-            "type" : "string"
-          },
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "libelles" : {
-            "type" : "object",
-            "additionalProperties" : {
-              "type" : "string"
-            }
-          },
-          "version" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "versions" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/VersionRegleReponse"
-            }
           }
         }
       },
@@ -9822,15 +9933,6 @@
           "valeurId" : {
             "type" : "string",
             "format" : "uuid"
-          }
-        }
-      },
-      "ReportAlerteDemande" : {
-        "type" : "object",
-        "properties" : {
-          "jusquAu" : {
-            "type" : "string",
-            "format" : "date"
           }
         }
       },
@@ -9944,6 +10046,31 @@
           }
         }
       },
+      "SejourLigneTempsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "admisLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "jourAdmission" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "jourSortie" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "sortiLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
       "SejourListeReponse" : {
         "type" : "object",
         "properties" : {
@@ -10012,6 +10139,17 @@
           "uniteCouranteId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "SensibiliteLigneTempsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "antimicrobien" : {
+            "$ref" : "#/components/schemas/LibelleLigneTempsReponse"
+          },
+          "interpretation" : {
+            "type" : "string"
           }
         }
       },
@@ -10127,23 +10265,6 @@
           "seuil" : {
             "type" : "integer",
             "format" : "int32"
-          }
-        }
-      },
-      "StrategieDepistageReponse" : {
-        "type" : "object",
-        "properties" : {
-          "code" : {
-            "type" : "string"
-          },
-          "nature" : {
-            "type" : "string"
-          },
-          "parametres" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/ParametreStrategieReponse"
-            }
           }
         }
       },
@@ -10591,6 +10712,32 @@
           }
         }
       },
+      "VersionCultureLigneTempsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "jourReception" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "numero" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "organismes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LibelleLigneTempsReponse"
+            }
+          },
+          "recuLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "statut" : {
+            "type" : "string"
+          }
+        }
+      },
       "VersionJournalReponse" : {
         "type" : "object",
         "properties" : {
@@ -10602,110 +10749,6 @@
           },
           "entree" : {
             "$ref" : "#/components/schemas/EntreeJournalReponse"
-          }
-        }
-      },
-      "VersionRedigeeReponse" : {
-        "type" : "object",
-        "properties" : {
-          "numero" : {
-            "type" : "integer",
-            "format" : "int32"
-          }
-        }
-      },
-      "VersionRegleDemande" : {
-        "type" : "object",
-        "properties" : {
-          "delaiRearmementJours" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "effetDu" : {
-            "type" : "string",
-            "format" : "date"
-          },
-          "estActive" : {
-            "type" : "boolean"
-          },
-          "parametres" : {
-            "type" : "object",
-            "additionalProperties" : {
-              "type" : "string"
-            }
-          },
-          "priorite" : {
-            "type" : "string"
-          },
-          "strategie" : {
-            "type" : "string"
-          },
-          "suggestion" : {
-            "type" : "object",
-            "additionalProperties" : {
-              "type" : "string"
-            }
-          }
-        }
-      },
-      "VersionRegleReponse" : {
-        "type" : "object",
-        "properties" : {
-          "decideLe" : {
-            "type" : "string",
-            "format" : "date-time"
-          },
-          "decidePar" : {
-            "type" : "string"
-          },
-          "delaiRearmementJours" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "effetDu" : {
-            "type" : "string",
-            "format" : "date"
-          },
-          "estActive" : {
-            "type" : "boolean"
-          },
-          "estEnVigueur" : {
-            "type" : "boolean"
-          },
-          "motifRefus" : {
-            "type" : "string"
-          },
-          "numero" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "parametres" : {
-            "type" : "object",
-            "additionalProperties" : {
-              "type" : "string"
-            }
-          },
-          "priorite" : {
-            "type" : "string"
-          },
-          "redigeLe" : {
-            "type" : "string",
-            "format" : "date-time"
-          },
-          "redigePar" : {
-            "type" : "string"
-          },
-          "statut" : {
-            "type" : "string"
-          },
-          "strategie" : {
-            "type" : "string"
-          },
-          "suggestion" : {
-            "type" : "object",
-            "additionalProperties" : {
-              "type" : "string"
-            }
           }
         }
       },

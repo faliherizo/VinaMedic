@@ -63,7 +63,8 @@
     "reglesDepistage": "Screening rules",
     "secondFacteur": "Second factor",
     "annuaire": "Directory and second factor",
-    "antibiogrammeCumule": "Cumulative antibiogram"
+    "antibiogrammeCumule": "Cumulative antibiogram",
+    "consommation": "Antimicrobial use"
   },
   "commun": {
     "chargement": "Loading…",
@@ -413,6 +414,12 @@
       "integration.message.contenu-non-conserve": "This message's content was not retained: have the source system resend it.",
       "pharmacie.patient.introuvable": "This patient cannot be found.",
       "pharmacie.administration.periode-invalide": "Choose an end date on or after the start date.",
+      "suivi.patient-introuvable": "This patient cannot be found.",
+      "suivi.ligne-temps.periode-invalide": "Enter a period of at most 92 days, ending on or after its first day.",
+      "suivi.ligne-temps.trop-volumineuse": "Too many administrations for this period: reduce it.",
+      "laboratoire.historique.limite-depassee": "Too many laboratory results for this period: reduce it.",
+      "consommation.patient.introuvable": "This patient cannot be found.",
+      "consommation.volume.depasse": "The calculation covers too many administrations or stays: shorten the period or narrow the population.",
       "decision.regle.introuvable": "This screening rule cannot be found.",
       "decision.regle.version-introuvable": "This rule version cannot be found.",
       "decision.regle.code-deja-utilise": "Another rule already uses this code.",
@@ -1105,6 +1112,63 @@
       }
     }
   },
+  "suivi": {
+    "titre": "Timeline",
+    "navigation": "Timeline period",
+    "precedente": "Previous period",
+    "suivante": "Next period",
+    "fenetre": "From {{du}} to {{au}}",
+    "aucune": "No antibiotic, culture or monitored test for this period.",
+    "legende": "Reading the chart: each column is a day. Stay: A admission, H in hospital, S discharge. Antibiotic: number of doses that day (0: day of the course without a dose). Culture: Pr collection, P preliminary result, F final, C corrected. Tests: value of the day. The table that follows gives the day-by-day detail.",
+    "graphique": "Timeline from {{du}} to {{au}}: one day per column",
+    "tableau": "Day-by-day timeline, from {{du}} to {{au}}",
+    "serie": "Series",
+    "sejour": "Stay (admitted on {{jour}})",
+    "culture": "Culture — {{specimen}}",
+    "specimenInconnu": "unnamed specimen",
+    "organismeInconnu": "unnamed organism",
+    "analyseRetiree": "Test removed from the catalogue",
+    "antibiotiqueRetire": "antibiotic unknown to the formulary",
+    "aucunOrganisme": "no organism",
+    "rien": "—",
+    "colonnes": {
+      "jour": "Day",
+      "sejour": "Stay",
+      "antibiotiques": "Antibiotics",
+      "cultures": "Cultures",
+      "analyses": "Monitored tests"
+    },
+    "marqueur": {
+      "ADMISSION": "A",
+      "PRESENT": "H",
+      "SORTIE": "S",
+      "PRELEVEMENT": "Pr",
+      "PRELIMINAIRE": "P",
+      "FINAL": "F",
+      "CORRIGE": "C"
+    },
+    "statut": {
+      "PRELIMINAIRE": "preliminary",
+      "FINAL": "final",
+      "CORRIGE": "corrected"
+    },
+    "texte": {
+      "ADMISSION": "Admission",
+      "PRESENT": "In hospital",
+      "SORTIE": "Discharge",
+      "doses_one": "{{antibiotique}}: {{count}} dose, {{quantite}} {{unite}}",
+      "doses_other": "{{antibiotique}}: {{count}} doses, {{quantite}} {{unite}}",
+      "sansDose": "{{antibiotique}}: no dose this day (course continued)",
+      "debut": "start",
+      "fin": "end",
+      "commenceAvant": "started before the period",
+      "continueApres": "continues after the period",
+      "prelevement": "Culture collected ({{specimen}})",
+      "version": "Culture ({{specimen}}): {{statut}} result received — {{organismes}}",
+      "isolat": "Susceptibility of {{organisme}}: {{sensibilites}}",
+      "mesure": "{{analyse}}: {{valeur}} ({{statut}} result)"
+    }
+  },
   "audit": {
     "journal": {
       "titre": "Configuration log",
@@ -1176,7 +1240,8 @@
       "natures": {
         "DEMASQUAGE_IDENTIFIANT": "Identifier unmasked",
         "EXPORT_NOMINATIF": "Named export",
-        "TRANSMISSION_EXTERNE": "External transmission"
+        "TRANSMISSION_EXTERNE": "External transmission",
+        "LIGNE_TEMPS": "Timeline consultation"
       }
     },
     "isolement": {
@@ -2243,6 +2308,22 @@
         "Minimum threshold: a cell with fewer tested isolates than the threshold is masked (30 by default).",
         "Screening specimens: excluded from the calculation, designated in the settings."
       ]
+    },
+    "consommation": {
+      "titre": "Antimicrobial use",
+      "objet": "Measure the antimicrobial use of a population over a period: DDD, DOT and LOT per 1,000 patient-days, with their numerators and the denominator.",
+      "etapes": [
+        "Choose the period (366 days at most); the previous month is proposed.",
+        "Narrow the population if needed: facilities, units, molecules, ATC classes, routes; several values of the same filter add up.",
+        "Choose the breakdown axes, then display: the page address keeps the filters and can be shared.",
+        "Read the box of non-computable administrations: they are counted separately, never ignored."
+      ],
+      "notions": [
+        "DDD: WHO defined daily dose of the molecule and route, in effect on the day of administration.",
+        "DOT: days of therapy, one per patient, day and molecule; LOT: days with at least one antimicrobial, all molecules combined.",
+        "Patient-days: days spent by patients in the population; the admission day counts, the discharge day does not.",
+        "Indicator per 1,000 patient-days: numerator × 1,000 ÷ patient-days, rounded to the hundredth; absent when there are no patient-days."
+      ]
     }
   },
   "vitrine": {
@@ -2703,5 +2784,116 @@
         "confirmer": "Remove the range"
       }
     }
+  },
+  "consommation": {
+    "titre": "Antimicrobial use",
+    "explication": "DDD, DOT and LOT per 1,000 patient-days for the chosen population and period, with their numerators and the denominator.",
+    "resultats": "Antimicrobial use indicators",
+    "tiret": "—",
+    "filtres": {
+      "libelle": "Antimicrobial use filters",
+      "du": "From",
+      "au": "To (inclusive)",
+      "affiner_one": "Narrow the population: facilities, units, molecules, ATC classes, routes ({{count}} active filter)",
+      "affiner_other": "Narrow the population: facilities, units, molecules, ATC classes, routes ({{count}} active filters)",
+      "installations": "Facilities",
+      "unites": "Units",
+      "molecules": "Molecules",
+      "voies": "Routes",
+      "classeAtc": "ATC classes (prefixes)",
+      "aideClasseAtc": "One or more ATC prefixes separated by spaces or commas, for example J01D or J01DD J01XA.",
+      "regrouperPar": "Break down by",
+      "afficher": "Show antimicrobial use",
+      "aucuneValeur": "No value available.",
+      "installationDe": "{{code}} — {{nom}}",
+      "uniteDe": "{{installation}} — {{unite}}"
+    },
+    "axe": {
+      "INSTALLATION": "Facility",
+      "UNITE": "Unit",
+      "MOLECULE": "Molecule",
+      "CLASSE_ATC": "ATC class",
+      "VOIE": "Route"
+    },
+    "colonne": {
+      "population": "Population",
+      "joursPresence": "Patient-days (denominator)",
+      "ddd": "DDD (numerator)",
+      "dddPour1000": "DDD per 1,000 patient-days",
+      "dot": "DOT (days of therapy)",
+      "dotPour1000": "DOT per 1,000 patient-days",
+      "lot": "LOT (length of therapy)",
+      "lotPour1000": "LOT per 1,000 patient-days",
+      "administrations": "Administrations",
+      "administrationsSansDdd": "Administrations without DDD"
+    },
+    "tableau": "Antimicrobial use from {{du}} to {{au}}, {{ventilation}}",
+    "ventilation": "broken down by {{axes}}",
+    "sansVentilation": "population total",
+    "total": "Population total",
+    "indicateurAbsent": "Not computable: no patient-days",
+    "lieuRetire": "Location removed from the organization",
+    "nonPrecise": "Not specified",
+    "aucune": "No antimicrobial use for these filters and this period.",
+    "nonCalculables": {
+      "titre": "Warning: non-computable administrations",
+      "introduction": "These administrations are not ignored: they are counted separately, with their effect on each indicator.",
+      "ligne_one": "{{motif}}: {{count}} administration ({{molecules}}). {{effet}}",
+      "ligne_other": "{{motif}}: {{count}} administrations ({{molecules}}). {{effet}}",
+      "motif": {
+        "DDD_ABSENTE": "No reference DDD in effect for the route on the day of administration",
+        "UNITE_NON_CONVERTIBLE": "Unit without a conversion to the DDD unit",
+        "SEJOUR_INCONNU": "Outside any known stay",
+        "HORS_SEJOUR_NON_ATTRIBUABLE": "Outside any stay, not attributable to the filtered population"
+      },
+      "effet": {
+        "DDD_ABSENTE": "Excluded from the DDD numerator, counted in DOT and LOT.",
+        "UNITE_NON_CONVERTIBLE": "Excluded from the DDD numerator, counted in DOT and LOT.",
+        "SEJOUR_INCONNU": "Excluded from all three indicators (DDD, DOT, LOT): their population is unknown.",
+        "HORS_SEJOUR_NON_ATTRIBUABLE": "Excluded from all three indicators: no known stay links them to the filtered locations; counted for the whole tenant, assigned to no location."
+      }
+    },
+    "erreur": {
+      "dateRequise": "Enter the date in the YYYY-MM-DD format.",
+      "dateInvalide": "This date does not exist: enter a valid date in the YYYY-MM-DD format.",
+      "periodeInversee": "The end date must be the same as or later than the start date.",
+      "periodeTropLongue": "The period cannot exceed 366 days: bring the two dates closer.",
+      "classeAtcInvalide": "Each ATC prefix follows the ATC levels, 1 to 7 characters (J, J01, J01D, J01DD, J01DD04): correct the prefix.",
+      "tropDeValeurs": "Choose at most 50 values for this filter.",
+      "joursHorsBornes": "Enter a whole number of days, from 1 to 365.",
+      "filtreRefuse": "Value rejected: correct this filter."
+    },
+    "infection": {
+      "titre": "Antibiotics before and during the infection",
+      "explication": "Antibiotics received by the patient before an infectious episode and during its treatment, around the date you choose.",
+      "formulaire": "Windows around the infectious episode",
+      "episodeLe": "Date of the infectious episode",
+      "aideEpisode": "Typically the date of the positive specimen that revealed it, in the YYYY-MM-DD format.",
+      "raccourcis": "Collection dates of the patient's susceptibility reports:",
+      "utiliserDate": "Specimen of {{date}}",
+      "joursAvant": "Days before the episode",
+      "joursPendant": "Days of treatment, from the episode",
+      "aideJours": "Whole number from 1 to 365.",
+      "afficher": "Show the antibiotics",
+      "avant": "Before the infection",
+      "pendant": "During the treatment",
+      "periode": "from {{du}} to {{au}}",
+      "titreFenetre": "{{fenetre}}, {{periode}}",
+      "legende_one": "{{fenetre}}: antibiotics received {{periode}} — LOT of the window: {{count}} day",
+      "legende_other": "{{fenetre}}: antibiotics received {{periode}} — LOT of the window: {{count}} days",
+      "aucune": "No antibiotic received during this window.",
+      "dddAbsente": "Not computable: no administration with a DDD",
+      "colonne": {
+        "molecule": "Molecule",
+        "jours": "Days (DOT)",
+        "administrations": "Administrations",
+        "ddd": "DDD",
+        "administrationsSansDdd": "Administrations without DDD",
+        "premierJour": "First day",
+        "dernierJour": "Last day",
+        "voies": "Routes"
+      }
+    },
+    "noteAttribution": "The sum of the unit rows may differ from the total: a dose is attributed to the unit where the patient was at the time of administration, a patient-day to the unit where the patient was at midnight; DOT and LOT of a day split between two units count in each, once in the total."
   }
 }

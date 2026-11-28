@@ -7,7 +7,7 @@ PLAN="${1:?plan attendu (ex. st13)}"; FILS="${2:-10}"; DUREE="${3:-120}"
 TENANT_VOLUME="0f3c2b1a-0000-4000-8000-0000000001f0"
 JETON="$("$RACINE/../backend/outils/jeton-dev.sh" "$TENANT_VOLUME")"
 JETON_PLATEFORME="$("$RACINE/../backend/outils/jeton-dev.sh" --plateforme)"
-# VM-10 : approbatrice des règles, autre personne que le rédacteur (quatre yeux, identite volume-030).
+# VM-10 : approbatrice des règles, autre personne que le rédacteur (quatre yeux, identite volume-031).
 JETON_APPROBATEUR="$(SUJET=perf-approbateur "$RACINE/../backend/outils/jeton-dev.sh" "$TENANT_VOLUME")"
 TIR="$(date +%M)"   # deux chiffres : rend uniques les NAM créés pendant ce tir (PERF + tir + compteur)
 SORTIE="$RACINE/rapports/$(date +%Y-%m-%d_%H%M%S)_$PLAN"

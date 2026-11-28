@@ -41,10 +41,21 @@ public class VersionResultatJpa {
     @Column(name = "recu_le", nullable = false)
     private Instant recuLe;
 
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(nullable = false)
+    private String mesures;
+
+    @Column(name = "est_culture", nullable = false)
+    private boolean estCulture;
+
+    @Column(name = "identifiant_parent")
+    private String identifiantParent;
+
     protected VersionResultatJpa() {
     }
 
-    public VersionResultatJpa(UUID locataireId, VersionResultat version) {
+    /** Version et ses mesures suivies déjà sérialisées en JSON (VM-08). */
+    public VersionResultatJpa(UUID locataireId, VersionResultat version, String mesures) {
         this.locataireId = locataireId;
         this.statut = version.statut().name();
         this.sejourId = version.sejour().map(SejourRef::valeur).orElse(null);
@@ -52,6 +63,21 @@ public class VersionResultatJpa {
         this.organismes = version.constats().organismes().stream().map(ValeurRef::valeur).toArray(UUID[]::new);
         this.preleveLe = version.constats().preleveLe();
         this.recuLe = version.recuLe();
+        this.mesures = mesures;
+        this.estCulture = version.constats().classement().estCulture();
+        this.identifiantParent = version.constats().classement().identifiantParent().orElse(null);
+    }
+
+    public String mesures() {
+        return mesures;
+    }
+
+    public boolean estCulture() {
+        return estCulture;
+    }
+
+    public String identifiantParent() {
+        return identifiantParent;
     }
 
     public String statut() {

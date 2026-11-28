@@ -24,6 +24,7 @@
 |---|---|---:|---:|---|
 | L1 | Lecture unitaire (fiche, démasquage) | 150 ms | 400 ms | p95 ≤ 300 ms |
 | L2 | Liste, recherche paginée, référentiel borné | 300 ms | 800 ms | p95 ≤ 600 ms |
+| L3 | Lecture composée bornée (ligne du temps, ENF-24, ADR 0050) | 1 s | 2 s | p95 ≤ 1 s |
 | E1 | Écriture (création, activation) | 500 ms | 1 s | p95 ≤ 1 s |
 | T1 | Traitement analytique borné (dossier de preuves, rapport ad hoc) | 5 s | 10 s | p95 ≤ 10 s |
 | T1 | Traitement lourd (export, calcul d'indicateurs) | 2 s | 5 s | p95 ≤ 4 s |
@@ -134,6 +135,7 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/patients/{id}/sejours` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/patients/{id}/resultats` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/patients/{id}/antibiogrammes` | L2 | 300 ms | à mesurer (plan `vm05`, fin de semaine) — antibiogrammes de l'usager paginés par culture, toutes versions, libellés en vigueur (VM-05) |
+| `GET /api/v1/patients/{id}/ligne-temps` | L3 | 1 s | à mesurer (plan `vm08`, fin de semaine) — ENF-24 (ligne du temps ≤ 1 s) : composition à la lecture de ports bornés et consignation de la consultation dans la même requête (VM-08, ADR 0049, ADR 0050) |
 | `ORU^R01 avec antibiogramme → accusé` | E1 | 500 ms | à mesurer (plan `vm05`, issue `TRAITE` ⇔ ACK AA vérifiée) — résultat, isolats et sensibilités traduits et versionnés dans l'unité de travail du message (VM-05) |
 | `GET /api/v1/decision/alertes` | L2 | 300 ms | à mesurer (plan `vm10`, fin de semaine) — alertes paginées par rang de priorité puis dernier constat, filtres état, priorité, nouvelles du jour, usager (VM-10) |
 | `GET /api/v1/decision/alertes/{id}` | L1 | 150 ms | à mesurer (plan `vm10`, fin de semaine) — une alerte et son ETag |
@@ -168,6 +170,11 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/patients/{id}/administrations` | L2 | 300 ms | à mesurer (fin de semaine) — antibiotiques administrés à un usager, paginés, état calculé (VM-04) |
 | `POST /api/v1/integration/exceptions/{id}/rejeu` | E1 | 500 ms | à mesurer (fin de semaine) — rejeu d'un message en quarantaine, journalisé (VM-04) |
 | `RAS^O17 → administration` | E1 | 500 ms | à mesurer (plan `vm04`) — dépôt `POST …/connecteurs/{code}/messages` d'une dose GespharX : traduction, ajout, accusé (VM-04) |
+| `GET /api/v1/consommation/indicateurs` | T1 | 2 s | à mesurer (plan `vm07`, fin de semaine) — DDD, DOT, LOT pour 1 000 jours-présence calculés à la lecture (ADR 0047) : un mois du jeu volume, 60 000 administrations et 2 000 présences, au plus 200 000 de chaque (422 au-delà) (VM-07) |
+| `GET /api/v1/consommation/dimensions` | L2 | 300 ms | à mesurer (plan `vm07`) — installations, unités, molécules, classes ATC et voies proposées aux filtres (référentiels bornés) (VM-07) |
+| `GET /api/v1/consommation/conversions` | L2 | 300 ms | à mesurer (plan `vm07`) — conversions d'unités du tenant, paginées (VM-07) |
+| `POST /api/v1/consommation/conversions` | E1 | 500 ms | à mesurer (plan `vm07`) — conversion en ajout seul, paire non orientée unique, journal de configuration (VM-07) |
+| `GET /api/v1/patients/{id}/antibiotiques-infection` | L2 | 300 ms | à mesurer (fin de semaine) — antibiotiques d'un usager avant et pendant un épisode, au plus 365 + 365 jours et 5 000 administrations (VM-07, EF-26) |
 | `GET /api/v1/audit/configuration` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/audit/configuration/versions` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/audit/configuration/verification` | T1 | 2 s | à mesurer (fin de semaine) — chaîne entière, par pages de 100 |
@@ -268,6 +275,8 @@ Les administrations d'un usager se lisent en deux requêtes par page (total, pag
 | Antibiogrammes (VM-05) | jeu Liquibase `microbiologie volume-001` : 5 000 cultures positives sur un an (une sur quatre à deux isolats, ≈ 6 250 antibiogrammes), versions préliminaire puis finale, 20 lignes chacune (≈ 250 000 lignes) ; le plan y ajoute ses ORU^R01 à 20 antibiotiques distincts | ≈ 15 000 cultures positives par an, 3 à 4 versions chacune ; 20 lignes par isolat | `vm05` |
 | Règles et alertes (VM-10) | jeu Liquibase `decision volume-001` : échelle de 4 priorités, 20 règles approuvées, 20 000 alertes sur 10 000 usagers réparties sur les cinq états, une ligne d'historique chacune | ≈ 50 règles ; 50 à 200 alertes ouvertes par jour pour ≈ 300 lits | `vm10` |
 | Antibiogrammes cumulés (VM-14) | même jeu `microbiologie volume-001` lu sur une année (2025-11-01 → 2026-10-31) : ≈ 5 000 premiers isolats (3 organismes × usager), 20 molécules ; paramètres du tenant en ajout seul, aucune donnée supplémentaire | antibiogramme annuel d'un CISSS : ≈ 15 000 cultures positives, 30 à 60 molécules testées | `vm14` |
+| Consommation (VM-07) | aucune table de volume propre (indicateurs calculés à la lecture, ADR 0047) : les 60 000 administrations de VM-04 et 2 000 séjours (jeu Liquibase `parcours volume-001` : admission le 2026-09-28 dans une unité des 22 installations de mesure, un sur trois transféré le 2026-10-05, un sur deux sorti le 2026-10-20) ; 3 conversions d'unités (`consommation volume-001`) | 3 sites, ≈ 300 lits : ≈ 9 000 jours-présence et 30 000 à 60 000 doses par mois | `vm07` |
+| Ligne du temps (VM-08) | aucune donnée propre (composition à la lecture, ADR 0049) : administrations de `pharmacie volume-002` (2 000 usagers, 10 jours), cultures de `microbiologie volume-001` ; mesures suivies : aucun jeu `volume` (reste à faire : les résultats du jeu n'ont pas de mesures) | par usager hospitalisé : 1 à 3 antibiotiques, 2 à 6 cultures et 20 à 60 mesures sur 14 jours ; fenêtre ≤ 92 jours | `vm08` |
 
 La liste paginée des antimicrobiens lit quatre requêtes par page quel que soit le volume (total, page, DDD et périodes de la page,
 plans dans la [fiche VM-01](../stories/VM-01.md#7-plans-dexécution-explain)) ; le port publié répond par une requête indexée.
@@ -304,6 +313,16 @@ connexion le temps de deux `INSERT … SELECT` par tenant). Total par instance :
 (`vinamedic.decision.depistage.echecs`, `.signales`) se surveillent avec le pool : une profondeur qui croît signale une
 consommation trop lente pour le débit reçu (augmenter `vinamedic.decision.boite.lot` ou réduire l'intervalle, sans dépasser une
 connexion par fil).
+
+Lectures composées de VM-07 (consommation, ADR 0047) et VM-08 (ligne du temps, ADR 0049, 0050) : chaque requête HTTP lit ses
+ports publiés **l'un après l'autre**, chacun dans sa transaction en lecture seule — une connexion à la fois par requête, tenue au
+plus le temps d'une lecture bornée (T1, 2 s). Elles relèvent donc de la part HTTP du budget. Au pire cumul par instance —
+16 connexions MLLP occupées, 1 dépistage, 1 passage quotidien —, il reste **2** connexions au trafic HTTP : une rafale de
+tableaux de consommation ou de lignes du temps attendrait alors jusqu'à `connection-timeout` (10 s). Ce cumul n'est pas le
+régime normal (le passage quotidien tourne la nuit, la réception MLLP plafonne rarement), mais un établissement qui sature ses
+écouteurs MLLP pendant les heures de consultation porte `VINAMEDIC_DB_POOL_MAXIMUM` à 24 (4 connexions HTTP garanties), dans la
+limite de `max_connections` de PostgreSQL divisée par le nombre d'instances. À confirmer aux tirs `vm07`, `vm08` et `vm10`
+joués ensemble (en fin de semaine).
 
 ## 5. SLI par tenant
 

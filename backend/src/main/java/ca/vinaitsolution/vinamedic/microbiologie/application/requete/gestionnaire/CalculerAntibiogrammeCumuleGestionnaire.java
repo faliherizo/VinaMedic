@@ -18,6 +18,7 @@ import ca.vinaitsolution.vinamedic.microbiologie.domaine.valeur.CaseCumulee;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.valeur.CodeAntimicrobien;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.valeur.CompteInterpretations;
 import ca.vinaitsolution.vinamedic.parcours.application.port.PresencesUnites;
+import ca.vinaitsolution.vinamedic.parcours.application.vue.LotPresencesVue;
 import ca.vinaitsolution.vinamedic.parcours.application.vue.PresenceUniteVue;
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.AntimicrobienPublieVue;
 import ca.vinaitsolution.vinamedic.referentiel.application.vue.ValeurCatalogueVue;
@@ -78,13 +79,13 @@ public class CalculerAntibiogrammeCumuleGestionnaire {
         if (critere.unites().isEmpty()) {
             return Optional.empty();
         }
-        List<PresenceUniteVue> lues = presences.presences(locataire, critere.unites().stream().map(UUID::toString)
-                .collect(Collectors.toSet()), new PresencesUnites.Periode(critere.periode().debut(), critere.periode().fin()),
-                PRESENCES_MAXIMUM);
-        if (lues.size() > PRESENCES_MAXIMUM) {
+        LotPresencesVue lues = presences.presences(locataire, PresencesUnites.Perimetre.unites(critere.unites().stream()
+                .map(UUID::toString).collect(Collectors.toSet())), new PresencesUnites.Periode(critere.periode().debut(),
+                critere.periode().fin()), PRESENCES_MAXIMUM);
+        if (lues.depasse()) {
             throw new PerimetreCumulTropLarge();
         }
-        return Optional.of(lues);
+        return Optional.of(lues.elements());
     }
 
     private static boolean estColonneRetenue(CriteresCumulValides critere, String code, Map<String, AntimicrobienPublieVue> referentiel) {
