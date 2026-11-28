@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient, type UseMutationResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
-import type { LotMigration, NouveauConnecteur } from "../../domaine/modele/Integration";
+import type { LotMigration, NouveauConnecteur, ResultatRejeu } from "../../domaine/modele/Integration";
 import { clesIntegration } from "../cle/clesIntegration";
 import { useIntegrationGateway } from "./useIntegrationGateway";
 
@@ -27,4 +27,13 @@ export function useChargerLot(): UseMutationResult<LotMigration, Error, { readon
   const client = useQueryClient();
   return useMutation({ mutationFn: ({ connecteur, contenu }) => gateway.chargerLot(connecteur, contenu),
     onSuccess: () => client.invalidateQueries({ queryKey: ["integration", session.locataire()] }) });
+}
+
+/** Rejoue un message en exception (VM-04, CA-5), puis relit la file des exceptions et son indicateur, quelle qu'en soit l'issue. */
+export function useRejouerMessage(): UseMutationResult<ResultatRejeu, Error, string> {
+  const gateway = useIntegrationGateway();
+  const session = useSession();
+  const client = useQueryClient();
+  return useMutation({ mutationFn: (message: string) => gateway.rejouer(message),
+    onSettled: () => client.invalidateQueries({ queryKey: clesIntegration.toutesExceptions(session.locataire()) }) });
 }

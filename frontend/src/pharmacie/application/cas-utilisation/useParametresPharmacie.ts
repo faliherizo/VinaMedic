@@ -11,20 +11,34 @@ export function useParametresPharmacie(): UseQueryResult<ParametresPharmacie> {
   return useQuery({ queryKey: clesPharmacie.parametres(session.locataire()), queryFn: () => gateway.lireParametres() });
 }
 
+/** Catalogue des médicaments lu avec les paramètres, et celui choisi dans la saisie (VM-04). */
+export interface ChoixCatalogueMedicaments {
+  readonly lu: string | null;
+  readonly choisi: string | null;
+}
+
 /** Désignation saisie sur la version lue des paramètres (ADR 0040). */
 export interface DesignationSurVersion {
   readonly designation: DesignationPharmacie;
   readonly version: number;
+  readonly medicaments: ChoixCatalogueMedicaments;
 }
 
-/** Désigne les catalogues de voies et d'unités sur la version lue, puis relit les paramètres. */
+/**
+ * Désigne le catalogue des médicaments s'il a changé (référentiel, sans version), puis les catalogues de voies et d'unités sur la
+ * version lue, et relit les paramètres. Le catalogue des médicaments passe d'abord : un refus de version des voies et des unités
+ * laisse alors une désignation des médicaments déjà relue par le rechargement, qui ne sera pas renvoyée.
+ */
 export function useDesignerParametresPharmacie(): UseMutationResult<void, Error, DesignationSurVersion> {
   const gateway = usePharmacieGateway();
   const session = useSession();
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({ designation, version }: DesignationSurVersion) => gateway.designerParametres(designation, version),
-    onSuccess: () => client.invalidateQueries({ queryKey: clesPharmacie.parametres(session.locataire()) }),
+    mutationFn: async ({ designation, version, medicaments }: DesignationSurVersion) => {
+      if (medicaments.choisi !== medicaments.lu) await gateway.designerCatalogueMedicaments(medicaments.choisi);
+      await gateway.designerParametres(designation, version);
+    },
+    onSettled: () => client.invalidateQueries({ queryKey: clesPharmacie.parametres(session.locataire()) }),
   });
 }
 

@@ -35,6 +35,7 @@ public final class PharmacieMappeur {
 
     public static ParametresPharmacieReponse parametres(ParametresPharmacieVue vue) {
         return new ParametresPharmacieReponse(vue.catalogueVoiesId().orElse(null), vue.catalogueUnitesId().orElse(null),
+                vue.catalogueMedicamentsId().orElse(null),
                 vue.catalogues().stream().map(catalogue -> new ParametresPharmacieReponse.CatalogueDesignable(catalogue.id(),
                         catalogue.code(), catalogue.libelles())).toList(), valeurs(vue.choix().voies()), valeurs(vue.choix().unites()),
                 vue.version());

@@ -8,7 +8,10 @@ interface Proprietes {
   readonly onModifier?: () => void;
 }
 
-/** Catalogues désignés pour les voies et les unités ; un catalogue non désigné est dit « aucun » (aucune DDD possible). */
+/**
+ * Catalogues désignés pour les voies et les unités (un catalogue non désigné est dit « aucun » : aucune DDD possible) et pour les
+ * médicaments de la source (VM-04 : sans lui, une administration reçue est mise en quarantaine).
+ */
 export function SectionParametresPharmacie({ parametres, onModifier }: Proprietes) {
   const { t, i18n } = useTranslation();
   const nom = (id: string | null) => {
@@ -24,6 +27,8 @@ export function SectionParametresPharmacie({ parametres, onModifier }: Propriete
         <dd>{nom(parametres.catalogueVoiesId)}</dd>
         <dt>{t("pharmacie.parametres.unites")}</dt>
         <dd>{nom(parametres.catalogueUnitesId)}</dd>
+        <dt>{t("pharmacie.parametres.medicaments")}</dt>
+        <dd>{nom(parametres.catalogueMedicamentsId)}</dd>
       </dl>
       {onModifier !== undefined && <button type="button" onClick={onModifier}>{t("pharmacie.parametres.modifier")}</button>}
     </section>

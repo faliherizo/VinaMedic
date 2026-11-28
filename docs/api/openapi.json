@@ -1702,6 +1702,33 @@
         "tags" : [ "exception-integration-controller" ]
       }
     },
+    "/api/v1/integration/exceptions/{id}/rejeu" : {
+      "post" : {
+        "operationId" : "rejouerMessageEnException",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReceptionReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "rejeu-message-controller" ]
+      }
+    },
     "/api/v1/integration/lots" : {
       "get" : {
         "operationId" : "lister_25",
@@ -2064,6 +2091,65 @@
           }
         },
         "tags" : [ "patient-controller" ]
+      }
+    },
+    "/api/v1/patients/{id}/administrations" : {
+      "get" : {
+        "operationId" : "listerAdministrationsPatient",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "du",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "au",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseAdministrationPatientReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "administration-patient-controller" ]
       }
     },
     "/api/v1/patients/{id}/antibiogrammes" : {
@@ -4409,6 +4495,68 @@
           }
         }
       },
+      "AdministrationPatientReponse" : {
+        "type" : "object",
+        "properties" : {
+          "abreviation" : {
+            "type" : "string"
+          },
+          "administreeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "antimicrobienCode" : {
+            "type" : "string"
+          },
+          "antimicrobienId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "etat" : {
+            "type" : "string"
+          },
+          "frequence" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "identifiantSource" : {
+            "type" : "string"
+          },
+          "jour" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "ordonnanceSource" : {
+            "type" : "string"
+          },
+          "quantite" : {
+            "type" : "number"
+          },
+          "recueLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "sejourId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "unite" : {
+            "type" : "string"
+          },
+          "voie" : {
+            "type" : "string"
+          }
+        }
+      },
       "Affichage" : {
         "type" : "object",
         "properties" : {
@@ -5939,6 +6087,9 @@
           "controle" : {
             "type" : "string"
           },
+          "estRejouable" : {
+            "type" : "boolean"
+          },
           "evenement" : {
             "type" : "string"
           },
@@ -6509,6 +6660,33 @@
             "additionalProperties" : {
               "type" : "string"
             }
+          }
+        }
+      },
+      "PageReponseAdministrationPatientReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AdministrationPatientReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },
@@ -7164,6 +7342,10 @@
       "ParametresPharmacieReponse" : {
         "type" : "object",
         "properties" : {
+          "catalogueMedicamentsId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
           "catalogueUnitesId" : {
             "type" : "string",
             "format" : "uuid"

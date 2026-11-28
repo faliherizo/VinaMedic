@@ -41,8 +41,8 @@ public final class IntegrationPersistanceMappeur {
                 StatutMessage.valueOf(ligne.statut()), Optional.ofNullable(ligne.motif()), ligne.recuLe()));
     }
 
-    public static MessageVue messageVue(MessageEntrantJpa ligne) {
+    public static MessageVue messageVue(MessageEntrantJpa ligne, boolean estRejouable) {
         return new MessageVue(ligne.id(), ligne.connecteurId(), ligne.controle(), ligne.evenement(), ligne.statut(),
-                Optional.ofNullable(ligne.motif()), ligne.recuLe());
+                Optional.ofNullable(ligne.motif()), ligne.recuLe(), estRejouable);
     }
 }

@@ -48,6 +48,7 @@ interface ValeurDto {
 export interface ParametresPharmacieDto {
   readonly catalogueVoiesId?: string | null;
   readonly catalogueUnitesId?: string | null;
+  readonly catalogueMedicamentsId?: string | null;
   readonly catalogues: readonly (ValeurDto & { readonly id: string })[];
   readonly voies: readonly ValeurDto[];
   readonly unites: readonly ValeurDto[];

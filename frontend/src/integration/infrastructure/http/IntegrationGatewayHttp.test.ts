@@ -11,8 +11,10 @@ function gateway() {
     [`${INTEGRATION}/connecteurs/c%2F1/desactivation`]: () => undefined,
     [`${INTEGRATION}/connecteurs/c%2F1/reactivation`]: () => undefined,
     [`${INTEGRATION}/exceptions?page=2&taille=10`]: () => ({ elements: [{ id: "m", connecteurId: "c", controle: "M1",
-      evenement: "A01", motif: "integration.unite-inconnue", recuLe: "2026-11-02T13:30:00Z" }], page: 2, taille: 10, total: 21,
-    totalPages: 2 }),
+      evenement: "A01", motif: "integration.unite-inconnue", recuLe: "2026-11-02T13:30:00Z", estRejouable: true }], page: 2, taille: 10,
+    total: 21, totalPages: 2 }),
+    [`${INTEGRATION}/exceptions/m%2F1/rejeu`]: () => ({ statut: "EXCEPTION", motif: "pharmacie.administration.voie-sans-correspondance",
+      doublon: false }),
     "/api/v1/installations": () => [{ id: "i", code: "HULL", nom: "Hull" }],
     [`${INTEGRATION}/ecouteurs`]: () => [{ connecteur: "C", port: 2575, chiffre: true, mutuel: false, aLEcoute: true, connexionsActives: 2,
       dernierMessage: "2026-11-20T15:04:05Z" }, { connecteur: "D", port: 2576, chiffre: false, mutuel: false, aLEcoute: false,
@@ -86,7 +88,19 @@ describe("IntegrationGatewayHttp", () => {
 
     // Assert
     expect(page).toEqual({ elements: [{ id: "m", connecteurId: "c", controle: "M1", evenement: "A01",
-      motif: "integration.unite-inconnue", recuLe: "2026-11-02T13:30:00Z" }], page: 2, totalPages: 2, total: 21 });
+      motif: "integration.unite-inconnue", recuLe: "2026-11-02T13:30:00Z", estRejouable: true }], page: 2, totalPages: 2, total: 21 });
+  });
+
+  it("rejoue un message en exception en échappant son identifiant (VM-04)", async () => {
+    // Arrange
+    const { http, integration } = gateway();
+
+    // Act
+    const resultat = await integration.rejouer("m/1");
+
+    // Assert
+    expect(http.appels.at(-1)?.chemin).toBe(`${INTEGRATION}/exceptions/m%2F1/rejeu`);
+    expect(resultat).toEqual({ statut: "EXCEPTION", motif: "pharmacie.administration.voie-sans-correspondance", estDoublon: false });
   });
 
   it("charge un lot de migration et lit l'historique des rapports (ST-10)", async () => {

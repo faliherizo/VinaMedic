@@ -6,18 +6,26 @@ import ca.vinaitsolution.vinamedic.integration.domaine.entite.MessageEntrant;
 import ca.vinaitsolution.vinamedic.integration.domaine.exception.CodeConnecteurDejaUtilise;
 import ca.vinaitsolution.vinamedic.integration.domaine.port.ConnecteurRepository;
 import ca.vinaitsolution.vinamedic.integration.domaine.port.MessageRepository;
+import ca.vinaitsolution.vinamedic.integration.domaine.port.QuarantaineRepository;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.CodeConnecteur;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.ConnecteurId;
+import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessageId;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
-/** Doublure des dépôts de l'intégration : même contrat que les adaptateurs JPA (unicité du code, idempotence du contrôle). */
-public class IntegrationMemoire implements ConnecteurRepository, MessageRepository {
+/**
+ * Doublure des dépôts de l'intégration : même contrat que les adaptateurs JPA (unicité du code, idempotence du contrôle,
+ * quarantaine par tenant et message).
+ */
+public class IntegrationMemoire implements ConnecteurRepository, MessageRepository, QuarantaineRepository {
 
     private final List<Connecteur> connecteurs = new ArrayList<>();
     private final List<MessageEntrant> messages = new ArrayList<>();
+    private final Map<String, String> quarantaine = new HashMap<>();
 
     @Override
     public void ajouter(Connecteur connecteur) {
@@ -55,6 +63,39 @@ public class IntegrationMemoire implements ConnecteurRepository, MessageReposito
     public Optional<MessageEntrant> parControle(LocataireId locataire, ConnecteurId connecteur, String controle) {
         return messages.stream().filter(message -> message.locataire().equals(locataire)
                 && message.connecteur().equals(connecteur) && message.reception().controle().equals(controle)).findFirst();
+    }
+
+    @Override
+    public Optional<MessageEntrant> reserver(MessageEntrant recu) {
+        Optional<MessageEntrant> existante = parControle(recu.locataire(), recu.connecteur(), recu.reception().controle());
+        if (existante.isEmpty()) {
+            messages.add(recu);
+        }
+        return existante;
+    }
+
+    @Override
+    public Optional<MessageEntrant> parId(LocataireId locataire, MessageId id) {
+        return messages.stream().filter(message -> message.locataire().equals(locataire) && message.id().equals(id)).findFirst();
+    }
+
+    @Override
+    public void conserver(LocataireId locataire, MessageId message, String contenu) {
+        quarantaine.put(cle(locataire, message), contenu);
+    }
+
+    @Override
+    public Optional<String> contenu(LocataireId locataire, MessageId message) {
+        return Optional.ofNullable(quarantaine.get(cle(locataire, message)));
+    }
+
+    @Override
+    public void retirer(LocataireId locataire, MessageId message) {
+        quarantaine.remove(cle(locataire, message));
+    }
+
+    private static String cle(LocataireId locataire, MessageId message) {
+        return locataire.valeur() + "/" + message.valeur();
     }
 
     public List<MessageEntrant> messages() {

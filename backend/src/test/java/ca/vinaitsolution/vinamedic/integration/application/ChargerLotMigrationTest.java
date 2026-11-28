@@ -12,6 +12,7 @@ import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementAdtGestionnaire;
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementMessageGestionnaire;
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementOruGestionnaire;
+import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementPharmacieGestionnaire;
 import ca.vinaitsolution.vinamedic.integration.application.port.UniteDeTravail;
 import ca.vinaitsolution.vinamedic.integration.application.requete.ListerLotsMigrationRequete;
 import ca.vinaitsolution.vinamedic.integration.application.requete.gestionnaire.ListerLotsMigrationGestionnaire;
@@ -47,10 +48,12 @@ class ChargerLotMigrationTest {
     private final LotsMigrationMemoire lots = new LotsMigrationMemoire();
     private final Connecteur connecteur = IntegrationFabrique.connecteur(locataire, "CLINIBASE-HULL", installation);
     private final RecevoirMessageGestionnaire reception = new RecevoirMessageGestionnaire(memoire,
-            new JournalMessagesGestionnaire(memoire, UUID::randomUUID, horloge(), evenement -> { }),
+            new JournalMessagesGestionnaire(memoire, memoire,
+                    new JournalMessagesGestionnaire.Outils(UUID::randomUUID, horloge(), evenement -> { })),
             new TraitementMessageGestionnaire(
                     new TraitementAdtGestionnaire(voisins, new RapprochementPatientGestionnaire(voisins), voisins),
-                    new TraitementOruGestionnaire(new RapprochementPatientGestionnaire(voisins), voisins, voisins, voisins)), new ParTransaction());
+                    new TraitementOruGestionnaire(new RapprochementPatientGestionnaire(voisins), voisins, voisins, voisins),
+                    new TraitementPharmacieGestionnaire(new RapprochementPatientGestionnaire(voisins), voisins, voisins)), new ParTransaction());
     private final ChargerLotMigrationGestionnaire chargement = new ChargerLotMigrationGestionnaire(memoire, reception, lots,
             new ChargerLotMigrationGestionnaire.Outils(horloge(), UUID::randomUUID));
     private final String lot = String.join("\n", "BHS|^~\\&|CLINIBASE", Hl7Fabrique.adt("A01", "HIST-1").texte(),

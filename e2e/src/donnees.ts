@@ -44,6 +44,7 @@ import ef012r from "../donnees/ef012-referentiels-refus.json" with { type: "json
 import vm01 from "../donnees/vm01-antimicrobiens.json" with { type: "json" };
 import ef003 from "../donnees/ef003-edition-concurrente.json" with { type: "json" };
 import vm02 from "../donnees/vm02-connexion-locale.json" with { type: "json" };
+import vm04 from "../donnees/vm04-administrations.json" with { type: "json" };
 import vm05 from "../donnees/vm05-antibiogrammes.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
@@ -626,6 +627,40 @@ export const VM01 = {
     nonSurveille: texte(vm01.attendus.nonSurveille, "attendus.nonSurveille"),
     conflit: vm01.attendus.conflit,
   },
+};
+
+structure(vm04.connecteur, "vm04.connecteur");
+Object.values(vm04.gabarits).forEach(valeursAuGabarit);
+vm04.patient.identifiants.forEach((identifiant) => { valeursAuGabarit(identifiant.gabaritValeur); });
+exiger(vm04.patient.identifiants.every((identifiant) => identifiant.codeType === vm04.connecteur.typeDossier
+  && identifiant.installationId === vm04.connecteur.installationId),
+"VM-04 : l'usager porte le type de dossier du connecteur (PID-3 MR), dans l'installation du connecteur");
+exiger(DATE.test(vm04.patient.dateNaissance), "VM-04 : patient.dateNaissance au format AAAA-MM-JJ");
+exiger(vm04.medicaments.connu !== vm04.medicaments.inconnu, "VM-04 : un code médicament traduit et un code sans correspondance distincts");
+exiger(vm04.message.segments[0]?.startsWith("MSH|") === true && vm04.message.segments[0].includes("RAS^O17^RAS_O17|{controle}|"),
+  "VM-04 : MSH en tête, RAS^O17 et {controle} en MSH-10");
+exiger(vm04.message.segments.some((segment) => segment.startsWith("PID|") && segment.split("|")[3] === "{dossier}^^^^MR"),
+  "VM-04 : {dossier} de type MR en PID-3");
+exiger(vm04.message.segments.some((segment) => segment.startsWith("RXA|") && segment.split("|")[3] === "{moment}"
+  && segment.split("|")[5]?.startsWith("{medicament}^") === true), "VM-04 : {moment} en RXA-3 et {medicament} en RXA-5");
+exiger(!vm04.message.segments.some((segment) => segment.startsWith("PV1|") && (segment.split("|")[19] ?? "") !== ""),
+  "VM-04 : PV1-19 vide (séjour en cours, sinon aucun) : un numéro de visite inconnu mettrait le message en quarantaine");
+valeursAuGabarit(vm04.medicaments.gabaritCorrigeable);
+Object.values(vm04.correspondance).forEach((identifiant) => { exiger(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(identifiant), "VM-04 : correspondance en UUID"); });
+Object.values(vm04.libelles).forEach((libelle) => { exiger(libelle.trim() !== "", "VM-04 : libellés de la spécification non vides"); });
+exiger(vm04.message.segments.some((segment) => segment.startsWith("ORC|") && segment.split("|")[3] === "{ordre}"),
+  "VM-04 : {ordre} en ORC-3 (identifiant de l'administration, ORC-2 n'en tient jamais lieu)");
+
+/**
+ * VM-04 — administrations HL7 RAS^O17 de GespharX : connecteur et usager propres au tir, codes de la source traduits par les
+ * correspondances GESPHARX du contexte `demo` (catalogue désigné pour `pharmacie.medicament`, voies, unités).
+ */
+export const VM04 = {
+  ...vm04,
+  tenant: texte(vm04.tenant, "tenant"),
+  patient: vm04.patient as PatientGabarit,
+  message: { evenement: "O17", segments: vm04.message.segments } satisfies GabaritHl7,
+  attendus: { ...vm04.attendus, motifSansCorrespondance: texte(vm04.attendus.motifSansCorrespondance, "attendus.motifSansCorrespondance") },
 };
 
 const LABO_VM05 = vm05.laboratoire;

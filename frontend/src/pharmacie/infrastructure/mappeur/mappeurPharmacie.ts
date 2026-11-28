@@ -35,7 +35,7 @@ export function versDemandeDdd(ddd: DddSaisie): Record<string, unknown> {
 
 export function versParametres(dto: ParametresPharmacieDto): ParametresPharmacie {
   return { catalogueVoiesId: dto.catalogueVoiesId ?? null, catalogueUnitesId: dto.catalogueUnitesId ?? null,
-    catalogues: dto.catalogues, voies: dto.voies, unites: dto.unites, version: dto.version };
+    catalogueMedicamentsId: dto.catalogueMedicamentsId ?? null, catalogues: dto.catalogues, voies: dto.voies, unites: dto.unites, version: dto.version };
 }
 
 /** Un catalogue non désigné (`null`) n'est pas transmis : l'API retire alors sa désignation. */

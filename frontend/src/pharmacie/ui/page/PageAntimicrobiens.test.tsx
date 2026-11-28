@@ -333,6 +333,66 @@ describe("PageAntimicrobiens", () => {
     expect(pharmacie.parametres).toEqual(expect.objectContaining({ catalogueVoiesId: "k-voies", catalogueUnitesId: null }));
   });
 
+  it("désigne le catalogue des médicaments de la source et le présente dans les paramètres (VM-04)", async () => {
+    // Arrange
+    const pharmacie = new PharmacieMemoire([VANCO]);
+    const { utilisateur } = await ouvrir("Modifier les paramètres", pharmacie);
+    await utilisateur.selectOptions(within(modale()).getByLabelText("Catalogue des médicaments (correspondances de la source)"),
+      "medicament-source — Médicaments de la source");
+
+    // Act
+    await soumettre("Enregistrer les paramètres");
+
+    // Assert
+    await fermeture();
+    expect(pharmacie.parametres).toEqual(expect.objectContaining({ catalogueMedicamentsId: "k-medicaments", version: 1 }));
+    expect(await screen.findByText("medicament-source — Médicaments de la source")).toBeInTheDocument();
+  });
+
+  it("retire la désignation du catalogue des médicaments (VM-04)", async () => {
+    // Arrange
+    const pharmacie = new PharmacieMemoire([VANCO], { ...PARAMETRES_DESIGNES, catalogueMedicamentsId: "k-medicaments" });
+    const { utilisateur } = await ouvrir("Modifier les paramètres", pharmacie);
+    await utilisateur.selectOptions(within(modale()).getByLabelText("Catalogue des médicaments (correspondances de la source)"), "Aucun");
+
+    // Act
+    await soumettre("Enregistrer les paramètres");
+
+    // Assert
+    await fermeture();
+    expect(pharmacie.parametres.catalogueMedicamentsId).toBeNull();
+  });
+
+  it("ne redésigne pas un catalogue des médicaments inchangé (VM-04)", async () => {
+    // Arrange
+    const pharmacie = new PharmacieMemoire([VANCO]);
+    pharmacie.designerCatalogueMedicaments = () => Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse"));
+    await ouvrir("Modifier les paramètres", pharmacie);
+
+    // Act
+    await soumettre("Enregistrer les paramètres");
+
+    // Assert
+    await fermeture();
+    expect(pharmacie.parametres.version).toBe(1);
+  });
+
+  it("annonce une désignation des médicaments refusée, sans enregistrer les voies et les unités (VM-04)", async () => {
+    // Arrange
+    const pharmacie = new PharmacieMemoire([VANCO]);
+    pharmacie.designerCatalogueMedicaments = () => Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse"));
+    const { utilisateur } = await ouvrir("Modifier les paramètres", pharmacie);
+    await utilisateur.selectOptions(within(modale()).getByLabelText("Catalogue des médicaments (correspondances de la source)"),
+      "medicament-source — Médicaments de la source");
+
+    // Act
+    await soumettre("Enregistrer les paramètres");
+
+    // Assert
+    expect(await within(modale()).findByRole("alert")).toHaveTextContent("Vous n'avez pas la permission pour cette action.");
+    expect(pharmacie.parametres.version).toBe(0);
+  });
+
   it("annonce une désignation refusée par le serveur", async () => {
     // Arrange
     const pharmacie = new PharmacieMemoire([VANCO]);

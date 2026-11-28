@@ -34,7 +34,8 @@ public final class IntegrationMappeur {
 
     public static PageReponse<MessageReponse> exceptions(Page<MessageVue> page) {
         return new PageReponse<>(page.elements().stream().map(vue -> new MessageReponse(vue.id(), vue.connecteurId(),
-                vue.controle(), vue.evenement(), vue.statut(), vue.motif().orElse(null), vue.recuLe())).toList(),
+                vue.controle(), vue.evenement(), vue.statut(), vue.motif().orElse(null), vue.recuLe(),
+                vue.estRejouable())).toList(),
                 page.page(), page.taille(), page.total(), page.totalPages());
     }
 

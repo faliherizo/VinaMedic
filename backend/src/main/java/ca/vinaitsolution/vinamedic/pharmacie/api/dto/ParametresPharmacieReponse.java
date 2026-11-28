@@ -11,7 +11,8 @@ import java.util.UUID;
  * choisir, valeurs proposées des catalogues désignés (sélecteurs de voie et d'unité) et version courante (If-Match, ADR 0040).
  * Les types imbriqués portent un nom de schéma propre : deux schémas de même nom se fondraient dans le contrat OpenAPI.
  */
-public record ParametresPharmacieReponse(UUID catalogueVoiesId, UUID catalogueUnitesId, List<CatalogueDesignable> catalogues,
+public record ParametresPharmacieReponse(UUID catalogueVoiesId, UUID catalogueUnitesId, UUID catalogueMedicamentsId,
+                                         List<CatalogueDesignable> catalogues,
                                          List<ValeurDesignee> voies, List<ValeurDesignee> unites, long version) {
 
     /** Catalogue du tenant proposé à la désignation. */

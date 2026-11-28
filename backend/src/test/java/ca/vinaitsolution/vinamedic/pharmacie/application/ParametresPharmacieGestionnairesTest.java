@@ -47,7 +47,8 @@ class ParametresPharmacieGestionnairesTest {
     private final CataloguesPharmacieFixes catalogues = new CataloguesPharmacieFixes();
     private final DesignerParametresPharmacieGestionnaire designation = new DesignerParametresPharmacieGestionnaire(parametres,
             catalogues, HORLOGE);
-    private final LireParametresPharmacieGestionnaire lecture = new LireParametresPharmacieGestionnaire(parametres, catalogues);
+    private final LireParametresPharmacieGestionnaire lecture = new LireParametresPharmacieGestionnaire(parametres, catalogues,
+            (tenant, role) -> "pharmacie.medicament".equals(role) ? Optional.of(CataloguesPharmacieFixes.MEDICAMENTS) : Optional.empty());
 
     @Test
     void doitProposerLesCataloguesSansChoixTantQueRienNEstDesigne() {
@@ -56,6 +57,7 @@ class ParametresPharmacieGestionnairesTest {
 
         // Assert
         assertThat(vue.catalogueVoiesId()).isEmpty();
+        assertThat(vue.catalogueMedicamentsId()).contains(CataloguesPharmacieFixes.MEDICAMENTS);
         assertThat(vue.catalogues()).hasSize(2);
         assertThat(vue.choix().voies()).isEmpty();
         assertThat(vue.choix().unites()).isEmpty();

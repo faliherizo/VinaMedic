@@ -5,6 +5,8 @@ import type {
   Antimicrobien, ChangementSurveillance, DddSaisie, DescriptionSaisie, DesignationPharmacie, NouvelAntimicrobien, PageDe,
   ParametresPharmacie,
 } from "../../domaine/modele/Antimicrobien";
+import type { AdministrationPatient } from "../../domaine/modele/Administration";
+import type { PageAdministrationsDto } from "../dto/AdministrationDto";
 import type {
   AntimicrobienCreeDto, AntimicrobienDto, PageAntimicrobiensDto, ParametresPharmacieDto,
 } from "../dto/AntimicrobienDto";
@@ -12,9 +14,13 @@ import {
   versAntimicrobien, versDemandeAntimicrobien, versDemandeDate, versDemandeDdd, versDemandeDescription, versDemandeDesignation,
   versPage, versParametres,
 } from "../mappeur/mappeurPharmacie";
+import { versPageAdministrations } from "../mappeur/mappeurAdministrations";
 
 const ANTIMICROBIENS = "/api/v1/pharmacie/antimicrobiens";
 const PARAMETRES = "/api/v1/pharmacie/parametres";
+const DESIGNATIONS = "/api/v1/referentiels/designations";
+/** Rôle du référentiel dont le catalogue traduit les codes médicament de la source en antimicrobiens (ADR 0042). */
+const ROLE_MEDICAMENT = "pharmacie.medicament";
 const SUFFIXES_SURVEILLANCE: Readonly<Record<ChangementSurveillance, string>> = {
   placement: "surveillance", retrait: "surveillance/retrait",
 };
@@ -58,5 +64,14 @@ export class PharmacieGatewayHttp implements PharmacieGateway {
 
   async designerParametres(designation: DesignationPharmacie, version: number): Promise<void> {
     await this.http.remplacer<unknown>(PARAMETRES, versDemandeDesignation(designation), version);
+  }
+
+  async designerCatalogueMedicaments(catalogueId: string | null): Promise<void> {
+    await this.http.envoyer<unknown>(DESIGNATIONS, { role: ROLE_MEDICAMENT, ...(catalogueId === null ? {} : { catalogueId }) });
+  }
+
+  async listerAdministrations(patient: string, page: number): Promise<PageDe<AdministrationPatient>> {
+    return versPageAdministrations(await this.http.lire<PageAdministrationsDto>(
+      `/api/v1/patients/${encodeURIComponent(patient)}/administrations?page=${String(page)}&taille=${String(TAILLE_PAGE)}`));
   }
 }
