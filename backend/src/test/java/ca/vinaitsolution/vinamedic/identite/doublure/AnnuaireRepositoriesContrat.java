@@ -32,8 +32,10 @@ import ca.vinaitsolution.vinamedic.identite.domaine.valeur.PlageReseauId;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.SecretChiffre;
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -238,5 +240,37 @@ public interface AnnuaireRepositoriesContrat {
         assertThat(defis().chargerPourModification(new LocataireId(UUID.randomUUID()), empreinte)).isEmpty();
         defis().supprimer(locataire, empreinte);
         assertThat(defis().chargerPourModification(locataire, empreinte)).isEmpty();
+    }
+
+    @Test
+    default void doitRetirerLesDefisExpiresOuEpuisesDuSeulTenant() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        Utilisateur utilisateur = utilisateur(locataire);
+        LocataireId autre = new LocataireId(UUID.randomUUID());
+        Instant emis = INSTANT.truncatedTo(ChronoUnit.SECONDS);
+        DefiSecondFacteur.Porteur porteur = new DefiSecondFacteur.Porteur(utilisateur.id(), MethodeAuthentification.LOCALE, 0);
+        DefiSecondFacteur expire = DefiSecondFacteur.emettre(locataire, empreinte("a"), porteur,
+                emis.minus(DefiSecondFacteur.VALIDITE).minusSeconds(1));
+        DefiSecondFacteur epuise = new DefiSecondFacteur(locataire, empreinte("b"), porteur, emis.plus(DefiSecondFacteur.VALIDITE),
+                DefiSecondFacteur.ESSAIS_MAXIMUM);
+        DefiSecondFacteur valable = DefiSecondFacteur.emettre(locataire, empreinte("c"), porteur, emis);
+        DefiSecondFacteur ailleurs = DefiSecondFacteur.emettre(autre, empreinte("d"),
+                new DefiSecondFacteur.Porteur(utilisateur(autre).id(), MethodeAuthentification.LOCALE, 0), emis.minus(Duration.ofHours(1)));
+        List.of(expire, epuise, valable, ailleurs).forEach(defis()::enregistrer);
+
+        // Act
+        int retires = defis().supprimerEchus(locataire, emis, 10);
+
+        // Assert
+        assertThat(retires).isEqualTo(2);
+        assertThat(defis().chargerPourModification(locataire, valable.empreinte())).isPresent();
+        assertThat(defis().chargerPourModification(locataire, expire.empreinte())).isEmpty();
+        assertThat(defis().chargerPourModification(locataire, epuise.empreinte())).isEmpty();
+        assertThat(defis().chargerPourModification(autre, ailleurs.empreinte())).isPresent();
+    }
+
+    private static String empreinte(String lettre) {
+        return lettre.repeat(64);
     }
 }

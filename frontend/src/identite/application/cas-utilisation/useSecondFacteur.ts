@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
-import type { EnrolementSecondFacteur, EtatSecondFacteur, VerificationSecondFacteur } from "../../domaine/modele/SecondFacteur";
+import type {
+  ConfirmationEnrolement, EnrolementSecondFacteur, EtatSecondFacteur, VerificationSecondFacteur,
+} from "../../domaine/modele/SecondFacteur";
 import { estSessionLocale } from "../../domaine/regle/sessionLocale";
 import { clesIdentite } from "../cle/clesIdentite";
 import { useSecondFacteurGateway } from "./useSecondFacteurGateway";
@@ -30,17 +32,20 @@ export function useEtatSecondFacteur(): UseQueryResult<EtatSecondFacteur> {
     queryFn: () => gateway.etat() });
 }
 
-/** Le secret rendu n'est conservé que par la mutation : jamais en cache, dans l'URL ni dans le stockage. */
-export function useDemarrerEnrolement(): UseMutationResult<EnrolementSecondFacteur, Error, void> {
+/**
+ * Démarre l'enrôlement sur le mot de passe ressaisi ; le secret rendu et le mot de passe ne sont conservés que par la mutation : jamais
+ * en cache, dans l'URL ni dans le stockage.
+ */
+export function useDemarrerEnrolement(): UseMutationResult<EnrolementSecondFacteur, Error, string> {
   const gateway = useSecondFacteurGateway();
-  return useMutation({ mutationFn: () => gateway.demarrerEnrolement() });
+  return useMutation({ mutationFn: (motDePasse: string) => gateway.demarrerEnrolement(motDePasse) });
 }
 
 /** Confirme l'enrôlement par un premier code ; les codes de secours ne sont conservés que par la mutation, puis l'état est relu. */
-export function useConfirmerEnrolement(): UseMutationResult<readonly string[], Error, string> {
+export function useConfirmerEnrolement(): UseMutationResult<readonly string[], Error, ConfirmationEnrolement> {
   const gateway = useSecondFacteurGateway();
   const session = useSession();
   const requetes = useQueryClient();
-  return useMutation({ mutationFn: (code: string) => gateway.confirmerEnrolement(code),
+  return useMutation({ mutationFn: (confirmation: ConfirmationEnrolement) => gateway.confirmerEnrolement(confirmation),
     onSuccess: () => requetes.invalidateQueries({ queryKey: clesIdentite.secondFacteur(session.locataire()) }) });
 }

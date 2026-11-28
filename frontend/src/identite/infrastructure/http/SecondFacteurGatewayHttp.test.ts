@@ -39,12 +39,13 @@ describe("SecondFacteurGatewayHttp", () => {
     const passerelle = new SecondFacteurGatewayHttp(http);
 
     // Act
-    const [enrolement, codes] = [await passerelle.demarrerEnrolement(), await passerelle.confirmerEnrolement("654321")];
+    const [enrolement, codes] = [await passerelle.demarrerEnrolement("Secret-2026"),
+      await passerelle.confirmerEnrolement({ code: "654321", motDePasse: "Secret-2026" })];
 
     // Assert
     expect(enrolement).toEqual({ cle: "ABCD EFGH", uri: "otpauth://totp/x", qr: ["10", "01"] });
     expect(codes).toEqual(["c-1", "c-2"]);
-    expect(http.appels.map((appel) => appel.corps)).toEqual([{}, { code: "654321" }]);
+    expect(http.appels.map((appel) => appel.corps)).toEqual([{ motDePasse: "Secret-2026" }, { code: "654321", motDePasse: "Secret-2026" }]);
   });
 
   it("laisse passer le refus d'un code invalide", async () => {

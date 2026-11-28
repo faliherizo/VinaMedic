@@ -141,7 +141,7 @@ test.describe("VM-06 — connexion : choix du mode et second facteur hors résea
     const champ = zone.getByLabel(attendus.champCode, { exact: true });
     await expect(champ).toBeFocused();
     await expect(champ).toHaveAttribute("autocomplete", "one-time-code");
-    await expect(champ).toHaveAttribute("inputmode", "numeric");
+    await expect(champ).toHaveAttribute("inputmode", "text");
     await expect(champ).toHaveAccessibleDescription(attendus.aideCode);
     await verifierEtat(page);
     await champ.fill(VM06.codeFaux);
@@ -187,6 +187,7 @@ test.describe("VM-06 — enrôlement du second facteur (CA-10)", () => {
     await seConnecter(page, "/compte/second-facteur");
     await expect(page.getByRole("heading", { level: 1, name: attendus.titreCompte })).toBeVisible();
     await verifierEtat(page);
+    await page.getByLabel(attendus.champMotDePasseCompte, { exact: true }).fill(VM02.compte.motDePasse);
     await page.getByRole("button", { name: attendus.boutonActiver }).click();
     const qr = page.getByRole("img", { name: attendus.codeQr });
     await expect(qr).toBeVisible();

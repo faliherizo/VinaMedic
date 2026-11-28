@@ -30,6 +30,8 @@ import ca.vinaitsolution.vinamedic.identite.domaine.exception.PlageIntrouvable;
 import ca.vinaitsolution.vinamedic.identite.domaine.exception.RoleIntrouvable;
 import ca.vinaitsolution.vinamedic.identite.domaine.exception.SecondFacteurDejaActif;
 import ca.vinaitsolution.vinamedic.identite.domaine.exception.SecondFacteurIntrouvable;
+import ca.vinaitsolution.vinamedic.identite.domaine.exception.EnrolementRequis;
+import ca.vinaitsolution.vinamedic.identite.domaine.exception.ReauthentificationRefusee;
 import ca.vinaitsolution.vinamedic.identite.domaine.exception.UtilisateurIntrouvable;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.CodeVerification;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.CorrespondanceGroupeId;
@@ -61,12 +63,12 @@ class AdministrationAnnuaireTest {
     @Test
     void doitEnrolerPuisActiverLeSecondFacteurAvecDesCodesDeSecours() {
         // Arrange
-        Utilisateur utilisateur = banc.inscrire("jtremblay");
-        EnrolementVue enrolement = banc.demarrage().traiter(new DemarrerEnrolementCommande(TENANT, new SujetUtilisateur("jtremblay")));
+        Utilisateur utilisateur = banc.enrolable("jtremblay");
+        EnrolementVue enrolement = banc.demarrage().traiter(new DemarrerEnrolementCommande(TENANT, new SujetUtilisateur("jtremblay"), AnnuaireBanc.preuve()));
 
         // Act
         CodesSecoursVue codes = banc.confirmation().traiter(new ConfirmerEnrolementCommande(TENANT, new SujetUtilisateur("jtremblay"),
-                new CodeVerification(banc.codeCourant(utilisateur))));
+                new CodeVerification(banc.codeCourant(utilisateur)), AnnuaireBanc.preuve()));
 
         // Assert
         assertThat(enrolement.uri()).isEqualTo("otpauth://totp/VinaMedic%3Ajtremblay?secret=AEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA&issuer=VinaMedic");
@@ -85,10 +87,10 @@ class AdministrationAnnuaireTest {
     void doitReduireLURIQuandLeSujetEstTresLong() {
         // Arrange
         String sujet = "s".repeat(190);
-        banc.inscrire(sujet);
+        banc.enrolable(sujet);
 
         // Act
-        EnrolementVue enrolement = banc.demarrage().traiter(new DemarrerEnrolementCommande(TENANT, new SujetUtilisateur(sujet)));
+        EnrolementVue enrolement = banc.demarrage().traiter(new DemarrerEnrolementCommande(TENANT, new SujetUtilisateur(sujet), AnnuaireBanc.preuve()));
 
         // Assert
         assertThat(enrolement.uri()).startsWith("otpauth://totp/VinaMedic?secret=");
@@ -97,10 +99,10 @@ class AdministrationAnnuaireTest {
     @Test
     void doitLaisserLeSecondFacteurEnAttenteSurUnPremierCodeFaux() {
         // Arrange
-        Utilisateur utilisateur = banc.inscrire("jtremblay");
-        banc.demarrage().traiter(new DemarrerEnrolementCommande(TENANT, new SujetUtilisateur("jtremblay")));
+        Utilisateur utilisateur = banc.enrolable("jtremblay");
+        banc.demarrage().traiter(new DemarrerEnrolementCommande(TENANT, new SujetUtilisateur("jtremblay"), AnnuaireBanc.preuve()));
         ConfirmerEnrolementCommande fausse = new ConfirmerEnrolementCommande(TENANT, new SujetUtilisateur("jtremblay"),
-                new CodeVerification("999999"));
+                new CodeVerification("999999"), AnnuaireBanc.preuve());
 
         // Act
         Throwable refus = catchThrowable(() -> banc.confirmation().traiter(fausse));
@@ -113,10 +115,10 @@ class AdministrationAnnuaireTest {
     @Test
     void doitRefuserUnCodeDeSecoursALEnrolement() {
         // Arrange
-        banc.inscrire("jtremblay");
-        banc.demarrage().traiter(new DemarrerEnrolementCommande(TENANT, new SujetUtilisateur("jtremblay")));
+        banc.enrolable("jtremblay");
+        banc.demarrage().traiter(new DemarrerEnrolementCommande(TENANT, new SujetUtilisateur("jtremblay"), AnnuaireBanc.preuve()));
         ConfirmerEnrolementCommande secours = new ConfirmerEnrolementCommande(TENANT, new SujetUtilisateur("jtremblay"),
-                new CodeVerification("AAAAAAAAAAAAAAAA"));
+                new CodeVerification("AAAAAAAAAAAAAAAA"), AnnuaireBanc.preuve());
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> banc.confirmation().traiter(secours));
@@ -125,9 +127,9 @@ class AdministrationAnnuaireTest {
     @Test
     void doitRefuserLaConfirmationSansEnrolementEnCours() {
         // Arrange
-        banc.inscrire("jtremblay");
+        banc.enrolable("jtremblay");
         ConfirmerEnrolementCommande commande = new ConfirmerEnrolementCommande(TENANT, new SujetUtilisateur("jtremblay"),
-                new CodeVerification("123456"));
+                new CodeVerification("123456"), AnnuaireBanc.preuve());
 
         // Act & Assert
         assertThatExceptionOfType(EnrolementIntrouvable.class).isThrownBy(() -> banc.confirmation().traiter(commande));
@@ -136,9 +138,9 @@ class AdministrationAnnuaireTest {
     @Test
     void doitRefuserUnNouvelEnrolementOuUneConfirmationQuandLeSecondFacteurEstActif() {
         // Arrange
-        Utilisateur utilisateur = banc.inscrire("jtremblay");
+        Utilisateur utilisateur = banc.enrolable("jtremblay");
         banc.secondFacteurActif(utilisateur);
-        DemarrerEnrolementCommande demarrage = new DemarrerEnrolementCommande(TENANT, new SujetUtilisateur("jtremblay"));
+        DemarrerEnrolementCommande demarrage = new DemarrerEnrolementCommande(TENANT, new SujetUtilisateur("jtremblay"), AnnuaireBanc.preuve());
 
         // Act
         Throwable refus = catchThrowable(() -> banc.demarrage().traiter(demarrage));
@@ -146,28 +148,65 @@ class AdministrationAnnuaireTest {
         // Assert
         assertThat(refus).isInstanceOf(SecondFacteurDejaActif.class);
         assertThatExceptionOfType(SecondFacteurDejaActif.class).isThrownBy(() -> banc.confirmation().traiter(
-                new ConfirmerEnrolementCommande(TENANT, new SujetUtilisateur("jtremblay"), new CodeVerification("123456"))));
+                new ConfirmerEnrolementCommande(TENANT, new SujetUtilisateur("jtremblay"), new CodeVerification("123456"), AnnuaireBanc.preuve())));
     }
 
     @Test
-    void doitRefuserLEnrolementDUnUtilisateurInconnu() {
+    void doitRefuserLEnrolementDUnUtilisateurInconnuDesLaReauthentification() {
         // Arrange
-        DemarrerEnrolementCommande demarrage = new DemarrerEnrolementCommande(TENANT, new SujetUtilisateur("fantome"));
+        banc.annuaireActifAvecPharmacien("jtremblay");
+        DemarrerEnrolementCommande demarrage = new DemarrerEnrolementCommande(TENANT, new SujetUtilisateur("fantome"), AnnuaireBanc.preuve());
 
         // Act
         Throwable refus = catchThrowable(() -> banc.demarrage().traiter(demarrage));
 
         // Assert
-        assertThat(refus).isInstanceOf(UtilisateurIntrouvable.class);
-        assertThatExceptionOfType(UtilisateurIntrouvable.class).isThrownBy(() -> banc.confirmation().traiter(
-                new ConfirmerEnrolementCommande(TENANT, new SujetUtilisateur("fantome"), new CodeVerification("123456"))));
+        assertThat(refus).isInstanceOf(ReauthentificationRefusee.class);
+        assertThatExceptionOfType(ReauthentificationRefusee.class).isThrownBy(() -> banc.confirmation().traiter(
+                new ConfirmerEnrolementCommande(TENANT, new SujetUtilisateur("fantome"), new CodeVerification("123456"), AnnuaireBanc.preuve())));
+    }
+
+    /** Un jeton {@code pwd} volé et rejoué depuis Internet n'enrôle pas son appareil, même avec le bon mot de passe (ADR 0045). */
+    @Test
+    void doitRefuserLEnrolementEtSaConfirmationDepuisInternetMemeAvecLeBonMotDePasse() {
+        // Arrange
+        banc.enrolable("jtremblay");
+        DemarrerEnrolementCommande depuisInternet = new DemarrerEnrolementCommande(TENANT, new SujetUtilisateur("jtremblay"),
+                AnnuaireBanc.preuve(AnnuaireBanc.BON, AnnuaireBanc.EXTERNE));
+
+        // Act
+        Throwable refus = catchThrowable(() -> banc.demarrage().traiter(depuisInternet));
+
+        // Assert
+        assertThat(refus).isInstanceOf(EnrolementRequis.class);
+        assertThatExceptionOfType(EnrolementRequis.class).isThrownBy(() -> banc.confirmation().traiter(new ConfirmerEnrolementCommande(
+                TENANT, new SujetUtilisateur("jtremblay"), new CodeVerification("123456"),
+                AnnuaireBanc.preuve(AnnuaireBanc.BON, AnnuaireBanc.EXTERNE))));
+        assertThat(banc.ad.liaisons()).isZero();
+    }
+
+    @Test
+    void doitRefuserLEnrolementSurUnMotDePasseRessaisiFauxEtLeJournaliser() {
+        // Arrange
+        Utilisateur utilisateur = banc.enrolable("jtremblay");
+        DemarrerEnrolementCommande mauvais = new DemarrerEnrolementCommande(TENANT, new SujetUtilisateur("jtremblay"),
+                AnnuaireBanc.preuve("Mauvais-2026", AnnuaireBanc.INTERNE));
+
+        // Act
+        Throwable refus = catchThrowable(() -> banc.demarrage().traiter(mauvais));
+
+        // Assert
+        assertThat(refus).isInstanceOf(ReauthentificationRefusee.class);
+        assertThat(banc.facteurs.charger(TENANT, utilisateur.id())).isEmpty();
+        assertThat(banc.comptes.natures()).containsExactly(EvenementAcces.Nature.REAUTHENTIFICATION_REFUSEE);
+        assertThat(AnnuaireBanc.preuve().toString()).doesNotContain(AnnuaireBanc.BON);
     }
 
     @Test
     void doitDireInactifSansSecondFacteurConfirme() {
         // Arrange
-        banc.inscrire("jtremblay");
-        banc.demarrage().traiter(new DemarrerEnrolementCommande(TENANT, new SujetUtilisateur("jtremblay")));
+        banc.enrolable("jtremblay");
+        banc.demarrage().traiter(new DemarrerEnrolementCommande(TENANT, new SujetUtilisateur("jtremblay"), AnnuaireBanc.preuve()));
 
         // Act
         var etat = banc.etat().traiter(new LireSecondFacteurRequete(TENANT, new SujetUtilisateur("jtremblay")));

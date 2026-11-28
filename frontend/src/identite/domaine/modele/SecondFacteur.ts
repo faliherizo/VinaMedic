@@ -31,6 +31,15 @@ export interface VerificationSecondFacteur {
   readonly code: string;
 }
 
+/**
+ * Confirmation de l'enrôlement : premier code de l'application et mot de passe ressaisi au démarrage (ASVS V3.7.1, ADR 0045). Le mot
+ * de passe ne vit que dans l'état de la mutation, jamais dans le cache, l'URL ou le stockage.
+ */
+export interface ConfirmationEnrolement {
+  readonly code: string;
+  readonly motDePasse: string;
+}
+
 /** État du second facteur du compte de la session ouverte. */
 export interface EtatSecondFacteur {
   readonly estActif: boolean;

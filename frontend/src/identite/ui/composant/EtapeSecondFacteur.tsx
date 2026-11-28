@@ -46,7 +46,7 @@ export function EtapeSecondFacteur({ organisation, defi, retour, onRecommencer }
       <p>{t("connexion.secondFacteur.explication")}</p>
       <form onSubmit={verifier} noValidate>
         {erreurs.estAutre && <AlerteErreur erreur={verification.error} />}
-        <ChampCodeVerification erreurs={erreurs.messages} erreur={verification.error} estFocusInitial />
+        <ChampCodeVerification erreurs={erreurs.messages} erreur={verification.error} estFocusInitial estCodeDeSecoursAdmis />
         <div className="actions">
           <button type="submit" className="principal" disabled={verification.isPending}>{t("connexion.secondFacteur.verifier")}</button>
           <button type="button" onClick={() => { onRecommencer(false); }}>{t("connexion.secondFacteur.recommencer")}</button>

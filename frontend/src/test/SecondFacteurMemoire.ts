@@ -1,7 +1,7 @@
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { SecondFacteurGateway } from "../identite/application/port/SecondFacteurGateway";
 import type {
-  EnrolementSecondFacteur, EtatSecondFacteur, IssueAuthentification, VerificationSecondFacteur,
+  ConfirmationEnrolement, EnrolementSecondFacteur, EtatSecondFacteur, IssueAuthentification, VerificationSecondFacteur,
 } from "../identite/domaine/modele/SecondFacteur";
 import { jetonDeTest } from "./ConnexionMemoire";
 
@@ -11,6 +11,8 @@ export const DEFI_VALIDE = "defi-valide";
 export const CODE_JUSTE = "123456";
 /** Organisation hors des plages internes : le mot de passe juste rend un défi (202, CA-7). */
 export const ORGANISATION_HORS_RESEAU = "externe";
+/** Mot de passe juste du compte, ressaisi à l'enrôlement (ASVS V3.7.1) ; tout autre est refusé (403). */
+export const MOT_DE_PASSE_JUSTE = "Secret-2026";
 /** Organisation hors réseau dont le compte n'a pas de second facteur enrôlé (403, CA-11). */
 export const ORGANISATION_SANS_ENROLEMENT = "non-enrole";
 
@@ -47,6 +49,10 @@ export class SecondFacteurMemoire implements SecondFacteurGateway {
   readonly verifications: VerificationSecondFacteur[] = [];
   /** Enrôlement en attente de confirmation ; remis à faux, il simule une attente expirée ou remplacée (404). */
   estEnrolementEnCours = false;
+  /** Demande venue d'hors du réseau de l'établissement : l'enrôlement est refusé (403 `enrolement-requis`). */
+  estHorsReseau = false;
+  /** Mots de passe ressaisis reçus, dans l'ordre. */
+  readonly motsDePasse: string[] = [];
 
   verifier(verification: VerificationSecondFacteur): Promise<string> {
     this.verifications.push(verification);
@@ -63,17 +69,33 @@ export class SecondFacteurMemoire implements SecondFacteurGateway {
     return Promise.resolve({ estActif: this.estActif, codesSecoursRestants: this.codesSecoursRestants });
   }
 
-  demarrerEnrolement(): Promise<EnrolementSecondFacteur> {
+  demarrerEnrolement(motDePasse: string): Promise<EnrolementSecondFacteur> {
+    this.motsDePasse.push(motDePasse);
+    const refus = this.refusDeReauthentification(motDePasse);
+    if (refus !== undefined) return Promise.reject(refus);
     if (this.estActif) return Promise.reject(new ErreurApi(409, "identite.second-facteur.deja-actif", []));
     this.estEnrolementEnCours = true;
     return Promise.resolve(ENROLEMENT);
   }
 
-  confirmerEnrolement(code: string): Promise<readonly string[]> {
+  confirmerEnrolement({ code, motDePasse }: ConfirmationEnrolement): Promise<readonly string[]> {
+    this.motsDePasse.push(motDePasse);
+    const refus = this.refusDeReauthentification(motDePasse);
+    if (refus !== undefined) return Promise.reject(refus);
     if (!this.estEnrolementEnCours) return Promise.reject(new ErreurApi(404, "identite.second-facteur.enrolement-introuvable", []));
     if (!/^\d{6}$/u.test(code)) return Promise.reject(refusDeForme());
     if (code !== CODE_JUSTE) return Promise.reject(new ErreurApi(422, "identite.second-facteur.code-invalide", []));
     this.estActif = true;
     return Promise.resolve(Array.from({ length: 10 }, (_, rang) => `secours-${String(rang + 1).padStart(2, "0")}`));
+  }
+
+  /** Hors réseau : 403 `enrolement-requis` ; mot de passe absent : 400 sur le champ ; faux : 403 `reauthentification-refusee`. */
+  private refusDeReauthentification(motDePasse: string): ErreurApi | undefined {
+    if (this.estHorsReseau) return new ErreurApi(403, "identite.second-facteur.enrolement-requis", []);
+    if (motDePasse === "") {
+      return new ErreurApi(400, "commun.validation.invalide", [{ champ: "motDePasse", code: "identite.mot-de-passe.requis" }]);
+    }
+    if (motDePasse !== MOT_DE_PASSE_JUSTE) return new ErreurApi(403, "identite.second-facteur.reauthentification-refusee", []);
+    return undefined;
   }
 }

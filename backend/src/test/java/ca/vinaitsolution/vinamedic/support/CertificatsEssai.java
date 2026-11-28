@@ -52,14 +52,18 @@ public final class CertificatsEssai {
         return new Identite(cles, signer(builder(new X500Name("CN=" + nom), new X500Name("CN=" + nom), cles), cles, true, null));
     }
 
-    /** Certificat de serveur pour localhost et 127.0.0.1, signé par l'autorité. */
-    public static Identite serveur(Identite autorite) {
+    /** Certificat de serveur pour localhost, 127.0.0.1 et les autres noms DNS donnés, signé par l'autorité. */
+    public static Identite serveur(Identite autorite, String... autresNoms) {
         KeyPair cles = paire();
         X509v3CertificateBuilder construction = builder(new X500Name(autorite.certificat().getSubjectX500Principal().getName()),
                 new X500Name("CN=localhost"), cles);
-        GeneralNames noms = new GeneralNames(new GeneralName[]{new GeneralName(GeneralName.dNSName, "localhost"),
-                new GeneralName(GeneralName.iPAddress, "127.0.0.1")});
-        return new Identite(cles, signer(construction, autorite.cles(), false, noms));
+        GeneralName[] noms = new GeneralName[2 + autresNoms.length];
+        noms[0] = new GeneralName(GeneralName.dNSName, "localhost");
+        noms[1] = new GeneralName(GeneralName.iPAddress, "127.0.0.1");
+        for (int rang = 0; rang < autresNoms.length; rang++) {
+            noms[2 + rang] = new GeneralName(GeneralName.dNSName, autresNoms[rang]);
+        }
+        return new Identite(cles, signer(construction, autorite.cles(), false, new GeneralNames(noms)));
     }
 
     private static X509v3CertificateBuilder builder(X500Name emetteur, X500Name sujet, KeyPair cles) {

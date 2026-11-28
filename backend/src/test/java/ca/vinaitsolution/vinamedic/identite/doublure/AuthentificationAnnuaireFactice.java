@@ -10,24 +10,36 @@ import ca.vinaitsolution.vinamedic.identite.domaine.valeur.NomDistinctif;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.SujetUtilisateur;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/** Doublure de l'annuaire de l'organisme : personnes, mots de passe et groupes ; panne simulable ; liaisons comptées. */
+/**
+ * Doublure de l'annuaire de l'organisme : personnes, mots de passe et groupes ; identifiants ambigus (portés par plusieurs entrées) ;
+ * panne simulable ; liaisons et sondes comptées. Respecte {@link AuthentificationAnnuaireContrat}.
+ */
 public final class AuthentificationAnnuaireFactice implements AuthentificationAnnuaire {
 
     private record Personne(String motDePasse, Set<String> groupes) {
     }
 
     private final Map<String, Personne> personnes = new HashMap<>();
+    private final Set<String> ambigus = new HashSet<>();
     private boolean estEnPanne;
     private int liaisons;
+    private int sondes;
 
     /** La personne de cet identifiant, son mot de passe et ses groupes (noms distinctifs). */
     public AuthentificationAnnuaireFactice inscrire(String identifiant, String motDePasse, String... groupes) {
         personnes.put(identifiant, new Personne(motDePasse, Set.of(groupes)));
+        return this;
+    }
+
+    /** Identifiant porté par plusieurs entrées de l'annuaire : jamais authentifié, quel que soit le mot de passe. */
+    public AuthentificationAnnuaireFactice inscrireAmbigu(String identifiant) {
+        ambigus.add(identifiant);
         return this;
     }
 
@@ -48,12 +60,27 @@ public final class AuthentificationAnnuaireFactice implements AuthentificationAn
         return liaisons;
     }
 
+    public int sondes() {
+        return sondes;
+    }
+
+    @Override
+    public void verifierDisponibilite(LocataireId locataire, ParametresAnnuaire.Configuration configuration) {
+        sondes++;
+        if (estEnPanne) {
+            throw new AnnuaireIndisponible();
+        }
+    }
+
     @Override
     public Optional<PersonneAnnuaireVue> authentifier(LocataireId locataire, ParametresAnnuaire.Configuration configuration,
                                                       SujetUtilisateur identifiant, MotDePasse motDePasse) {
         liaisons++;
         if (estEnPanne) {
             throw new AnnuaireIndisponible();
+        }
+        if (ambigus.contains(identifiant.valeur())) {
+            return Optional.empty();
         }
         return Optional.ofNullable(personnes.get(identifiant.valeur())).filter(personne -> personne.motDePasse().equals(motDePasse.reveler()))
                 .map(personne -> new PersonneAnnuaireVue(new NomDistinctif("uid=" + identifiant.valeur() + "," + AnnuaireFabrique.BASE),

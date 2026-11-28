@@ -40,13 +40,18 @@ distribuer au personnel et appareils partagés en soins) ; (d) MFA seulement par
   l'exploitation), injecté en `VINAMEDIC_ANNUAIRE_COMPTES_SERVICE` : objet JSON `{ "<UUID du tenant>": "<secret>" }`. La clé est le
   tenant, jamais un nom choisi par l'administrateur : un tenant ne peut pas désigner le secret d'un autre. Secret absent ⇒ annuaire
   indisponible (503), jamais une liaison anonyme.
-- **SSRF** : l'hôte est résolu à chaque appel et doit appartenir aux réseaux déclarés par l'exploitation
-  (`VINAMEDIC_ANNUAIRE_RESEAUX_PERMIS`, CIDR : les destinations du tunnel) ; aucune référence LDAP suivie. Connexion 3 s, réponse 5 s.
+- **SSRF** : l'hôte est résolu **une fois par connexion**, chaque adresse doit appartenir aux réseaux déclarés par l'exploitation
+  (`VINAMEDIC_ANNUAIRE_RESEAUX_PERMIS`, CIDR : les destinations du tunnel), puis la connexion se fait à l'adresse ainsi vérifiée — jamais
+  par une seconde résolution (rebinding DNS) — le nom restant celui que le certificat doit porter ; port parmi les ports permis
+  (`VINAMEDIC_ANNUAIRE_PORTS_PERMIS`, 636 et 3269 par défaut) ; aucune référence LDAP suivie. Connexion 3 s, réponse 5 s.
 - **Liaison** : mot de passe vide refusé avant tout appel ; recherche `(&(objectClass=*)(<attribut>=<identifiant>))` construite par
   `Filter.createEqualityFilter` (RFC 4515), 2 résultats au plus (ambigu = refus) ; liaison au DN trouvé, sur une connexion à part ;
-  groupes par `(member=<DN>)` sous la base des groupes (500 au plus), lus par le compte de service.
+  groupes par `(member=<DN>)` sous la base des groupes (500 au plus, au-delà : 403 `identite.annuaire.trop-de-groupes`, motif exact,
+  jamais « annuaire indisponible »), lus par le compte de service. Contrat du port (`AuthentificationAnnuaireContrat`) exécuté contre la
+  doublure et contre OpenLDAP réel en LDAPS.
 - **Règle d'architecture** : la règle 6 ter d'`ArchitectureTest` (sockets et TLS du JDK confinés au transport MLLP) admet aussi le
-  paquet `identite.infrastructure.annuaire` : client sortant seulement, vers les réseaux permis ; aucun autre paquet n'y est ajouté.
+  paquet `identite.infrastructure.annuaire` : client sortant seulement, vers les réseaux permis ; aucun autre paquet n'y est ajouté. La
+  règle 6 quater confine le SDK (`com.unboundid..`) au même paquet.
 - **Coût borné comme Argon2** : sémaphore propre aux liaisons (8 par instance, attente 200 ms ⇒ 503 `identite.connexion.capacite-depassee`).
 - **Rattachement** : l'utilisateur doit exister et être actif dans le tenant avec pour sujet l'identifiant d'annuaire (inscription par
   l'administrateur, plafond de licences, ADR 0036 : aucune création automatique) ; le compte d'annuaire (génération, échecs, délai)
@@ -54,22 +59,30 @@ distribuer au personnel et appareils partagés en soins) ; (d) MFA seulement par
 - **Rôles par groupe (EF-31)** : `identite.correspondance_groupe` (DN de groupe → rôle). À **chaque** connexion, les attributions de
   source `annuaire` sont remplacées par les rôles des groupes présents ; un rôle retiré est inscrit au journal des accès. **Aucun groupe
   correspondant ⇒ connexion refusée**. Les attributions manuelles ne sont pas touchées.
-- **Anti-énumération** : même 401 `identite.connexion.refusee` ; utilisateur inconnu, annuaire inactif ou délai d'attente : aucune
-  liaison, vérification factice Argon2id. Une **panne** (annuaire injoignable, certificat refusé, compte de service refusé) est un 503
-  `identite.annuaire.indisponible`, commun à toutes les personnes, et ne compte jamais comme un échec.
+- **Anti-énumération** : même 401 `identite.connexion.refusee` ; utilisateur inconnu ou délai d'attente : aucune liaison **au nom de
+  la personne** (aucun verrouillage AD d'un tiers), mais une **sonde** de l'annuaire par le compte de service, sous les mêmes permis,
+  puis vérification factice Argon2id. La panne (annuaire injoignable, certificat refusé, compte de service refusé, secret absent,
+  liaisons saturées) se décide ainsi **avant** de savoir si l'identifiant désigne quelqu'un : 503 `identite.annuaire.indisponible` (ou
+  `capacite-depassee`) commun à toutes les personnes, inscrite ou non, jamais compté comme un échec. Annuaire inactif ou organisation
+  inconnue : 401 sans sonde (réponse identique pour tous les identifiants du tenant).
 - **Session** : celle de l'ADR 0039, avec la revendication `methode` (`locale` | `annuaire`, absente = `locale`) ; le décodeur vérifie
   la génération du compte de cette méthode et que la méthode est encore active dans le tenant.
 
 ### Second facteur
 - **Décision par l'adresse source** : celle que Tomcat établit depuis `X-Forwarded-For` du seul répartiteur (`RemoteIpValve`,
-  ADR 0044). Elle est comparée aux **plages internes** de l'organisme (`identite.plage_reseau_interne`, CIDR IPv4 ≥ /8 ou IPv6 ≥ /16,
-  jamais `0.0.0.0/0`). Hors plage — **ou aucune plage déclarée** (refus par défaut) — le second facteur est exigé, pour les deux modes.
+  ADR 0044) ; Tomcat ne croit X-Forwarded-For que des mandataires déclarés — en production les seuls sous-réseaux du répartiteur et du
+  client web (`VINAMEDIC_MANDATAIRES_INTERNES`, déduit par Terraform), jamais un poste du réseau privé de l'établissement. Elle est
+  comparée aux **plages internes** de l'organisme (`identite.plage_reseau_interne`) : une plage déclarable est **privée** (RFC 1918,
+  boucle locale, fc00::/7) et au plus large /16 en IPv4, /48 en IPv6. Hors plage — **ou aucune plage déclarée** (refus par défaut) — le second facteur est exigé, pour les deux modes.
 - **TOTP** : HMAC-SHA-1, 6 chiffres, 30 s (compatibilité avec les applications courantes), fenêtre ±1 pas ; le dernier pas accepté est
   retenu et tout pas inférieur ou égal refusé (rejeu). Secret de 160 bits, **AES-256-GCM** avec une clé dérivée par tenant (HKDF) d'une
   clé maîtresse du coffre (`VINAMEDIC_SECOND_FACTEUR_CLE`, obligatoire hors `local`/`test`), tenant et utilisateur en données associées.
 - **Défi** : la vérification du mot de passe rend 202 et un défi (256 bits, conservé haché, 5 min, 5 essais, usage unique) ; la
-  session n'est émise qu'après le code. Au-delà de 5 codes faux consécutifs, délai progressif sur le second facteur (1 s, 2 s…, 15 min).
-- **Enrôlement** depuis une session ouverte seulement ; hors réseau sans second facteur : 403 `identite.second-facteur.enrolement-requis`
+  session n'est émise qu'après le code. Un défi expiré ou épuisé est retiré au refus, et par une purge planifiée (15 min, tenant par
+  tenant, index `defi_second_facteur_expire_ix`). Au-delà de 5 codes faux consécutifs, délai progressif sur le second facteur (1 s, 2 s…, 15 min).
+- **Enrôlement** depuis une session ouverte seulement, **depuis une plage interne** (même règle que le renouvellement) **et après
+  ressaisie du mot de passe** (ASVS V2.5 / V3.7.1), au démarrage comme à la confirmation : un jeton `pwd` volé et rejoué depuis Internet
+  n'enrôle jamais l'appareil de l'attaquant ; refus journalisé (`REAUTHENTIFICATION_REFUSEE`). Hors réseau sans second facteur : 403 `identite.second-facteur.enrolement-requis`
   (après un mot de passe juste). QR d'enrôlement produit par la plateforme (URL `otpauth://totp/VinaMedic:<sujet>?secret=…&issuer=VinaMedic`,
   paramètres par défaut omis, version ≤ 10 au niveau de correction M) **et** clé lisible (WCAG 1.1.1). 10 codes de secours de 80 bits,
   hachés SHA-256 (l'entropie rend un hachage lent inutile), à usage unique. L'administrateur peut réinitialiser le second facteur.
@@ -92,6 +105,11 @@ inconnu peut être un mot de passe saisi dans le mauvais champ). Lecture paginé
   service **de son propre tenant** et les mots de passe saisis : borné aux réseaux permis par l'exploitation, geste inscrit au journal de
   configuration (ADR 0013).
 - (−) Une personne jamais passée par le réseau de l'établissement ne peut pas s'enrôler seule : l'administrateur ou le soutien doit
-  l'accueillir sur place (ou l'organisme déclarer sa sortie VPN comme plage interne).
+  l'accueillir sur place (ou l'organisme raccorder son VPN au tunnel, dont les adresses privées sont déclarables). Une sortie Internet
+  publique de l'établissement n'est **pas** déclarable comme plage interne : elle dispenserait du second facteur tout poste qui la partage.
+- (−) **Risque résiduel nommé** : pour un identifiant inscrit, la réponse 202 (défi) ou 403 (enrôlement requis) confirme que le mot de
+  passe AD saisi est juste avant le second facteur. L'information est bornée par le débit par origine + identifiant (10/min), le délai
+  progressif par compte et la politique de verrouillage de l'AD ; elle ne donne aucun accès sans le second facteur. Accepté, faute
+  d'alternative qui n'oblige pas à présenter le code avant le mot de passe.
 - (−) Une tentative pendant le délai d'attente coûte un Argon2id factice au lieu d'une liaison : son temps de réponse peut différer de
   celui d'une liaison réelle (risque résiduel accepté : l'information ne porte que sur un compte déjà visé).

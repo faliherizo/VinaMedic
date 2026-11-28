@@ -1,6 +1,7 @@
 package ca.vinaitsolution.vinamedic.identite.domaine;
 
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ValidationEchouee;
+import ca.vinaitsolution.vinamedic.identite.domaine.entite.PlageReseauInterne;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.AdresseReseau;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.AttributAnnuaire;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.CertificatAutorite;
@@ -216,6 +217,48 @@ class AnnuaireValeursTest {
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> PlageReseau.lire(notation))
                 .satisfies(refus -> assertThat(refus.erreurs().getFirst().code()).isEqualTo(code));
+    }
+
+    @ParameterizedTest(name = "{0} privée : {1}")
+    @CsvSource({"10.20.0.0/16, true", "127.0.0.0/16, true", "172.16.0.0/16, true", "172.31.0.0/16, true", "172.32.0.0/16, false",
+            "192.168.10.0/24, true", "192.169.0.0/16, false", "203.0.113.0/24, false", "fc00:1::/48, true", "fd12:3456::/48, true",
+            "2001:db8::/48, false", "::1/128, true", "::2/128, false", "::/64, false"})
+    void doitDireSiUnePlageEstPrivee(String notation, boolean attendu) {
+        // Act
+        boolean estPrivee = PlageReseau.lire(notation).estPrivee();
+
+        // Assert
+        assertThat(estPrivee).isEqualTo(attendu);
+    }
+
+    @ParameterizedTest(name = "{0} → {1}")
+    @CsvSource({"203.0.113.0/24, identite.reseau.plage-publique", "10.0.0.0/8, identite.reseau.plage-interne-trop-large",
+            "10.0.0.0/15, identite.reseau.plage-interne-trop-large", "fd00::/47, identite.reseau.plage-interne-trop-large",
+            "2001:db8::/48, identite.reseau.plage-publique"})
+    void doitRefuserDeDeclarerInterneUnePlagePubliqueOuTropLarge(String notation, String code) {
+        // Arrange
+        PlageReseau plage = PlageReseau.lire(notation);
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> PlageReseauInterne.declarable(plage))
+                .satisfies(refus -> assertThat(refus.erreurs()).singleElement().satisfies(erreur -> {
+                    assertThat(erreur.champ()).isEqualTo(PlageReseau.CHAMP);
+                    assertThat(erreur.code()).isEqualTo(code);
+                }));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"10.20.0.0/16", "192.168.1.0/24", "fd12:3456:789a::/48", "::1/128"})
+    void doitAdmettreUnePlagePriveeAssezEtroite(String notation) {
+        // Arrange
+        PlageReseau plage = PlageReseau.lire(notation);
+
+        // Act
+        PlageReseau declaree = PlageReseauInterne.declarable(plage);
+
+        // Assert
+        assertThat(declaree).isEqualTo(plage);
+        assertThat(declaree.prefixe()).isEqualTo(Integer.parseInt(notation.substring(notation.indexOf('/') + 1)));
     }
 
     @Test

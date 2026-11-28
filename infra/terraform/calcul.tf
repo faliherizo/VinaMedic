@@ -125,6 +125,11 @@ resource "aws_secretsmanager_secret_version" "chiffrement" {
 }
 
 locals {
+  # Seuls le répartiteur (sous-réseaux publics) et le client web (sous-réseaux applicatifs) sont des mandataires dont l'API croit
+  # X-Forwarded-For (RemoteIpValve) : un poste du réseau privé de l'établissement (tunnel) ne peut pas usurper une plage interne et
+  # échapper au second facteur (ADR 0045). Expression régulière de Tomcat, une alternative par sous-réseau /24.
+  mandataires_internes = join("|", [for i in concat(range(var.nombre_zones), [for z in range(var.nombre_zones) : 10 + z]) :
+  format("%s[.][0-9]+", replace(trimsuffix(cidrsubnet(var.cidr_vpc, 8, i), ".0/24"), ".", "[.]"))])
   journal = {
     logDriver = "awslogs"
     options = {
@@ -144,6 +149,7 @@ locals {
     { name = "VINAMEDIC_OIDC_CLES", value = var.oidc_cles },
     # VM-06 (ADR 0045) : seuls réseaux où l'API joint un annuaire LDAPS (destinations du tunnel IPsec, flux F3 ; SSRF).
     { name = "VINAMEDIC_ANNUAIRE_RESEAUX_PERMIS", value = join(",", var.cidr_annuaires) },
+    { name = "VINAMEDIC_MANDATAIRES_INTERNES", value = local.mandataires_internes },
   ]
   # Secrets lus dans le coffre au démarrage de la tâche (jamais dans la définition de tâche en clair).
   secrets_api = [

@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinamedic.identite.domaine.port.DefiSecondFacteurReposi
 import ca.vinaitsolution.vinamedic.identite.domaine.port.SecondFacteurRepository;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.UtilisateurId;
 
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -70,6 +71,22 @@ public final class SecondFacteurMemoire implements SecondFacteurRepository, Defi
     @Override
     public void supprimer(LocataireId locataire, String empreinte) {
         defis.remove(List.of(locataire, empreinte));
+    }
+
+    /** Défis encore en base, tous tenants. */
+    public int defisEnCours() {
+        return defis.size();
+    }
+
+    @Override
+    public int supprimerEchus(LocataireId locataire, Instant avant, int limite) {
+        List<List<Object>> echus = defis.entrySet().stream().filter(entree -> entree.getValue().locataire().equals(locataire))
+                .filter(entree -> entree.getValue().expireLe().isBefore(avant)
+                        || entree.getValue().essais() >= DefiSecondFacteur.ESSAIS_MAXIMUM)
+                .sorted(java.util.Comparator.comparing(entree -> entree.getValue().expireLe())).limit(limite).map(Map.Entry::getKey)
+                .toList();
+        echus.forEach(defis::remove);
+        return echus.size();
     }
 
     private static SecondFacteur copie(SecondFacteur facteur) {

@@ -4,6 +4,7 @@ import ca.vinaitsolution.vinamedic.identite.api.dto.CodesSecoursReponse;
 import ca.vinaitsolution.vinamedic.identite.api.dto.ConfirmationEnrolementDemande;
 import ca.vinaitsolution.vinamedic.identite.api.dto.DefiSecondFacteurReponse;
 import ca.vinaitsolution.vinamedic.identite.api.dto.EnrolementReponse;
+import ca.vinaitsolution.vinamedic.identite.api.dto.ReauthentificationDemande;
 import ca.vinaitsolution.vinamedic.identite.api.dto.SecondFacteurDemande;
 import org.junit.jupiter.api.Test;
 
@@ -29,12 +30,13 @@ class SecondFacteurDtoTest {
     void doitMasquerCodesDefiEtSecretDuSecondFacteur() {
         // Act
         String texte = String.join(" ", new SecondFacteurDemande("cisss-cn", DEFI, CODE).toString(),
-                new ConfirmationEnrolementDemande(CODE).toString(),
+                new ConfirmationEnrolementDemande(CODE, "Secret-Ressaisi-2026").toString(),
+                new ReauthentificationDemande("Secret-Ressaisi-2026").toString(),
                 new DefiSecondFacteurReponse(DEFI, Instant.EPOCH).toString(),
                 new CodesSecoursReponse(List.of(SECOURS, "3HJW-8NVB-6CDE")).toString(),
                 new EnrolementReponse(CLE, URI, List.of("1010101", "0101010")).toString());
 
         // Assert
-        assertThat(texte).doesNotContain(CODE, DEFI, CLE, "JBSWY3DPEHPK3PXP", "otpauth", SECOURS, "3HJW", "1010101").contains("***");
+        assertThat(texte).doesNotContain(CODE, "Secret-Ressaisi-2026", DEFI, CLE, "JBSWY3DPEHPK3PXP", "otpauth", SECOURS, "3HJW", "1010101").contains("***");
     }
 }

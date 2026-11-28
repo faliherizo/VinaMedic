@@ -2,6 +2,7 @@ package ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire;
 
 import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ValidationEchouee;
+import ca.vinaitsolution.vinamedic.identite.application.commande.ReauthentifierCommande;
 import ca.vinaitsolution.vinamedic.identite.application.commande.ConfirmerEnrolementCommande;
 import ca.vinaitsolution.vinamedic.identite.application.port.CalculTotp;
 import ca.vinaitsolution.vinamedic.identite.application.port.ChiffrementSecondFacteur;
@@ -27,7 +28,8 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
- * Premier code de l'application d'authentification (ADR 0045) : juste, le second facteur devient actif (ce pas ne resservira pas) et
+ * Premier code de l'application d'authentification (ADR 0045), depuis le réseau de l'établissement et après ressaisie du mot de passe
+ * ({@link ReauthentifierGestionnaire}) : juste, le second facteur devient actif (ce pas ne resservira pas) et
  * {@value #CODES_SECOURS} codes de secours à usage unique sont émis — rendus une seule fois, conservés par leur empreinte. Faux, il
  * reste en attente. Un code de secours n'est pas admis ici : seule l'application prouve l'enrôlement.
  */
@@ -40,9 +42,9 @@ public class ConfirmerEnrolementGestionnaire {
     private final SecondFacteurRepository facteurs;
     private final Services services;
 
-    /** Aléatoire et empreintes, déchiffrement, calcul TOTP, journal, unité de travail, horloge. */
+    /** Aléatoire et empreintes, déchiffrement, calcul TOTP, ré-authentification, journal, unité de travail, horloge. */
     public record Services(GenerateurSecondFacteur generateur, ChiffrementSecondFacteur chiffrement, CalculTotp totp,
-                           JournalAcces journal, UniteDeTravail unite, Horloge horloge) {
+                           ReauthentifierGestionnaire reauthentification, JournalAcces journal, UniteDeTravail unite, Horloge horloge) {
     }
 
     public ConfirmerEnrolementGestionnaire(UtilisateurRepository utilisateurs, SecondFacteurRepository facteurs, Services services) {
@@ -55,6 +57,7 @@ public class ConfirmerEnrolementGestionnaire {
         if (!commande.code().estTotp()) {
             throw ValidationEchouee.surLeChamp(CodeVerification.CHAMP, CodeVerification.FORMAT);
         }
+        services.reauthentification().traiter(new ReauthentifierCommande(commande.locataire(), commande.sujet(), commande.preuve()));
         Utilisateur utilisateur = utilisateurs.parSujet(commande.locataire(), commande.sujet()).filter(Utilisateur::estActif)
                 .orElseThrow(UtilisateurIntrouvable::new);
         List<String> codes = services.unite().executer(() -> activer(utilisateur, commande.code()));

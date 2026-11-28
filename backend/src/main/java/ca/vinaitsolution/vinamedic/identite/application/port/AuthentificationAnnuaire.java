@@ -23,4 +23,14 @@ public interface AuthentificationAnnuaire {
      */
     Optional<PersonneAnnuaireVue> authentifier(LocataireId locataire, ParametresAnnuaire.Configuration configuration,
                                                SujetUtilisateur identifiant, MotDePasse motDePasse);
+
+    /**
+     * L'annuaire répond-il au compte de service ? Sonde sans la personne (aucune liaison à son nom, donc aucun verrouillage AD), sous
+     * les mêmes permis que {@link #authentifier} : la panne se décide ainsi AVANT de savoir si l'identifiant désigne un utilisateur,
+     * et un identifiant inconnu reçoit la même réponse qu'un inscrit (ADR 0045, anti-énumération).
+     *
+     * @throws ca.vinaitsolution.vinamedic.identite.domaine.exception.AnnuaireIndisponible mêmes causes que {@link #authentifier}
+     * @throws ca.vinaitsolution.vinamedic.commun.domaine.exception.CapaciteDepassee       liaisons simultanées épuisées
+     */
+    void verifierDisponibilite(LocataireId locataire, ParametresAnnuaire.Configuration configuration);
 }

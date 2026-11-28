@@ -14,6 +14,7 @@ import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.Optional;
 import java.util.Set;
 
@@ -112,5 +113,13 @@ public class SecondFacteurRepositoryAdaptateur implements SecondFacteurRepositor
         portee.appliquer(locataire);
         entites.clear();
         depots.defis().supprimer(locataire.valeur(), empreinte);
+    }
+
+    @Override
+    @Transactional
+    public int supprimerEchus(LocataireId locataire, Instant avant, int limite) {
+        portee.appliquer(locataire);
+        entites.clear();
+        return depots.defis().supprimerEchus(locataire.valeur(), avant, DefiSecondFacteur.ESSAIS_MAXIMUM, limite);
     }
 }

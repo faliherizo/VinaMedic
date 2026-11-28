@@ -1,10 +1,10 @@
 package ca.vinaitsolution.vinamedic.identite.api.dto;
 
-/** Premier code de l'application d'authentification (jamais dans {@code toString()}). */
-public record ConfirmationEnrolementDemande(String code) {
+/** Premier code de l'application d'authentification et mot de passe ressaisi (jamais dans {@code toString()}). */
+public record ConfirmationEnrolementDemande(String code, String motDePasse) {
 
     @Override
     public String toString() {
-        return "ConfirmationEnrolementDemande[code=***]";
+        return "ConfirmationEnrolementDemande[code=***, motDePasse=***]";
     }
 }

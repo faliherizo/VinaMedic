@@ -1,6 +1,8 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { SecondFacteurGateway } from "../../application/port/SecondFacteurGateway";
-import type { EnrolementSecondFacteur, EtatSecondFacteur, VerificationSecondFacteur } from "../../domaine/modele/SecondFacteur";
+import type {
+  ConfirmationEnrolement, EnrolementSecondFacteur, EtatSecondFacteur, VerificationSecondFacteur,
+} from "../../domaine/modele/SecondFacteur";
 import type { SessionLocaleDto } from "../dto/ConnexionLocaleDto";
 import type { CodesSecoursDto, EnrolementSecondFacteurDto, EtatSecondFacteurDto } from "../dto/SecondFacteurDto";
 
@@ -19,12 +21,13 @@ export class SecondFacteurGatewayHttp implements SecondFacteurGateway {
     return { estActif: lu.estActif, codesSecoursRestants: lu.codesSecoursRestants };
   }
 
-  async demarrerEnrolement(): Promise<EnrolementSecondFacteur> {
-    const enrolement = await this.http.envoyer<EnrolementSecondFacteurDto>(`${SECOND_FACTEUR}/enrolement`, {});
+  async demarrerEnrolement(motDePasse: string): Promise<EnrolementSecondFacteur> {
+    const enrolement = await this.http.envoyer<EnrolementSecondFacteurDto>(`${SECOND_FACTEUR}/enrolement`, { motDePasse });
     return { cle: enrolement.cle, uri: enrolement.uri, qr: enrolement.qr };
   }
 
-  async confirmerEnrolement(code: string): Promise<readonly string[]> {
-    return (await this.http.envoyer<CodesSecoursDto>(`${SECOND_FACTEUR}/enrolement/confirmation`, { code })).codesSecours;
+  async confirmerEnrolement(confirmation: ConfirmationEnrolement): Promise<readonly string[]> {
+    return (await this.http.envoyer<CodesSecoursDto>(`${SECOND_FACTEUR}/enrolement/confirmation`,
+      { code: confirmation.code, motDePasse: confirmation.motDePasse })).codesSecours;
   }
 }

@@ -123,14 +123,14 @@ describe("Connexion : choix du mode (VM-06, CA-1, CA-2)", () => {
 });
 
 describe("Connexion : étape du second facteur (VM-06, CA-7 à CA-9)", () => {
-  it("demande le code hors réseau, champ focalisé, clavier numérique et code à usage unique", async () => {
+  it("demande le code hors réseau, champ focalisé, clavier texte (codes de secours) et code à usage unique", async () => {
     // Act
     const { container, champ } = await etapeSecondFacteur();
 
     // Assert
     expect(screen.getByRole("heading", { level: 3, name: "Code de vérification requis" })).toBeInTheDocument();
     expect(champ).toHaveFocus();
-    expect(champ).toHaveAttribute("inputmode", "numeric");
+    expect(champ).toHaveAttribute("inputmode", "text");
     expect(champ).toHaveAttribute("autocomplete", "one-time-code");
     expect(champ).not.toHaveAttribute("maxlength");
     expect(champ).toHaveAccessibleDescription("6 chiffres de votre application d'authentification, ou un code de secours.");

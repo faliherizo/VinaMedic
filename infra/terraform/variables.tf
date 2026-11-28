@@ -27,6 +27,11 @@ variable "environnement" {
 variable "cidr_vpc" {
   type    = string
   default = "10.40.0.0/16"
+  validation {
+    # Sous-réseaux de /24 (cidrsubnet(…, 8, n)) : les mandataires de confiance de l'API s'en déduisent (ADR 0045).
+    condition     = can(regex("^[0-9]{1,3}(\\.[0-9]{1,3}){3}/16$", var.cidr_vpc)) && try(cidrsubnet(var.cidr_vpc, 0, 0) == var.cidr_vpc, false)
+    error_message = "Le VPC est un /16 sur son adresse de réseau (ex. 10.40.0.0/16)."
+  }
 }
 
 variable "nombre_zones" {

@@ -374,6 +374,10 @@
       "identite.reseau.plage-existante": "Cette plage est déjà déclarée.",
       "identite.reseau.plage-introuvable": "Cette plage n'existe plus.",
       "identite.second-facteur.introuvable": "Cet utilisateur n'a aucun second facteur à réinitialiser.",
+      "identite.second-facteur.reauthentification-refusee": "Mot de passe incorrect : saisissez le mot de passe de votre compte pour activer le second facteur.",
+      "identite.annuaire.trop-de-groupes": "Votre compte appartient à plus de 500 groupes de l'annuaire : vos rôles ne peuvent pas être établis. Demandez à l'administrateur de l'annuaire de réduire vos groupes.",
+      "identite.reseau.plage-publique": "Déclarez une plage privée (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 ou fc00::/7) : une adresse publique ne désigne pas le réseau de l'établissement.",
+      "identite.reseau.plage-interne-trop-large": "Plage interne trop large : au plus large /16 en IPv4 et /48 en IPv6.",
       "commun.validation.obligatoire": "Ce champ est obligatoire.",
       "microbiologie.cumul.periode-invalide": "La date de fin doit être égale ou postérieure à la date de début.",
       "microbiologie.cumul.periode-trop-longue": "La période ne peut dépasser 5 ans (1 827 jours) : rapprochez les deux dates.",
@@ -1249,7 +1253,7 @@
     "titre": "Conservation et archivage",
     "explication": "Fixez, par catégorie, combien de temps les données restent actives puis archivées, selon le calendrier de conservation de votre organisation. Toute opération est consignée au registre.",
     "durees": "Durées de conservation",
-    "sansDuree": "Une catégorie sans durée active n'est jamais archivée ni détruite : aucune durée n'est fixée par défaut.",
+    "sansDuree": "Une catégorie sans durée active n'est jamais archivée ni détruite, sauf les deux qui ont une durée par défaut tant que vous n'en fixez pas : messages restés en quarantaine (1 an) et journal des accès (2 ans).",
     "aide": "En jours, de {{minimum}} à {{maximum}}. Laissez vide pour conserver sans limite.",
     "enregistrer": "Enregistrer les durées",
     "enregistrees": "Durées enregistrées.",
@@ -2394,7 +2398,9 @@
       "inactif": {
         "titre": "Le second facteur n'est pas activé",
         "explication": "Activez-le depuis le réseau de l'établissement avec une application d'authentification (TOTP) : sans lui, aucune connexion n'est possible de l'extérieur.",
-        "activer": "Activer le second facteur"
+        "activer": "Activer le second facteur",
+        "motDePasse": "Mot de passe de votre compte",
+        "reauthentification": "Par sécurité, ressaisissez votre mot de passe. L'activation n'est possible que depuis le réseau de l'établissement."
       },
       "enrolement": {
         "titre": "Activation du second facteur",

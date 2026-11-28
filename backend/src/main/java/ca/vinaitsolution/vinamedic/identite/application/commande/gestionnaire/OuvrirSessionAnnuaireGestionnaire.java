@@ -34,7 +34,9 @@ import java.util.stream.Collectors;
 /**
  * Connexion par l'annuaire Active Directory de l'organisme (DV-4.3, DV-4.4, EF-30, EF-31, ADR 0045), sur la chaîne de la connexion
  * locale : même refus unique, même délai progressif par compte, même conclusion (session ou second facteur). Tenant, annuaire,
- * utilisateur inscrit et délai sont vérifiés AVANT toute liaison : sinon, vérification factice et refus, sans solliciter l'annuaire.
+ * utilisateur inscrit et délai sont vérifiés AVANT toute liaison à son nom : sinon, l'annuaire du tenant est seulement sondé par le
+ * compte de service (aucun verrouillage AD d'un tiers), puis vérification factice et refus. La panne se décide ainsi avant de savoir si
+ * l'identifiant désigne quelqu'un : inconnu ou inscrit, la même 503 (anti-énumération, ADR 0045).
  * La liaison (bornée par ses propres permis) se fait hors transaction ; l'unité de travail relit le compte verrouillé et consigne
  * l'issue. Les groupes sont lus à chaque connexion : les attributions « annuaire » sont remplacées par les rôles des groupes présents ;
  * aucun groupe correspondant, aucun accès. Une panne de l'annuaire (503) n'est jamais comptée comme un échec de la personne.
@@ -64,6 +66,10 @@ public class OuvrirSessionAnnuaireGestionnaire {
     private record Candidat(LocataireId locataire, Utilisateur utilisateur, ParametresAnnuaire.Configuration configuration) {
     }
 
+    /** Annuaire actif d'un tenant connu. */
+    private record AnnuaireActif(LocataireId locataire, ParametresAnnuaire.Configuration configuration) {
+    }
+
     public OuvrirSessionAnnuaireGestionnaire(Donnees donnees, Services services) {
         this.donnees = donnees;
         this.services = services;
@@ -72,8 +78,11 @@ public class OuvrirSessionAnnuaireGestionnaire {
     public IssueConnexionVue traiter(OuvrirSessionAnnuaireCommande commande) {
         Instant maintenant = services.horloge().maintenant();
         Optional<LocataireId> locataire = services.codes().actifParCode(commande.organisation().valeur());
-        Optional<Candidat> candidat = locataire.flatMap(tenant -> candidat(tenant, commande, maintenant));
+        Optional<AnnuaireActif> annuaire = locataire.flatMap(tenant -> donnees.parametres().charger(tenant).active()
+                .map(configuration -> new AnnuaireActif(tenant, configuration)));
+        Optional<Candidat> candidat = annuaire.flatMap(actif -> candidat(actif, commande, maintenant));
         if (candidat.isEmpty()) {
+            annuaire.ifPresent(actif -> services.annuaire().verifierDisponibilite(actif.locataire(), actif.configuration()));
             services.hachage().verifierFactice(commande.motDePasse());
             locataire.ifPresent(tenant -> refuser(tenant, commande, false));
             throw new ConnexionRefusee();
@@ -96,13 +105,13 @@ public class OuvrirSessionAnnuaireGestionnaire {
                 commande.origine()));
     }
 
-    /** Annuaire actif, utilisateur actif de cet identifiant, compte hors délai d'attente ; sinon rien (aucune liaison). */
-    private Optional<Candidat> candidat(LocataireId locataire, OuvrirSessionAnnuaireCommande commande, Instant maintenant) {
-        return donnees.parametres().charger(locataire).active()
-                .flatMap(configuration -> donnees.utilisateurs().parSujet(locataire, commande.identifiant()).filter(Utilisateur::estActif)
-                        .filter(utilisateur -> donnees.comptes().charger(locataire, utilisateur.id())
-                                .filter(compte -> compte.estEnAttente(maintenant)).isEmpty())
-                        .map(utilisateur -> new Candidat(locataire, utilisateur, configuration)));
+    /** Utilisateur actif de cet identifiant, compte hors délai d'attente ; sinon rien (aucune liaison à son nom). */
+    private Optional<Candidat> candidat(AnnuaireActif annuaire, OuvrirSessionAnnuaireCommande commande, Instant maintenant) {
+        LocataireId locataire = annuaire.locataire();
+        return donnees.utilisateurs().parSujet(locataire, commande.identifiant()).filter(Utilisateur::estActif)
+                .filter(utilisateur -> donnees.comptes().charger(locataire, utilisateur.id())
+                        .filter(compte -> compte.estEnAttente(maintenant)).isEmpty())
+                .map(utilisateur -> new Candidat(locataire, utilisateur, annuaire.configuration()));
     }
 
     /**

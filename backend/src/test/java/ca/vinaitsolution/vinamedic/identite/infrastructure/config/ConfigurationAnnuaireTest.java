@@ -58,15 +58,17 @@ class ConfigurationAnnuaireTest {
     void doitAppliquerLesReglagesParDefautSansDivulguerLesSecrets() {
         // Act
         ProprietesAnnuaire proprietes = new ProprietesAnnuaire("{\"x\": \"secret-du-compte\"}", Arrays.asList("10.0.0.0/8", " "), null,
-                null, null, null);
+                null, null, null, null);
 
         // Assert
         assertThat(proprietes.reseauxPermis()).containsExactly("10.0.0.0/8");
+        assertThat(proprietes.portsPermis()).containsExactly(636, 3269);
         assertThat(proprietes.delaiConnexion()).isEqualTo(Duration.ofSeconds(3));
         assertThat(proprietes.delaiReponse()).isEqualTo(Duration.ofSeconds(5));
         assertThat(proprietes.liaisonsSimultanees()).isEqualTo(8);
         assertThat(proprietes.attenteLiaison()).isEqualTo(Duration.ofMillis(200));
         assertThat(proprietes.toString()).doesNotContain("secret-du-compte");
-        assertThat(new ProprietesAnnuaire(null, null, null, null, null, null).reseauxPermis()).isEqualTo(List.of());
+        assertThat(new ProprietesAnnuaire(null, null, null, null, null, null, null).reseauxPermis()).isEqualTo(List.of());
+        assertThat(new ProprietesAnnuaire(null, null, List.of(1636), null, null, null, null).portsPermis()).containsExactly(1636);
     }
 }

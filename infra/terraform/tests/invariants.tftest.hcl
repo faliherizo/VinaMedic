@@ -216,6 +216,23 @@ run "sorties_etablissement_exemptees_de_la_limite_locale" {
   }
 }
 
+run "x_forwarded_for_cru_du_seul_repartiteur_et_du_client_web" {
+  command = plan
+  assert {
+    condition = contains([for e in local.environnement_api : "${e.name}=${e.value}"],
+    "VINAMEDIC_MANDATAIRES_INTERNES=10[.]40[.]0[.][0-9]+|10[.]40[.]1[.][0-9]+|10[.]40[.]10[.][0-9]+|10[.]40[.]11[.][0-9]+")
+    error_message = "L'API ne croit X-Forwarded-For que du répartiteur et du client web, jamais d'un poste du réseau privé (ADR 0045)."
+  }
+}
+
+run "vpc_autre_qu_un_slash_16_refuse" {
+  command = plan
+  variables {
+    cidr_vpc = "10.40.0.0/20"
+  }
+  expect_failures = [var.cidr_vpc]
+}
+
 run "repartiteur_ajoute_x_forwarded_for" {
   command = plan
   assert {

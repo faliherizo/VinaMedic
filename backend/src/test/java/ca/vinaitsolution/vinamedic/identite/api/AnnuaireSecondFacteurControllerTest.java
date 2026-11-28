@@ -42,6 +42,9 @@ class AnnuaireSecondFacteurControllerTest extends IntegrationPostgres {
 
     private static final String BON = "Annuaire-2026";
     private static final String GROUPE = "cn=pharmaciens,ou=groupes,dc=demo,dc=local";
+    private static final String ENROLEMENT = "/api/v1/connexion/second-facteur/enrolement";
+    private static final String CONFIRMATION = ENROLEMENT + "/confirmation";
+    private static final String MOT_DE_PASSE_RESSAISI = "{\"motDePasse\": \"" + BON + "\"}";
     private static final AuthentificationAnnuaireFactice AD = new AuthentificationAnnuaireFactice();
 
     private final UUID tenant = UUID.randomUUID();
@@ -83,7 +86,7 @@ class AnnuaireSecondFacteurControllerTest extends IntegrationPostgres {
     }
 
     private String plageInterne() throws Exception {
-        return JsonPath.read(envoyer(administrateur, "/api/v1/acces/reseaux-internes", "{\"plage\": \"127.0.0.0/8\", \"libelle\": \"Local\"}")
+        return JsonPath.read(envoyer(administrateur, "/api/v1/acces/reseaux-internes", "{\"plage\": \"127.0.0.0/16\", \"libelle\": \"Local\"}")
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(), "$.id");
     }
 
@@ -122,11 +125,11 @@ class AnnuaireSecondFacteurControllerTest extends IntegrationPostgres {
     /** Enrôle le second facteur depuis une session interne et rend les codes de secours. */
     private List<String> enroler() throws Exception {
         String jeton = session();
-        String cle = JsonPath.read(mvc.perform(post("/api/v1/connexion/second-facteur/enrolement").header(HttpHeaders.AUTHORIZATION, jeton))
+        String cle = JsonPath.read(envoyer(jeton, ENROLEMENT, MOT_DE_PASSE_RESSAISI)
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(), "$.cle");
         String code = new CalculTotpAdaptateur(CalculTotpAdaptateur.HMAC_SHA1).code(new SecretTotp(base32(cle.replace(" ", ""))),
                 SecondFacteur.pas(Instant.now()));
-        return JsonPath.read(envoyer(jeton, "/api/v1/connexion/second-facteur/enrolement/confirmation", "{\"code\": \"" + code + "\"}")
+        return JsonPath.read(envoyer(jeton, CONFIRMATION, "{\"code\": \"" + code + "\", \"motDePasse\": \"" + BON + "\"}")
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(), "$.codesSecours");
     }
 
@@ -285,14 +288,50 @@ class AnnuaireSecondFacteurControllerTest extends IntegrationPostgres {
         enroler();
 
         // Act
-        ResultActions etranger = mvc.perform(post("/api/v1/connexion/second-facteur/enrolement").header(HttpHeaders.AUTHORIZATION, lecteur));
+        ResultActions etranger = envoyer(lecteur, ENROLEMENT, MOT_DE_PASSE_RESSAISI);
 
         // Assert
         etranger.andExpect(status().isForbidden());
-        mvc.perform(post("/api/v1/connexion/second-facteur/enrolement").header(HttpHeaders.AUTHORIZATION, session()))
+        envoyer(session(), ENROLEMENT, MOT_DE_PASSE_RESSAISI)
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("identite.second-facteur.deja-actif"));
-        envoyer(session(), "/api/v1/connexion/second-facteur/enrolement/confirmation", "{\"code\": \"123456\"}")
+        envoyer(session(), CONFIRMATION, "{\"code\": \"123456\", \"motDePasse\": \"" + BON + "\"}")
                 .andExpect(status().isConflict());
+    }
+
+    /** Un jeton {@code pwd} obtenu sur le réseau interne puis rejoué depuis Internet n'enrôle aucun appareil (ADR 0045). */
+    @Test
+    void doitRefuserLEnrolementDUnJetonPwdRejoueDepuisInternet() throws Exception {
+        // Arrange
+        String jeton = session();
+
+        // Act
+        ResultActions rejoue = mvc.perform(post(ENROLEMENT).header(HttpHeaders.AUTHORIZATION, jeton).contentType(MediaType.APPLICATION_JSON)
+                .content(MOT_DE_PASSE_RESSAISI).with(requete -> {
+                    requete.setRemoteAddr("203.0.113.7");
+                    return requete;
+                }));
+
+        // Assert
+        rejoue.andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("identite.second-facteur.enrolement-requis"));
+        mvc.perform(post(CONFIRMATION).header(HttpHeaders.AUTHORIZATION, jeton).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"code\": \"123456\", \"motDePasse\": \"" + BON + "\"}").with(requete -> {
+                    requete.setRemoteAddr("203.0.113.7");
+                    return requete;
+                })).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void doitExigerLaRessaisieDuMotDePassePourEnroler() throws Exception {
+        // Arrange
+        String jeton = session();
+
+        // Act
+        ResultActions sansMotDePasse = envoyer(jeton, ENROLEMENT, "{}");
+
+        // Assert
+        sansMotDePasse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("motDePasse"));
+        envoyer(jeton, ENROLEMENT, "{\"motDePasse\": \"Mauvais-2026\"}").andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("identite.second-facteur.reauthentification-refusee"));
     }
 
     @Test
@@ -365,7 +404,9 @@ class AnnuaireSecondFacteurControllerTest extends IntegrationPostgres {
 
         // Assert
         trop.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].code").value("identite.reseau.plage-trop-large"));
-        envoyer(administrateur, "/api/v1/acces/reseaux-internes", "{\"plage\": \"127.0.0.0/8\", \"libelle\": \"Doublon\"}")
+        envoyer(administrateur, "/api/v1/acces/reseaux-internes", "{\"plage\": \"203.0.113.0/24\", \"libelle\": \"Fournisseur\"}")
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].code").value("identite.reseau.plage-publique"));
+        envoyer(administrateur, "/api/v1/acces/reseaux-internes", "{\"plage\": \"127.0.0.0/16\", \"libelle\": \"Doublon\"}")
                 .andExpect(status().isConflict());
         String id = JsonPath.read(mvc.perform(get("/api/v1/acces/reseaux-internes").header(HttpHeaders.AUTHORIZATION, lecteur))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1)).andReturn().getResponse().getContentAsString(),

@@ -19,7 +19,7 @@
   "annuaire": {
     "urlNonChiffree": "ldap://ad.demo.local",
     "gabaritGroupe": "CN=E2E-VM06-######,OU=Groupes,DC=demo,DC=local",
-    "gabaritPlage": "203.0.1##.0/24",
+    "gabaritPlage": "10.1##.1##.0/24",
     "libellePlage": "Réseau E2E VM-06"
   },
   "attendus": {
@@ -39,6 +39,7 @@
     "defiExpire": "Le délai de vérification est écoulé ou le nombre d'essais est atteint : saisissez de nouveau votre mot de passe.",
     "titreCompte": "Second facteur d'authentification",
     "boutonActiver": "Activer le second facteur",
+    "champMotDePasseCompte": "Mot de passe de votre compte",
     "codeQr": "Code QR à balayer avec votre application d'authentification",
     "boutonConfirmer": "Confirmer l'activation",
     "titreCodesSecours": "Codes de secours",

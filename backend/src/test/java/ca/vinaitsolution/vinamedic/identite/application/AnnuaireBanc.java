@@ -4,6 +4,13 @@ import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinamedic.identite.application.commande.OuvrirSessionAnnuaireCommande;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.Reauthentification;
+import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.ReauthentifierGestionnaire;
+import ca.vinaitsolution.vinamedic.identite.domaine.entite.CompteAnnuaire;
+import ca.vinaitsolution.vinamedic.identite.domaine.entite.CompteLocal;
+import ca.vinaitsolution.vinamedic.identite.domaine.entite.ParametresConnexionLocale;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.CourrielCompte;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.MethodeAuthentification;
 import ca.vinaitsolution.vinamedic.identite.application.commande.VerifierSecondFacteurCommande;
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.AjouterCorrespondanceGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.AjouterPlageGestionnaire;
@@ -163,14 +170,51 @@ final class AnnuaireBanc {
                         cryptographie, cryptographie, cryptographie), conclusion(), comptes, unite, horloge));
     }
 
+    ReauthentifierGestionnaire reauthentification() {
+        return new ReauthentifierGestionnaire(new ReauthentifierGestionnaire.Donnees(annuaire, new RechercheCompteLocal(locale, identite,
+                locale), annuaire, new RechercheCompteAnnuaire(annuaire, identite, comptes)),
+                new ReauthentifierGestionnaire.Services(hachage, ad, comptes, horloge));
+    }
+
     DemarrerEnrolementGestionnaire demarrage() {
         return new DemarrerEnrolementGestionnaire(identite, facteurs, new DemarrerEnrolementGestionnaire.Services(cryptographie,
-                cryptographie, cryptographie));
+                cryptographie, cryptographie, reauthentification()));
     }
 
     ConfirmerEnrolementGestionnaire confirmation() {
         return new ConfirmerEnrolementGestionnaire(identite, facteurs, new ConfirmerEnrolementGestionnaire.Services(cryptographie,
-                cryptographie, cryptographie, comptes, unite, horloge));
+                cryptographie, cryptographie, reauthentification(), comptes, unite, horloge));
+    }
+
+    /**
+     * Personne qui peut s'enrôler : annuaire actif, inscrite, membre des pharmaciens, compte d'annuaire ouvert (une première connexion
+     * réussie).
+     */
+    Utilisateur enrolable(String sujet) {
+        annuaireActifAvecPharmacien(sujet);
+        Utilisateur utilisateur = identite.parSujet(TENANT, new SujetUtilisateur(sujet)).orElseThrow();
+        comptes.enregistrer(CompteAnnuaire.ouvrir(utilisateur));
+        return utilisateur;
+    }
+
+    /** Connexion locale active et compte local de ce sujet, doté du mot de passe {@value #BON}. */
+    Utilisateur compteLocal(String sujet) {
+        locale.enregistrer(new ParametresConnexionLocale(TENANT, true, 3, 15, 15, 8));
+        Utilisateur utilisateur = inscrire(sujet);
+        CompteLocal compte = CompteLocal.ouvrir(utilisateur, new CourrielCompte(sujet + "@cisss.qc.ca"));
+        compte.definirMotDePasse(hachage.hacher(new MotDePasse(BON)));
+        locale.enregistrer(compte);
+        return utilisateur;
+    }
+
+    /** Mot de passe ressaisi, par l'annuaire, depuis cette origine. */
+    static Reauthentification preuve(String motDePasse, Optional<AdresseReseau> origine) {
+        return new Reauthentification(MethodeAuthentification.ANNUAIRE, new MotDePasse(motDePasse), origine);
+    }
+
+    /** Mot de passe juste, depuis le réseau interne. */
+    static Reauthentification preuve() {
+        return preuve(BON, INTERNE);
     }
 
     ReinitialiserSecondFacteurGestionnaire reinitialisation() {

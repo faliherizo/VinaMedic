@@ -93,20 +93,21 @@ public class VerifierSecondFacteurGestionnaire {
 
     private Issue verifier(LocataireId locataire, String empreinte, CodeVerification code) {
         Instant maintenant = services.horloge().maintenant();
-        Optional<DefiSecondFacteur> defi = donnees.defis().chargerPourModification(locataire, empreinte)
-                .filter(candidat -> candidat.estValable(maintenant));
+        Optional<DefiSecondFacteur> lu = donnees.defis().chargerPourModification(locataire, empreinte);
+        Optional<DefiSecondFacteur> defi = lu.filter(candidat -> candidat.estValable(maintenant));
         Optional<SecondFacteur> facteur = defi.flatMap(trouve -> donnees.facteurs()
                 .chargerPourModification(locataire, trouve.porteur().utilisateur()).filter(candidat -> candidat.etat().estActif()));
         if (facteur.isEmpty()) {
-            defi.ifPresent(trouve -> donnees.defis().supprimer(locataire, empreinte));
+            lu.ifPresent(trouve -> donnees.defis().supprimer(locataire, empreinte));
             return Issue.DEFI_INVALIDE;
         }
         boolean estJuste = evaluer(facteur.get(), code, maintenant);
         donnees.facteurs().enregistrer(facteur.get());
-        if (estJuste) {
+        DefiSecondFacteur apres = defi.get().apresUnEssai();
+        if (estJuste || !apres.estValable(maintenant)) {
             donnees.defis().supprimer(locataire, empreinte);
         } else {
-            donnees.defis().enregistrer(defi.get().apresUnEssai());
+            donnees.defis().enregistrer(apres);
         }
         return new Issue(Optional.of(defi.get().porteur()), estJuste);
     }

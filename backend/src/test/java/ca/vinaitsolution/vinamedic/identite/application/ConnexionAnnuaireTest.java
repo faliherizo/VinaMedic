@@ -118,7 +118,7 @@ class ConnexionAnnuaireTest {
     }
 
     @Test
-    void doitRefuserUnUtilisateurNonInscritSansSolliciterLAnnuaire() {
+    void doitRefuserUnUtilisateurNonInscritSansLiaisonASonNomApresUneSonde() {
         // Arrange
         banc.annuaireActifAvecPharmacien("jtremblay");
         banc.ad.inscrire("inconnu", BON, AnnuaireBanc.GROUPE_PHARMACIENS);
@@ -129,7 +129,25 @@ class ConnexionAnnuaireTest {
         // Assert
         assertThat(refus).isInstanceOf(ConnexionRefusee.class);
         assertThat(banc.ad.liaisons()).isZero();
+        assertThat(banc.ad.sondes()).isEqualTo(1);
         assertThat(banc.comptes.evenements()).singleElement().satisfies(evenement -> assertThat(evenement.sujet()).isEmpty());
+    }
+
+    /** Anti-énumération (ADR 0045) : annuaire en panne, un identifiant inconnu reçoit la même 503 qu'un inscrit, et rien n'est consigné. */
+    @Test
+    void doitRepondreLaMemePanneAUnIdentifiantInconnuQuAUnInscrit() {
+        // Arrange
+        banc.annuaireActifAvecPharmacien("jtremblay");
+        banc.ad.tomberEnPanne();
+
+        // Act
+        Throwable inconnu = catchThrowable(() -> ouvrir("personne-inconnue", BON, INTERNE));
+
+        // Assert
+        Throwable inscrit = catchThrowable(() -> ouvrir("jtremblay", BON, INTERNE));
+        assertThat(inconnu).isInstanceOf(AnnuaireIndisponible.class);
+        assertThat(inscrit).isInstanceOf(AnnuaireIndisponible.class);
+        assertThat(banc.comptes.evenements()).isEmpty();
     }
 
     @Test
@@ -146,6 +164,7 @@ class ConnexionAnnuaireTest {
         assertThat(refus).isInstanceOf(ConnexionRefusee.class);
         assertThat(catchThrowable(() -> banc.ouverture().traiter(inconnue))).isInstanceOf(ConnexionRefusee.class);
         assertThat(banc.ad.liaisons()).isZero();
+        assertThat(banc.ad.sondes()).isZero();
     }
 
     @Test
@@ -235,7 +254,7 @@ class ConnexionAnnuaireTest {
     }
 
     @Test
-    void doitEpuiserLeDefiApresCinqCodesFaux() {
+    void doitEpuiserPuisRetirerLeDefiApresCinqCodesFaux() {
         // Arrange
         banc.annuaireActifAvecPharmacien("jtremblay");
         Utilisateur utilisateur = banc.identite.parSujet(TENANT, new SujetUtilisateur("jtremblay")).orElseThrow();
@@ -249,6 +268,24 @@ class ConnexionAnnuaireTest {
 
         // Assert
         assertThat(epuise).isInstanceOf(DefiInvalide.class);
+        assertThat(banc.facteurs.defisEnCours()).isZero();
+    }
+
+    @Test
+    void doitRetirerAuRefusUnDefiExpire() {
+        // Arrange
+        banc.annuaireActifAvecPharmacien("jtremblay");
+        Utilisateur utilisateur = banc.identite.parSujet(TENANT, new SujetUtilisateur("jtremblay")).orElseThrow();
+        banc.secondFacteurActif(utilisateur);
+        IssueConnexionVue issue = ouvrir("jtremblay", BON, EXTERNE);
+        banc.horloge.avancer(DefiSecondFacteur.VALIDITE.plusSeconds(1));
+
+        // Act
+        Throwable expire = catchThrowable(() -> banc.verificateur().traiter(banc.verification(issue, banc.codeCourant(utilisateur))));
+
+        // Assert
+        assertThat(expire).isInstanceOf(DefiInvalide.class);
+        assertThat(banc.facteurs.defisEnCours()).isZero();
     }
 
     @Test

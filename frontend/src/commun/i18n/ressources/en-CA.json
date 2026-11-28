@@ -374,6 +374,10 @@
       "identite.reseau.plage-existante": "This range is already declared.",
       "identite.reseau.plage-introuvable": "This range no longer exists.",
       "identite.second-facteur.introuvable": "This user has no second factor to reset.",
+      "identite.second-facteur.reauthentification-refusee": "Incorrect password: enter your account password to enable the second factor.",
+      "identite.annuaire.trop-de-groupes": "Your account belongs to more than 500 directory groups: your roles cannot be established. Ask the directory administrator to reduce your groups.",
+      "identite.reseau.plage-publique": "Declare a private range (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 or fc00::/7): a public address does not designate the facility network.",
+      "identite.reseau.plage-interne-trop-large": "Internal range too wide: at widest /16 for IPv4 and /48 for IPv6.",
       "commun.validation.obligatoire": "This field is required.",
       "microbiologie.cumul.periode-invalide": "The end date must be on or after the start date.",
       "microbiologie.cumul.periode-trop-longue": "The period cannot exceed 5 years (1,827 days): bring the two dates closer.",
@@ -1249,7 +1253,7 @@
     "titre": "Retention and archiving",
     "explication": "Set, for each category, how long data stays active and then archived, according to your organization's retention schedule. Every operation is recorded in the register.",
     "durees": "Retention periods",
-    "sansDuree": "A category with no active period is never archived or destroyed: no period is set by default.",
+    "sansDuree": "A category with no active period is never archived or destroyed, except the two with a default period until you set one: messages left in quarantine (1 year) and the access log (2 years).",
     "aide": "In days, from {{minimum}} to {{maximum}}. Leave empty to keep indefinitely.",
     "enregistrer": "Save retention periods",
     "enregistrees": "Retention periods saved.",
@@ -2394,7 +2398,9 @@
       "inactif": {
         "titre": "The second factor is not activated",
         "explication": "Activate it from the facility network with an authenticator app (TOTP): without it, no sign-in is possible from outside.",
-        "activer": "Activate the second factor"
+        "activer": "Activate the second factor",
+        "motDePasse": "Your account password",
+        "reauthentification": "For security, enter your password again. Activation is only possible from the facility network."
       },
       "enrolement": {
         "titre": "Second factor activation",

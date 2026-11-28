@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire;
 
+import ca.vinaitsolution.vinamedic.identite.application.commande.ReauthentifierCommande;
 import ca.vinaitsolution.vinamedic.identite.application.commande.DemarrerEnrolementCommande;
 import ca.vinaitsolution.vinamedic.identite.application.port.ChiffrementSecondFacteur;
 import ca.vinaitsolution.vinamedic.identite.application.port.GenerateurCodeQr;
@@ -17,7 +18,8 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Enrôlement du second facteur depuis une session ouverte (ADR 0045) : secret neuf de 160 bits, chiffré, en attente du premier code
+ * Enrôlement du second facteur depuis une session ouverte, depuis le réseau de l'établissement et après ressaisie du mot de passe
+ * ({@link ReauthentifierGestionnaire}, ASVS V3.7.1, ADR 0045) : secret neuf de 160 bits, chiffré, en attente du premier code
  * (un enrôlement inachevé est remplacé). Rendu une seule fois : clé lisible (WCAG 1.1.1 : jamais le QR seul), URL {@code otpauth}
  * compacte — algorithme, chiffres et période par défaut omis, pour que le QR reste petit — et sa matrice QR.
  */
@@ -31,8 +33,9 @@ public class DemarrerEnrolementGestionnaire {
     private final SecondFacteurRepository facteurs;
     private final Services services;
 
-    /** Aléatoire, chiffrement et code QR. */
-    public record Services(GenerateurSecondFacteur generateur, ChiffrementSecondFacteur chiffrement, GenerateurCodeQr qr) {
+    /** Aléatoire, chiffrement, code QR et ré-authentification. */
+    public record Services(GenerateurSecondFacteur generateur, ChiffrementSecondFacteur chiffrement, GenerateurCodeQr qr,
+                           ReauthentifierGestionnaire reauthentification) {
     }
 
     public DemarrerEnrolementGestionnaire(UtilisateurRepository utilisateurs, SecondFacteurRepository facteurs, Services services) {
@@ -42,6 +45,7 @@ public class DemarrerEnrolementGestionnaire {
     }
 
     public EnrolementVue traiter(DemarrerEnrolementCommande commande) {
+        services.reauthentification().traiter(new ReauthentifierCommande(commande.locataire(), commande.sujet(), commande.preuve()));
         Utilisateur utilisateur = utilisateurs.parSujet(commande.locataire(), commande.sujet()).filter(Utilisateur::estActif)
                 .orElseThrow(UtilisateurIntrouvable::new);
         if (facteurs.charger(commande.locataire(), utilisateur.id()).filter(facteur -> facteur.etat().estActif()).isPresent()) {

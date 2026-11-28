@@ -25,7 +25,7 @@ public class AjouterPlageGestionnaire {
     @ModificationConfiguration(domaine = "identite.plage-interne.ajouter")
     public PlageReseauId traiter(AjouterPlageCommande commande) {
         ErreursValidation erreurs = new ErreursValidation();
-        Optional<PlageReseau> plage = erreurs.champ(() -> PlageReseau.lire(commande.plage()));
+        Optional<PlageReseau> plage = erreurs.champ(() -> PlageReseauInterne.declarable(PlageReseau.lire(commande.plage())));
         Optional<String> libelle = erreurs.champ(() -> PlageReseauInterne.libelle(commande.libelle()));
         erreurs.verifier();
         PlageReseauId id = new PlageReseauId(identifiants.nouveau());

@@ -46,6 +46,7 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -90,7 +91,8 @@ public class ConfigurationAnnuaire {
     @Bean
     AuthentificationAnnuaire authentificationAnnuaire(SecretsAnnuaireAdaptateur secrets, ProprietesAnnuaire proprietes) {
         return new AuthentificationAnnuaireLdapsAdaptateur(secrets, new AuthentificationAnnuaireLdapsAdaptateur.Reglages(
-                proprietes.reseauxPermis().stream().map(PlageReseau::lire).toList(), proprietes.delaiConnexion(), proprietes.delaiReponse(),
+                new AuthentificationAnnuaireLdapsAdaptateur.Destinations(proprietes.reseauxPermis().stream().map(PlageReseau::lire).toList(),
+                        Set.copyOf(proprietes.portsPermis())), proprietes.delaiConnexion(), proprietes.delaiReponse(),
                 new AuthentificationAnnuaireLdapsAdaptateur.Concurrence(proprietes.liaisonsSimultanees(), proprietes.attenteLiaison())));
     }
 

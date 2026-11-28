@@ -23,6 +23,13 @@ import ca.vinaitsolution.vinamedic.identite.infrastructure.cryptographie.adaptat
 import ca.vinaitsolution.vinamedic.identite.infrastructure.proprietes.ProprietesSecondFacteur;
 import ca.vinaitsolution.vinamedic.identite.infrastructure.qr.adaptateur.GenerateurCodeQrAdaptateur;
 import ca.vinaitsolution.vinamedic.identite.infrastructure.transaction.adaptateur.UniteDeTravailIdentiteAdaptateur;
+import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.ReauthentifierGestionnaire;
+import ca.vinaitsolution.vinamedic.identite.application.port.AuthentificationAnnuaire;
+import ca.vinaitsolution.vinamedic.identite.application.port.HachageMotDePasse;
+import ca.vinaitsolution.vinamedic.identite.domaine.port.ParametresAnnuaireRepository;
+import ca.vinaitsolution.vinamedic.identite.domaine.port.PlageReseauRepository;
+import ca.vinaitsolution.vinamedic.identite.domaine.service.RechercheCompteAnnuaire;
+import ca.vinaitsolution.vinamedic.identite.domaine.service.RechercheCompteLocal;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -85,20 +92,41 @@ public class ConfigurationSecondFacteur {
     }
 
     @Bean
+    ReauthentifierGestionnaire reauthentifierGestionnaire(ReauthentifierGestionnaire.Donnees donnees, HachageMotDePasse hachage,
+                                                          AuthentificationAnnuaire annuaire, JournalAcces journal) {
+        return new ReauthentifierGestionnaire(donnees, new ReauthentifierGestionnaire.Services(hachage, annuaire, journal, horloge));
+    }
+
+    @Bean
+    ReauthentifierGestionnaire.Donnees donneesReauthentification(PlageReseauRepository plages, RechercheCompteLocal locale,
+                                                                 ParametresAnnuaireRepository annuaire, RechercheCompteAnnuaire comptes) {
+        return new ReauthentifierGestionnaire.Donnees(plages, locale, annuaire, comptes);
+    }
+
+    @Bean
     DemarrerEnrolementGestionnaire demarrerEnrolementGestionnaire(UtilisateurRepository utilisateurs, SecondFacteurRepository facteurs,
                                                                   VerifierSecondFacteurGestionnaire.Cryptographie cryptographie,
-                                                                  GenerateurCodeQr qr) {
+                                                                  ConfigurationSecondFacteur.Enrolement enrolement) {
         return new DemarrerEnrolementGestionnaire(utilisateurs, facteurs, new DemarrerEnrolementGestionnaire.Services(
-                cryptographie.secours(), cryptographie.chiffrement(), qr));
+                cryptographie.secours(), cryptographie.chiffrement(), enrolement.qr(), enrolement.reauthentification()));
+    }
+
+    /** Code QR, ré-authentification et journal des accès de l'enrôlement, regroupés pour le câblage. */
+    record Enrolement(GenerateurCodeQr qr, ReauthentifierGestionnaire reauthentification, JournalAcces journal) {
+    }
+
+    @Bean
+    Enrolement enrolementSecondFacteur(GenerateurCodeQr qr, ReauthentifierGestionnaire reauthentification, JournalAcces journal) {
+        return new Enrolement(qr, reauthentification, journal);
     }
 
     @Bean
     ConfirmerEnrolementGestionnaire confirmerEnrolementGestionnaire(UtilisateurRepository utilisateurs, SecondFacteurRepository facteurs,
                                                                     VerifierSecondFacteurGestionnaire.Cryptographie cryptographie,
-                                                                    JournalAcces journal) {
+                                                                    ConfigurationSecondFacteur.Enrolement enrolement) {
         return new ConfirmerEnrolementGestionnaire(utilisateurs, facteurs, new ConfirmerEnrolementGestionnaire.Services(
-                cryptographie.secours(), cryptographie.chiffrement(), cryptographie.totp(), journal,
-                new UniteDeTravailIdentiteAdaptateur(transactions), horloge));
+                cryptographie.secours(), cryptographie.chiffrement(), cryptographie.totp(), enrolement.reauthentification(),
+                enrolement.journal(), new UniteDeTravailIdentiteAdaptateur(transactions), horloge));
     }
 
     @Bean

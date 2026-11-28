@@ -12,6 +12,9 @@ import ca.vinaitsolution.vinamedic.identite.domaine.entite.Role;
 import ca.vinaitsolution.vinamedic.identite.domaine.entite.Utilisateur;
 import ca.vinaitsolution.vinamedic.identite.domaine.exception.AnnuaireIndisponible;
 import ca.vinaitsolution.vinamedic.identite.domaine.exception.ConnexionRefusee;
+import ca.vinaitsolution.vinamedic.identite.domaine.exception.TropDeGroupesAnnuaire;
+import ca.vinaitsolution.vinamedic.identite.application.port.AuthentificationAnnuaire;
+import ca.vinaitsolution.vinamedic.identite.doublure.AuthentificationAnnuaireContrat;
 import ca.vinaitsolution.vinamedic.identite.application.commande.OuvrirSessionAnnuaireCommande;
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.ConclureAuthentificationGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.OuvrirSessionAnnuaireGestionnaire;
@@ -42,10 +45,12 @@ import ca.vinaitsolution.vinamedic.support.HorlogeReglable;
 import com.unboundid.ldap.sdk.LDAPConnection;
 import com.unboundid.ldap.sdk.Modification;
 import com.unboundid.ldap.sdk.ModificationType;
+import com.unboundid.ldap.sdk.NameResolver;
 import org.bouncycastle.asn1.ASN1Integer;
 import org.bouncycastle.asn1.DERSequence;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -54,6 +59,8 @@ import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.images.builder.Transferable;
 
 import javax.crypto.interfaces.DHPublicKey;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyPairGenerator;
 import java.time.Duration;
@@ -62,6 +69,7 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -79,7 +87,12 @@ class AuthentificationAnnuaireLdapsTest {
     private static final String ADMIN = "admin-annuaire-essai";
     private static final String MOT_DE_PASSE = "Annuaire-Essai-2026";
     private static final LocataireId TENANT = new LocataireId(UUID.randomUUID());
-    private static final CertificatsEssai.Identite SERVEUR = CertificatsEssai.serveur(AnnuaireFabrique.AUTORITE);
+    /** Nom fictif que seul le résolveur des essais connaît (le DNS du système l'ignore) ; le certificat du serveur le porte. */
+    private static final String NOM_FICTIF = "annuaire.vinamedic.essai";
+    /** Autre nom fictif, résolu vers le même serveur, que le certificat ne porte PAS. */
+    private static final String AUTRE_NOM = "autre-nom.vinamedic.essai";
+    private static final int GROUPES_EN_TROP = AuthentificationAnnuaireLdapsAdaptateur.GROUPES_MAXIMUM + 1;
+    private static final CertificatsEssai.Identite SERVEUR = CertificatsEssai.serveur(AnnuaireFabrique.AUTORITE, NOM_FICTIF);
     private static final String LDIF = """
             dn: ou=utilisateurs,dc=demo,dc=local
             objectClass: organizationalUnit
@@ -141,7 +154,24 @@ class AuthentificationAnnuaireLdapsTest {
             member: cn=admin,dc=demo,dc=local
             member: uid=jtremblay,ou=utilisateurs,dc=demo,dc=local
 
-            """;
+            dn: uid=nombreux,ou=utilisateurs,dc=demo,dc=local
+            objectClass: inetOrgPerson
+            uid: nombreux
+            cn: Membre de nombreux groupes
+            sn: Nombreux
+            userPassword: Annuaire-Essai-2026
+
+            """ + groupesEnTrop();
+
+    /** {@value #GROUPES_EN_TROP} groupes dont « nombreux » est membre : un de plus que ce que la plateforme lit. */
+    private static String groupesEnTrop() {
+        StringBuilder ldif = new StringBuilder();
+        for (int rang = 0; rang < GROUPES_EN_TROP; rang++) {
+            ldif.append("dn: cn=groupe-").append(rang).append(",ou=groupes,dc=demo,dc=local\nobjectClass: groupOfNames\ncn: groupe-")
+                    .append(rang).append("\nmember: uid=nombreux,ou=utilisateurs,dc=demo,dc=local\n\n");
+        }
+        return ldif.toString();
+    }
 
     private static GenericContainer<?> annuaire;
 
@@ -197,11 +227,70 @@ class AuthentificationAnnuaireLdapsTest {
         return configuration(annuaire.getMappedPort(636), CertificatAutorite.lire(AnnuaireFabrique.AUTORITE.certificatPem()));
     }
 
+    private static AuthentificationAnnuaireLdapsAdaptateur.Reglages reglages(List<String> reseaux, Set<Integer> ports, int liaisons) {
+        return new AuthentificationAnnuaireLdapsAdaptateur.Reglages(new AuthentificationAnnuaireLdapsAdaptateur.Destinations(
+                reseaux.stream().map(PlageReseau::lire).toList(), ports), Duration.ofSeconds(3), Duration.ofSeconds(5),
+                new AuthentificationAnnuaireLdapsAdaptateur.Concurrence(liaisons, Duration.ofMillis(50)));
+    }
+
+    private static Set<Integer> portsDuConteneur() {
+        return Set.of(annuaire.getMappedPort(636), annuaire.getMappedPort(389));
+    }
+
     private static AuthentificationAnnuaireLdapsAdaptateur adaptateur(String secret, List<String> reseaux, int liaisons) {
         return new AuthentificationAnnuaireLdapsAdaptateur(new SecretsAnnuaireAdaptateur(Map.of(TENANT.valeur(), secret)),
-                new AuthentificationAnnuaireLdapsAdaptateur.Reglages(reseaux.stream().map(PlageReseau::lire).toList(),
-                        Duration.ofSeconds(3), Duration.ofSeconds(5),
-                        new AuthentificationAnnuaireLdapsAdaptateur.Concurrence(liaisons, Duration.ofMillis(50))));
+                reglages(reseaux, portsDuConteneur(), liaisons));
+    }
+
+    /** Adaptateur dont le résolveur de noms est celui de l'essai. */
+    private static AuthentificationAnnuaireLdapsAdaptateur adaptateur(NameResolver resolveur) {
+        return new AuthentificationAnnuaireLdapsAdaptateur(new SecretsAnnuaireAdaptateur(Map.of(TENANT.valeur(), ADMIN)),
+                reglages(List.of("127.0.0.0/8", "::1/128"), portsDuConteneur(), 4), resolveur);
+    }
+
+    private static ParametresAnnuaire.Configuration configurationVers(String hote) {
+        return new ParametresAnnuaire.Configuration(UrlAnnuaire.lire("ldaps://" + hote + ":" + annuaire.getMappedPort(636)),
+                configuration().recherche(), configuration().compteService(), configuration().autorite());
+    }
+
+    /**
+     * Résolveur d'essai : les noms fictifs vont au serveur local (127.0.0.1) ; tout autre nom est inconnu. Compte ses résolutions.
+     */
+    private static final class ResolveurEssai extends NameResolver {
+
+        private final InetAddress[] adresses;
+        private int resolutions;
+
+        private ResolveurEssai(InetAddress... adresses) {
+            this.adresses = adresses.clone();
+        }
+
+        @Override
+        public InetAddress[] getAllByName(String hote) throws UnknownHostException {
+            resolutions++;
+            if (!hote.endsWith(".vinamedic.essai")) {
+                throw new UnknownHostException(hote);
+            }
+            return adresses.clone();
+        }
+
+        @Override
+        public InetAddress getByName(String hote) throws UnknownHostException {
+            InetAddress[] toutes = getAllByName(hote);
+            if (toutes.length == 0) {
+                throw new UnknownHostException(hote);
+            }
+            return toutes[0];
+        }
+
+        @Override
+        public void toString(StringBuilder texte) {
+            texte.append("ResolveurEssai");
+        }
+    }
+
+    private static InetAddress boucleLocale() {
+        return InetAddress.getLoopbackAddress();
     }
 
     private static AuthentificationAnnuaireLdapsAdaptateur adaptateur() {
@@ -309,6 +398,87 @@ class AuthentificationAnnuaireLdapsTest {
         assertThat(refus).isInstanceOf(CapaciteDepassee.class);
     }
 
+    /**
+     * Rebinding DNS : le nom n'est connu que du résolveur de l'essai, une fois par connexion (compte de service, puis personne). La
+     * liaison aboutit, donc chaque connexion est allée à l'adresse vérifiée — une seconde résolution (par le DNS du système) échouerait.
+     */
+    @Test
+    void doitSeConnecterALAdresseVerifieeSansResoudreUneSecondeFois() {
+        // Arrange
+        ResolveurEssai resolveur = new ResolveurEssai(boucleLocale());
+
+        // Act
+        Optional<PersonneAnnuaireVue> personne = adaptateur(resolveur).authentifier(TENANT, configurationVers(NOM_FICTIF),
+                new SujetUtilisateur("jtremblay"), new MotDePasse(MOT_DE_PASSE));
+
+        // Assert
+        assertThat(personne).isPresent();
+        assertThat(resolveur.resolutions).isEqualTo(2);
+    }
+
+    /** Même serveur, même AC, mais un nom que le certificat ne porte pas : la vérification du nom d'hôte refuse la liaison. */
+    @Test
+    void doitRefuserUnCertificatDeLAutoriteEmisPourUnAutreNom() {
+        // Arrange
+        AuthentificationAnnuaireLdapsAdaptateur adaptateur = adaptateur(new ResolveurEssai(boucleLocale()));
+
+        // Act & Assert
+        assertThatExceptionOfType(AnnuaireIndisponible.class).isThrownBy(() -> adaptateur.authentifier(TENANT,
+                configurationVers(AUTRE_NOM), new SujetUtilisateur("jtremblay"), new MotDePasse(MOT_DE_PASSE)));
+    }
+
+    @Test
+    void doitRefuserUnHoteSansAucuneAdresse() {
+        // Arrange
+        AuthentificationAnnuaireLdapsAdaptateur adaptateur = adaptateur(new ResolveurEssai());
+
+        // Act & Assert
+        assertThatExceptionOfType(AnnuaireIndisponible.class).isThrownBy(() -> adaptateur.verifierDisponibilite(TENANT,
+                configurationVers(NOM_FICTIF)));
+    }
+
+    @Test
+    void doitRefuserUnPortHorsDesPortsPermis() {
+        // Arrange
+        AuthentificationAnnuaireLdapsAdaptateur ldapsSeulement = new AuthentificationAnnuaireLdapsAdaptateur(
+                new SecretsAnnuaireAdaptateur(Map.of(TENANT.valeur(), ADMIN)), reglages(List.of("127.0.0.0/8"), Set.of(636, 3269), 4));
+
+        // Act & Assert
+        assertThatExceptionOfType(AnnuaireIndisponible.class).isThrownBy(() -> authentifier(ldapsSeulement, "jtremblay", MOT_DE_PASSE));
+    }
+
+    /** Plus de groupes que la plateforme n'en lit : refus motivé (403), jamais « annuaire indisponible ». */
+    @Test
+    void doitRefuserParUnMotifExactUnePersonneDeTropNombreuxGroupes() {
+        // Act & Assert
+        assertThatExceptionOfType(TropDeGroupesAnnuaire.class).isThrownBy(() -> authentifier(adaptateur(), "nombreux", MOT_DE_PASSE));
+    }
+
+    /** Le contrat du port contre OpenLDAP réel, en LDAPS (son pendant : la doublure). */
+    @Nested
+    class Contrat implements AuthentificationAnnuaireContrat {
+
+        @Override
+        public AuthentificationAnnuaire annuaire() {
+            return adaptateur();
+        }
+
+        @Override
+        public AuthentificationAnnuaire annuaireEnPanne() {
+            return adaptateur("pas-le-secret", List.of("127.0.0.0/8", "::1/128"), 4);
+        }
+
+        @Override
+        public ParametresAnnuaire.Configuration configuration() {
+            return AuthentificationAnnuaireLdapsTest.configuration();
+        }
+
+        @Override
+        public LocataireId locataire() {
+            return TENANT;
+        }
+    }
+
     @Test
     void doitRefuserUnCertificatSigneParUneAutreAutorite() {
         // Arrange
@@ -353,8 +523,7 @@ class AuthentificationAnnuaireLdapsTest {
     void doitRefuserSansSecretDuCompteDeServiceAuCoffre() {
         // Arrange
         AuthentificationAnnuaireLdapsAdaptateur sansSecret = new AuthentificationAnnuaireLdapsAdaptateur(
-                new SecretsAnnuaireAdaptateur(Map.of()), new AuthentificationAnnuaireLdapsAdaptateur.Reglages(List.of(),
-                Duration.ofSeconds(1), Duration.ofSeconds(1), new AuthentificationAnnuaireLdapsAdaptateur.Concurrence(1, Duration.ZERO)));
+                new SecretsAnnuaireAdaptateur(Map.of()), reglages(List.of(), Set.of(636), 1));
 
         // Act & Assert
         assertThatExceptionOfType(AnnuaireIndisponible.class).isThrownBy(() -> authentifier(sansSecret, "jtremblay", MOT_DE_PASSE));

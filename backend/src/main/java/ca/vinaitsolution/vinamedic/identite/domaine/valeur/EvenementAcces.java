@@ -24,7 +24,8 @@ public record EvenementAcces(LocataireId locataire, Nature nature, Optional<Suje
         SECOND_FACTEUR_ENROLE,
         SECOND_FACTEUR_REINITIALISE,
         ROLES_RETIRES_PAR_ANNUAIRE,
-        DECONNEXION
+        DECONNEXION,
+        REAUTHENTIFICATION_REFUSEE
     }
 
     public EvenementAcces {

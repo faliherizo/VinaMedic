@@ -19,6 +19,8 @@ public final class PlageReseau {
     static final int PREFIXE_MINIMAL_IPV6 = 16;
     private static final int BITS_PAR_OCTET = 8;
     private static final int OCTETS_IPV4 = 4;
+    private static final int BITS_IPV6 = 128;
+    private static final byte[] BOUCLE_IPV6 = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1};
 
     private final byte[] reseau;
     private final int prefixe;
@@ -56,6 +58,28 @@ public final class PlageReseau {
     public boolean contient(AdresseReseau adresse) {
         byte[] octets = adresse.octets();
         return octets.length == reseau.length && Arrays.equals(masquer(octets, prefixe), reseau);
+    }
+
+    /** Longueur du préfixe, en bits. */
+    public int prefixe() {
+        return prefixe;
+    }
+
+    public boolean estIPv4() {
+        return reseau.length == OCTETS_IPV4;
+    }
+
+    /**
+     * Plage d'adresses non routables sur Internet : RFC 1918 (10/8, 172.16/12, 192.168/16) et boucle locale (127/8) en IPv4 ; adresses
+     * locales uniques (fc00::/7, RFC 4193) et boucle locale ({@code ::1}) en IPv6.
+     */
+    public boolean estPrivee() {
+        int premier = Byte.toUnsignedInt(reseau[0]);
+        int second = Byte.toUnsignedInt(reseau[1]);
+        if (estIPv4()) {
+            return premier == 10 || premier == 127 || premier == 172 && (second & 0xF0) == 16 || premier == 192 && second == 168;
+        }
+        return (premier & 0xFE) == 0xFC || prefixe == BITS_IPV6 && Arrays.equals(reseau, BOUCLE_IPV6);
     }
 
     /** Notation normalisée (adresse canonique et préfixe). */

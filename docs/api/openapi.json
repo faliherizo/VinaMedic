@@ -9,6 +9,136 @@
     "description" : "Generated server url"
   } ],
   "paths" : {
+    "/api/v1/acces/annuaire" : {
+      "get" : {
+        "operationId" : "lireParametresAnnuaire",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParametresAnnuaireReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "annuaire-controller" ]
+      },
+      "put" : {
+        "operationId" : "configurerAnnuaire",
+        "parameters" : [ {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ParametresAnnuaireDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Annuaire de l'organisme, sur la version lue (If-Match)",
+        "tags" : [ "annuaire-controller" ]
+      }
+    },
+    "/api/v1/acces/annuaire/groupes" : {
+      "get" : {
+        "operationId" : "lister_17",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseCorrespondanceGroupeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "correspondance-groupe-controller" ]
+      },
+      "post" : {
+        "operationId" : "ajouter_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NouvelleCorrespondanceGroupeDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "correspondance-groupe-controller" ]
+      }
+    },
+    "/api/v1/acces/annuaire/groupes/{id}" : {
+      "delete" : {
+        "operationId" : "retirer_4",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "correspondance-groupe-controller" ]
+      }
+    },
     "/api/v1/acces/connexion-locale" : {
       "get" : {
         "operationId" : "lire_12",
@@ -46,6 +176,43 @@
         "tags" : [ "connexion-locale-administration-controller" ]
       }
     },
+    "/api/v1/acces/journal-acces" : {
+      "get" : {
+        "operationId" : "lister_35",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseEntreeJournalAccesReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "journal-acces-controller" ]
+      }
+    },
     "/api/v1/acces/permissions" : {
       "get" : {
         "operationId" : "permissions",
@@ -65,6 +232,89 @@
           }
         },
         "tags" : [ "role-controller" ]
+      }
+    },
+    "/api/v1/acces/reseaux-internes" : {
+      "get" : {
+        "operationId" : "lister_16",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponsePlageReseauReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "reseau-interne-controller" ]
+      },
+      "post" : {
+        "operationId" : "ajouter",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NouvellePlageDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "reseau-interne-controller" ]
+      }
+    },
+    "/api/v1/acces/reseaux-internes/{id}" : {
+      "delete" : {
+        "operationId" : "retirer_3",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "reseau-interne-controller" ]
       }
     },
     "/api/v1/acces/roles" : {
@@ -497,9 +747,29 @@
         "tags" : [ "utilisateur-controller" ]
       }
     },
+    "/api/v1/acces/utilisateurs/{id}/second-facteur" : {
+      "delete" : {
+        "operationId" : "reinitialiser",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "second-facteur-administration-controller" ]
+      }
+    },
     "/api/v1/audit/configuration" : {
       "get" : {
-        "operationId" : "lister_32",
+        "operationId" : "lister_34",
         "parameters" : [ {
           "in" : "query",
           "name" : "famille",
@@ -600,7 +870,7 @@
     },
     "/api/v1/audit/configuration/verification" : {
       "get" : {
-        "operationId" : "verifier",
+        "operationId" : "verifier_1",
         "responses" : {
           "200" : {
             "content" : {
@@ -659,7 +929,7 @@
     },
     "/api/v1/audit/consultations" : {
       "get" : {
-        "operationId" : "lister_31",
+        "operationId" : "lister_33",
         "parameters" : [ {
           "in" : "query",
           "name" : "acteur",
@@ -764,7 +1034,7 @@
     },
     "/api/v1/configuration/aides" : {
       "get" : {
-        "operationId" : "lister_30",
+        "operationId" : "lister_32",
         "responses" : {
           "200" : {
             "content" : {
@@ -1007,6 +1277,44 @@
         "tags" : [ "tableau-de-bord-controller" ]
       }
     },
+    "/api/v1/connexion/annuaire/sessions" : {
+      "post" : {
+        "operationId" : "ouvrir_2",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SessionLocaleDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessionLocaleReponse"
+                }
+              }
+            },
+            "description" : "Session ouverte (réseau interne)"
+          },
+          "202" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DefiSecondFacteurReponse"
+                }
+              }
+            },
+            "description" : "Second facteur exigé hors réseau : défi à relever"
+          }
+        },
+        "tags" : [ "connexion-annuaire-controller" ]
+      }
+    },
     "/api/v1/connexion/compte" : {
       "get" : {
         "operationId" : "compte",
@@ -1165,15 +1473,51 @@
                 }
               }
             },
-            "description" : "Created"
+            "description" : "Session ouverte (réseau interne)"
+          },
+          "202" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DefiSecondFacteurReponse"
+                }
+              }
+            },
+            "description" : "Second facteur exigé hors réseau : défi à relever (ADR 0045)"
           }
         },
         "tags" : [ "connexion-locale-controller" ]
       }
     },
+    "/api/v1/connexion/modes" : {
+      "get" : {
+        "operationId" : "modes",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "organisation",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ModesConnexionReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "connexion-annuaire-controller" ]
+      }
+    },
     "/api/v1/connexion/organisations" : {
       "get" : {
-        "operationId" : "lister_29",
+        "operationId" : "lister_31",
         "responses" : {
           "200" : {
             "content" : {
@@ -1216,6 +1560,106 @@
           }
         },
         "tags" : [ "organisation-connexion-controller" ]
+      }
+    },
+    "/api/v1/connexion/second-facteur" : {
+      "get" : {
+        "operationId" : "etat",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EtatSecondFacteurReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "etat-second-facteur-controller" ]
+      },
+      "post" : {
+        "operationId" : "verifier",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SecondFacteurDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessionLocaleReponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "second-facteur-controller" ]
+      }
+    },
+    "/api/v1/connexion/second-facteur/enrolement" : {
+      "post" : {
+        "operationId" : "demarrer",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReauthentificationDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EnrolementReponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "enrolement-second-facteur-controller" ]
+      }
+    },
+    "/api/v1/connexion/second-facteur/enrolement/confirmation" : {
+      "post" : {
+        "operationId" : "confirmer",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConfirmationEnrolementDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CodesSecoursReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "confirmation-enrolement-controller" ]
       }
     },
     "/api/v1/connexion/session" : {
@@ -1371,7 +1815,7 @@
     },
     "/api/v1/installations/types" : {
       "get" : {
-        "operationId" : "lister_28",
+        "operationId" : "lister_30",
         "responses" : {
           "200" : {
             "content" : {
@@ -1646,7 +2090,7 @@
     },
     "/api/v1/integration/ecouteurs" : {
       "get" : {
-        "operationId" : "lister_27",
+        "operationId" : "lister_29",
         "responses" : {
           "200" : {
             "content" : {
@@ -1667,7 +2111,7 @@
     },
     "/api/v1/integration/exceptions" : {
       "get" : {
-        "operationId" : "lister_26",
+        "operationId" : "lister_28",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -1731,7 +2175,7 @@
     },
     "/api/v1/integration/lots" : {
       "get" : {
-        "operationId" : "lister_25",
+        "operationId" : "lister_27",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -2118,7 +2562,7 @@
     },
     "/api/v1/notifications" : {
       "get" : {
-        "operationId" : "lister_24",
+        "operationId" : "lister_26",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -2259,7 +2703,7 @@
     },
     "/api/v1/parcours/sejours" : {
       "get" : {
-        "operationId" : "lister_23",
+        "operationId" : "lister_25",
         "parameters" : [ {
           "in" : "query",
           "name" : "installationId",
@@ -2556,7 +3000,7 @@
     },
     "/api/v1/patients/{id}/resultats" : {
       "get" : {
-        "operationId" : "lister_22",
+        "operationId" : "lister_24",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2601,7 +3045,7 @@
     },
     "/api/v1/patients/{id}/sejours" : {
       "get" : {
-        "operationId" : "lister_21",
+        "operationId" : "lister_23",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3286,7 +3730,7 @@
     },
     "/api/v1/plateforme/modules" : {
       "get" : {
-        "operationId" : "lister_20",
+        "operationId" : "lister_22",
         "responses" : {
           "200" : {
             "content" : {
@@ -3414,7 +3858,7 @@
     },
     "/api/v1/plateforme/prefactures" : {
       "get" : {
-        "operationId" : "lister_19",
+        "operationId" : "lister_21",
         "parameters" : [ {
           "in" : "query",
           "name" : "periode",
@@ -4374,7 +4818,7 @@
     },
     "/api/v1/retention/archives" : {
       "get" : {
-        "operationId" : "lister_18",
+        "operationId" : "lister_20",
         "parameters" : [ {
           "in" : "query",
           "name" : "categorie",
@@ -4572,7 +5016,7 @@
     },
     "/api/v1/retention/purges" : {
       "get" : {
-        "operationId" : "lister_17",
+        "operationId" : "lister_19",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -4609,7 +5053,7 @@
     },
     "/api/v1/securite/evenements" : {
       "get" : {
-        "operationId" : "lister_16",
+        "operationId" : "lister_18",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -5431,6 +5875,17 @@
           }
         }
       },
+      "CodesSecoursReponse" : {
+        "type" : "object",
+        "properties" : {
+          "codesSecours" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
       "ComplementAideDemande" : {
         "type" : "object",
         "properties" : {
@@ -5475,6 +5930,17 @@
         "properties" : {
           "estRattache" : {
             "type" : "boolean"
+          }
+        }
+      },
+      "ConfirmationEnrolementDemande" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "motDePasse" : {
+            "type" : "string"
           }
         }
       },
@@ -5550,6 +6016,22 @@
           }
         }
       },
+      "CorrespondanceGroupeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "groupe" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "roleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "CorrespondanceReponse" : {
         "type" : "object",
         "properties" : {
@@ -5611,6 +6093,18 @@
           },
           "voie" : {
             "type" : "string"
+          }
+        }
+      },
+      "DefiSecondFacteurReponse" : {
+        "type" : "object",
+        "properties" : {
+          "defi" : {
+            "type" : "string"
+          },
+          "expireLe" : {
+            "type" : "string",
+            "format" : "date-time"
           }
         }
       },
@@ -5947,6 +6441,47 @@
           }
         }
       },
+      "EnrolementReponse" : {
+        "type" : "object",
+        "properties" : {
+          "cle" : {
+            "type" : "string"
+          },
+          "qr" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "uri" : {
+            "type" : "string"
+          }
+        }
+      },
+      "EntreeJournalAccesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "detail" : {
+            "type" : "string"
+          },
+          "horodatage" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "methode" : {
+            "type" : "string"
+          },
+          "nature" : {
+            "type" : "string"
+          },
+          "origine" : {
+            "type" : "string"
+          },
+          "sujet" : {
+            "type" : "string"
+          }
+        }
+      },
       "EntreeJournalReponse" : {
         "type" : "object",
         "properties" : {
@@ -5982,6 +6517,18 @@
           "version" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "EtatSecondFacteurReponse" : {
+        "type" : "object",
+        "properties" : {
+          "codesSecoursRestants" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "estActif" : {
+            "type" : "boolean"
           }
         }
       },
@@ -6547,6 +7094,17 @@
           }
         }
       },
+      "ModesConnexionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "annuaire" : {
+            "type" : "boolean"
+          },
+          "locale" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ModificationAntimicrobienDemande" : {
         "type" : "object",
         "properties" : {
@@ -6904,6 +7462,18 @@
           }
         }
       },
+      "NouvelleCorrespondanceGroupeDemande" : {
+        "type" : "object",
+        "properties" : {
+          "groupe" : {
+            "type" : "string"
+          },
+          "roleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "NouvelleDddDemande" : {
         "type" : "object",
         "properties" : {
@@ -6938,6 +7508,17 @@
           "typeId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "NouvellePlageDemande" : {
+        "type" : "object",
+        "properties" : {
+          "libelle" : {
+            "type" : "string"
+          },
+          "plage" : {
+            "type" : "string"
           }
         }
       },
@@ -7272,6 +7853,33 @@
           }
         }
       },
+      "PageReponseCorrespondanceGroupeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CorrespondanceGroupeReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseCorrespondanceReponse" : {
         "type" : "object",
         "properties" : {
@@ -7333,6 +7941,33 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/DocumentArchiveReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseEntreeJournalAccesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EntreeJournalAccesReponse"
             }
           },
           "page" : {
@@ -7569,6 +8204,33 @@
           }
         }
       },
+      "PageReponsePlageReseauReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlageReseauReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponsePurgeReponse" : {
         "type" : "object",
         "properties" : {
@@ -7726,6 +8388,65 @@
             "format" : "int64"
           },
           "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "ParametresAnnuaireDemande" : {
+        "type" : "object",
+        "properties" : {
+          "attributIdentifiant" : {
+            "type" : "string"
+          },
+          "baseGroupes" : {
+            "type" : "string"
+          },
+          "baseRecherche" : {
+            "type" : "string"
+          },
+          "certificatAutorite" : {
+            "type" : "string"
+          },
+          "compteService" : {
+            "type" : "string"
+          },
+          "estActif" : {
+            "type" : "boolean"
+          },
+          "url" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ParametresAnnuaireReponse" : {
+        "type" : "object",
+        "properties" : {
+          "attributIdentifiant" : {
+            "type" : "string"
+          },
+          "baseGroupes" : {
+            "type" : "string"
+          },
+          "baseRecherche" : {
+            "type" : "string"
+          },
+          "certificatAutorite" : {
+            "type" : "string"
+          },
+          "compteService" : {
+            "type" : "string"
+          },
+          "estActif" : {
+            "type" : "boolean"
+          },
+          "secretServiceConfigure" : {
+            "type" : "boolean"
+          },
+          "url" : {
+            "type" : "string"
+          },
+          "version" : {
             "type" : "integer",
             "format" : "int64"
           }
@@ -8020,6 +8741,21 @@
           }
         }
       },
+      "PlageReseauReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelle" : {
+            "type" : "string"
+          },
+          "plage" : {
+            "type" : "string"
+          }
+        }
+      },
       "PrefactureReponse" : {
         "type" : "object",
         "properties" : {
@@ -8220,6 +8956,14 @@
           }
         }
       },
+      "ReauthentificationDemande" : {
+        "type" : "object",
+        "properties" : {
+          "motDePasse" : {
+            "type" : "string"
+          }
+        }
+      },
       "ReceptionReponse" : {
         "type" : "object",
         "properties" : {
@@ -8414,6 +9158,20 @@
             "format" : "date-time"
           },
           "renseignementsVises" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SecondFacteurDemande" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "defi" : {
+            "type" : "string"
+          },
+          "organisation" : {
             "type" : "string"
           }
         }

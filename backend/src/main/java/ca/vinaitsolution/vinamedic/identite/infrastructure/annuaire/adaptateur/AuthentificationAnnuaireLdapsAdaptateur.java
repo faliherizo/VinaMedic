@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinamedic.identite.application.port.AuthentificationAnn
 import ca.vinaitsolution.vinamedic.identite.application.vue.PersonneAnnuaireVue;
 import ca.vinaitsolution.vinamedic.identite.domaine.entite.ParametresAnnuaire;
 import ca.vinaitsolution.vinamedic.identite.domaine.exception.AnnuaireIndisponible;
+import ca.vinaitsolution.vinamedic.identite.domaine.exception.TropDeGroupesAnnuaire;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.AdresseReseau;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.MotDePasse;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.NomDistinctif;
@@ -17,6 +18,7 @@ import com.unboundid.ldap.sdk.LDAPConnection;
 import com.unboundid.ldap.sdk.LDAPConnectionOptions;
 import com.unboundid.ldap.sdk.LDAPException;
 import com.unboundid.ldap.sdk.LDAPSearchException;
+import com.unboundid.ldap.sdk.NameResolver;
 import com.unboundid.ldap.sdk.ResultCode;
 import com.unboundid.ldap.sdk.SearchRequest;
 import com.unboundid.ldap.sdk.SearchResult;
@@ -30,6 +32,7 @@ import javax.net.ssl.TrustManagerFactory;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import java.util.Collection;
 import java.security.GeneralSecurityException;
 import java.security.KeyStore;
 import java.security.SecureRandom;
@@ -48,12 +51,15 @@ import java.util.stream.Collectors;
  * Liaison LDAPS à l'Active Directory de l'organisme (DV-4.3, ADR 0045), par UnboundID LDAP SDK.
  * <ul>
  *   <li>TLS seulement ({@code ldaps://}, jamais StartTLS) ; confiance = l'AC de l'organisme et elle seule ; nom d'hôte vérifié ;</li>
- *   <li>hôte résolu et confronté aux réseaux permis par l'exploitation (SSRF) ; délais de connexion et de réponse bornés ; aucune
- *   référence suivie ;</li>
+ *   <li>hôte résolu UNE fois par connexion, chaque adresse confrontée aux réseaux permis par l'exploitation, puis connexion à l'adresse
+ *   ainsi vérifiée — jamais une seconde résolution (rebinding DNS) — en gardant le nom pour la vérification du certificat ; port parmi
+ *   les ports permis (636, 3269 par défaut) ; délais de connexion et de réponse bornés ; aucune référence suivie ;</li>
  *   <li>recherche par le compte de service avec un filtre construit par l'API ({@link Filter#createEqualityFilter}, échappement
  *   RFC 4515), 2 résultats au plus (ambigu = refus) ; liaison au DN trouvé avec le mot de passe de la personne, sur une connexion à
- *   part ; groupes {@code (member=<DN>)} sous la base des groupes, {@value #GROUPES_MAXIMUM} au plus ;</li>
- *   <li>liaisons simultanées bornées par un sémaphore, comme Argon2id (API4:2023).</li>
+ *   part ; groupes {@code (member=<DN>)} sous la base des groupes, {@value #GROUPES_MAXIMUM} au plus (au-delà :
+ *   {@link TropDeGroupesAnnuaire}) ;</li>
+ *   <li>liaisons simultanées bornées par un sémaphore, comme Argon2id (API4:2023) ; la sonde de disponibilité passe par les mêmes
+ *   permis.</li>
  * </ul>
  * Mot de passe refusé, identifiant inconnu ou ambigu : rien. Toute autre erreur (réseau, TLS, compte de service, secret absent) :
  * {@link AnnuaireIndisponible}, sans détail (ni secret, ni DN, ni identifiant dans l'exception).
@@ -68,16 +74,26 @@ public class AuthentificationAnnuaireLdapsAdaptateur implements Authentification
 
     private final SecretsAnnuaireAdaptateur secrets;
     private final Reglages reglages;
+    private final NameResolver resolveur;
     private final Semaphore permis;
 
-    /** Réseaux où un annuaire peut se trouver, délais et liaisons simultanées. */
-    public record Reglages(List<PlageReseau> reseauxPermis, Duration delaiConnexion, Duration delaiReponse, Concurrence concurrence) {
+    /** Destinations permises, délais et liaisons simultanées. */
+    public record Reglages(Destinations destinations, Duration delaiConnexion, Duration delaiReponse, Concurrence concurrence) {
 
         public Reglages {
-            reseauxPermis = List.copyOf(reseauxPermis);
+            Objects.requireNonNull(destinations, "destinations");
             Objects.requireNonNull(delaiConnexion, "delaiConnexion");
             Objects.requireNonNull(delaiReponse, "delaiReponse");
             Objects.requireNonNull(concurrence, "concurrence");
+        }
+    }
+
+    /** Réseaux où un annuaire peut se trouver (destinations du tunnel) et ports LDAPS permis, fixés par l'exploitation (SSRF). */
+    public record Destinations(List<PlageReseau> reseaux, Set<Integer> ports) {
+
+        public Destinations {
+            reseaux = List.copyOf(reseaux);
+            ports = Set.copyOf(ports);
         }
     }
 
@@ -85,25 +101,55 @@ public class AuthentificationAnnuaireLdapsAdaptateur implements Authentification
     public record Concurrence(int liaisonsSimultanees, Duration attente) {
     }
 
+    /** Travail fait sous un permis, avec le secret du compte de service. */
+    @FunctionalInterface
+    private interface SousPermis<T> {
+        T executer(String secret) throws LDAPException, GeneralSecurityException, IOException;
+    }
+
     public AuthentificationAnnuaireLdapsAdaptateur(SecretsAnnuaireAdaptateur secrets, Reglages reglages) {
+        this(secrets, reglages, LDAPConnectionOptions.DEFAULT_NAME_RESOLVER);
+    }
+
+    /** Avec un résolveur de noms désigné (essais : noms fictifs, résolution changeante). */
+    AuthentificationAnnuaireLdapsAdaptateur(SecretsAnnuaireAdaptateur secrets, Reglages reglages, NameResolver resolveur) {
         this.secrets = Objects.requireNonNull(secrets, "secrets");
         this.reglages = Objects.requireNonNull(reglages, "reglages");
+        this.resolveur = Objects.requireNonNull(resolveur, "resolveur");
         this.permis = new Semaphore(reglages.concurrence().liaisonsSimultanees());
     }
 
     @Override
     public Optional<PersonneAnnuaireVue> authentifier(LocataireId locataire, ParametresAnnuaire.Configuration configuration,
                                                       SujetUtilisateur identifiant, MotDePasse motDePasse) {
+        return sousPermis(locataire, secret -> lier(configuration, secret, identifiant, motDePasse));
+    }
+
+    @Override
+    public void verifierDisponibilite(LocataireId locataire, ParametresAnnuaire.Configuration configuration) {
+        sousPermis(locataire, secret -> sonder(configuration, secret));
+    }
+
+    private <T> T sousPermis(LocataireId locataire, SousPermis<T> travail) {
         String secret = secrets.secret(locataire).orElseThrow(AnnuaireIndisponible::new);
         if (!acquerir()) {
             throw new CapaciteDepassee(SATURE, Duration.ofSeconds(1));
         }
         try {
-            return lier(configuration, secret, identifiant, motDePasse);
+            return travail.executer(secret);
         } catch (LDAPException | GeneralSecurityException | IOException panne) {
             throw new AnnuaireIndisponible();
         } finally {
             permis.release();
+        }
+    }
+
+    /** Le compte de service se lie : l'annuaire répond, sa confiance TLS et le secret valent. */
+    private Boolean sonder(ParametresAnnuaire.Configuration configuration, String secret)
+            throws LDAPException, GeneralSecurityException, IOException {
+        try (LDAPConnection service = connecter(configuration.url(), tls(configuration.autorite().certificats()))) {
+            service.bind(configuration.compteService().valeur(), secret);
+            return Boolean.TRUE;
         }
     }
 
@@ -157,8 +203,15 @@ public class AuthentificationAnnuaireLdapsAdaptateur implements Authentification
         SearchRequest demande = new SearchRequest(recherche.baseGroupes().valeur(), SearchScope.SUB,
                 Filter.createEqualityFilter(MEMBRE, nom), AUCUN_ATTRIBUT);
         demande.setSizeLimit(GROUPES_MAXIMUM);
-        return service.search(demande).getSearchEntries().stream().map(SearchResultEntry::getDN)
-                .map(AuthentificationAnnuaireLdapsAdaptateur::lire).flatMap(Optional::stream).collect(Collectors.toUnmodifiableSet());
+        try {
+            return service.search(demande).getSearchEntries().stream().map(SearchResultEntry::getDN)
+                    .map(AuthentificationAnnuaireLdapsAdaptateur::lire).flatMap(Optional::stream).collect(Collectors.toUnmodifiableSet());
+        } catch (LDAPSearchException trop) {
+            if (trop.getResultCode() == ResultCode.SIZE_LIMIT_EXCEEDED) {
+                throw new TropDeGroupesAnnuaire();
+            }
+            throw trop;
+        }
     }
 
     /** Nom rendu par l'annuaire, s'il a une forme que la plateforme sait comparer ; sinon écarté. */
@@ -170,25 +223,44 @@ public class AuthentificationAnnuaireLdapsAdaptateur implements Authentification
         }
     }
 
+    /**
+     * Connexion à l'adresse vérifiée (jamais re-résolue) ; le nom reste celui que le certificat doit porter
+     * ({@link HostNameSSLSocketVerifier}).
+     */
     private LDAPConnection connecter(UrlAnnuaire url, SSLSocketFactory tls) throws LDAPException, IOException {
-        verifierReseau(url.hote());
+        if (!reglages.destinations().ports().contains(url.port())) {
+            throw new IOException("port d'annuaire hors des ports permis");
+        }
+        InetAddress adresse = adresseVerifiee(url.hote());
         LDAPConnectionOptions options = new LDAPConnectionOptions();
         options.setConnectTimeoutMillis(Math.toIntExact(reglages.delaiConnexion().toMillis()));
         options.setResponseTimeoutMillis(reglages.delaiReponse().toMillis());
         options.setFollowReferrals(false);
         options.setSSLSocketVerifier(new HostNameSSLSocketVerifier(true));
-        return new LDAPConnection(tls, options, url.hote(), url.port());
+        LDAPConnection connexion = new LDAPConnection(tls, options);
+        try {
+            connexion.connect(url.hote(), adresse, url.port(), options.getConnectTimeoutMillis());
+            return connexion;
+        } catch (LDAPException refus) {
+            connexion.close();
+            throw refus;
+        }
     }
 
-    /** Chaque adresse de l'hôte doit appartenir à un réseau permis par l'exploitation (SSRF, ADR 0045). */
-    private void verifierReseau(String hote) throws UnknownHostException {
-        List<AdresseReseau> adresses = Arrays.stream(InetAddress.getAllByName(hote)).map(InetAddress::getHostAddress)
-                .map(AdresseReseau::lire).flatMap(Optional::stream).toList();
-        boolean estPermis = !adresses.isEmpty() && adresses.stream()
-                .allMatch(adresse -> reglages.reseauxPermis().stream().anyMatch(reseau -> reseau.contient(adresse)));
+    /** Toutes les adresses de l'hôte doivent appartenir à un réseau permis (SSRF, ADR 0045) ; la première sert à la connexion. */
+    private InetAddress adresseVerifiee(String hote) throws UnknownHostException {
+        InetAddress[] adresses = resolveur.getAllByName(hote);
+        boolean estPermis = adresses.length > 0 && Arrays.stream(adresses).allMatch(this::estPermise);
         if (!estPermis) {
             throw new UnknownHostException("hôte d'annuaire hors des réseaux permis");
         }
+        return adresses[0];
+    }
+
+    private boolean estPermise(InetAddress adresse) {
+        Collection<PlageReseau> reseaux = reglages.destinations().reseaux();
+        return AdresseReseau.lire(adresse.getHostAddress()).filter(lue -> reseaux.stream().anyMatch(reseau -> reseau.contient(lue)))
+                .isPresent();
     }
 
     /** Confiance limitée aux certificats de l'AC de l'organisme : jamais le magasin de la JVM. */
