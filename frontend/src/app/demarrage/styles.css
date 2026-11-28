@@ -241,6 +241,20 @@ main.connexion { max-width: 40rem; margin: 0 auto; padding: var(--espace); }
 .defilement-horizontal { max-width: 100%; overflow-x: auto; }
 .defilement-horizontal table { min-width: 64rem; }
 
+/*
+ * VM-05 : antibiogramme d'une culture — antibiotique × isolat, défilant dans sa région focalisable (la page ne défile jamais).
+ * L'interprétation est toujours écrite (« S — Sensible ») ; la graisse d'un « R » la double sans la remplacer (1.4.1). Textes
+ * secondaires en --secondaire : ≥ 7:1 sur --fond et --surface, clair comme sombre ; résumé en --primaire : ≥ 6:1 sur --fond.
+ */
+.defilement-horizontal table.tableau-antibiogramme { min-width: 36rem; table-layout: auto; }
+.tableau-antibiogramme caption { text-align: start; font-weight: 600; padding-bottom: 0.5rem; }
+.ligne-entete, .libelle-complet, .detail-mesure, .interpretation { display: block; }
+.detail-entete, .libelle-complet, .detail-mesure { font-weight: 400; font-size: 0.875rem; color: var(--secondaire); }
+.interpretation-R { font-weight: 700; }
+.culture + .culture { margin-top: calc(var(--espace) * 1.5); }
+.versions-anterieures { margin-top: var(--espace); }
+.versions-anterieures summary { min-height: var(--cible); padding-block: 0.625rem; cursor: pointer; font-weight: 600; color: var(--primaire); }
+
 /* Vitrine (route publique /vitrine) : mêmes jetons que l'application, clair et sombre ; rien de collé (gap ≥ 8 px), cibles ≥ 44 px. */
 .vitrine { min-height: 100vh; display: flex; flex-direction: column; background: var(--page); }
 .vitrine main { max-width: 72rem; width: 100%; margin: 0 auto; box-sizing: border-box; }

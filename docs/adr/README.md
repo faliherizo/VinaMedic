@@ -46,6 +46,7 @@ le faut, ce que la décision devient ici. Les nouvelles décisions de VinaMedic 
 | [0039](0039-session-locale-signee-par-la-plateforme.md) | Connexion par compte local : session RS256 signée par la plateforme, révoquée par génération ; Argon2id | Accepté |
 | [0040](0040-edition-concurrente-verrou-optimiste.md) | Édition concurrente : verrou optimiste versionné, `ETag` / `If-Match`, 428 sans version, 409 nommant l'auteur | Accepté |
 | [0041](0041-referentiel-des-antimicrobiens-historique-en-ajout-seul.md) | Référentiel des antimicrobiens dans le module `pharmacie`, historique en ajout seul, verrou optimiste, dates au plus tôt aujourd'hui | Accepté |
+| [0043](0043-antibiogrammes-module-microbiologie-versions-en-ajout-seul.md) | Antibiogrammes : module `microbiologie` alimenté après le laboratoire, correspondance des antibiotiques par catalogue désigné, versions en ajout seul, interprétation S/I/R fermée | Accepté |
 | [0044](0044-connexion-locale-nat-duree-absolue-garde-demarrage.md) | Connexion locale derrière le NAT des établissements (quotas, pare-feu), durée absolue de session, garde de démarrage en liste blanche ; complète 0039 | Accepté |
 
 **Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes

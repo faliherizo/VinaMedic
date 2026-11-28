@@ -24,6 +24,8 @@ import type { LaboratoireGateway } from "../laboratoire/application/port/Laborat
 import { LaboratoireMemoire } from "./LaboratoireMemoire";
 import type { PharmacieGateway } from "../pharmacie/application/port/PharmacieGateway";
 import { PharmacieMemoire } from "./PharmacieMemoire";
+import type { MicrobiologieGateway } from "../microbiologie/application/port/MicrobiologieGateway";
+import { MicrobiologieMemoire } from "./MicrobiologieMemoire";
 import type { ParcoursGateway } from "../parcours/application/port/ParcoursGateway";
 import { ParcoursMemoire } from "./ParcoursMemoire";
 import type { ConfigurationGateway } from "../configuration/application/port/ConfigurationGateway";
@@ -72,6 +74,7 @@ interface Options {
   readonly laboratoire?: LaboratoireGateway;
   readonly pharmacie?: PharmacieGateway;
   readonly parcours?: ParcoursGateway;
+  readonly microbiologie?: MicrobiologieGateway;
   readonly audit?: AuditGateway;
   readonly configuration?: ConfigurationGateway;
   readonly notification?: NotificationGateway;
@@ -88,6 +91,7 @@ function defauts() {
     session: sessionLocataire(), connexion: new ConnexionMemoire(), connexionLocale: new ConnexionLocaleMemoire(), fournisseurIdentite: new FournisseurIdentiteMemoire(), patients: new PatientMemoire([]), typesIdentifiant: new TypesIdentifiantMemoire([]),
     organisation: new OrganisationMemoire(), catalogues: new CataloguesMemoire(), acces: new AccesMemoire(),
     integration: new IntegrationMemoire(), laboratoire: new LaboratoireMemoire(), pharmacie: new PharmacieMemoire(), parcours: new ParcoursMemoire(),
+    microbiologie: new MicrobiologieMemoire(),
     audit: new AuditMemoire(),
     configuration: new ConfigurationMemoire(),
     notification: new NotificationMemoire(),

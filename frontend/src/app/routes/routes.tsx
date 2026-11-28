@@ -28,6 +28,7 @@ import { PageIntegration } from "../../integration/ui/page/PageIntegration";
 import { PageMigration } from "../../integration/ui/page/PageMigration";
 import { PageLaboratoire } from "../../laboratoire/ui/page/PageLaboratoire";
 import { PageAntimicrobiens } from "../../pharmacie/ui/page/PageAntimicrobiens";
+import { SectionAntibiogrammes } from "../../microbiologie/ui/composant/SectionAntibiogrammes";
 import { SectionParcours } from "../../parcours/ui/composant/SectionParcours";
 import { PageInstallations } from "../../organisation/ui/page/PageInstallations";
 import { PageFichePatient } from "../../patient/ui/page/PageFichePatient";
@@ -132,6 +133,17 @@ function Antimicrobiens() {
   return <PageAntimicrobiens peutAdministrer={permissions?.has("pharmacie.administrer") === true} />;
 }
 
+/** Sections de la fiche usager composées ici (un module n'en importe jamais un autre) ; antibiogrammes avec `microbiologie.lire` (VM-05). */
+function ComplementsFichePatient() {
+  const permissions = usePermissions();
+  return (
+    <>
+      <SectionParcours />
+      {permissions?.has("microbiologie.lire") === true && <SectionAntibiogrammes />}
+    </>
+  );
+}
+
 /** Accueil selon la portée : tableau de bord du tenant, ou console pour un opérateur de la plateforme (MT-01 bis, CA-1). */
 function Accueil() {
   if (useEstOperateurPlateforme()) return <Navigate to="/plateforme/locataires" replace />;
@@ -210,7 +222,7 @@ export const routes: RouteObject[] = [
     children: [
       { path: "/", element: <Accueil />, handle: reperes("ensemble", "tableauDeBord") },
       { path: "/patients", element: <PageRecherchePatients />, handle: reperes("patients", "patients") },
-      { path: "/patients/:id", element: <PageFichePatient complements={<SectionParcours />} />, handle: reperes("patients", "patients", "patientsFiche") },
+      { path: "/patients/:id", element: <PageFichePatient complements={<ComplementsFichePatient />} />, handle: reperes("patients", "patients", "patientsFiche") },
       { path: "/parcours/sejours", element: <PageSejours />, handle: reperes("patients", "sejours") },
       { path: "/parcours/readmissions", element: <PageReadmissions />, handle: reperes("patients", "readmissions") },
       { path: "/administration/patients", element: <PageParametresPatient />, handle: reperes("configuration", "parametresPatients") },

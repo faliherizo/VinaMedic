@@ -1,0 +1,131 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "installation": {
+    "code": "E2E-VM05",
+    "nom": "Hôpital E2E (microbiologie)"
+  },
+  "connecteur": {
+    "code": "E2E-SOFTMIC",
+    "nom": "Softmic E2E",
+    "systemeSource": "SIL-E2E",
+    "typeDossier": "DOSSIER"
+  },
+  "laboratoire": {
+    "catalogues": {
+      "specimens": {
+        "code": "e2e-type-specimen",
+        "libelle": "Types de spécimen (E2E)"
+      },
+      "organismes": {
+        "code": "e2e-organisme",
+        "libelle": "Organismes (E2E)"
+      }
+    },
+    "specimen": {
+      "code": "HEMOC",
+      "libelle": "Hémoculture",
+      "codeSource": "BC"
+    },
+    "organisme": {
+      "code": "SARM",
+      "libelle": "SARM",
+      "codeSource": "MRSA"
+    },
+    "codesObservationOrganisme": [
+      "11475-1",
+      "94500-6"
+    ]
+  },
+  "antibiotiques": {
+    "role": "microbiologie.antibiotiques",
+    "catalogue": {
+      "code": "antibiotique-antibiogramme",
+      "libelle": "Antibiotiques de l'antibiogramme"
+    },
+    "liste": [
+      {
+        "cle": "ptz",
+        "gabaritCode": "VM05-PTZ-#########",
+        "gabaritCodeSource": "PTZ-#########",
+        "libelle": "Pipéracilline-tazobactam (E2E)",
+        "abreviation": "PTZ",
+        "codeAtc": "J01CR05"
+      },
+      {
+        "cle": "van",
+        "gabaritCode": "VM05-VAN-#########",
+        "gabaritCodeSource": "VAN-#########",
+        "libelle": "Vancomycine (E2E)",
+        "abreviation": "VAN",
+        "codeAtc": "J01XA01"
+      },
+      {
+        "cle": "mem",
+        "gabaritCode": "VM05-MEM-#########",
+        "gabaritCodeSource": "MEM-#########",
+        "libelle": "Méropénem (E2E)",
+        "abreviation": "MEM",
+        "codeAtc": "J01DH02"
+      }
+    ],
+    "gabaritCodeSourceInconnu": "ZZZ-#########"
+  },
+  "sexe": {
+    "catalogue": {
+      "code": "sexe",
+      "libelle": "Sexes"
+    },
+    "valeur": {
+      "code": "F",
+      "libelle": "Féminin",
+      "codeSource": "F"
+    }
+  },
+  "patient": {
+    "gabaritDossier": "E2E-M-######",
+    "nom": "Fictive",
+    "prenom": "Mireille",
+    "naissance": "19850412"
+  },
+  "resultat": {
+    "gabaritIdentifiant": "E2E-AB-######"
+  },
+  "gabaritControle": "SFT-######",
+  "messages": {
+    "preliminaire": [
+      "MSH|^~\\&|SOFTMIC|E2E|VinaMedic|SQO|20261102130000||ORU^R01|{controle}|P|2.5",
+      "PID|1||{dossier}^^^E2E^MR||{nom}^{prenom}||{naissance}|F",
+      "ORC|RE",
+      "OBR|1||{identifiant}^SIL|600-7^Culture sanguine^LN|||202611020700||||||||{specimen}||||||||||P",
+      "OBX|1|CWE|11475-1^Microorganisme^LN|1|{organisme}^Organisme^L||||||P",
+      "OBX|2|SN|{ptz}^Pipéracilline-tazobactam^L|1|<=^8|mg/L||S|||P||||||MIC"
+    ],
+    "final": [
+      "MSH|^~\\&|SOFTMIC|E2E|VinaMedic|SQO|20261103130000||ORU^R01|{controle}|P|2.5",
+      "PID|1||{dossier}^^^E2E^MR||{nom}^{prenom}||{naissance}|F",
+      "ORC|RE",
+      "OBR|1||{identifiant}^SIL|600-7^Culture sanguine^LN|||202611020700||||||||{specimen}||||||||||F",
+      "OBX|1|CWE|11475-1^Microorganisme^LN|1|{organisme}^Organisme^L||||||F",
+      "OBX|2|SN|{ptz}^Pipéracilline-tazobactam^L|1|<=^0.5|mg/L||S|||F||||||MIC",
+      "OBX|3|SN|{van}^Vancomycine^L|1|=^1|mg/L||I|||F||||||MIC",
+      "OBX|4|SN|{mem}^Méropénem^L|1|>=^16|mg/L||R|||F||||||MIC"
+    ]
+  },
+  "attendus": {
+    "traite": "TRAITE",
+    "exception": "EXCEPTION",
+    "section": "Antibiogrammes",
+    "organisme": "SARM",
+    "isolat": "Isolat 1",
+    "versionCourante": "Final · version 2 de 2",
+    "sensible": "S — Sensible",
+    "intermediaire": "I — Intermédiaire",
+    "resistant": "R — Résistant",
+    "mesureSensible": "≤ 0,5 mg/L · MIC",
+    "mesureResistant": "≥ 16 mg/L · MIC",
+    "versionsAnterieures": "Versions antérieures de l'isolat 1 — SARM (1)",
+    "versionPreliminaire": "Version 1 · Préliminaire · SARM",
+    "lignePreliminaire": "≤ 8 mg/L · MIC",
+    "motifAntibiotiqueAbsent": "Antibiotique sans correspondance pour ce système source : ajoutez la correspondance dans le catalogue des antibiotiques, puis faites renvoyer le message."
+  }
+}

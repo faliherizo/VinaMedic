@@ -14,6 +14,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -40,7 +42,7 @@ class AnalyseurOruTest {
                 new PatientTransmis.Identifiant("TREJ85041299", "JHN"));
         assertThat(message.numeroVisite()).isEmpty();
         assertThat(message.demandes()).containsExactly(new MessageOru.Demande("L-1", "F", PRELEVEMENT, "BC",
-                List.of(new MessageOru.Observation(OruFabrique.OBSERVATION_ORGANISME, "MRSA"))));
+                List.of(new MessageOru.Observation(OruFabrique.OBSERVATION_ORGANISME, "MRSA")), Optional.empty()));
     }
 
     @Test
@@ -127,10 +129,75 @@ class AnalyseurOruTest {
     }
 
     @Test
+    void doitLireLeDetailDUneSensibilite() {
+        // Arrange
+        String groupe = String.join("\r", OruFabrique.obr("L-1", "F", "BC", OruFabrique.PRELEVEMENT),
+                "OBX|1|CWE|11475-1||MRSA^Organisme^L", "OBX|2|SN|PTZ^Pip-tazo^L|1|<=^8|mg/L^mg/L||S~N|||F||||||MIC^CMI",
+                "OBX|3|ST|VAN^Vanco^L|1||||R", "OBX|4|NM|MEM|1|16|||");
+        String brut = OruFabrique.oru("ORU-1").groupes(groupe).texte();
+
+        // Act
+        MessageOru message = (MessageOru) AnalyseurHl7.analyser(brut);
+
+        // Assert
+        assertThat(message.demandes().getFirst().observations()).containsExactly(
+                new MessageOru.Observation("11475-1", "MRSA"),
+                new MessageOru.Observation("PTZ", "<=8", new MessageOru.Detail("1", "mg/L", "S", "MIC")),
+                new MessageOru.Observation("VAN", "", new MessageOru.Detail("1", "", "R", "")),
+                new MessageOru.Observation("MEM", "16", new MessageOru.Detail("1", "", "", "")));
+    }
+
+    @Test
+    void doitGarderLObrEnfantCommeGroupeAvecLaReferenceDeSonParent() {
+        // Arrange
+        String parent = OruFabrique.groupe("L-1", "F", "BC", "MRSA");
+        String enfant = String.join("\r", OruFabrique.obr("L-1-ATB", "P", "BC", OruFabrique.PRELEVEMENT)
+                + "|11475-1^2^MRSA&SIL|||^L-1&SIL", "OBX|1|SN|PTZ||<=^8|||S", "OBX|2|SN|MEM");
+        String brut = OruFabrique.oru("ORU-1").groupes(parent, enfant).texte();
+
+        // Act
+        MessageOru message = (MessageOru) AnalyseurHl7.analyser(brut);
+
+        // Assert
+        assertThat(message.demandes()).extracting(MessageOru.Demande::identifiant, MessageOru.Demande::statut,
+                MessageOru.Demande::parent).containsExactly(tuple("L-1", "F", Optional.empty()),
+                tuple("L-1-ATB", "P", Optional.of(new MessageOru.Parent("L-1", "2", "MRSA"))));
+        assertThat(message.demandes().getLast().observations())
+                .containsExactly(new MessageOru.Observation("PTZ", "<=8", new MessageOru.Detail("", "", "S", "")));
+    }
+
+    @Test
+    void doitAccepterUnObrEnfantDontLeParentEstAbsentDuMessage() {
+        // Arrange
+        String enfant = OruFabrique.obr("L-9", "F", "BC", OruFabrique.PRELEVEMENT) + "||||L-404";
+
+        // Act
+        MessageOru message = (MessageOru) AnalyseurHl7.analyser(OruFabrique.oru("ORU-1").groupes(enfant).texte());
+
+        // Assert
+        assertThat(message.demandes()).singleElement().extracting(MessageOru.Demande::parent)
+                .isEqualTo(Optional.of(new MessageOru.Parent("L-404", "", "")));
+    }
+
+    @Test
+    void doitLireLeParentSansIsolatNiOrganismeQuandOBR26EstPartiel() {
+        // Arrange
+        String enfant = OruFabrique.obr("L-9", "F", "BC", OruFabrique.PRELEVEMENT) + "|11475-1^3|||L-1^";
+
+        // Act
+        MessageOru message = (MessageOru) AnalyseurHl7.analyser(OruFabrique.oru("ORU-1").groupes(enfant).texte());
+
+        // Assert
+        assertThat(message.demandes().getFirst().parent()).contains(new MessageOru.Parent("L-1", "3", ""));
+    }
+
+    @Test
     void doitAccepterLesBornesMaximales() {
         // Arrange
         String[] organismes = Stream.iterate(1, rang -> rang + 1).limit(100).map(rang -> "ORG" + rang).toArray(String[]::new);
-        String[] groupes = Stream.concat(Stream.of(OruFabrique.groupe("L".repeat(50), "F", "BC", organismes)),
+        String sensibilites = Stream.iterate(1, rang -> rang + 1).limit(100).map(rang -> "OBX|" + rang + "|ST|ATB" + rang
+                + "|1||||S").collect(Collectors.joining("\r"));
+        String[] groupes = Stream.concat(Stream.of(OruFabrique.groupe("L".repeat(50), "F", "BC", organismes) + "\r" + sensibilites),
                 Stream.iterate(2, rang -> rang + 1).limit(19).map(rang -> OruFabrique.groupe("L-" + rang, "F", "BC")))
                 .toArray(String[]::new);
         String brut = OruFabrique.oru("ORU-1").groupes(groupes).texte();
@@ -140,7 +207,7 @@ class AnalyseurOruTest {
 
         // Assert
         assertThat(message.demandes()).hasSize(20);
-        assertThat(message.demandes().getFirst().observations()).hasSize(100);
+        assertThat(message.demandes().getFirst().observations()).hasSize(200);
     }
 
     @ParameterizedTest(name = "{0}")
@@ -167,6 +234,9 @@ class AnalyseurOruTest {
                 Arguments.of("sans spécimen", oru.groupes(OruFabrique.groupe("L-1", "F", "")).texte()),
                 Arguments.of("sans prélèvement", oru.groupes(OruFabrique.obr("L-1", "F", "BC", "")).texte()),
                 Arguments.of("prélèvement impossible", oru.groupes(OruFabrique.obr("L-1", "F", "BC", "202613020700")).texte()),
-                Arguments.of("trop d'observations", oru.groupes(OruFabrique.groupe("L-1", "F", "BC", organismes)).texte()));
+                Arguments.of("trop d'observations", oru.groupes(OruFabrique.groupe("L-1", "F", "BC", organismes)).texte()),
+                Arguments.of("trop d'observations retenues", oru.groupes(OruFabrique.groupe("L-1", "F", "BC") + "\r"
+                        + Stream.iterate(1, rang -> rang + 1).limit(201).map(rang -> "OBX|" + rang + "|ST|ATB" + rang + "|1||||S")
+                        .collect(Collectors.joining("\r"))).texte()));
     }
 }

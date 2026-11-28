@@ -51,6 +51,14 @@ public class HistoriqueResultatsAdaptateur implements HistoriqueResultats {
                 .collect(Collectors.toMap(ResultatJpa::id, resultat -> List.of(resultat.versions().getLast().organismes())));
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<ResultatHistoriqueVue> parOrigine(LocataireId locataire, String systemeSource, String identifiantSource) {
+        portee.appliquer(locataire);
+        return depot.findByLocataireIdAndSystemeSourceAndIdentifiantSource(locataire.valeur(), systemeSource, identifiantSource)
+                .map(HistoriqueResultatsAdaptateur::courante);
+    }
+
     private static ResultatHistoriqueVue courante(ResultatJpa resultat) {
         VersionResultatJpa version = resultat.versions().getLast();
         return new ResultatHistoriqueVue(resultat.id(), resultat.patientId(), Optional.ofNullable(version.sejourId()),

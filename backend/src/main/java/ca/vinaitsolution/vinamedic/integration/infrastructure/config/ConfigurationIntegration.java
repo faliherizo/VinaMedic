@@ -22,6 +22,7 @@ import ca.vinaitsolution.vinamedic.integration.domaine.port.ConnecteurRepository
 import ca.vinaitsolution.vinamedic.integration.domaine.port.LotMigrationRepository;
 import ca.vinaitsolution.vinamedic.integration.domaine.port.MessageRepository;
 import ca.vinaitsolution.vinamedic.laboratoire.application.port.ReceptionResultats;
+import ca.vinaitsolution.vinamedic.microbiologie.application.port.ReceptionAntibiogrammes;
 import ca.vinaitsolution.vinamedic.organisation.application.port.RepertoireInstallations;
 import ca.vinaitsolution.vinamedic.parcours.application.port.EnregistrementParcours;
 import ca.vinaitsolution.vinamedic.parcours.application.port.RepertoireSejours;
@@ -66,8 +67,9 @@ public class ConfigurationIntegration {
 
     @Bean
     TraitementOruGestionnaire traitementOruGestionnaire(RapprochementPatientGestionnaire rapprochement,
-                                                        RepertoireSejours sejours, ReceptionResultats resultats) {
-        return new TraitementOruGestionnaire(rapprochement, sejours, resultats);
+                                                        RepertoireSejours sejours, ReceptionResultats resultats,
+                                                        ReceptionAntibiogrammes antibiogrammes) {
+        return new TraitementOruGestionnaire(rapprochement, sejours, resultats, antibiogrammes);
     }
 
     @Bean
