@@ -46,7 +46,7 @@
       "ORC|RE|{ordonnance}|{ordre}",
       "TQ1|1||Q8H",
       "RXE|^^^{jour}|{medicament}^Piperacilline-tazobactam 4,5 g|4.5||g",
-      "RXA|0|1|{moment}|{moment}|{medicament}^Piperacilline-tazobactam 4,5 g|4.5|g||||||||||||||CP|A",
+      "RXA|0|1|{moment}|{moment}|{medicament}^Piperacilline-tazobactam 4,5 g|4.5|g|||||||||||||CP|A",
       "RXR|IV"
     ]
   },
