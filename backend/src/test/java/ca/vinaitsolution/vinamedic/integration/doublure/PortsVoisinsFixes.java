@@ -3,6 +3,8 @@ package ca.vinaitsolution.vinamedic.integration.doublure;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.laboratoire.application.port.ReceptionResultats;
 import ca.vinaitsolution.vinamedic.laboratoire.application.vue.ResultatRecuVue;
+import ca.vinaitsolution.vinamedic.microbiologie.application.port.ReceptionAntibiogrammes;
+import ca.vinaitsolution.vinamedic.microbiologie.application.vue.AntibiogrammesRecusVue;
 import ca.vinaitsolution.vinamedic.organisation.application.port.RepertoireInstallations;
 import ca.vinaitsolution.vinamedic.organisation.application.vue.InstallationVue;
 import ca.vinaitsolution.vinamedic.organisation.application.vue.UniteVue;
@@ -31,7 +33,7 @@ import java.util.function.Supplier;
 
 /** Doublures des ports publiés des modules voisins (organisation, patient, parcours, laboratoire), observables par les tests. */
 public final class PortsVoisinsFixes implements RepertoireInstallations, RepertoirePatients, EnregistrementParcours,
-        TypeIdentifiantLecture, RepertoireSejours, ReceptionResultats {
+        TypeIdentifiantLecture, RepertoireSejours, ReceptionResultats, ReceptionAntibiogrammes {
 
     public static final String PATIENT_INSCRIT = UUID.randomUUID().toString();
 
@@ -47,6 +49,7 @@ public final class PortsVoisinsFixes implements RepertoireInstallations, Reperto
     private Optional<Supplier<RuntimeException>> refusParcours = Optional.empty();
     private final Map<String, SejourRefVue> sejours = new HashMap<>();
     private final List<ResultatRecuVue> resultats = new ArrayList<>();
+    private final List<AntibiogrammesRecusVue> antibiogrammes = new ArrayList<>();
     private Optional<Supplier<RuntimeException>> refusLaboratoire = Optional.empty();
 
     public void sejour(UUID installation, String numero, SejourRefVue sejour) {
@@ -82,6 +85,15 @@ public final class PortsVoisinsFixes implements RepertoireInstallations, Reperto
 
     public List<ResultatRecuVue> resultats() {
         return List.copyOf(resultats);
+    }
+
+    @Override
+    public void recevoir(LocataireId locataire, AntibiogrammesRecusVue recus) {
+        antibiogrammes.add(recus);
+    }
+
+    public List<AntibiogrammesRecusVue> antibiogrammes() {
+        return List.copyOf(antibiogrammes);
     }
 
     public void type(String code, boolean actif) {

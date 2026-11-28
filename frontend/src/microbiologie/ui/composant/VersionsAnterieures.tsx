@@ -14,7 +14,7 @@ function VersionAnterieure({ version }: { readonly version: VersionAntibiogramme
       </p>
       <ul>
         {version.sensibilites.map((sensibilite) => (
-          <li key={sensibilite.antimicrobien.code}>
+          <li key={[sensibilite.antimicrobien.code, sensibilite.methode, sensibilite.valeur].join("|")}>
             {[`${libelles.abreviation(sensibilite.antimicrobien)} (${libelles.antibiotique(sensibilite.antimicrobien)})`,
               libelles.interpretation(sensibilite), libelles.detail(sensibilite)].filter((partie) => partie !== "").join(" · ")}
           </li>

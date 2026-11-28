@@ -29,7 +29,25 @@ public record MessageOru(String evenement, String controle, PatientTransmis pati
         }
     }
 
-    /** OBX codée : code d'observation (OBX-3.1) et code de la valeur (OBX-5.1). */
-    public record Observation(String code, String valeur) {
+    /**
+     * OBX codée : code d'observation (OBX-3.1), code de la valeur (OBX-5.1, ou comparateur et nombre d'un type SN), et pour un
+     * antibiogramme (VM-05) sous-identifiant (OBX-4), unité (OBX-6.1), interprétation (OBX-8) et méthode (OBX-17.1).
+     */
+    public record Observation(String code, String valeur, Detail detail) {
+
+        public Observation {
+            Objects.requireNonNull(detail, "detail");
+        }
+
+        /** OBX sans détail d'antibiogramme. */
+        public Observation(String code, String valeur) {
+            this(code, valeur, Detail.AUCUN);
+        }
+    }
+
+    /** Champs d'une OBX qui servent l'antibiogramme (VM-05) ; vides quand la source ne les transmet pas. */
+    public record Detail(String sousIdentifiant, String unite, String interpretation, String methode) {
+
+        public static final Detail AUCUN = new Detail("", "", "", "");
     }
 }

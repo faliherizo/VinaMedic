@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -43,6 +44,23 @@ class HistoriqueResultatsAdaptateurTest extends IntegrationPostgres {
         // Assert
         assertThat(organismes).containsExactly(Map.entry(resultat.id().valeur(), List.of(LaboratoireFabrique.SARM.valeur())));
         assertThat(historique.organismes(new LocataireId(UUID.randomUUID()), Set.of(resultat.id().valeur()))).isEmpty();
+    }
+
+    @Test
+    void doitRendreLaVersionCouranteDuResultatDeCetteOrigine() {
+        // Arrange
+        String identifiant = "R-" + UUID.randomUUID();
+        Resultat resultat = LaboratoireFabrique.resultat(locataire, new PatientRef(UUID.randomUUID()), identifiant);
+        resultats.ajouter(resultat);
+
+        // Act
+        Optional<ResultatHistoriqueVue> vue = historique.parOrigine(locataire, resultat.rattachement().origine().systemeSource(),
+                identifiant);
+
+        // Assert
+        assertThat(vue).hasValueSatisfying(lue -> assertThat(lue.resultat()).isEqualTo(resultat.id().valeur()));
+        assertThat(historique.parOrigine(new LocataireId(UUID.randomUUID()), resultat.rattachement().origine().systemeSource(),
+                identifiant)).isEmpty();
     }
 
     @Test

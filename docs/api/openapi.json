@@ -2066,6 +2066,51 @@
         "tags" : [ "patient-controller" ]
       }
     },
+    "/api/v1/patients/{id}/antibiogrammes" : {
+      "get" : {
+        "operationId" : "listerAntibiogrammesPatient",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseAntibiogrammeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "antibiogramme-controller" ]
+      }
+    },
     "/api/v1/patients/{id}/identifiants/{identifiantId}/demasquage" : {
       "post" : {
         "operationId" : "demasquer",
@@ -4380,6 +4425,31 @@
           }
         }
       },
+      "AntibiogrammeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "identifiantSource" : {
+            "type" : "string"
+          },
+          "numeroIsolat" : {
+            "type" : "string"
+          },
+          "resultatId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "versions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/VersionAntibiogrammeReponse"
+            }
+          }
+        }
+      },
       "AntimicrobienCreeReponse" : {
         "type" : "object",
         "properties" : {
@@ -4438,6 +4508,23 @@
           "version" : {
             "type" : "integer",
             "format" : "int64"
+          }
+        }
+      },
+      "AntimicrobienTesteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "abreviation" : {
+            "type" : "string"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
           }
         }
       },
@@ -6407,6 +6494,51 @@
           }
         }
       },
+      "OrganismeAntibiogrammeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "PageReponseAntibiogrammeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AntibiogrammeReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseAntimicrobienReponse" : {
         "type" : "object",
         "properties" : {
@@ -7640,6 +7772,26 @@
           }
         }
       },
+      "SensibiliteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "antimicrobien" : {
+            "$ref" : "#/components/schemas/AntimicrobienTesteReponse"
+          },
+          "interpretation" : {
+            "type" : "string"
+          },
+          "methode" : {
+            "type" : "string"
+          },
+          "unite" : {
+            "type" : "string"
+          },
+          "valeur" : {
+            "type" : "string"
+          }
+        }
+      },
       "SessionDemonstrationDemande" : {
         "type" : "object",
         "properties" : {
@@ -8105,6 +8257,43 @@
           "premierRangAltere" : {
             "type" : "integer",
             "format" : "int64"
+          }
+        }
+      },
+      "VersionAntibiogrammeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "numero" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "organisme" : {
+            "$ref" : "#/components/schemas/OrganismeAntibiogrammeReponse"
+          },
+          "preleveLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "recuLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "sejourId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sensibilites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SensibiliteReponse"
+            }
+          },
+          "statut" : {
+            "type" : "string"
+          },
+          "typeSpecimenId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },

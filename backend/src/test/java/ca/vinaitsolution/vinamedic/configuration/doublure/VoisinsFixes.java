@@ -69,6 +69,11 @@ public final class VoisinsFixes implements CataloguesLaboratoire, ValeursCatalog
     }
 
     @Override
+    public List<String> codesObservationOrganisme(LocataireId locataire) {
+        return List.of();
+    }
+
+    @Override
     public List<CatalogueVue> catalogues(LocataireId locataire) {
         return List.copyOf(catalogues);
     }
@@ -116,6 +121,11 @@ public final class VoisinsFixes implements CataloguesLaboratoire, ValeursCatalog
     public List<ResultatHistoriqueVue> prelevesEntre(LocataireId locataire, LocalDateTime debut, LocalDateTime fin, int limite) {
         return historique.stream().filter(resultat -> !resultat.preleveLe().isBefore(debut) && resultat.preleveLe().isBefore(fin))
                 .limit(limite).toList();
+    }
+
+    @Override
+    public Optional<ResultatHistoriqueVue> parOrigine(LocataireId locataire, String systemeSource, String identifiantSource) {
+        return Optional.empty();
     }
 
     @Override
