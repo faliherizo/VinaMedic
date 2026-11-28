@@ -14,8 +14,8 @@ export class ClientHttpFactice implements ClientHttp {
     return this.repondre<T>(chemin);
   }
 
-  envoyer<T>(chemin: string, corps?: unknown): Promise<T> {
-    return this.repondre<T>(chemin, corps);
+  envoyer<T>(chemin: string, corps?: unknown, version?: number): Promise<T> {
+    return this.repondre<T>(chemin, corps, version);
   }
 
   remplacer<T>(chemin: string, corps: unknown, version?: number): Promise<T> {

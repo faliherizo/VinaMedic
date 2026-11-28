@@ -29,6 +29,11 @@ export function nomDuFichier(disposition: string | null): string {
 
 const NON_AUTHENTIFIE = 401;
 
+/** En-tête `If-Match` de la version lue (étiquette forte, ADR 0040), s'il y en a une. */
+function siCorrespond(version: number | undefined): RequestInit {
+  return version === undefined ? {} : { headers: { "If-Match": `"${String(version)}"` } };
+}
+
 /**
  * `fetch` vers l'API : jeton porteur d'une session ouverte seulement (un jeton expiré n'est pas envoyé), langue négociée, problèmes
  * RFC 9457 convertis en {@link ErreurApi}. Un refus d'authentification ferme la session : la garde renvoie à la connexion (MT-02 ter).
@@ -44,13 +49,12 @@ export class ClientHttpFetch implements ClientHttp {
     return this.executer<T>(chemin, { method: "GET" });
   }
 
-  envoyer<T>(chemin: string, corps?: unknown): Promise<T> {
-    return this.executer<T>(chemin, { method: "POST", body: JSON.stringify(corps ?? {}) });
+  envoyer<T>(chemin: string, corps?: unknown, version?: number): Promise<T> {
+    return this.executer<T>(chemin, { method: "POST", body: JSON.stringify(corps ?? {}), ...siCorrespond(version) });
   }
 
   remplacer<T>(chemin: string, corps: unknown, version?: number): Promise<T> {
-    return this.executer<T>(chemin, { method: "PUT", body: JSON.stringify(corps),
-      ...(version === undefined ? {} : { headers: { "If-Match": `"${String(version)}"` } }) });
+    return this.executer<T>(chemin, { method: "PUT", body: JSON.stringify(corps), ...siCorrespond(version) });
   }
 
   async supprimer(chemin: string): Promise<void> {

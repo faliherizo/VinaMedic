@@ -143,6 +143,7 @@ vinamedic:
   # organismes) et de la pharmacie (référentiel des antimicrobiens) ; inactive par défaut (ADR 0043). consommation (VM-07, ADR
   # 0047) calcule DDD, DOT et LOT à partir des administrations et des DDD (pharmacie) et des présences (parcours) ; active par défaut.
   # suivi (VM-08) lit les ports publiés sans en dépendre pour son activation : chaque famille montre ce que son module a reçu (ADR 0049).
+  # decision (VM-10) dépend de la pharmacie (administrations, référentiel) ; active par défaut.
   modules:
     socle: [identite, patient, referentiel, organisation, audit, configuration, portabilite, retention, incident]
     dependances:
@@ -150,6 +151,21 @@ vinamedic:
       consommation: [pharmacie, parcours]
       microbiologie: [laboratoire, pharmacie]
       parcours: [integration]
+      decision: [pharmacie]
+  # Dépistage (VM-10, ADR 0048). Passage quotidien : usagers suivis et reports échus inscrits à la boîte du dépistage ; cron Spring
+  # dans le fuseau de la PLATEFORME (vinamedic.fuseau-horaire), le même pour tous les tenants. Boîte : consommée à intervalle court
+  # sur un exécuteur dédié, chaque usager dans sa transaction ; un usager en échec est réessayé (délai × rang de l'essai), puis
+  # signalé après essais-maximum. Idempotent : un passage de plus ne crée aucun doublon.
+  decision:
+    passage-actif: ${VINAMEDIC_DECISION_PASSAGE_ACTIF:true}
+    cron: ${VINAMEDIC_DECISION_CRON:0 15 0 * * *}
+    boite:
+      active: ${VINAMEDIC_DECISION_BOITE_ACTIVE:true}
+      intervalle: ${VINAMEDIC_DECISION_BOITE_INTERVALLE:PT5S}
+      lot: ${VINAMEDIC_DECISION_BOITE_LOT:100}
+      essais-maximum: ${VINAMEDIC_DECISION_BOITE_ESSAIS:5}
+      delai-reessai: ${VINAMEDIC_DECISION_BOITE_DELAI_REESSAI:PT1M}
+      reservation: ${VINAMEDIC_DECISION_BOITE_RESERVATION:PT2M}
   sauvegardes:
     retention: ${VINAMEDIC_SAUVEGARDES_RETENTION:P35D}
   # Ligne du temps (VM-08, ADR 0049) : jours sans administration qui ne rompent pas un antibiotique (0 à 3).

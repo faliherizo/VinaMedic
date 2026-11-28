@@ -47,6 +47,7 @@ import vm02 from "../donnees/vm02-connexion-locale.json" with { type: "json" };
 import vm06 from "../donnees/vm06-ldaps-mfa.json" with { type: "json" };
 import vm04 from "../donnees/vm04-administrations.json" with { type: "json" };
 import vm05 from "../donnees/vm05-antibiogrammes.json" with { type: "json" };
+import vm10 from "../donnees/vm10-alertes.json" with { type: "json" };
 import vm14 from "../donnees/vm14-antibiogramme-cumule.json" with { type: "json" };
 import vm07 from "../donnees/vm07-consommation.json" with { type: "json" };
 import vm08 from "../donnees/vm08-ligne-du-temps.json" with { type: "json" };
@@ -727,6 +728,26 @@ export const VM05 = {
     final: { evenement: "R01", segments: vm05.messages.final } satisfies GabaritHl7 },
   attendus: Object.fromEntries(Object.entries(vm05.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
     Readonly<Record<keyof typeof vm05.attendus, string>>,
+};
+
+valeursAuGabarit(vm10.antimicrobien.gabaritCode);
+valeursAuGabarit(vm10.medicament.gabaritCodeSource);
+valeursAuGabarit(vm10.regle.gabaritCode);
+exiger(vm10.tenant === vm04.tenant && vm10.medicament.catalogueMedicaments === vm04.correspondance.catalogueMedicaments,
+  "VM-10 : tenant et catalogue des médicaments de GespharX identiques à VM-04 (réception par le même connecteur)");
+exiger(/^[A-Z][0-9]{2}[A-Z]{2}[0-9]{2}$/.test(vm10.antimicrobien.codeAtc), "VM-10 : antimicrobien.codeAtc conforme (7 caractères ATC)");
+exiger(Number.isInteger(vm10.report.joursPlusTard) && vm10.report.joursPlusTard >= 1, "VM-10 : report.joursPlusTard d'au moins un jour");
+
+/**
+ * VM-10 — dépistage : molécule placée sous surveillance et correspondance GespharX propres au tir, règle « molécule sous
+ * surveillance » rédigée par l'administratrice et approuvée par une autre personne (quatre yeux), administration reçue par VM-04.
+ */
+export const VM10 = {
+  ...vm10,
+  tenant: texte(vm10.tenant, "tenant"),
+  approbateur: texte(vm10.approbateur, "approbateur"),
+  attendus: Object.fromEntries(Object.entries(vm10.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
+    Readonly<Record<keyof typeof vm10.attendus, string>>,
 };
 
 exiger(DATE.test(vm14.periode.du) && DATE.test(vm14.periode.au) && vm14.periode.du <= vm14.periode.au,

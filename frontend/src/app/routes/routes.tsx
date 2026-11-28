@@ -30,6 +30,8 @@ import { PageIntegration } from "../../integration/ui/page/PageIntegration";
 import { PageMigration } from "../../integration/ui/page/PageMigration";
 import { PageLaboratoire } from "../../laboratoire/ui/page/PageLaboratoire";
 import { PageAntimicrobiens } from "../../pharmacie/ui/page/PageAntimicrobiens";
+import { PageAlertes } from "../../decision/ui/page/PageAlertes";
+import { PageReglesDepistage } from "../../decision/ui/page/PageReglesDepistage";
 import { SectionAdministrations } from "../../pharmacie/ui/composant/SectionAdministrations";
 import { SectionAntibiogrammes } from "../../microbiologie/ui/composant/SectionAntibiogrammes";
 import { DatesPrelevementUsager } from "../../microbiologie/ui/composant/DatesPrelevementUsager";
@@ -69,7 +71,8 @@ const GROUPES: readonly GroupeNavigation[] = [
   { cle: "patients", liens: [{ chemin: "/patients", libelle: "patients", permission: "patient.lire" },
     { chemin: "/parcours/sejours", libelle: "sejours", permission: "parcours.lire" },
     { chemin: "/parcours/readmissions", libelle: "readmissions", permission: "parcours.lire" }] },
-  { cle: "antibiogouvernance", liens: [{ chemin: "/consommation", libelle: "consommation", permission: "consommation.lire" },
+  { cle: "antibiogouvernance", liens: [{ chemin: "/antibiogouvernance/alertes", libelle: "alertes", permission: "decision.alertes.lire" },
+    { chemin: "/consommation", libelle: "consommation", permission: "consommation.lire" },
     { chemin: "/microbiologie/antibiogramme-cumule", libelle: "antibiogrammeCumule", permission: "microbiologie.cumul.lire" }] },
   { cle: "interoperabilite", liens: [{ chemin: "/administration/integration", libelle: "integration", permission: "integration.lire" },
     { chemin: "/administration/laboratoire", libelle: "laboratoire", permission: "laboratoire.lire" },
@@ -77,6 +80,8 @@ const GROUPES: readonly GroupeNavigation[] = [
   { cle: "configuration", liens: [{ chemin: "/administration/catalogues", libelle: "catalogues", permission: "referentiel.lire" },
     { chemin: "/administration/types-identifiant", libelle: "typesIdentifiant", permission: "referentiel.lire" },
     { chemin: "/administration/antimicrobiens", libelle: "antimicrobiens", permission: "pharmacie.lire" },
+    { chemin: "/administration/regles-depistage", libelle: "reglesDepistage",
+      permissions: ["decision.regles.administrer", "decision.regles.approuver"] },
     { chemin: "/administration/patients", libelle: "parametresPatients", permission: "patient.lire" },
     { chemin: "/administration/formulaires", libelle: "formulaires", permission: "configuration.administrer" },
     { chemin: "/administration/aides", libelle: "aidesTenant", permission: "configuration.administrer" }] },
@@ -135,7 +140,9 @@ function groupesPermis(permissions: ReadonlySet<string> | null, estPlateforme: b
   const estPermis = (permission: string | undefined) => (estPlateforme
     ? permission?.startsWith("plateforme.") === true && permissions?.has(permission) === true
     : permission === undefined || permissions?.has(permission) === true);
-  return GROUPES.map((groupe) => ({ ...groupe, liens: groupe.liens.filter((lien) => estPermis(lien.permission)) }))
+  const lienPermis = (lien: GroupeNavigation["liens"][number]) => (lien.permissions === undefined ? estPermis(lien.permission)
+    : lien.permissions.some(estPermis));
+  return GROUPES.map((groupe) => ({ ...groupe, liens: groupe.liens.filter(lienPermis) }))
     .filter((groupe) => groupe.liens.length > 0);
 }
 
@@ -143,6 +150,19 @@ function groupesPermis(permissions: ReadonlySet<string> | null, estPlateforme: b
 function Antimicrobiens() {
   const permissions = usePermissions();
   return <PageAntimicrobiens peutAdministrer={permissions?.has("pharmacie.administrer") === true} />;
+}
+
+/** Alertes (VM-10) : actions proposées seulement avec `decision.alertes.traiter` (le serveur refuse de toute façon). */
+function Alertes() {
+  const permissions = usePermissions();
+  return <PageAlertes peutTraiter={permissions?.has("decision.alertes.traiter") === true} />;
+}
+
+/** Règles de dépistage (VM-10) : rédaction avec `decision.regles.administrer`, décision avec `decision.regles.approuver`. */
+function ReglesDepistage() {
+  const permissions = usePermissions();
+  return <PageReglesDepistage peutAdministrer={permissions?.has("decision.regles.administrer") === true}
+    peutApprouver={permissions?.has("decision.regles.approuver") === true} />;
 }
 
 /** Annuaire et second facteur (VM-06) : écritures proposées seulement avec `identite.administrer` (le serveur refuse de toute façon). */
@@ -282,6 +302,8 @@ export const routes: RouteObject[] = [
       { path: "/administration/installations", element: <PageInstallations />, handle: reperes("administration", "installations") },
       { path: "/administration/catalogues", element: <PageCatalogues />, handle: reperes("configuration", "catalogues") },
       { path: "/administration/antimicrobiens", element: <Antimicrobiens />, handle: reperes("configuration", "antimicrobiens") },
+      { path: "/administration/regles-depistage", element: <ReglesDepistage />, handle: reperes("configuration", "reglesDepistage") },
+      { path: "/antibiogouvernance/alertes", element: <Alertes />, handle: reperes("antibiogouvernance", "alertes") },
       { path: "/administration/acces", element: <PageAcces />, handle: reperes("administration", "acces") },
       { path: "/administration/annuaire", element: <Annuaire />, handle: reperes("administration", "annuaire") },
       { path: "/compte/second-facteur", element: <PageSecondFacteur />, handle: reperes("compte", "secondFacteur") },

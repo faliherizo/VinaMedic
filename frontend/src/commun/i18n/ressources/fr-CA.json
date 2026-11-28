@@ -59,6 +59,8 @@
     "aidesTenant": "Aides de l'organisation",
     "readmissions": "Réadmissions",
     "antimicrobiens": "Antimicrobiens",
+    "alertes": "Alertes",
+    "reglesDepistage": "Règles de dépistage",
     "secondFacteur": "Second facteur",
     "annuaire": "Annuaire et second facteur",
     "antibiogrammeCumule": "Antibiogramme cumulé",
@@ -417,7 +419,36 @@
       "suivi.ligne-temps.trop-volumineuse": "Trop d'administrations pour cette période : réduisez-la.",
       "laboratoire.historique.limite-depassee": "Trop de résultats de laboratoire pour cette période : réduisez-la.",
       "consommation.patient.introuvable": "Cet usager est introuvable.",
-      "consommation.volume.depasse": "Le calcul porte sur trop d'administrations ou de présences : réduisez la période ou la population."
+      "consommation.volume.depasse": "Le calcul porte sur trop d'administrations ou de présences : réduisez la période ou la population.",
+      "decision.regle.introuvable": "Cette règle de dépistage est introuvable.",
+      "decision.regle.version-introuvable": "Cette version de la règle est introuvable.",
+      "decision.regle.code-deja-utilise": "Une autre règle porte déjà ce code.",
+      "decision.regle.brouillon-en-cours": "Un brouillon attend déjà sa décision : approuvez-le ou refusez-le d'abord.",
+      "decision.regle.version-non-brouillon": "Seul un brouillon s'approuve ou se refuse.",
+      "decision.regle.approbation-par-l-auteur": "Vous avez rédigé ce brouillon : une autre personne doit l'approuver.",
+      "decision.regle.date-effet-depassee": "La date d'effet du brouillon est passée : rédigez un nouveau brouillon.",
+      "decision.regle.versions-epuisees": "Nombre maximal de versions atteint pour cette règle.",
+      "decision.regle.trop-nombreuses": "Nombre maximal de règles de dépistage atteint.",
+      "decision.regle.code-invalide": "Saisissez un code de 2 à 40 majuscules, chiffres, traits d'union ou soulignés.",
+      "decision.regle.priorite-invalide": "Choisissez une priorité.",
+      "decision.regle.priorite-inconnue": "Cette priorité ne figure pas dans l'échelle de priorité.",
+      "decision.regle.delai-invalide": "Saisissez un délai de 0 à 365 jours.",
+      "decision.regle.date-effet-passee": "La date d'effet ne peut pas précéder aujourd'hui.",
+      "decision.regle.motif-invalide": "Indiquez un motif de 1 à 500 caractères.",
+      "decision.regle.strategie-inconnue": "Choisissez une stratégie de dépistage.",
+      "decision.texte.invalide": "Saisissez le texte en français (l'anglais est facultatif).",
+      "decision.parametre.obligatoire": "Ce paramètre est obligatoire.",
+      "decision.parametre.format-invalide": "La valeur de ce paramètre est mal formée.",
+      "decision.parametre.hors-bornes": "La valeur de ce paramètre est hors des bornes permises.",
+      "decision.parametre.inconnu": "Ce paramètre n'appartient pas à la stratégie.",
+      "decision.parametre.trop-nombreux": "Trop de paramètres.",
+      "decision.parametre.dose-attendue": "Indiquez une dose maximale ou minimale.",
+      "decision.parametre.molecule-inconnue": "Une molécule est absente du référentiel des antimicrobiens.",
+      "decision.parametres.priorites-non-designees": "Désignez d'abord l'échelle de priorité des alertes (rôle decision.priorites) dans les catalogues.",
+      "decision.alerte.introuvable": "Cette alerte est introuvable.",
+      "decision.alerte.etat-incompatible": "Cette action ne s'applique pas à l'état actuel de l'alerte.",
+      "decision.alerte.report-invalide": "Choisissez une date de report de demain à dans un an.",
+      "decision.alerte.motif-invalide": "Indiquez un motif de 1 à 500 caractères."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -2210,6 +2241,33 @@
         "Sous surveillance : la molécule fait l'objet d'alertes tant que la période est en cours."
       ]
     },
+    "alertes": {
+      "titre": "Alertes",
+      "objet": "Revoir les opportunités d'intervention dépistées par les règles de l'organisation.",
+      "etapes": [
+        "Filtrez par état, priorité ou nouvelles du jour.",
+        "Ouvrez le dossier de l'usager pour revoir le contexte.",
+        "Marquez l'alerte vue, reportez-la à une date, ou déclarez-la impertinente avec son motif."
+      ],
+      "notions": [
+        "Une seule alerte ouverte par usager et par règle : un nouveau constat l'actualise sans la dupliquer.",
+        "Une alerte reportée revient « nouvelle » à la date choisie.",
+        "La priorité vient de l'échelle de l'organisation ; son rang est affiché en texte."
+      ]
+    },
+    "reglesDepistage": {
+      "titre": "Règles de dépistage",
+      "objet": "Paramétrer les règles qui produisent les alertes et les avertissements de prescription.",
+      "etapes": [
+        "Créez une règle : choisissez une stratégie et saisissez ses paramètres.",
+        "Une autre personne approuve le brouillon ; il s'applique dès sa date d'effet.",
+        "Pour changer un seuil, rédigez une nouvelle version : l'historique reste consultable."
+      ],
+      "notions": [
+        "Les versions ne se modifient jamais : chaque changement est une nouvelle version datée.",
+        "Seules les molécules sous surveillance sont dépistées."
+      ]
+    },
     "annuaire": {
       "titre": "Annuaire et second facteur",
       "objet": "Brancher l'Active Directory de l'établissement (LDAPS), donner les rôles par ses groupes et déclarer le réseau interne.",
@@ -2467,6 +2525,148 @@
         "REMPLACEE": "Remplacée par une correction",
         "ANNULEE": "Annulée par la source"
       }
+    }
+  },
+  "decision": {
+    "alertes": {
+      "titre": "Alertes",
+      "explication": "Opportunités d'intervention dépistées par les règles en vigueur, par priorité puis du constat le plus récent.",
+      "aucune": "Aucune alerte ne correspond aux filtres.",
+      "nouvellesDuJour_one": "{{count}} nouvelle alerte aujourd'hui sur cette page.",
+      "nouvellesDuJour_other": "{{count}} nouvelles alertes aujourd'hui sur cette page.",
+      "tableau": "Alertes",
+      "priorite": "Priorité",
+      "regle": "Règle",
+      "motif": "Motif",
+      "suggestion": "Suggestion",
+      "etat": "État",
+      "actions": "Actions",
+      "rang": "{{rang}} — {{libelle}}",
+      "nouvelle": "Nouvelle",
+      "avertissement": "Avertissement de prescription",
+      "reporteeAu": "Reportée jusqu'au {{date}}",
+      "ouvrirUsager": "Ouvrir le dossier de l'usager — {{regle}}",
+      "marquerVue": "Marquer vue — {{regle}}",
+      "reporter": "Reporter — {{regle}}",
+      "impertinente": "Déclarer impertinente — {{regle}}"
+    },
+    "etat": {
+      "NOUVELLE": "Nouvelle",
+      "VUE": "Vue",
+      "REPORTEE": "Reportée",
+      "TRAITEE": "Traitée",
+      "IMPERTINENTE": "Impertinente"
+    },
+    "filtres": {
+      "titre": "Filtrer les alertes",
+      "etat": "État",
+      "tousEtats": "Tous les états",
+      "priorite": "Priorité",
+      "toutesPriorites": "Toutes les priorités",
+      "nouvellesDuJour": "Nouvelles du jour seulement",
+      "appliquer": "Appliquer les filtres"
+    },
+    "action": {
+      "vue": {
+        "titre": "Marquer l'alerte vue — {{regle}}",
+        "explication": "L'alerte reste ouverte ; elle n'est plus signalée comme nouvelle.",
+        "confirmer": "Marquer vue"
+      },
+      "report": {
+        "titre": "Reporter l'alerte — {{regle}}",
+        "explication": "L'alerte revient « nouvelle » à la date choisie.",
+        "date": "Reporter jusqu'au",
+        "confirmer": "Reporter l'alerte"
+      },
+      "impertinence": {
+        "titre": "Déclarer l'alerte impertinente — {{regle}}",
+        "explication": "L'alerte est close ; le même constat ne la recrée qu'après le délai de réarmement de la règle.",
+        "motif": "Motif",
+        "confirmer": "Déclarer impertinente"
+      }
+    },
+    "motif": {
+      "duree-depassee": "{{molecule}} administré depuis {{jours}} jours (seuil : {{seuil}} jours).",
+      "desescalade-possible": "{{molecule}} en cours ; l'antibiogramme montre {{alternative}} sensible.",
+      "passage-iv-po": "{{molecule}} par voie {{voie}} depuis {{jours}} jours.",
+      "molecule-surveillee": "Antibiotique sous surveillance administré : {{molecules}}.",
+      "prescription-hors-parametres": "{{molecule}} : dose de {{dose}} {{unite}} hors du paramètre {{parametre}} ({{seuil}} {{unite}})."
+    },
+    "strategie": {
+      "DUREE_DEPASSEE": "Durée de traitement dépassée",
+      "DESESCALADE_POSSIBLE": "Désescalade possible au vu de l'antibiogramme",
+      "PASSAGE_IV_PO": "Passage de la voie parentérale à la voie orale",
+      "MOLECULE_SURVEILLEE": "Molécule sous surveillance prescrite",
+      "PRESCRIPTION_HORS_PARAMETRES": "Prescription hors paramètres (avertissement)"
+    },
+    "parametre": {
+      "molecules": "Molécules visées (codes séparés par des virgules)",
+      "classesAtc": "Classes ATC visées (préfixes séparés par des virgules)",
+      "dureeMaxJours": "Durée maximale (jours)",
+      "alternatives": "Alternatives (codes, par ordre de préférence)",
+      "fenetreJours": "Fenêtre (jours)",
+      "voieParenterale": "Voie parentérale (code)",
+      "joursMin": "Jours parentéraux minimum",
+      "unite": "Unité de dose (code)",
+      "doseMax": "Dose maximale",
+      "doseMin": "Dose minimale",
+      "voie": "Voie (code, facultatif)",
+      "obligatoire": "{{libelle}} (obligatoire)"
+    },
+    "regles": {
+      "titre": "Règles de dépistage",
+      "explication": "Chaque règle applique une stratégie avec ses paramètres. Une version rédigée en brouillon s'applique dès sa date d'effet, une fois approuvée par une autre personne que son auteur.",
+      "nouvelle": "Nouvelle règle",
+      "aucune": "Aucune règle de dépistage.",
+      "versions": "Versions de la règle {{code}}",
+      "numero": "Version",
+      "strategie": "Stratégie",
+      "parametres": "Paramètres",
+      "priorite": "Priorité",
+      "effetDu": "Effet du",
+      "statut": "Statut",
+      "redaction": "Rédigée par",
+      "decision": "Décidée par",
+      "actions": "Actions",
+      "enVigueur": "En vigueur",
+      "autrePersonne": "Une autre personne",
+      "nouvelleVersion": "Nouvelle version — {{code}}",
+      "approuver": "Approuver la version {{numero}} — {{code}}",
+      "refuser": "Refuser la version {{numero}} — {{code}}",
+      "motifRefus": "Motif du refus : {{motif}}"
+    },
+    "statut": {
+      "BROUILLON": "Brouillon",
+      "APPROUVEE": "Approuvée",
+      "REFUSEE": "Refusée"
+    },
+    "redaction": {
+      "titreCreation": "Nouvelle règle de dépistage",
+      "titreVersion": "Nouvelle version de la règle {{code}}",
+      "explication": "Le brouillon n'alerte qu'une fois approuvé par une autre personne, à sa date d'effet.",
+      "code": "Code",
+      "libelleFrancais": "Nom (français)",
+      "libelleAnglais": "Nom (anglais, facultatif)",
+      "strategie": "Stratégie",
+      "choisirStrategie": "Choisir une stratégie",
+      "parametres": "Paramètres de la stratégie",
+      "priorite": "Priorité",
+      "choisirPriorite": "Choisir une priorité",
+      "effetDu": "Date d'effet",
+      "suggestionFrancais": "Suggestion (français)",
+      "suggestionAnglais": "Suggestion (anglais, facultatif)",
+      "delai": "Délai de réarmement après clôture (jours)",
+      "estActive": "Règle active à cette date (décochée : la règle est retirée)",
+      "enregistrer": "Enregistrer le brouillon"
+    },
+    "decisionVersion": {
+      "titreApprobation": "Approuver la version {{numero}} de la règle {{code}}",
+      "titreRefus": "Refuser la version {{numero}} de la règle {{code}}",
+      "explicationApprobation": "La version s'appliquera dès sa date d'effet ({{date}}).",
+      "explicationRefus": "La version ne s'appliquera jamais ; un nouveau brouillon pourra être rédigé.",
+      "motif": "Motif du refus",
+      "approuver": "Approuver la version",
+      "refuser": "Refuser la version"
     }
   },
   "compte": {

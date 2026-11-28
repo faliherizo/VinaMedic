@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { violations } from "../../test/accessibilite";
+import { ConfigurationMemoire, TOUTES_PERMISSIONS } from "../../test/ConfigurationMemoire";
 import { IntegrationMemoire } from "../../test/IntegrationMemoire";
 import { rendreAvecTraductions, rendreRoute, sessionPlateforme } from "../../test/rendu";
 import { routes } from "./routes";
@@ -106,6 +107,30 @@ describe("routes", () => {
 
     // Assert
     expect(await screen.findByRole("heading", { level: 1, name: "Accès et rôles" })).toBeInTheDocument();
+  });
+
+  it("offre un lien à permissions multiples dès que l'une d'elles est accordée", async () => {
+    // Arrange
+    const configuration = new ConfigurationMemoire();
+    configuration.permissions = [...TOUTES_PERMISSIONS, "decision.regles.approuver"];
+
+    // Act
+    rendreRoute("/", { configuration });
+
+    // Assert
+    const navigation = await screen.findByRole("navigation", { name: "Navigation principale" }, { timeout: 5000 });
+    expect(await within(navigation).findByRole("link", { name: "Règles de dépistage" })).toHaveAttribute("href",
+      "/administration/regles-depistage");
+  });
+
+  it("masque un lien à permissions multiples quand aucune n'est accordée", async () => {
+    // Act
+    rendreRoute("/");
+
+    // Assert
+    const navigation = await screen.findByRole("navigation", { name: "Navigation principale" }, { timeout: 5000 });
+    await waitFor(() => { expect(within(navigation).getAllByRole("link").length).toBeGreaterThan(5); });
+    expect(within(navigation).queryByRole("link", { name: "Règles de dépistage" })).not.toBeInTheDocument();
   });
 
   it("mène à l'intégration des systèmes sources depuis la navigation", async () => {

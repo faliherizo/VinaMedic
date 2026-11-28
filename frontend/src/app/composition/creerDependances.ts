@@ -41,6 +41,8 @@ import type { ConsommationGateway } from "../../consommation/application/port/Co
 import { ConsommationGatewayHttp } from "../../consommation/infrastructure/http/ConsommationGatewayHttp";
 import type { SuiviGateway } from "../../suivi/application/port/SuiviGateway";
 import { SuiviGatewayHttp } from "../../suivi/infrastructure/http/SuiviGatewayHttp";
+import type { DecisionGateway } from "../../decision/application/port/DecisionGateway";
+import { DecisionGatewayHttp } from "../../decision/infrastructure/http/DecisionGatewayHttp";
 import type { ParcoursGateway } from "../../parcours/application/port/ParcoursGateway";
 import { ParcoursGatewayHttp } from "../../parcours/infrastructure/http/ParcoursGatewayHttp";
 import type { OrganisationGateway } from "../../organisation/application/port/OrganisationGateway";
@@ -81,6 +83,8 @@ export interface Dependances {
   /** Consommation des antimicrobiens (VM-07). */
   readonly consommation: ConsommationGateway;
   readonly suivi: SuiviGateway;
+  /** Règles de dépistage et alertes (VM-10). */
+  readonly decision: DecisionGateway;
   readonly audit: AuditGateway;
   readonly configuration: ConfigurationGateway;
   readonly notification: NotificationGateway;
@@ -112,6 +116,7 @@ export function creerDependances(session: Session, langue: () => string, transpo
     microbiologie: new MicrobiologieGatewayHttp(http),
     consommation: new ConsommationGatewayHttp(http),
     suivi: new SuiviGatewayHttp(http),
+    decision: new DecisionGatewayHttp(http),
     audit: new AuditGatewayHttp(http),
     configuration: new ConfigurationGatewayHttp(http),
     notification: new NotificationGatewayHttp(http),

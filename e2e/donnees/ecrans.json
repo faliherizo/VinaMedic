@@ -41,6 +41,16 @@
       "titre": "Antimicrobiens"
     },
     {
+      "nom": "Règles de dépistage",
+      "chemin": "/administration/regles-depistage",
+      "titre": "Règles de dépistage"
+    },
+    {
+      "nom": "Alertes",
+      "chemin": "/antibiogouvernance/alertes",
+      "titre": "Alertes"
+    },
+    {
       "nom": "Antibiogramme cumulé",
       "chemin": "/microbiologie/antibiogramme-cumule",
       "titre": "Antibiogramme cumulé"

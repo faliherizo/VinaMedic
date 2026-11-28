@@ -1,0 +1,46 @@
+{
+  "libelles": {
+    "suite": "VM-10 — règles de dépistage et alertes",
+    "alerte": "une administration d'une molécule sous surveillance émet une alerte nouvelle, annoncée, priorité écrite (CA-3, CA-10, CA-12)",
+    "report": "une alerte se reporte à une date choisie en modale (CA-6, CA-12)",
+    "regle": "la rédaction d'une règle affiche les paramètres de la stratégie choisie, écran conforme (CA-2, CA-12)"
+  },
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "approbateur": "approbateur-surveillance",
+  "antimicrobien": {
+    "gabaritCode": "E2E-SV-######",
+    "libelle": "Molécule surveillée E2E",
+    "codeAtc": "J01DH02"
+  },
+  "medicament": {
+    "gabaritCodeSource": "GX-SV-######",
+    "catalogueMedicaments": "7c3f1e8d-0000-4000-8000-0000000009b0"
+  },
+  "regle": {
+    "gabaritCode": "E2E-SURV-######",
+    "libelle": "Molécule surveillée prescrite E2E",
+    "strategie": "MOLECULE_SURVEILLEE",
+    "fenetreJours": "1",
+    "priorite": "URGENTE",
+    "suggestion": "Valider l'indication de la molécule surveillée."
+  },
+  "report": {
+    "joursPlusTard": 3
+  },
+  "attendus": {
+    "ecranAlertes": "/antibiogouvernance/alertes",
+    "ecranRegles": "/administration/regles-depistage",
+    "nouvelle": "Nouvelle",
+    "priorite": "1 — Urgente",
+    "boutonReporter": "Reporter — {regle}",
+    "titreReport": "Reporter l'alerte — {regle}",
+    "champDate": "Reporter jusqu'au",
+    "confirmerReport": "Reporter l'alerte",
+    "reportee": "Reportée jusqu'au",
+    "nouvelleRegle": "Nouvelle règle",
+    "titreCreation": "Nouvelle règle de dépistage",
+    "champStrategie": "Stratégie",
+    "parametres": "Paramètres de la stratégie",
+    "traite": "TRAITE"
+  }
+}

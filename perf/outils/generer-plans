@@ -789,6 +789,127 @@ VM05 = plan("VM-05 — antibiogrammes Softmic : ORU^R01 à 20 sensibilités, pr�
 ])
 
 
+DECISION = "/api/v1/decision"
+REGLES_DECISION = DECISION + "/regles"
+APPROBATEUR = entete("Authorization", "Bearer ${__P(jetonApprobateur)}")
+CODE_FIL_DEPISTAGE = CODE_FIL + "-D10"
+EFFET_AUJOURDHUI = "${__time(yyyy-MM-dd)}"
+CONTENU_REGLE = ('"strategie": "MOLECULE_SURVEILLEE", "parametres": {"fenetreJours": "1"}, "priorite": "URGENTE", '
+                 '"effetDu": "' + EFFET_AUJOURDHUI + '", "suggestion": {"fr-CA": "Réévaluer"}, "delaiRearmementJours": 7, '
+                 '"estActive": true')
+
+
+def attente(millisecondes):
+    """Minuterie constante : borne le rythme d'un groupe qui accumule des données (versions d'une règle, au plus 100)."""
+    return (f'<ConstantTimer guiclass="ConstantTimerGui" testclass="ConstantTimer" testname="Attente" enabled="true">'
+            f'{chaine("ConstantTimer.delay", millisecondes)}</ConstantTimer><hashTree/>')
+
+
+# Dépistage (ADR 0048) : l'accusé du RAS^O17 n'attend pas l'évaluation ; l'échantillon mesure le délai entre l'accusé et l'alerte
+# lisible (boîte consommée toutes les 5 s, un usager par transaction). Molécules sous surveillance du jeu « volume » (une sur
+# quatre, pharmacie volume-001) : les 20 règles « molécule sous surveillance » du jeu decision volume-001 se vérifient.
+ATTENTE_ALERTE = """import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+def adresse = 'http://' + props.getProperty('hote', 'localhost') + ':' + props.getProperty('port', '8091')
+def requete = HttpRequest.newBuilder(URI.create(adresse + '/api/v1/decision/alertes?patientId=' + vars.get('usager')
+        + '&page=1&taille=1')).header('Authorization', 'Bearer ' + props.getProperty('jeton'))
+        .header('Accept-Language', 'fr-CA').build()
+def client = HttpClient.newHttpClient()
+def debut = System.currentTimeMillis()
+def emise = false
+while (!emise && System.currentTimeMillis() - debut < 15000) {
+    def reponse = client.send(requete, HttpResponse.BodyHandlers.ofString())
+    emise = reponse.statusCode() == 200 && !reponse.body().contains('"total":0')
+    if (!emise) {
+        Thread.sleep(100)
+    }
+}
+SampleResult.setSuccessful(emise)
+SampleResult.setResponseCode(emise ? '200' : '504')
+SampleResult.setResponseMessage(emise ? 'alerte emise' : 'aucune alerte en 15 s')
+"""
+
+VM10 = plan("VM-10 — dépistage (réception → alerte), liste de travail, actions sur les alertes, règles à quatre yeux", [
+    groupe("Pharmaciens (liste de travail paginée et filtrée, fiche d'une alerte)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Pages consultées", "vm10-pages.csv")
+           + requete("GET /api/v1/decision/priorites", DECISION + "/priorites", "200")
+           + requete("GET /api/v1/decision/alertes", DECISION + "/alertes?page=${page}&taille=20", "200",
+                     enfants=extraire("alerte", "$.elements[0].id"))
+           + requete("GET /api/v1/decision/alertes", DECISION + "/alertes?etat=NOUVELLE&priorite=URGENTE&page=1&taille=20", "200")
+           + requete("GET /api/v1/decision/alertes", DECISION + "/alertes?nouvellesDuJour=true&page=1&taille=20", "200")
+           + requete("GET /api/v1/decision/alertes/{id}", DECISION + "/alertes/${alerte}", "200")),
+    # Un seul fil : chaque action prend la première alerte de l'état qui la permet, sur la version lue (ETag → If-Match, 204).
+    groupe("Pharmacienne ATB (vue, report, impertinence)", "1", "${__P(duree,120)}",
+           requete("GET /api/v1/decision/alertes", DECISION + "/alertes?etat=NOUVELLE&page=1&taille=1", "200",
+                   enfants=extraire("aVoir", "$.elements[0].id"))
+           + requete("GET /api/v1/decision/alertes/{id}", DECISION + "/alertes/${aVoir}", "200",
+                     enfants=extraire_entete("versionAVoir", "ETag"))
+           + requete("POST /api/v1/decision/alertes/{id}/vue", DECISION + "/alertes/${aVoir}/vue", "204", "{}",
+                     entete("If-Match", "${versionAVoir}"))
+           + requete("GET /api/v1/decision/alertes", DECISION + "/alertes?etat=VUE&page=1&taille=1", "200",
+                     enfants=extraire("aReporter", "$.elements[0].id"))
+           + requete("GET /api/v1/decision/alertes/{id}", DECISION + "/alertes/${aReporter}", "200",
+                     enfants=extraire_entete("versionAReporter", "ETag"))
+           + requete("POST /api/v1/decision/alertes/{id}/report", DECISION + "/alertes/${aReporter}/report", "204",
+                     '{"jusquAu": "${__timeShift(yyyy-MM-dd,,P7D,,)}"}', entete("If-Match", "${versionAReporter}"))
+           + requete("GET /api/v1/decision/alertes", DECISION + "/alertes?etat=REPORTEE&page=1&taille=1", "200",
+                     enfants=extraire("impertinente", "$.elements[0].id"))
+           + requete("GET /api/v1/decision/alertes/{id}", DECISION + "/alertes/${impertinente}", "200",
+                     enfants=extraire_entete("versionImpertinente", "ETag"))
+           + requete("POST /api/v1/decision/alertes/{id}/impertinence", DECISION + "/alertes/${impertinente}/impertinence", "204",
+                     '{"motif": "Indication documentée (mesure)"}', entete("If-Match", "${versionImpertinente}"))),
+    # Quatre yeux (EF-23) : l'administratrice rédige (jeton du plan), l'approbatrice décide (jetonApprobateur, autre personne).
+    # Une règle par fil et par tir ; une version rédigée puis refusée toutes les 2 s (au plus 100 versions : tir de 3 min au plus).
+    groupe("Administratrice et approbatrice des règles de dépistage", "1", "${__P(duree,120)}",
+           attente("2000")
+           + une_fois("Règle du tir, approuvée par une autre personne",
+                      requete("POST /api/v1/decision/regles", REGLES_DECISION, "201",
+                              '{"code": "PERF-${__P(tir)}-${__threadNum}", "libelles": {"fr-CA": "Règle de mesure"}, '
+                              + CONTENU_REGLE + "}", extraire("regle", "$.id"))
+                      + requete("GET /api/v1/decision/regles/{id}", REGLES_DECISION + "/${regle}", "200",
+                                enfants=extraire_entete("versionRegle", "ETag"))
+                      + requete("POST /api/v1/decision/regles/{id}/versions/{numero}/approbation",
+                                REGLES_DECISION + "/${regle}/versions/1/approbation", "204", "{}",
+                                APPROBATEUR + entete("If-Match", "${versionRegle}")))
+           + requete("GET /api/v1/decision/strategies", DECISION + "/strategies", "200")
+           + requete("GET /api/v1/decision/regles", REGLES_DECISION + "?page=1&taille=20", "200")
+           + requete("GET /api/v1/decision/regles/{id}", REGLES_DECISION + "/${regle}", "200",
+                     enfants=extraire_entete("versionRegle", "ETag"))
+           + requete("POST /api/v1/decision/regles/{id}/versions", REGLES_DECISION + "/${regle}/versions", "201",
+                     "{" + CONTENU_REGLE + "}", entete("If-Match", "${versionRegle}") + extraire("numero", "$.numero"))
+           + requete("GET /api/v1/decision/regles/{id}", REGLES_DECISION + "/${regle}", "200",
+                     enfants=extraire_entete("versionRegle", "ETag"))
+           + requete("POST /api/v1/decision/regles/{id}/versions/{numero}/refus",
+                     REGLES_DECISION + "/${regle}/versions/${numero}/refus", "204", '{"motif": "Seuil à revoir (mesure)"}',
+                     APPROBATEUR + entete("If-Match", "${versionRegle}"))),
+    groupe("Moteur d'interface (ADT puis GespharX) et délai jusqu'à l'alerte", "${__P(fils_depistage,2)}", "${__P(duree,120)}",
+           csv("Démographie ADT", "st01-messages.csv") + csv("Doses de molécules sous surveillance", "vm10-depistage.csv")
+           + compteur("compteurMessage")
+           + une_fois("Préparation des connecteurs du fil",
+                      requete("POST /api/v1/installations", INSTALLATIONS, "201",
+                              '{"code": "' + CODE_FIL_DEPISTAGE + '", "nom": "Installation de mesure du dépistage", '
+                              '"activeDu": "2020-01-01"}', extraire("installationDepistage", "$.id"))
+                      + requete("POST /api/v1/installations/{id}/unites", INSTALLATIONS + "/${installationDepistage}/unites", "201",
+                                '{"code": "URG", "nom": "Urgence"}')
+                      + requete("POST /api/v1/integration/connecteurs", INTEGRATION + "/connecteurs", "201",
+                                '{"code": "' + CODE_FIL_DEPISTAGE + '", "nom": "ADT du dépistage", "systemeSource": "PERF", '
+                                '"installationId": "${installationDepistage}", "typeDossier": "DOSSIER"}')
+                      + requete("POST /api/v1/integration/connecteurs", INTEGRATION + "/connecteurs", "201",
+                                '{"code": "' + CODE_FIL_DEPISTAGE + '-GX", "nom": "GespharX du dépistage", '
+                                '"systemeSource": "GESPHARX", "installationId": "${installationDepistage}", '
+                                '"typeDossier": "DOSSIER"}'))
+           + requete("POST /api/v1/integration/connecteurs/{code}/messages",
+                     INTEGRATION + "/connecteurs/" + CODE_FIL_DEPISTAGE + "/messages", "200", ADMISSION, TEXTE_HL7)
+           + requete("POST /api/v1/integration/connecteurs/{code}/messages",
+                     INTEGRATION + "/connecteurs/" + CODE_FIL_DEPISTAGE + "-GX/messages", "200", ADMINISTRATION, TEXTE_HL7)
+           + requete("POST /api/v1/patients/recherches", PATIENTS + "/recherches", "200",
+                     '{"identifiant": {"codeType": "DOSSIER", "valeur": "H-' + NUMERO + '"}}', extraire("usager", "$.elements[0].id"))
+           + echantillon_script("Dépistage d'un usager après validation de l'événement", ATTENTE_ALERTE)),
+])
+
+
 CUMULS = "/api/v1/microbiologie/antibiogrammes-cumules"
 PARAMETRES_CUMUL = "/api/v1/microbiologie/parametres-cumul"
 # Un an complet du jeu « volume » (microbiologie volume-001 : 5 000 cultures prélevées du 2025-11-01 au 2026-10-31).
@@ -851,6 +972,7 @@ VM08 = plan("VM-08 — ligne du temps de l'usager : composition des quatre famil
 
 
 if __name__ == "__main__":
+    (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")
     (PLANS / "vm14.jmx").write_text(VM14, encoding="utf-8")
     (PLANS / "vm07.jmx").write_text(VM07, encoding="utf-8")
     (PLANS / "vm08.jmx").write_text(VM08, encoding="utf-8")

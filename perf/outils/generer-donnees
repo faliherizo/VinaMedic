@@ -103,6 +103,12 @@ def main():
     doses = [(f"GX-ATB-{1 + hasard_vm04.randrange(ANTIMICROBIENS_VOLUME):03d}", str(hasard_vm04.choice([1, 2, 4.5])))
              for _ in range(500)]
     ecrire("vm04-administrations.csv", ["medicament", "quantite"], doses)
+    # VM-10 : pages consultées de la liste de travail (jeu decision volume-001 : 20 000 alertes par tenant, pages de 20) et doses
+    # GespharX de molécules sous surveillance (une sur quatre du jeu pharmacie volume-001) : le dépistage émet une alerte.
+    hasard_vm10 = random.Random(20261129)
+    ecrire("vm10-pages.csv", ["page"], [(str(1 + hasard_vm10.randrange(1000)),) for _ in range(200)])
+    ecrire("vm10-depistage.csv", ["medicament", "quantite"],
+           [(f"GX-ATB-{4 * (1 + hasard_vm10.randrange(ANTIMICROBIENS_VOLUME // 4)):03d}", "1") for _ in range(200)])
 
 
 def installation_volume(rang):
