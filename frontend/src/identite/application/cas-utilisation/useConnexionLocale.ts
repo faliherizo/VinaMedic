@@ -1,21 +1,14 @@
-import { useMutation, useQuery, useQueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
-import { useSession } from "../../../commun/application/cas-utilisation/useSession";
+import { useMutation, useQuery, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import type { DefinitionMotDePasse, DemandeReinitialisation, IdentifiantsLocaux, PolitiqueMotDePasse } from "../../domaine/modele/ConnexionLocale";
+import type { IssueConnexion } from "../../domaine/modele/SecondFacteur";
 import { clesIdentite } from "../cle/clesIdentite";
 import { useConnexionLocaleGateway } from "./useConnexionLocaleGateway";
+import { useOuvertureSession } from "./useOuvertureSession";
 
-/** Ouvre la session du compte local ; les données en cache d'une session précédente sont oubliées. */
-export function useOuvrirSessionLocale(): UseMutationResult<void, Error, IdentifiantsLocaux> {
+/** Ouvre la session du compte local, ou rend le défi du second facteur exigé hors réseau (VM-06). */
+export function useOuvrirSessionLocale(): UseMutationResult<IssueConnexion, Error, IdentifiantsLocaux> {
   const gateway = useConnexionLocaleGateway();
-  const session = useSession();
-  const requetes = useQueryClient();
-  return useMutation({
-    mutationFn: async (identifiants: IdentifiantsLocaux) => {
-      const jeton = await gateway.ouvrirSession(identifiants);
-      requetes.removeQueries();
-      session.ouvrir(jeton);
-    },
-  });
+  return useOuvertureSession((identifiants) => gateway.ouvrirSession(identifiants));
 }
 
 export function useDemanderReinitialisation(): UseMutationResult<void, Error, DemandeReinitialisation> {

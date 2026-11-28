@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { ChoixOrganisation } from "../composant/ChoixOrganisation";
 import { ConnexionOrganisation } from "../composant/ConnexionOrganisation";
-import { ConnexionLocale } from "../composant/ConnexionLocale";
+import { ConnexionParMotDePasse } from "../composant/ConnexionParMotDePasse";
 import { Link, Navigate, useSearchParams } from "react-router";
 import { useSessionObservee } from "../../../commun/application/cas-utilisation/useSession";
 import { libelleTraduit } from "../../../commun/domaine/regle/libelleTraduit";
@@ -23,7 +23,8 @@ function ConnexionParOrganisation({ code, retour }: { readonly code: string | nu
  * Connexion (MT-02 ter, UI-53) : motif de la fermeture précédente, puis un bouton par profil de démonstration (ADR 0018). Par le lien
  * direct d'une organisation (`?organisation=<code>`, MT-12 a), la connexion passe par le fournisseur d'identité que l'éditeur lui a
  * inscrit ; un code inconnu reçoit la même réponse qu'une organisation suspendue. Un compte local (VM-02) se connecte par
- * organisation, identifiant et mot de passe. Une fois la session ouverte, retour à la page demandée.
+ * organisation, identifiant et mot de passe, comme un compte de l'Active Directory de l'organisme (VM-06), suivis du second facteur
+ * hors des plages internes. Une fois la session ouverte, retour à la page demandée.
  */
 export function PageConnexion() {
   const { t, i18n } = useTranslation();
@@ -42,7 +43,7 @@ export function PageConnexion() {
         {motif === "expiree" && <p role="status" className="avis">{t("connexion.expiree")}</p>}
         {motif === "deconnexion" && <p role="status" className="avis">{t("connexion.deconnectee")}</p>}
         <ConnexionParOrganisation code={parametres.get("organisation")} retour={retour} />
-        <ConnexionLocale organisation={parametres.get("organisation")} retour={retour} />
+        <ConnexionParMotDePasse organisation={parametres.get("organisation")} retour={retour} />
         {profils.isPending && <p role="status">{t("commun.chargement")}</p>}
         {profils.isError && <p>{t("connexion.fournisseur")}</p>}
         {ouverture.isError && <AlerteErreur erreur={ouverture.error} />}
