@@ -34,7 +34,7 @@ describe("DecisionGatewayHttp (VM-10)", () => {
 
   it("lit une alerte sans report, l'échelle de priorité et les stratégies", async () => {
     // Arrange
-    const { reporteeAu: _sansReport, ...sansReport } = ALERTE;
+    const sansReport = { ...ALERTE, reporteeAu: undefined };
     const http = new ClientHttpFactice({
       "/api/v1/decision/alertes/a-1": () => sansReport,
       "/api/v1/decision/priorites": () => [{ code: "URGENTE", rang: 1, libelles: { "fr-CA": "Urgente" } }],
@@ -70,6 +70,17 @@ describe("DecisionGatewayHttp (VM-10)", () => {
     expect(http.appels).toEqual([{ chemin: "/api/v1/decision/alertes/a-1/vue", corps: {}, version: 3 },
       { chemin: "/api/v1/decision/alertes/a-1/report", corps: { jusquAu: null }, version: 4 },
       { chemin: "/api/v1/decision/alertes/a-1/impertinence", corps: { motif: "Prophylaxie" }, version: 5 }]);
+  });
+
+  it("envoie la date de report choisie", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ "/api/v1/decision/alertes/a-1/report": () => undefined });
+
+    // Act
+    await new DecisionGatewayHttp(http).reporter("a-1", "2026-12-05", 2);
+
+    // Assert
+    expect(http.appels).toEqual([{ chemin: "/api/v1/decision/alertes/a-1/report", corps: { jusquAu: "2026-12-05" }, version: 2 }]);
   });
 
   it("lit les règles et une règle avec leurs versions", async () => {

@@ -35,6 +35,8 @@ export class DecisionMemoire implements DecisionGateway {
   regles: RegleDepistage[];
   /** Sujet de la session de test : un brouillon qu'il a rédigé ne peut pas être approuvé par lui. */
   estAuteurDesBrouillons = false;
+  /** Serveur en erreur : les lectures des listes échouent et les écrans l'annoncent. */
+  estEnPanne = false;
 
   constructor(alertes: readonly Alerte[] = [], regles: readonly RegleDepistage[] = []) {
     this.alertes = [...alertes];
@@ -47,6 +49,7 @@ export class DecisionMemoire implements DecisionGateway {
   }
 
   listerAlertes(filtres: FiltresAlertes, numero: number): Promise<PageDe<Alerte>> {
+    if (this.estEnPanne) return DecisionMemoire.panne();
     const retenues = this.alertes.filter((alerte) => (filtres.etat === "" || alerte.etat === filtres.etat)
       && (filtres.priorite === "" || alerte.priorite.code === filtres.priorite) && (!filtres.nouvellesDuJour || alerte.estNouvelleDuJour))
       .sort((a, b) => a.priorite.rang - b.priorite.rang);
@@ -64,7 +67,7 @@ export class DecisionMemoire implements DecisionGateway {
   }
 
   listerPriorites(): Promise<readonly Priorite[]> {
-    return Promise.resolve(PRIORITES);
+    return this.estEnPanne ? DecisionMemoire.panne() : Promise.resolve(PRIORITES);
   }
 
   marquerVue(id: string, version: number): Promise<void> {
@@ -94,6 +97,7 @@ export class DecisionMemoire implements DecisionGateway {
   }
 
   listerRegles(numero: number): Promise<PageDe<RegleDepistage>> {
+    if (this.estEnPanne) return DecisionMemoire.panne();
     return Promise.resolve(page([...this.regles].sort((a, b) => a.code.localeCompare(b.code)), numero));
   }
 
@@ -136,9 +140,14 @@ export class DecisionMemoire implements DecisionGateway {
 
   /** Un seuil de durée au-delà de 90 jours est refusé en nommant le paramètre, comme le serveur. */
   private static verifier(contenu: ContenuSaisi): Promise<never> | null {
+    if (contenu.strategie === "") return refus("strategie", "decision.regle.strategie-inconnue");
     const duree = contenu.parametres["dureeMaxJours"];
     if (duree !== undefined && Number(duree) > 90) return refus("parametres.dureeMaxJours", "decision.parametre.hors-bornes");
     return null;
+  }
+
+  private static panne(): Promise<never> {
+    return Promise.reject(new ErreurApi(500, "commun.erreur-interne"));
   }
 
   private static brouillon(numero: number, contenu: ContenuSaisi): VersionRegle {

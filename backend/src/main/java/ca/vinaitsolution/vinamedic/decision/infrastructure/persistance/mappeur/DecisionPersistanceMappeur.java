@@ -20,7 +20,6 @@ import ca.vinaitsolution.vinamedic.decision.domaine.valeur.RegleId;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.Signature;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.StatutVersion;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.TexteBilingue;
-import ca.vinaitsolution.vinamedic.decision.domaine.valeur.TransitionAlerte;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.TypeCritere;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.VersionRegle;
 import ca.vinaitsolution.vinamedic.decision.infrastructure.persistance.jpa.AlerteJpa;

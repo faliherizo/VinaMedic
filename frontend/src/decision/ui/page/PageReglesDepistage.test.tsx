@@ -43,6 +43,12 @@ function modale(): HTMLElement {
   return screen.getByRole("dialog");
 }
 
+function enPanne(): DecisionMemoire {
+  const decision = new DecisionMemoire([], [DUREE]);
+  decision.estEnPanne = true;
+  return decision;
+}
+
 async function choisirDuree(utilisateur: ReturnType<typeof userEvent.setup>): Promise<void> {
   await utilisateur.selectOptions(within(modale()).getByLabelText("Stratégie"), "DUREE_DEPASSEE");
 }
@@ -50,7 +56,15 @@ async function choisirDuree(utilisateur: ReturnType<typeof userEvent.setup>): Pr
 const ETATS: readonly (readonly [string, () => Promise<{ container: HTMLElement }>])[] = [
   ["liste", async () => { const rendu = rendre(); await screen.findAllByRole("table"); return rendu; }],
   ["liste vide", async () => { const rendu = rendre(new DecisionMemoire()); await screen.findByText(/Aucune règle/); return rendu; }],
+  ["lecture en échec", async () => { const rendu = rendre(enPanne()); await screen.findByRole("alert"); return rendu; }],
   ["modale de création", () => ouvrir("Nouvelle règle")],
+  ["stratégie manquante", async () => {
+    const rendu = await ouvrir("Nouvelle règle");
+    await rendu.utilisateur.type(within(modale()).getByLabelText("Code"), "DUREE-2");
+    await rendu.utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer le brouillon" }));
+    await within(modale()).findByText("Choisissez une stratégie de dépistage.");
+    return rendu;
+  }],
   ["paramètre refusé", async () => {
     const rendu = await ouvrir("Nouvelle règle");
     await rendu.utilisateur.type(within(modale()).getByLabelText("Code"), "DUREE-2");
@@ -177,6 +191,44 @@ describe("écran des règles de dépistage (VM-10, EF-23)", () => {
 
     // Assert
     await waitFor(() => { expect(within(modale()).queryByRole("button", { name: "Recharger la version courante" })).not.toBeInTheDocument(); });
+  });
+
+  it("annonce l'échec de la lecture des règles", async () => {
+    // Act
+    rendre(enPanne());
+
+    // Assert
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+
+  it("nomme sous son champ la stratégie manquante", async () => {
+    // Arrange
+    const { utilisateur } = await ouvrir("Nouvelle règle", new DecisionMemoire());
+    await utilisateur.type(within(modale()).getByLabelText("Code"), "DUREE-2");
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer le brouillon" }));
+
+    // Assert
+    expect(await within(modale()).findByText("Choisissez une stratégie de dépistage.")).toBeInTheDocument();
+    expect(within(modale()).getByLabelText("Stratégie")).toHaveAttribute("aria-invalid", "true");
+  });
+
+  it("nomme l'auteur d'une règle modifiée pendant la rédaction puis recharge, suggestion vide reprise telle quelle", async () => {
+    // Arrange
+    const decision = new DecisionMemoire([], [{ ...DUREE, versions: [{ ...APPROUVEE, suggestion: {} }] }]);
+    const { utilisateur } = await ouvrir("Nouvelle version — DUREE", decision);
+    decision.regles = decision.regles.map((regle) => ({ ...regle, version: 7 }));
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer le brouillon" }));
+
+    // Act
+    await utilisateur.click(await within(modale()).findByRole("button", { name: "Recharger la version courante" }));
+
+    // Assert
+    await waitFor(() => { expect(within(modale()).queryByRole("button", { name: "Recharger la version courante" })).not.toBeInTheDocument(); });
+    expect(within(modale()).getByLabelText("Suggestion (français)")).toHaveValue("");
+    expect(within(modale()).getByLabelText("Suggestion (anglais, facultatif)")).toHaveValue("");
   });
 
   it("ne propose ni rédaction ni décision sans les permissions", async () => {

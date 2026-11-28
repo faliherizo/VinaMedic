@@ -42,10 +42,17 @@ function modale(): HTMLElement {
   return screen.getByRole("dialog");
 }
 
+function enPanne(): DecisionMemoire {
+  const decision = new DecisionMemoire([DUREE]);
+  decision.estEnPanne = true;
+  return decision;
+}
+
 /** Chaque état de l'écran, atteint par l'utilisateur, pour un contrôle axe-core distinct. */
 const ETATS: readonly (readonly [string, () => Promise<{ container: HTMLElement }>])[] = [
   ["liste", async () => { const rendu = rendre(); await screen.findByRole("table"); return rendu; }],
   ["liste vide", async () => { const rendu = rendre(new DecisionMemoire()); await screen.findByText(/Aucune alerte/); return rendu; }],
+  ["lecture en échec", async () => { const rendu = rendre(enPanne()); await screen.findAllByRole("alert"); return rendu; }],
   ["modale de vue", () => ouvrir("Marquer vue — Durée des carbapénèmes")],
   ["modale de report", () => ouvrir("Reporter — Durée des carbapénèmes")],
   ["report refusé", async () => {
@@ -185,6 +192,15 @@ describe("écran des alertes (VM-10, EF-11)", () => {
 
     // Assert
     expect(await screen.findByText("Aucune alerte ne correspond aux filtres.")).toBeInTheDocument();
+  });
+
+  it("annonce l'échec de la lecture de l'échelle de priorité comme de la liste", async () => {
+    // Act
+    rendre(enPanne());
+
+    // Assert
+    await waitFor(() => { expect(screen.getAllByRole("alert")).toHaveLength(2); });
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
 
   it("ne propose aucune action sans la permission de traiter", async () => {
