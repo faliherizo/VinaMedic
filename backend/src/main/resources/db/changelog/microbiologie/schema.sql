@@ -126,3 +126,29 @@ CREATE TRIGGER sensibilite_sans_troncature BEFORE TRUNCATE ON microbiologie.sens
 --rollback DROP TRIGGER antibiogramme_ajout_seul ON microbiologie.antibiogramme;
 --rollback DROP FUNCTION microbiologie.refuser_troncature();
 --rollback DROP FUNCTION microbiologie.refuser_reecriture();
+
+--changeset vinamedic:microbiologie:004-parametres-cumul
+-- VM-14 : paramètres de l'antibiogramme cumulé du tenant (seuil minimal d'isolats, types de spécimen de dépistage exclus), versions
+-- en ajout seul : la dernière est en vigueur (ADR 0046). Spécimens = valeurs du catalogue des spécimens du laboratoire (aucune clé
+-- étrangère inter-modules). Sans version, le seuil CLSI M39 (30) s'applique.
+CREATE TABLE microbiologie.parametres_cumul (
+    locataire_id        UUID         NOT NULL,
+    numero              BIGINT       NOT NULL CONSTRAINT parametres_cumul_numero_ck CHECK (numero >= 1),
+    seuil_minimal       INTEGER      NOT NULL CONSTRAINT parametres_cumul_seuil_ck CHECK (seuil_minimal BETWEEN 1 AND 1000),
+    specimens_depistage UUID[]       NOT NULL CONSTRAINT parametres_cumul_specimens_ck CHECK (cardinality(specimens_depistage) <= 50),
+    auteur              VARCHAR(255) NOT NULL,
+    enregistre_le       TIMESTAMPTZ  NOT NULL,
+    CONSTRAINT parametres_cumul_pk PRIMARY KEY (locataire_id, numero)
+);
+ALTER TABLE microbiologie.parametres_cumul ENABLE ROW LEVEL SECURITY;
+ALTER TABLE microbiologie.parametres_cumul FORCE ROW LEVEL SECURITY;
+CREATE POLICY isolation_locataire ON microbiologie.parametres_cumul
+    USING (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)
+    WITH CHECK (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid);
+-- Ajout seul (ADR 0043, ADR 0046) : une définition est une nouvelle version ; aucune mise à jour ni suppression accordée.
+GRANT SELECT, INSERT ON microbiologie.parametres_cumul TO ${role_application};
+CREATE TRIGGER parametres_cumul_ajout_seul BEFORE UPDATE OR DELETE ON microbiologie.parametres_cumul
+    FOR EACH ROW EXECUTE FUNCTION microbiologie.refuser_reecriture();
+CREATE TRIGGER parametres_cumul_sans_troncature BEFORE TRUNCATE ON microbiologie.parametres_cumul
+    FOR EACH STATEMENT EXECUTE FUNCTION microbiologie.refuser_troncature();
+--rollback DROP TABLE microbiologie.parametres_cumul;

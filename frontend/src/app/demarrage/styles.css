@@ -256,6 +256,21 @@ main.connexion { max-width: 40rem; margin: 0 auto; padding: var(--espace); }
 .versions-anterieures summary { min-height: var(--cible); padding-block: 0.625rem; cursor: pointer; font-weight: 600; color: var(--primaire); }
 
 /*
+ * VM-14 : antibiogramme cumulé — période côte à côte qui passe à la ligne, filtres multiples en cases de 44 px réparties en
+ * colonnes souples (aucune largeur fixe), tableau organisme × antibiotique défilant dans sa région focalisable. Le % S et la mention
+ * « Moins de N isolats » sont écrits en --texte ; le nombre d'isolats testés reprend --secondaire (≥ 7:1, clair comme sombre).
+ */
+.periode-cumul { display: flex; flex-wrap: wrap; gap: 0.5rem var(--espace); }
+.periode-cumul .champ { flex: 1 1 14rem; }
+.precisions-perimetre { display: grid; gap: 0.5rem; }
+.precisions-perimetre summary { min-height: var(--cible); padding-block: 0.625rem; cursor: pointer; font-weight: 600; color: var(--primaire); }
+.cases-filtre { display: grid; gap: 0.5rem var(--espace); grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+.cases-filtre .case { font-weight: 400; }
+.rappels-cumul { padding-inline-start: 1.25rem; }
+.pourcentage-sensible, .mention-seuil { display: block; font-weight: 700; }
+.mention-seuil { font-style: italic; }
+
+/*
  * VM-08 : ligne du temps — graphique de type Gantt (un jour par colonne, chaque case dit en texte ce que sa couleur montre, 1.4.1)
  * puis tableau jour par jour, chacun défilant dans sa région focalisable (la page ne défile jamais). Case active : --surface sous
  * --texte (≥ 12:1 clair comme sombre) ; bord gauche --primaire (≥ 3:1 sur --fond, 1.4.11) ; boutons ≥ 44 px, jamais collés.

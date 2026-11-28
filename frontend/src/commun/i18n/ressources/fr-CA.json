@@ -18,7 +18,8 @@
       "interoperabilite": "Interopérabilité",
       "administration": "Administration",
       "configuration": "Configuration VinaMedic",
-      "plateforme": "Console de la plateforme"
+      "plateforme": "Console de la plateforme",
+      "antibiogouvernance": "Antibiogouvernance"
     },
     "tableau": {
       "explication": "Vue consolidée de l'antibiogouvernance dans les installations de votre portée.",
@@ -56,7 +57,8 @@
     "aide": "Aide",
     "aidesTenant": "Aides de l'organisation",
     "readmissions": "Réadmissions",
-    "antimicrobiens": "Antimicrobiens"
+    "antimicrobiens": "Antimicrobiens",
+    "antibiogrammeCumule": "Antibiogramme cumulé"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -348,6 +350,17 @@
       "identite.connexion-locale.longueurMinimale-invalide": "Saisissez une longueur minimale de 8 à 64 caractères.",
       "identite.connexion.debit-depasse": "Trop de tentatives : réessayez dans quelques instants.",
       "identite.connexion.capacite-depassee": "Service momentanément saturé : réessayez dans quelques instants.",
+      "commun.validation.obligatoire": "Ce champ est obligatoire.",
+      "microbiologie.cumul.periode-invalide": "La date de fin doit être égale ou postérieure à la date de début.",
+      "microbiologie.cumul.periode-trop-longue": "La période ne peut dépasser 5 ans (1 827 jours) : rapprochez les deux dates.",
+      "microbiologie.cumul.trop-de-valeurs": "Choisissez au plus 50 valeurs dans ce filtre.",
+      "microbiologie.cumul.antimicrobien-invalide": "Code d'antibiotique illisible : choisissez un antibiotique proposé.",
+      "microbiologie.cumul.classe-atc-invalide": "Classe ATC illisible : choisissez une classe proposée.",
+      "microbiologie.cumul.format-invalide": "Format d'export inconnu : choisissez CSV ou Excel.",
+      "microbiologie.cumul.perimetre-trop-large": "Le périmètre est trop large pour le filtre d'unités : réduisez la période ou le nombre d'unités, puis recalculez.",
+      "microbiologie.cumul.seuil-invalide": "Saisissez un nombre entier de 1 à 1 000.",
+      "microbiologie.cumul.specimen-inconnu": "Ce type de spécimen n'est pas au catalogue des spécimens du laboratoire.",
+      "microbiologie.cumul.trop-de-specimens": "Choisissez au plus 50 types de spécimen de dépistage.",
       "pharmacie.administration.medicament-sans-correspondance": "Code médicament sans correspondance pour ce système source : ajoutez la correspondance au catalogue des médicaments désigné, puis rejouez le message.",
       "pharmacie.administration.antimicrobien-inconnu": "La valeur correspondant au code médicament ne porte le code d'aucun antimicrobien du référentiel : ajoutez l'antimicrobien ou corrigez la correspondance, puis rejouez le message.",
       "pharmacie.administration.voie-sans-correspondance": "Voie d'administration sans correspondance pour ce système source : ajoutez la correspondance au catalogue des voies désigné, puis rejouez le message.",
@@ -964,6 +977,67 @@
       "S": "Sensible",
       "I": "Intermédiaire",
       "R": "Résistant"
+    },
+    "cumul": {
+      "titre": "Antibiogramme cumulé",
+      "explication": "Pourcentage d'isolats sensibles de chaque organisme à chaque antibiotique sur une période, calculé selon la norme CLSI M39.",
+      "filtres": {
+        "titre": "Périmètre du calcul",
+        "du": "Du",
+        "au": "Au",
+        "aidePeriode": "Bornes incluses ; au plus 5 ans (1 827 jours).",
+        "precisions_one": "Préciser le périmètre ({{count}} filtre actif)",
+        "precisions_other": "Préciser le périmètre ({{count}} filtres actifs)",
+        "indication": "Aucune case cochée dans un groupe : toutes ses valeurs sont retenues. Plusieurs cases cochées : l'une ou l'autre.",
+        "installation": "Installations",
+        "unite": "Unités (au prélèvement)",
+        "typeSpecimen": "Types de spécimen",
+        "organisme": "Organismes",
+        "antimicrobien": "Antibiotiques",
+        "classeAtc": "Classes ATC",
+        "aucuneOption": "Aucune valeur proposée.",
+        "calculer": "Calculer l'antibiogramme cumulé"
+      },
+      "refus": {
+        "titre": "Le calcul est refusé : corrigez le périmètre.",
+        "filtre": "{{filtre}} : {{message}}"
+      },
+      "resultat": "Résultat",
+      "resume_one": "Du {{du}} au {{au}} : {{count}} premier isolat.",
+      "resume_other": "Du {{du}} au {{au}} : {{count}} premiers isolats.",
+      "rappel": {
+        "seuil_one": "Seuil minimal : {{count}} isolat testé. Une case qui en compte moins est masquée : son pourcentage n'est pas affiché.",
+        "seuil_other": "Seuil minimal : {{count}} isolats testés. Une case qui en compte moins est masquée : son pourcentage n'est pas affiché.",
+        "premierIsolat": "Règle du premier isolat (CLSI M39) : pour chaque usager et chaque organisme, seul le premier isolat de la période est compté, quel que soit son profil de sensibilité ; les spécimens de dépistage sont exclus."
+      },
+      "vide": "Aucun isolat dans ce périmètre : élargissez la période ou retirez des filtres.",
+      "tableau": "Antibiogramme cumulé du {{du}} au {{au}} : pourcentage d'isolats sensibles de chaque organisme (lignes) à chaque antibiotique (colonnes)",
+      "organisme": "Organisme",
+      "classe": "Classe {{classe}}",
+      "premiersIsolats_one": "{{count}} premier isolat",
+      "premiersIsolats_other": "{{count}} premiers isolats",
+      "pourcentage": "{{pourcentage}} sensibles",
+      "testes_one": "{{count}} isolat testé",
+      "testes_other": "{{count}} isolats testés",
+      "sousSeuil_one": "Moins de {{count}} isolat",
+      "sousSeuil_other": "Moins de {{count}} isolats",
+      "export": {
+        "csv": "Exporter CSV",
+        "xlsx": "Exporter Excel"
+      },
+      "parametres": {
+        "ouvrir": "Paramètres",
+        "titre": "Paramètres de l'antibiogramme cumulé",
+        "explication": "Le seuil minimal masque les cases qui comptent trop peu d'isolats ; les spécimens de dépistage sont exclus du calcul.",
+        "seuil": "Seuil minimal d'isolats testés",
+        "aideSeuil": "Nombre entier de 1 à 1 000 ; la norme CLSI M39 recommande 30.",
+        "depistage": "Types de spécimen de dépistage",
+        "aideDepistage": "Les isolats de ces spécimens (ex. écouvillon rectal) sont exclus avant la sélection du premier isolat.",
+        "aucunSpecimen": "Aucun type de spécimen au catalogue du laboratoire.",
+        "enregistrer": "Enregistrer les paramètres",
+        "versionCourante_one": "Version courante : seuil {{seuil}}, {{count}} type de spécimen de dépistage.",
+        "versionCourante_other": "Version courante : seuil {{seuil}}, {{count}} types de spécimen de dépistage."
+      }
     }
   },
   "suivi": {
@@ -2068,6 +2142,21 @@
       "notions": [
         "DDD : dose définie journalière de l'OMS ; une révision s'ajoute à l'historique sans réécrire la consommation passée.",
         "Sous surveillance : la molécule fait l'objet d'alertes tant que la période est en cours."
+      ]
+    },
+    "antibiogrammeCumule": {
+      "titre": "Antibiogramme cumulé",
+      "objet": "Établir le pourcentage d'isolats sensibles de chaque organisme à chaque antibiotique sur une période, selon la norme CLSI M39, et l'exporter.",
+      "etapes": [
+        "Choisissez la période (au plus 5 ans) ; à l'ouverture, les douze derniers mois complets sont proposés.",
+        "Précisez au besoin le périmètre : installations, unités, types de spécimen, organismes, antibiotiques ou classes ATC.",
+        "Calculez : l'adresse de la page porte les filtres ; partagez-la pour rejouer le même calcul.",
+        "Exportez le résultat en CSV ou en Excel."
+      ],
+      "notions": [
+        "Premier isolat : pour chaque usager et chaque organisme, seul le premier isolat de la période est compté.",
+        "Seuil minimal : une case qui compte moins d'isolats testés que le seuil est masquée (30 par défaut).",
+        "Spécimens de dépistage : exclus du calcul, désignés dans les paramètres."
       ]
     }
   },
