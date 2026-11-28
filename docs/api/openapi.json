@@ -2554,6 +2554,49 @@
         "tags" : [ "demasquage-identifiant-controller" ]
       }
     },
+    "/api/v1/patients/{id}/ligne-temps" : {
+      "get" : {
+        "operationId" : "consulterLigneTempsPatient",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "du",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "au",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LigneTempsReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "ligne-temps-controller" ]
+      }
+    },
     "/api/v1/patients/{id}/resultats" : {
       "get" : {
         "operationId" : "lister_22",
@@ -4886,6 +4929,20 @@
           }
         }
       },
+      "AnalyseLigneTempsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "analyse" : {
+            "$ref" : "#/components/schemas/LibelleLigneTempsReponse"
+          },
+          "mesures" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MesureLigneTempsReponse"
+            }
+          }
+        }
+      },
       "AntibiogrammeCumuleReponse" : {
         "type" : "object",
         "properties" : {
@@ -4951,6 +5008,37 @@
             "items" : {
               "$ref" : "#/components/schemas/VersionAntibiogrammeReponse"
             }
+          }
+        }
+      },
+      "AntibiotiqueLigneTempsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "antimicrobien" : {
+            "$ref" : "#/components/schemas/LibelleLigneTempsReponse"
+          },
+          "commenceAvant" : {
+            "type" : "boolean"
+          },
+          "continueApres" : {
+            "type" : "boolean"
+          },
+          "debut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "fin" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "jours" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/JourAdministreReponse"
+            }
+          },
+          "voie" : {
+            "type" : "string"
           }
         }
       },
@@ -5584,6 +5672,38 @@
           "valeurId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "CultureLigneTempsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "isolats" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IsolatLigneTempsReponse"
+            }
+          },
+          "jourPrelevement" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "preleveLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "resultatId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "specimen" : {
+            "$ref" : "#/components/schemas/LibelleLigneTempsReponse"
+          },
+          "versions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/VersionCultureLigneTempsReponse"
+            }
           }
         }
       },
@@ -6331,6 +6451,27 @@
           }
         }
       },
+      "IsolatLigneTempsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "organisme" : {
+            "$ref" : "#/components/schemas/LibelleLigneTempsReponse"
+          },
+          "sensibilites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SensibiliteLigneTempsReponse"
+            }
+          },
+          "statut" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "IsolementReponse" : {
         "type" : "object",
         "properties" : {
@@ -6348,6 +6489,46 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/TableReponse"
+            }
+          }
+        }
+      },
+      "JourAdministreReponse" : {
+        "type" : "object",
+        "properties" : {
+          "jour" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "nombre" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "quantiteTotale" : {
+            "type" : "number"
+          },
+          "unite" : {
+            "type" : "string"
+          }
+        }
+      },
+      "LibelleLigneTempsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "abreviation" : {
+            "type" : "string"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
             }
           }
         }
@@ -6406,6 +6587,47 @@
           },
           "visiteIndex" : {
             "type" : "string"
+          }
+        }
+      },
+      "LigneTempsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "analyses" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AnalyseLigneTempsReponse"
+            }
+          },
+          "antibiotiques" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AntibiotiqueLigneTempsReponse"
+            }
+          },
+          "au" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "cultures" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CultureLigneTempsReponse"
+            }
+          },
+          "du" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "patientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sejours" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SejourLigneTempsReponse"
+            }
           }
         }
       },
@@ -6543,6 +6765,35 @@
             "format" : "date-time"
           },
           "statut" : {
+            "type" : "string"
+          }
+        }
+      },
+      "MesureLigneTempsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "jour" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "nombre" : {
+            "type" : "number"
+          },
+          "preleveLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "resultatId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "statut" : {
+            "type" : "string"
+          },
+          "unite" : {
+            "type" : "string"
+          },
+          "valeur" : {
             "type" : "string"
           }
         }
@@ -8418,6 +8669,31 @@
           }
         }
       },
+      "SejourLigneTempsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "admisLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "jourAdmission" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "jourSortie" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "sortiLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
       "SejourListeReponse" : {
         "type" : "object",
         "properties" : {
@@ -8486,6 +8762,17 @@
           "uniteCouranteId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "SensibiliteLigneTempsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "antimicrobien" : {
+            "$ref" : "#/components/schemas/LibelleLigneTempsReponse"
+          },
+          "interpretation" : {
+            "type" : "string"
           }
         }
       },
@@ -9045,6 +9332,32 @@
           "typeSpecimenId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "VersionCultureLigneTempsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "jourReception" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "numero" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "organismes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LibelleLigneTempsReponse"
+            }
+          },
+          "recuLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "statut" : {
+            "type" : "string"
           }
         }
       },

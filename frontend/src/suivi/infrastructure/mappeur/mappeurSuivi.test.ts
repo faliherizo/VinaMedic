@@ -2,9 +2,13 @@ import { describe, expect, it } from "vitest";
 import type { LigneTempsDto } from "../dto/LigneTempsDto";
 import { versLigneTemps } from "./mappeurSuivi";
 
+const SEJOUR = { id: "j-1", admisLe: "2026-10-30T09:00:00", jourAdmission: "2026-10-30" };
+const MESURE = { resultatId: "b-1", preleveLe: "2026-11-06T07:00:00", jour: "2026-11-06", valeur: "<5", nombre: 5,
+  statut: "FINAL" as const };
+
 const DTO: LigneTempsDto = {
   patientId: "p-1", du: "2026-11-01", au: "2026-11-14",
-  sejours: [{ id: "j-1", admisLe: "2026-10-30T09:00:00", jourAdmission: "2026-10-30" }],
+  sejours: [SEJOUR],
   antibiotiques: [{ antimicrobien: { code: "PIP-TAZO", abreviation: "PTZ", libelles: { "fr-CA": "Pipéracilline-tazobactam" } },
     voie: "IV", debut: "2026-11-02", fin: "2026-11-04", commenceAvant: false, continueApres: true,
     jours: [{ jour: "2026-11-02", nombre: 3, quantiteTotale: 13.5, unite: "G" }] }],
@@ -15,8 +19,7 @@ const DTO: LigneTempsDto = {
     { numero: 1, statut: "PRELIMINAIRE", recuLe: "2026-11-04T03:30:00Z", jourReception: "2026-11-03", organismes: [] }],
     isolats: [{ organisme: { id: "o-1", code: "SAUR" }, statut: "FINAL", version: 1,
       sensibilites: [{ antimicrobien: { code: "VANCO" }, interpretation: "S" }] }] }],
-  analyses: [{ analyse: { id: "a-1", code: "CRP", libelles: { "fr-CA": "CRP" } }, mesures: [{ resultatId: "b-1",
-    preleveLe: "2026-11-06T07:00:00", jour: "2026-11-06", valeur: "<5", nombre: 5, statut: "FINAL" }] }],
+  analyses: [{ analyse: { id: "a-1", code: "CRP", libelles: { "fr-CA": "CRP" } }, mesures: [MESURE] }],
 };
 
 describe("versLigneTemps", () => {
@@ -38,8 +41,8 @@ describe("versLigneTemps", () => {
 
   it("garde la sortie et l'unité transmises", () => {
     // Arrange
-    const dto: LigneTempsDto = { ...DTO, sejours: [{ ...DTO.sejours[0]!, sortiLe: "2026-11-05T10:00:00", jourSortie: "2026-11-05" }],
-      analyses: [{ analyse: { id: "a-1" }, mesures: [{ ...DTO.analyses[0]!.mesures[0]!, unite: "mg/L" }] }] };
+    const dto: LigneTempsDto = { ...DTO, sejours: [{ ...SEJOUR, sortiLe: "2026-11-05T10:00:00", jourSortie: "2026-11-05" }],
+      analyses: [{ analyse: { id: "a-1" }, mesures: [{ ...MESURE, unite: "mg/L" }] }] };
 
     // Act
     const ligne = versLigneTemps(dto);
