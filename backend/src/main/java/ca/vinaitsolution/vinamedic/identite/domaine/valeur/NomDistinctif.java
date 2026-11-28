@@ -16,7 +16,7 @@ public record NomDistinctif(String valeur) {
     static final int LONGUEUR_MAXIMALE = 500;
     private static final String PAIRE = "[A-Za-z][A-Za-z0-9.-]*\\s*=\\s*(?:[^,=\\\\\\p{Cntrl}]|\\\\[^\\p{Cntrl}])+";
     private static final Pattern FORME = Pattern.compile(PAIRE + "(?:\\s*,\\s*" + PAIRE + ")*");
-    private static final Pattern SEPARATEUR = Pattern.compile("\\s*([,=])\\s*");
+    private static final Pattern SEPARATEUR = Pattern.compile("\\s*(?<!\\\\)([,=])\\s*");
 
     public NomDistinctif {
         if (valeur == null || valeur.isBlank() || valeur.length() > LONGUEUR_MAXIMALE || !FORME.matcher(valeur.strip()).matches()) {
