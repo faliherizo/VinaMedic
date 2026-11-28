@@ -1,0 +1,76 @@
+package ca.vinaitsolution.vinamedic.consommation.domaine.valeur;
+
+import ca.vinaitsolution.vinamedic.commun.domaine.exception.ErreurChamp;
+import ca.vinaitsolution.vinamedic.commun.domaine.exception.ValidationEchouee;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Predicate;
+import java.util.regex.Pattern;
+
+/**
+ * Population d'un calcul (EF-04) : filtres combinés en ET, valeurs d'un même filtre en OU ; un filtre vide ne restreint rien. Au
+ * plus {@value #VALEURS_MAXIMUM} valeurs par filtre ; toutes les erreurs sont rapportées en une fois, champ par champ.
+ */
+public record FiltresConsommation(Set<UUID> installations, Set<UUID> unites, Set<String> molecules, Set<String> classesAtc,
+                                  Set<String> voies) {
+
+    public static final int VALEURS_MAXIMUM = 50;
+    static final String TROP_DE_VALEURS = "consommation.filtre.trop-de-valeurs";
+    static final String MOLECULE_INVALIDE = "consommation.filtre.molecule-invalide";
+    static final String CLASSE_INVALIDE = "consommation.filtre.classe-atc-invalide";
+    static final String VOIE_INVALIDE = "consommation.filtre.voie-invalide";
+    private static final Pattern PREFIXE_ATC = Pattern.compile("[A-Z]([0-9]{2}([A-Z]([A-Z]([0-9]{2})?)?)?)?");
+
+    public FiltresConsommation {
+        installations = Set.copyOf(installations);
+        unites = Set.copyOf(unites);
+        molecules = Set.copyOf(molecules);
+        classesAtc = Set.copyOf(classesAtc);
+        voies = Set.copyOf(voies);
+        List<ErreurChamp> erreurs = new ArrayList<>();
+        borner(erreurs, "installation", installations);
+        borner(erreurs, "unite", unites);
+        verifier(erreurs, "molecule", molecules, CodeDimension::estValide, MOLECULE_INVALIDE);
+        verifier(erreurs, "classeAtc", classesAtc, prefixe -> PREFIXE_ATC.matcher(prefixe).matches(), CLASSE_INVALIDE);
+        verifier(erreurs, "voie", voies, CodeDimension::estValide, VOIE_INVALIDE);
+        if (!erreurs.isEmpty()) {
+            throw new ValidationEchouee(erreurs);
+        }
+    }
+
+    public static FiltresConsommation aucun() {
+        return new FiltresConsommation(Set.of(), Set.of(), Set.of(), Set.of(), Set.of());
+    }
+
+    /** La molécule (code et code ATC) appartient-elle à la population des molécules demandées ? */
+    public boolean retient(Molecule molecule) {
+        return (molecules.isEmpty() || molecules.contains(molecule.code()))
+                && (classesAtc.isEmpty() || classesAtc.stream().anyMatch(molecule::appartientA));
+    }
+
+    public boolean retientVoie(String voie) {
+        return voies.isEmpty() || voies.contains(voie);
+    }
+
+    public boolean retient(Lieu lieu) {
+        return (installations.isEmpty() || installations.contains(lieu.installation()))
+                && (unites.isEmpty() || unites.contains(lieu.unite()));
+    }
+
+    private static void borner(List<ErreurChamp> erreurs, String champ, Set<?> valeurs) {
+        if (valeurs.size() > VALEURS_MAXIMUM) {
+            erreurs.add(new ErreurChamp(champ, TROP_DE_VALEURS));
+        }
+    }
+
+    private static void verifier(List<ErreurChamp> erreurs, String champ, Set<String> valeurs, Predicate<String> forme,
+                                 String code) {
+        borner(erreurs, champ, valeurs);
+        if (!valeurs.stream().allMatch(forme)) {
+            erreurs.add(new ErreurChamp(champ, code));
+        }
+    }
+}
