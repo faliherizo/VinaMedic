@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinamedic.commun.infrastructure.jeton.CleSessionLocale;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.jeton.RevendicationsJeton;
 import ca.vinaitsolution.vinamedic.identite.application.port.EmetteurSessionLocale;
 import ca.vinaitsolution.vinamedic.identite.application.vue.SessionLocaleVue;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.AuthentificationSession;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.PeriodeSession;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.SujetUtilisateur;
 import com.nimbusds.jose.jwk.JWKSet;
@@ -24,8 +25,9 @@ import java.util.List;
 
 /**
  * Seul émetteur de jetons admis hors des profils local et test (ADR 0039, vérifié par ArchitectureTest) : RS256 avec la clé privée de
- * la plateforme, jamais un secret partagé. Le jeton ne porte que l'identité, le tenant établi ici, la génération du compte et
- * l'instant d'authentification ({@code auth_time}, reconduit au renouvellement) ; les permissions restent résolues côté serveur.
+ * la plateforme, jamais un secret partagé. Le jeton ne porte que l'identité, le tenant établi ici, la méthode et la
+ * génération du compte, les méthodes vérifiées ({@code amr}) et l'instant d'authentification ({@code auth_time}, reconduit au
+ * renouvellement) ; les permissions restent résolues côté serveur.
  * Échéance : la plus proche de l'inactivité et de la durée absolue (celle de la plateforme, resserrée par le tenant).
  */
 public class EmetteurSessionLocaleAdaptateur implements EmetteurSessionLocale {
@@ -42,16 +44,25 @@ public class EmetteurSessionLocaleAdaptateur implements EmetteurSessionLocale {
     }
 
     @Override
-    public SessionLocaleVue emettre(LocataireId locataire, SujetUtilisateur sujet, int generation, PeriodeSession periode) {
+    public SessionLocaleVue emettre(LocataireId locataire, SujetUtilisateur sujet, AuthentificationSession authentification,
+                                    PeriodeSession periode) {
         Instant maintenant = horloge.maintenant();
         Instant expiration = periode.echeance(maintenant, cle.duree());
         JwtClaimsSet revendications = JwtClaimsSet.builder().issuer(cle.emetteur()).audience(List.of(cle.audience()))
                 .subject(sujet.valeur()).issuedAt(maintenant).expiresAt(expiration)
                 .claim(RevendicationsJeton.LOCATAIRE, locataire.valeur().toString())
-                .claim(RevendicationsJeton.GENERATION, generation)
+                .claim(RevendicationsJeton.GENERATION, authentification.generation())
+                .claim(RevendicationsJeton.METHODE, authentification.methode().code())
+                .claim(RevendicationsJeton.METHODES_VERIFIEES, methodesVerifiees(authentification))
                 .claim(RevendicationsJeton.AUTHENTIFIE_LE, periode.authentifieLe().getEpochSecond()).build();
         String jeton = encodeur.encode(JwtEncoderParameters.from(JwsHeader.with(SignatureAlgorithm.RS256).type("JWT").build(),
                 revendications)).getTokenValue();
         return new SessionLocaleVue(jeton, expiration);
+    }
+
+    private static List<String> methodesVerifiees(AuthentificationSession authentification) {
+        return authentification.avecSecondFacteur()
+                ? List.of(RevendicationsJeton.AMR_MOT_DE_PASSE, RevendicationsJeton.AMR_SECOND_FACTEUR)
+                : List.of(RevendicationsJeton.AMR_MOT_DE_PASSE);
     }
 }

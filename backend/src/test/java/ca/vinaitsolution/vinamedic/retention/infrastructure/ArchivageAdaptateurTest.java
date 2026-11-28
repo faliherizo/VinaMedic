@@ -18,6 +18,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.tuple;
 
 /**
  * Fonctions {@code retention.archiver} et {@code retention.disposer} (ADR 0031) sur PostgreSQL réel : séjours sortis et leurs mouvements
@@ -75,6 +76,43 @@ class ArchivageAdaptateurTest extends IntegrationPostgres {
         assertThat(archive.lister(new LocataireId(locataire), Optional.empty(), new Pagination(1, 20)).total()).isEqualTo(1);
         assertThat(archive.lister(new LocataireId(autre), Optional.empty(), new Pagination(1, 20)).total()).isZero();
         assertThat(archive.lister(new LocataireId(locataire), Optional.of("SEJOURS_CLOS"), new Pagination(1, 20)).total()).isZero();
+    }
+
+    @Test
+    void doitArchiverEnFamilleAuditLesEntreesEchuesDuJournalDesAcces() {
+        // Arrange
+        acces(locataire, "2024-01-10T10:00:00Z");
+        acces(locataire, "2026-01-10T10:00:00Z");
+
+        // Act
+        int archivees = archivage.archiver(new LocataireId(locataire), "JOURNAL_ACCES", LIMITE, 1000);
+
+        // Assert
+        assertThat(archivees).isEqualTo(1);
+        assertThat(compter("identite.journal_acces", locataire)).isEqualTo(1);
+        assertThat(archive.lister(new LocataireId(locataire), Optional.of("JOURNAL_ACCES"), new Pagination(1, 20)).elements())
+                .singleElement().satisfies(document -> assertThat(document.famille()).isEqualTo("AUDIT"));
+        assertThat(archivage.disposer(new LocataireId(locataire), "JOURNAL_ACCES", Instant.now().plusSeconds(60), 1000)).isEqualTo(1);
+    }
+
+    /** retention:007 reprend les fonctions de retention:006 (VM-04b) : les deux catégories s'archivent après la dernière migration. */
+    @Test
+    void doitArchiverLaQuarantaineReserveeEtLeJournalDesAccesApresLaDerniereMigration() {
+        // Arrange
+        UUID reservee = message(locataire, connecteur(locataire), "RECU", "2024-01-11T10:00:00Z");
+        acces(locataire, "2024-01-10T10:00:00Z");
+
+        // Act
+        int quarantaine = archivage.archiver(new LocataireId(locataire), "QUARANTAINE_MESSAGES", LIMITE, 1000);
+
+        // Assert
+        assertThat(quarantaine).isEqualTo(1);
+        assertThat(archivage.archiver(new LocataireId(locataire), "JOURNAL_ACCES", LIMITE, 1000)).isEqualTo(1);
+        assertThat(archive.lister(new LocataireId(locataire), Optional.empty(), new Pagination(1, 20)).elements())
+                .extracting(DocumentArchiveVue::categorie, DocumentArchiveVue::famille)
+                .containsExactlyInAnyOrder(tuple("QUARANTAINE_MESSAGES", "ADMINISTRATIVE"), tuple("JOURNAL_ACCES", "AUDIT"));
+        assertThat(archive.lister(new LocataireId(locataire), Optional.of("QUARANTAINE_MESSAGES"), new Pagination(1, 20)).elements())
+                .singleElement().extracting(DocumentArchiveVue::sourceId).isEqualTo(reservee);
     }
 
     @Test
@@ -177,6 +215,12 @@ class ArchivageAdaptateurTest extends IntegrationPostgres {
         proprietaire().sql("INSERT INTO audit.consultation_sensible (locataire_id, id, acteur, nature, patient_id, element_id, horodatage) "
                 + "VALUES (?, ?, 'archiviste', 'DEMASQUAGE_IDENTIFIANT', ?, ?, ?::timestamptz)").params(tenant, UUID.randomUUID(),
                 UUID.randomUUID(), UUID.randomUUID(), horodatage).update();
+    }
+
+    private void acces(UUID tenant, String horodatage) {
+        proprietaire().sql("INSERT INTO identite.journal_acces (locataire_id, id, horodatage, nature, sujet, methode, origine) "
+                + "VALUES (:l, :id, CAST(:h AS timestamptz), 'CONNEXION', 'jtremblay', 'ANNUAIRE', '10.20.0.7')").param("l", tenant)
+                .param("id", UUID.randomUUID()).param("h", horodatage).update();
     }
 
     private UUID connecteur(UUID tenant) {

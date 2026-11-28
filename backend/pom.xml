@@ -36,11 +36,19 @@
         <pdfbox.version>3.0.8</pdfbox.version>
         <!-- VM-02 (ADR 0039) : hachage Argon2id des mots de passe des comptes locaux. -->
         <bouncycastle.version>1.87</bouncycastle.version>
+        <!-- VM-06 (ADR 0045) : liaison LDAPS à l'Active Directory de l'organisme ; licence Apache 2.0, sans dépendance transitive. -->
+        <unboundid.version>7.0.5</unboundid.version>
         <!-- Régénère docs/api/openapi.json au lieu de le comparer : -Dopenapi.regenerer=true -->
         <openapi.regenerer>false</openapi.regenerer>
     </properties>
 
     <dependencies>
+        <!-- VM-06 (ADR 0045) : client LDAPS (TLS injecté, nom d'hôte vérifié, filtres échappés RFC 4515). -->
+        <dependency>
+            <groupId>com.unboundid</groupId>
+            <artifactId>unboundid-ldapsdk</artifactId>
+            <version>${unboundid.version}</version>
+        </dependency>
         <!-- VM-02 (ADR 0039) : Argon2id d'Argon2PasswordEncoder (spring-security-crypto) ; licence MIT. -->
         <dependency>
             <groupId>org.bouncycastle</groupId>
@@ -137,6 +145,13 @@
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>testcontainers-junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- VM-06 : certificats d'essai (AC et serveur LDAPS) générés à l'exécution, jamais versionnés. -->
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcpkix-jdk18on</artifactId>
+            <version>${bouncycastle.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>

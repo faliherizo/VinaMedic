@@ -57,6 +57,10 @@ export class ClientHttpFetch implements ClientHttp {
     return this.executer<T>(chemin, { method: "PUT", body: JSON.stringify(corps), ...siCorrespond(version) });
   }
 
+  async supprimer(chemin: string): Promise<void> {
+    await this.transmettre(chemin, { method: "DELETE" });
+  }
+
   async telecharger(chemin: string, corps?: unknown): Promise<FichierTelecharge> {
     const reponse = await this.transmettre(chemin, corps === undefined ? { method: "GET" } : { method: "POST", body: JSON.stringify(corps) });
     return { nom: nomDuFichier(reponse.headers.get("Content-Disposition")), contenu: await reponse.blob() };

@@ -13,11 +13,26 @@ import { SectionSession } from "../composant/SectionSession";
 import { ModaleAttributions } from "../modale/ModaleAttributions";
 import { ModaleNouveauRole } from "../modale/ModaleNouveauRole";
 import { ModaleNouvelUtilisateur } from "../modale/ModaleNouvelUtilisateur";
+import { ModaleConfirmationRetrait } from "../modale/ModaleConfirmationRetrait";
+import { useReinitialiserSecondFacteur } from "../../application/cas-utilisation/useAnnuaire";
 
 type Modale = { readonly nature: "role" } | { readonly nature: "utilisateur" }
-  | { readonly nature: "acces" | "identites"; readonly utilisateur: Utilisateur };
+  | { readonly nature: "acces" | "identites" | "secondFacteur"; readonly utilisateur: Utilisateur };
 
-function ModaleCourante({ modale, onFermer }: { readonly modale: Modale; readonly onFermer: () => void }) {
+/** Retrait du second facteur d'un utilisateur (VM-06, V2.5), confirmé en modale ; la réussite est annoncée par la page. */
+function ReinitialisationSecondFacteur({ utilisateur, onFermer, onReussite }: { readonly utilisateur: Utilisateur;
+  readonly onFermer: () => void; readonly onReussite: () => void; }) {
+  const { t } = useTranslation();
+  const reinitialisation = useReinitialiserSecondFacteur();
+  return (
+    <ModaleConfirmationRetrait titre={t("identite.secondFacteur.titre")} message={t("identite.secondFacteur.message", { nom: utilisateur.nomAffiche })}
+      action={t("identite.secondFacteur.confirmer")} erreur={reinitialisation.error} enCours={reinitialisation.isPending}
+      onConfirmer={() => { reinitialisation.mutate(utilisateur.id, { onSuccess: onReussite }); }} onFermer={onFermer} />
+  );
+}
+
+function ModaleCourante({ modale, onFermer, onReinitialise }: { readonly modale: Modale; readonly onFermer: () => void;
+  readonly onReinitialise: (utilisateur: Utilisateur) => void; }) {
   switch (modale.nature) {
     case "role":
       return <ModaleNouveauRole onFermer={onFermer} />;
@@ -27,6 +42,9 @@ function ModaleCourante({ modale, onFermer }: { readonly modale: Modale; readonl
       return <ModaleAttributions utilisateur={modale.utilisateur} onFermer={onFermer} />;
     case "identites":
       return <ModaleIdentites utilisateur={modale.utilisateur} onFermer={onFermer} />;
+    case "secondFacteur":
+      return <ReinitialisationSecondFacteur utilisateur={modale.utilisateur} onFermer={onFermer}
+        onReussite={() => { onReinitialise(modale.utilisateur); }} />;
   }
 }
 
@@ -48,8 +66,8 @@ function ListeRoles() {
 }
 
 /** Utilisateurs paginés côté serveur, avec leurs actions. */
-function ListeUtilisateurs({ onAcces, onIdentites }: { readonly onAcces: (utilisateur: Utilisateur) => void;
-  readonly onIdentites: (utilisateur: Utilisateur) => void; }) {
+function ListeUtilisateurs({ onAcces, onIdentites, onSecondFacteur }: { readonly onAcces: (utilisateur: Utilisateur) => void;
+  readonly onIdentites: (utilisateur: Utilisateur) => void; readonly onSecondFacteur: (utilisateur: Utilisateur) => void; }) {
   const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const utilisateurs = useUtilisateurs(page);
@@ -61,6 +79,7 @@ function ListeUtilisateurs({ onAcces, onIdentites }: { readonly onAcces: (utilis
     <>
       {etat.isError && <AlerteErreur erreur={etat.error} />}
       <TableauUtilisateurs utilisateurs={utilisateurs.data.elements} onAcces={onAcces} onIdentites={onIdentites}
+        onReinitialiserSecondFacteur={onSecondFacteur}
         onChangerEtat={(utilisateur) => etat.mutate({ utilisateur: utilisateur.id, actif: !utilisateur.estActif })} />
       <Pagination page={utilisateurs.data.page} totalPages={utilisateurs.data.totalPages} onChanger={setPage} />
     </>
@@ -71,6 +90,7 @@ function ListeUtilisateurs({ onAcces, onIdentites }: { readonly onAcces: (utilis
 export function PageAcces() {
   const { t } = useTranslation();
   const [modale, setModale] = useState<Modale | null>(null);
+  const [reinitialise, setReinitialise] = useState<Utilisateur | null>(null);
   return (
     <main>
       <h1>{t("identite.titre")}</h1>
@@ -83,10 +103,13 @@ export function PageAcces() {
         <h2 id="titre-utilisateurs">{t("identite.utilisateurs.titre")}</h2>
         <button type="button" onClick={() => setModale({ nature: "utilisateur" })}>{t("identite.utilisateurs.nouveau")}</button>
         <ListeUtilisateurs onAcces={(utilisateur) => setModale({ nature: "acces", utilisateur })}
-          onIdentites={(utilisateur) => setModale({ nature: "identites", utilisateur })} />
+          onIdentites={(utilisateur) => setModale({ nature: "identites", utilisateur })}
+          onSecondFacteur={(utilisateur) => { setReinitialise(null); setModale({ nature: "secondFacteur", utilisateur }); }} />
+        <div role="status">{reinitialise !== null && <p>{t("identite.secondFacteur.reinitialise", { nom: reinitialise.nomAffiche })}</p>}</div>
       </section>
       <SectionSession />
-      {modale !== null && <ModaleCourante modale={modale} onFermer={() => setModale(null)} />}
+      {modale !== null && <ModaleCourante modale={modale} onFermer={() => setModale(null)}
+        onReinitialise={(utilisateur) => { setReinitialise(utilisateur); setModale(null); }} />}
     </main>
   );
 }

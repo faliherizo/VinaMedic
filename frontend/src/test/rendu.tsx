@@ -11,6 +11,12 @@ import type { ConnexionGateway } from "../identite/application/port/ConnexionGat
 import { ConnexionMemoire } from "./ConnexionMemoire";
 import type { ConnexionLocaleGateway } from "../identite/application/port/ConnexionLocaleGateway";
 import { ConnexionLocaleMemoire } from "./ConnexionLocaleMemoire";
+import type { ConnexionAnnuaireGateway } from "../identite/application/port/ConnexionAnnuaireGateway";
+import type { SecondFacteurGateway } from "../identite/application/port/SecondFacteurGateway";
+import type { AnnuaireGateway } from "../identite/application/port/AnnuaireGateway";
+import { ConnexionAnnuaireMemoire } from "./ConnexionAnnuaireMemoire";
+import { SecondFacteurMemoire } from "./SecondFacteurMemoire";
+import { AnnuaireMemoire } from "./AnnuaireMemoire";
 import { SessionFactice } from "./SessionFactice";
 import { creerI18n } from "../commun/i18n/configuration/creerI18n";
 import type { OrganisationGateway } from "../organisation/application/port/OrganisationGateway";
@@ -66,6 +72,9 @@ interface Options {
   readonly session?: Session;
   readonly connexion?: ConnexionGateway;
   readonly connexionLocale?: ConnexionLocaleGateway;
+  readonly connexionAnnuaire?: ConnexionAnnuaireGateway;
+  readonly secondFacteur?: SecondFacteurGateway;
+  readonly annuaire?: AnnuaireGateway;
   readonly fournisseurIdentite?: FournisseurIdentite;
   readonly patients?: PatientGateway;
   readonly typesIdentifiant?: TypesIdentifiantGateway;
@@ -91,7 +100,8 @@ interface Options {
 /** Doublures en mémoire par défaut, remplacées une à une par les options d'un test. */
 function defauts() {
   return {
-    session: sessionLocataire(), connexion: new ConnexionMemoire(), connexionLocale: new ConnexionLocaleMemoire(), fournisseurIdentite: new FournisseurIdentiteMemoire(), patients: new PatientMemoire([]), typesIdentifiant: new TypesIdentifiantMemoire([]),
+    session: sessionLocataire(), connexion: new ConnexionMemoire(), connexionLocale: new ConnexionLocaleMemoire(),
+    connexionAnnuaire: new ConnexionAnnuaireMemoire(), secondFacteur: new SecondFacteurMemoire(), annuaire: new AnnuaireMemoire(), fournisseurIdentite: new FournisseurIdentiteMemoire(), patients: new PatientMemoire([]), typesIdentifiant: new TypesIdentifiantMemoire([]),
     organisation: new OrganisationMemoire(), catalogues: new CataloguesMemoire(), acces: new AccesMemoire(),
     integration: new IntegrationMemoire(), laboratoire: new LaboratoireMemoire(), pharmacie: new PharmacieMemoire(), parcours: new ParcoursMemoire(),
     microbiologie: new MicrobiologieMemoire(),

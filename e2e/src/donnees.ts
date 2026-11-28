@@ -44,6 +44,7 @@ import ef012r from "../donnees/ef012-referentiels-refus.json" with { type: "json
 import vm01 from "../donnees/vm01-antimicrobiens.json" with { type: "json" };
 import ef003 from "../donnees/ef003-edition-concurrente.json" with { type: "json" };
 import vm02 from "../donnees/vm02-connexion-locale.json" with { type: "json" };
+import vm06 from "../donnees/vm06-ldaps-mfa.json" with { type: "json" };
 import vm04 from "../donnees/vm04-administrations.json" with { type: "json" };
 import vm05 from "../donnees/vm05-antibiogrammes.json" with { type: "json" };
 import vm10 from "../donnees/vm10-alertes.json" with { type: "json" };
@@ -631,6 +632,33 @@ export const VM01 = {
   },
 };
 
+exiger(/^[0-9]{6}$/.test(vm06.codeFaux) && /^[0-9]{6}$/.test(vm06.codeJuste) && vm06.codeFaux !== vm06.codeJuste,
+  "VM-06 : deux codes TOTP distincts de 6 chiffres (faux, juste)");
+exiger(/^[A-Za-z0-9_-]{43,}$/.test(vm06.defi.defi), "VM-06 : défi simulé au format d'un vrai défi (256 bits en Base64 URL)");
+exiger(vm06.enrolement.uri.startsWith("otpauth://totp/") && /^([A-Z2-7]{4} )*[A-Z2-7]{1,4}$/.test(vm06.enrolement.cle),
+  "VM-06 : URL otpauth et clé Base32 groupée par 4");
+exiger(vm06.enrolement.cote >= 21 && vm06.enrolement.cote <= 57 && (vm06.enrolement.cote - 17) % 4 === 0,
+  "VM-06 : côté d'un code QR de version 1 à 10 (21 à 57 modules)");
+exiger(vm06.codesSecours.length === 10 && new Set(vm06.codesSecours).size === 10, "VM-06 : dix codes de secours distincts");
+exiger(vm06.annuaire.urlNonChiffree.startsWith("ldap://"), "VM-06 : URL non chiffrée (ldap://) refusée à la saisie");
+valeursAuGabarit(vm06.annuaire.gabaritGroupe);
+valeursAuGabarit(vm06.annuaire.gabaritPlage);
+Object.entries(vm06.attendus).forEach(([cle, valeur]) => { texte(valeur, `attendus.${cle}`); });
+
+/**
+ * Matrice du code QR simulé : damier de `cote` modules (une chaîne de « 0 » et « 1 » par rangée, sans zone de silence), comme la
+ * rend l'API à l'enrôlement.
+ */
+function matriceQr(cote: number): readonly string[] {
+  return Array.from({ length: cote }, (_, rangee) => Array.from({ length: cote }, (_, colonne) => String((rangee + colonne) % 2)).join(""));
+}
+
+/**
+ * VM-06 — annuaire LDAPS et second facteur hors réseau. Le poste d'essai est dans les plages internes du tenant de démonstration et
+ * son annuaire est inactif : les réponses 202 (défi), 403 et 503 du serveur sont simulées au format du contrat (§4), la session
+ * réelle étant ouverte par le compte local de VM-02.
+ */
+export const VM06 = { ...vm06, enrolement: { ...vm06.enrolement, qr: matriceQr(vm06.enrolement.cote) } };
 structure(vm04.connecteur, "vm04.connecteur");
 Object.values(vm04.gabarits).forEach(valeursAuGabarit);
 vm04.patient.identifiants.forEach((identifiant) => { valeursAuGabarit(identifiant.gabaritValeur); });

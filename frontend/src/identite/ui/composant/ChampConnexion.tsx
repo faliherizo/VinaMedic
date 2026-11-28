@@ -11,6 +11,8 @@ interface Proprietes {
   readonly estInvalide?: boolean;
   /** Messages des erreurs renvoyées par l'API pour ce champ, déjà traduits ; affichés sous le champ, qu'ils décrivent. */
   readonly erreurs?: readonly string[];
+  /** Valeur du champ quand il perd le focus (le code d'organisation fait relire les modes de connexion proposés). */
+  readonly onQuitter?: (valeur: string) => void;
 }
 
 /**
@@ -18,7 +20,8 @@ interface Proprietes {
  * correction ni majuscule automatique ne vient altérer un identifiant ou un code. Une erreur du champ est dite sous lui, reliée par
  * `aria-describedby` et signalée par `aria-invalid` (WCAG 3.3.1, 3.3.3).
  */
-export function ChampConnexion({ libelle, nom, autocomplete, valeurInitiale, decritPar, estInvalide = false, erreurs = [] }: Proprietes) {
+export function ChampConnexion({ libelle, nom, autocomplete, valeurInitiale, decritPar, estInvalide = false, erreurs = [],
+  onQuitter }: Proprietes) {
   const id = useId();
   const estSecret = autocomplete === "current-password" || autocomplete === "new-password";
   const idErreur = `${id}-erreur`;
@@ -28,6 +31,7 @@ export function ChampConnexion({ libelle, nom, autocomplete, valeurInitiale, dec
       <label htmlFor={id}>{libelle}</label>
       <input id={id} name={nom} type={estSecret ? "password" : "text"} autoComplete={autocomplete} autoCapitalize="none"
         autoCorrect="off" spellCheck={false} required defaultValue={valeurInitiale}
+        onBlur={(evenement) => onQuitter?.(evenement.currentTarget.value)}
         aria-describedby={descriptions.length > 0 ? descriptions.join(" ") : undefined} aria-invalid={estInvalide || erreurs.length > 0} />
       {erreurs.length > 0 && (
         <ul id={idErreur} className="erreur-champ">

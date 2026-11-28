@@ -77,6 +77,26 @@ describe("ClientHttpFetch", () => {
       expect.objectContaining({ method: "PUT", body: "{\"libelles\":{\"fr-CA\":\"L\"}}" }));
   });
 
+  it("supprime une ressource par un DELETE sans corps (204)", async () => {
+    // Arrange
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(reponse(204));
+
+    // Act
+    await new ClientHttpFetch(SESSION, () => "fr-CA", transport).supprimer("/api/v1/x/1");
+
+    // Assert
+    expect(transport).toHaveBeenCalledWith("/api/v1/x/1", expect.objectContaining({ method: "DELETE" }));
+  });
+
+  it("convertit le refus d'une suppression en ErreurApi", async () => {
+    // Arrange
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(reponse(404, { code: "commun.ressource.introuvable" }));
+
+    // Act & Assert
+    await expect(new ClientHttpFetch(SESSION, () => "fr-CA", transport).supprimer("/api/v1/x/1")).rejects.toMatchObject({
+      statut: 404, code: "commun.ressource.introuvable" });
+  });
+
   it("envoie un objet vide quand il n'y a pas de corps", async () => {
     // Arrange
     const transport = vi.fn<typeof fetch>().mockResolvedValue(reponse(204));

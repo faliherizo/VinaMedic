@@ -1,6 +1,7 @@
 # ADR 0026 — Authentification par l'annuaire Active Directory via un fournisseur d'identité OIDC fédéré en LDAP (Keycloak)
 
-- **Statut :** Accepté (arbitrage du 19 novembre 2026) · **Date :** 2026-11-19
+- **Statut :** Accepté (arbitrage du 19 novembre 2026), remplacé en partie par l'[ADR 0045](0045-annuaire-ldaps-direct-et-second-facteur-hors-reseau.md)
+  (l'API joint désormais l'AD en LDAPS ; Keycloak reste possible) · **Date :** 2026-11-19
 
 ## Contexte
 DV-4.3 exige l'authentification **par LDAPS et Active Directory** ou en mode local, DV-4.17 une authentification à facteurs

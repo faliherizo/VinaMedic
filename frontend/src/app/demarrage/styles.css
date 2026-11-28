@@ -227,6 +227,16 @@ main.connexion { max-width: 40rem; margin: 0 auto; padding: var(--espace); }
 .profils-connexion button { width: 100%; text-align: left; }
 .connexion .avis { border-left: 4px solid currentColor; padding: 0.5rem 0.75rem; }
 
+/* VM-06 : code QR net, modules foncés sur fond clair quel que soit le thème, jamais plus large que l'écran ; la clé lisible
+   l'accompagne. Codes de secours en grille qui passe à la ligne, aucun défilement horizontal à 390 px. */
+.code-qr { display: block; max-width: 100%; height: auto; border: 1px solid var(--carte); }
+.cle-second-facteur code, .codes-secours code, .texte-pem { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+.cle-second-facteur code { font-size: 1.25rem; letter-spacing: 0.05em; overflow-wrap: anywhere; }
+.etapes-enrolement { display: grid; gap: var(--espace); padding-inline-start: 1.5rem; }
+.codes-secours { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+  padding-inline-start: 1.5rem; }
+.avertissement { border-inline-start: 4px solid var(--erreur); padding: 0.5rem 0.75rem; }
+
 /* MT-08 c : contenu d'un document archivé, lisible sans défilement horizontal de la page. */
 .contenu-archive {
   width: 100%;

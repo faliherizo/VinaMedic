@@ -12,11 +12,22 @@ describe("ConnexionLocaleGatewayHttp", () => {
     const identifiants = { organisation: "cisss", identifiant: "mtremblay", motDePasse: "Secret-123" };
 
     // Act
-    const jeton = await new ConnexionLocaleGatewayHttp(http).ouvrirSession(identifiants);
+    const issue = await new ConnexionLocaleGatewayHttp(http).ouvrirSession(identifiants);
 
     // Assert
-    expect(jeton).toBe("jeton-local");
+    expect(issue).toEqual({ nature: "session", jeton: "jeton-local" });
     expect(http.appels).toEqual([{ chemin: `${RACINE}/sessions`, corps: identifiants }]);
+  });
+
+  it("rend le défi quand le second facteur est exigé hors réseau (202, VM-06 CA-7)", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ [`${RACINE}/sessions`]: () => ({ defi: "d-1", expireLe: "2026-11-27T20:05:00Z" }) });
+
+    // Act
+    const issue = await new ConnexionLocaleGatewayHttp(http).ouvrirSession({ organisation: "cisss", identifiant: "m", motDePasse: "s" });
+
+    // Assert
+    expect(issue).toEqual({ nature: "defi", defi: { defi: "d-1", expireLe: "2026-11-27T20:05:00Z" } });
   });
 
   it("demande un lien et définit le mot de passe, secrets dans le corps seulement", async () => {
