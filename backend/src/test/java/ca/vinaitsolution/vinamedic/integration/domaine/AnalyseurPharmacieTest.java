@@ -5,10 +5,13 @@ import ca.vinaitsolution.vinamedic.integration.domaine.exception.DoseNonPriseEnC
 import ca.vinaitsolution.vinamedic.integration.domaine.exception.MessageIntrouvable;
 import ca.vinaitsolution.vinamedic.integration.domaine.exception.MessageNonRejouable;
 import ca.vinaitsolution.vinamedic.integration.domaine.exception.PatientNonRapproche;
+import ca.vinaitsolution.vinamedic.integration.domaine.exception.ContenuIndechiffrable;
+import ca.vinaitsolution.vinamedic.integration.domaine.exception.SegmentObligatoireAbsent;
 import ca.vinaitsolution.vinamedic.integration.domaine.service.AnalyseurHl7;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessageAdministration;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessageHl7;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessageOrdonnance;
+import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessagePharmacieIncomplet;
 import ca.vinaitsolution.vinamedic.integration.doublure.RasFabrique;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -57,7 +60,7 @@ class AnalyseurPharmacieTest {
     void doitLireUneDoseParRxaEtUnContexteParOrdre() {
         // Arrange
         String brut = message("PV1|1|I", "NTE|1||ignoré", "ORC|RE||EXE-1", RXA, "RXA|0|2|202611271600||GX-VANCO1G|1|g", "RXR|IV",
-                "ORC|RE|ORD-2", "RXE|^Q12H&0800^^20261127|GX-MERO1G|1||g", "RXA|0|1|202611270900||GX-MERO1G|1|g", "RXR|PO");
+                "ORC|RE|ORD-2|EXE-2", "RXE|^Q12H&0800^^20261127|GX-MERO1G|1||g", "RXA|0|1|202611270900||GX-MERO1G|1|g", "RXR|PO");
 
         // Act
         MessageAdministration ras = (MessageAdministration) AnalyseurHl7.analyser(brut);
@@ -68,7 +71,7 @@ class AnalyseurPharmacieTest {
                 MessageAdministration.Dose::frequence, dose -> dose.produit().codeVoie()).containsExactly(
                 org.assertj.core.groups.Tuple.tuple("EXE-1-1", Optional.empty(), Optional.empty(), "IV"),
                 org.assertj.core.groups.Tuple.tuple("EXE-1-2", Optional.empty(), Optional.empty(), "IV"),
-                org.assertj.core.groups.Tuple.tuple("ORD-2-1", Optional.of("ORD-2"), Optional.of("Q12H"), "PO"));
+                org.assertj.core.groups.Tuple.tuple("EXE-2-1", Optional.of("ORD-2"), Optional.of("Q12H"), "PO"));
     }
 
     @Test
@@ -109,13 +112,14 @@ class AnalyseurPharmacieTest {
         assertThat(message).isEqualTo(new MessageOrdonnance(famille, type.substring(4), "GX-2"));
     }
 
-    static Stream<Arguments> illisibles() {
+    static Stream<Arguments> incomplets() {
         String orc = "ORC|RE||EXE-1";
         return Stream.of(Arguments.of("sans ordre", message(RXA, "RXR|IV")),
                 Arguments.of("ordre sans RXA", message(orc, "RXR|IV")),
                 Arguments.of("ordre sans RXR", message(orc, RXA)),
                 Arguments.of("RXR sans voie", message(orc, RXA, "RXR|")),
                 Arguments.of("ordre sans identifiant", message("ORC|RE", RXA, "RXR|IV")),
+                Arguments.of("ordonnance sans ordre exécuté (ORC-2 jamais pris pour ORC-3)", message("ORC|RE|ORD-1", RXA, "RXR|IV")),
                 Arguments.of("RXA sans rang", message(orc, "RXA|0||202611270800||GX|1|g", "RXR|IV")),
                 Arguments.of("RXA sans instant", message(orc, "RXA|0|1|||GX|1|g", "RXR|IV")),
                 Arguments.of("RXA sans médicament", message(orc, "RXA|0|1|202611270800|||1|g", "RXR|IV")),
@@ -134,9 +138,21 @@ class AnalyseurPharmacieTest {
                 Arguments.of("sans PID", MSH + "\r" + orc + "\r" + RXA + "\rRXR|IV"));
     }
 
-    @ParameterizedTest(name = "{0} : illisible")
-    @MethodSource("illisibles")
-    void doitTenirPourIllisibleUnMessageIncomplet(String cas, String brut) {
+    @ParameterizedTest(name = "{0} : incomplet, mis en quarantaine")
+    @MethodSource("incomplets")
+    void doitTenirPourIncompletUnRasAuSegmentOuChampObligatoireAbsent(String cas, String brut) {
+        // Act
+        MessageHl7 message = AnalyseurHl7.analyser(brut);
+
+        // Assert
+        assertThat(message).isEqualTo(new MessagePharmacieIncomplet("O17", "GX-1"));
+    }
+
+    @Test
+    void doitTenirPourIllisibleUnRasSansIdentifiantDeControle() {
+        // Arrange
+        String brut = "MSH|^~\\&|GESPHARX|PHARM|VinaMedic|SQO|20261127101500||RAS^O17||P|2.5.1\r" + PID;
+
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> AnalyseurHl7.analyser(brut))
                 .satisfies(refus -> assertThat(refus.erreurs().getFirst().code()).isEqualTo(AnalyseurHl7.ILLISIBLE));
@@ -151,7 +167,10 @@ class AnalyseurPharmacieTest {
                 Arguments.of((Supplier<RuntimeException>) MessageNonRejouable::contenuAbsent,
                         "integration.message.contenu-non-conserve"),
                 Arguments.of((Supplier<RuntimeException>) MessageIntrouvable::new, "integration.message.introuvable"),
-                Arguments.of((Supplier<RuntimeException>) PatientNonRapproche::new, "integration.patient.non-rapproche"));
+                Arguments.of((Supplier<RuntimeException>) PatientNonRapproche::new, "integration.patient.non-rapproche"),
+                Arguments.of((Supplier<RuntimeException>) SegmentObligatoireAbsent::new,
+                        "integration.message.segment-obligatoire-absent"),
+                Arguments.of((Supplier<RuntimeException>) ContenuIndechiffrable::new, "integration.message.contenu-indechiffrable"));
     }
 
     @ParameterizedTest(name = "{1}")

@@ -1,6 +1,5 @@
 package ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire;
 
-import ca.vinaitsolution.vinamedic.commun.application.annotation.ModificationConfiguration;
 import ca.vinaitsolution.vinamedic.integration.application.commande.RejouerMessageCommande;
 import ca.vinaitsolution.vinamedic.integration.application.vue.ReceptionVue;
 import ca.vinaitsolution.vinamedic.integration.domaine.entite.Connecteur;
@@ -13,11 +12,14 @@ import ca.vinaitsolution.vinamedic.integration.domaine.port.MessageRepository;
 import ca.vinaitsolution.vinamedic.integration.domaine.port.QuarantaineRepository;
 import ca.vinaitsolution.vinamedic.integration.domaine.service.AnalyseurHl7;
 
+import java.util.Optional;
+
 /**
  * Rejoue un message en quarantaine (EF-21, ADR 0042), typiquement après l'ajout d'une correspondance : il est retraité tel que
  * reçu (même MSH-10) par la réception courante ; sa trace passe à l'issue obtenue et son contenu est effacé s'il est traité. Le
- * rejeu est une action d'administration des interfaces journalisée (journal de configuration) ; la commande ne porte que
- * l'identifiant du message, jamais son contenu.
+ * rejeu est consigné au journal de configuration ({@code integration.message.rejouer}) dans la transaction même de son issue, par
+ * l'événement {@code MessageRejoue} : un échec du journal annule le rejeu (ADR 0013). Ni la commande ni le journal ne portent le
+ * contenu.
  */
 public class RejouerMessageGestionnaire {
 
@@ -34,7 +36,6 @@ public class RejouerMessageGestionnaire {
         this.reception = reception;
     }
 
-    @ModificationConfiguration(domaine = "integration.message.rejouer", objet = "message")
     public ReceptionVue traiter(RejouerMessageCommande commande) {
         MessageEntrant trace = messages.parId(commande.locataire(), commande.message()).orElseThrow(MessageIntrouvable::new);
         if (trace.estDefinitif()) {
@@ -44,6 +45,6 @@ public class RejouerMessageGestionnaire {
         Connecteur connecteur = connecteurs.charger(commande.locataire(), trace.connecteur())
                 .orElseThrow(ConnecteurIntrouvable::new);
         connecteur.exigerActif();
-        return reception.appliquer(connecteur, AnalyseurHl7.analyser(contenu), contenu);
+        return reception.appliquer(connecteur, AnalyseurHl7.analyser(contenu), contenu, Optional.of(commande.acteur()));
     }
 }

@@ -67,7 +67,7 @@ class AdministrationTest {
         assertThat(remplacement.id()).isEqualTo(nouvelle);
         assertThat(remplacement.action()).isEqualTo(ActionAdministration.REMPLACEMENT);
         assertThat(remplacement.cloture()).contains(ajout.id());
-        assertThat(remplacement.origine()).isEqualTo(new OrigineAdministration(AdministrationFabrique.SYSTEME, "EXE-77-1", "MSG-U"));
+        assertThat(remplacement.origine()).isEqualTo(new OrigineAdministration(AdministrationFabrique.cle("EXE-77-1"), AdministrationFabrique.SYSTEME, "MSG-U"));
         assertThat(remplacement.faits()).isEqualTo(corriges);
         assertThat(remplacement.jour()).isEqualTo(LocalDate.parse("2026-11-28"));
     }

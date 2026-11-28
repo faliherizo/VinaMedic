@@ -644,6 +644,11 @@ exiger(vm04.message.segments.some((segment) => segment.startsWith("RXA|") && seg
   && segment.split("|")[5]?.startsWith("{medicament}^") === true), "VM-04 : {moment} en RXA-3 et {medicament} en RXA-5");
 exiger(!vm04.message.segments.some((segment) => segment.startsWith("PV1|") && (segment.split("|")[19] ?? "") !== ""),
   "VM-04 : PV1-19 vide (séjour en cours, sinon aucun) : un numéro de visite inconnu mettrait le message en quarantaine");
+valeursAuGabarit(vm04.medicaments.gabaritCorrigeable);
+Object.values(vm04.correspondance).forEach((identifiant) => { exiger(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(identifiant), "VM-04 : correspondance en UUID"); });
+Object.values(vm04.libelles).forEach((libelle) => { exiger(libelle.trim() !== "", "VM-04 : libellés de la spécification non vides"); });
+exiger(vm04.message.segments.some((segment) => segment.startsWith("ORC|") && segment.split("|")[3] === "{ordre}"),
+  "VM-04 : {ordre} en ORC-3 (identifiant de l'administration, ORC-2 n'en tient jamais lieu)");
 
 /**
  * VM-04 — administrations HL7 RAS^O17 de GespharX : connecteur et usager propres au tir, codes de la source traduits par les

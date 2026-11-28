@@ -1,6 +1,7 @@
 package ca.vinaitsolution.vinamedic.integration.application;
 
 import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.integration.application.commande.RecevoirMessageCommande;
 import ca.vinaitsolution.vinamedic.integration.application.commande.RejouerMessageCommande;
@@ -52,6 +53,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class RecevoirAdministrationRasTest {
 
     private static final LocalDateTime ADMINISTREE_LE = LocalDateTime.parse("2026-11-27T08:00");
+    private static final Acteur ACTEUR = new Acteur("admin-interfaces");
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final UUID installation = UUID.randomUUID();
     private final String usager = UUID.randomUUID().toString();
@@ -81,7 +83,7 @@ class RecevoirAdministrationRasTest {
         // Assert
         assertThat(vue).isEqualTo(new ReceptionVue("TRAITE", Optional.empty(), false));
         assertThat(voisins.administrations()).containsExactly(new AdministrationRecueVue(usager, Optional.empty(),
-                new AdministrationRecueVue.Source("CLINIBASE", "EXE-77-1", "GX-1"), "AJOUT", true,
+                new AdministrationRecueVue.Source("GESPHARX-HULL", "CLINIBASE", "EXE-77-1", "GX-1"), "AJOUT", true,
                 new AdministrationRecueVue.Dose("GX-PIPTAZ45", new BigDecimal("4.5"), "g", "IV"), ADMINISTREE_LE,
                 Optional.of("Q8H"), Optional.of("ORD-77")));
         assertThat(voisins.inscrits()).isEmpty();
@@ -209,7 +211,7 @@ class RecevoirAdministrationRasTest {
         MessageId message = trace("GX-11").id();
 
         // Act
-        ReceptionVue vue = rejeu.traiter(new RejouerMessageCommande(locataire, message));
+        ReceptionVue vue = rejeu.traiter(new RejouerMessageCommande(locataire, message, ACTEUR));
 
         // Assert
         assertThat(vue).isEqualTo(new ReceptionVue("TRAITE", Optional.empty(), false));
@@ -225,7 +227,7 @@ class RecevoirAdministrationRasTest {
         MessageId message = trace("GX-12").id();
 
         // Act
-        ReceptionVue vue = rejeu.traiter(new RejouerMessageCommande(locataire, message));
+        ReceptionVue vue = rejeu.traiter(new RejouerMessageCommande(locataire, message, ACTEUR));
 
         // Assert
         assertThat(vue.motif()).contains(AdministrationRefusee.VOIE);
@@ -236,7 +238,7 @@ class RecevoirAdministrationRasTest {
     void doitRefuserDeRejouerUnMessageDejaTraite() {
         // Arrange
         recevoir(RasFabrique.ras("GX-13").texte());
-        RejouerMessageCommande commande = new RejouerMessageCommande(locataire, trace("GX-13").id());
+        RejouerMessageCommande commande = new RejouerMessageCommande(locataire, trace("GX-13").id(), ACTEUR);
 
         // Act & Assert
         assertThatThrownBy(() -> rejeu.traiter(commande)).isInstanceOf(MessageNonRejouable.class)
@@ -248,7 +250,7 @@ class RecevoirAdministrationRasTest {
         // Arrange
         MessageEntrant ancien = IntegrationFabrique.message(connecteur, "GX-ANCIEN", StatutMessage.EXCEPTION);
         memoire.enregistrer(ancien);
-        RejouerMessageCommande commande = new RejouerMessageCommande(locataire, ancien.id());
+        RejouerMessageCommande commande = new RejouerMessageCommande(locataire, ancien.id(), ACTEUR);
 
         // Act & Assert
         assertThatThrownBy(() -> rejeu.traiter(commande)).hasMessage(MessageNonRejouable.CONTENU_ABSENT);
@@ -258,7 +260,7 @@ class RecevoirAdministrationRasTest {
     void doitRefuserDeRejouerUnMessageInconnuDuTenant() {
         // Arrange
         RejouerMessageCommande commande = new RejouerMessageCommande(new LocataireId(UUID.randomUUID()),
-                new MessageId(UUID.randomUUID()));
+                new MessageId(UUID.randomUUID()), ACTEUR);
 
         // Act & Assert
         assertThatThrownBy(() -> rejeu.traiter(commande)).isInstanceOf(MessageIntrouvable.class);
@@ -271,7 +273,7 @@ class RecevoirAdministrationRasTest {
         recevoir(RasFabrique.ras("GX-14").texte());
         connecteur.desactiver();
         memoire.mettreAJour(connecteur);
-        RejouerMessageCommande commande = new RejouerMessageCommande(locataire, trace("GX-14").id());
+        RejouerMessageCommande commande = new RejouerMessageCommande(locataire, trace("GX-14").id(), ACTEUR);
 
         // Act & Assert
         assertThatThrownBy(() -> rejeu.traiter(commande)).isInstanceOf(ConnecteurDesactive.class);
@@ -284,7 +286,7 @@ class RecevoirAdministrationRasTest {
         MessageEntrant orphelin = IntegrationFabrique.message(disparu, "GX-15", StatutMessage.EXCEPTION);
         memoire.enregistrer(orphelin);
         memoire.conserver(locataire, orphelin.id(), RasFabrique.ras("GX-15").texte());
-        RejouerMessageCommande commande = new RejouerMessageCommande(locataire, orphelin.id());
+        RejouerMessageCommande commande = new RejouerMessageCommande(locataire, orphelin.id(), ACTEUR);
 
         // Act & Assert
         assertThatThrownBy(() -> rejeu.traiter(commande)).isInstanceOf(ConnecteurIntrouvable.class);

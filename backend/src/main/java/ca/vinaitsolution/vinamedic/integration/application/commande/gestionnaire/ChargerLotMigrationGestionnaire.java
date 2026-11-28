@@ -72,7 +72,7 @@ public class ChargerLotMigrationGestionnaire {
         return switch (StatutMessage.valueOf(reception.statut())) {
             case TRAITE -> IssueMessageLot.TRAITE;
             case SANS_EFFET -> IssueMessageLot.SANS_EFFET;
-            case EXCEPTION -> IssueMessageLot.REJETE;
+            case RECU, EXCEPTION -> IssueMessageLot.REJETE;
         };
     }
 

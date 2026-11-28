@@ -84,15 +84,15 @@ class HistoriqueAdministrationsAjoutSeulTest extends IntegrationPostgres {
     @ParameterizedTest(name = "{0}")
     @CsvSource(delimiter = ';', quoteCharacter = '"', value = {
             "ajout qui clôt;administration_cloture_ck;INSERT INTO pharmacie.administration SELECT locataire_id, gen_random_uuid(), "
-                    + "patient_id, sejour_id, systeme_source, identifiant_source, controle, 'AJOUT', id, antimicrobien_id, "
+                    + "patient_id, sejour_id, connecteur, systeme_source, identifiant_source, controle, 'AJOUT', id, antimicrobien_id, "
                     + "antimicrobien_code, quantite, unite, voie, administree_le, jour, frequence, ordonnance_source, recue_le "
                     + "FROM pharmacie.administration WHERE id = :id",
             "jour différent de l'instant;administration_jour_ck;INSERT INTO pharmacie.administration SELECT locataire_id, "
-                    + "gen_random_uuid(), patient_id, sejour_id, systeme_source, concat(identifiant_source, '-J'), controle, 'AJOUT', NULL, "
+                    + "gen_random_uuid(), patient_id, sejour_id, connecteur, systeme_source, concat(identifiant_source, '-J'), controle, 'AJOUT', NULL, "
                     + "antimicrobien_id, antimicrobien_code, quantite, unite, voie, administree_le, jour + 1, frequence, "
                     + "ordonnance_source, recue_le FROM pharmacie.administration WHERE id = :id",
             "quantité nulle;administration_quantite_ck;INSERT INTO pharmacie.administration SELECT locataire_id, gen_random_uuid(), "
-                    + "patient_id, sejour_id, systeme_source, concat(identifiant_source, '-Q'), controle, 'AJOUT', NULL, antimicrobien_id, "
+                    + "patient_id, sejour_id, connecteur, systeme_source, concat(identifiant_source, '-Q'), controle, 'AJOUT', NULL, antimicrobien_id, "
                     + "antimicrobien_code, 0, unite, voie, administree_le, jour, frequence, ordonnance_source, recue_le "
                     + "FROM pharmacie.administration WHERE id = :id"})
     void doitRefuserUneLigneIncoherenteMemeAuProprietaire(String cas, String contrainte, String insertion) {

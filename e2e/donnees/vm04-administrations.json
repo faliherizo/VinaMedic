@@ -1,4 +1,10 @@
 {
+  "libelles": {
+    "suite": "VM-04 — administrations reçues de GespharX",
+    "traitee": "une administration reçue est traitée et figure dans la fiche de l'usager (CA-1, CA-3, CA-10)",
+    "toujoursRefusee": "un message en quarantaine rejoué sans correction y reste, motif affiché (CA-4, CA-5)",
+    "rejeuReussi": "un message en quarantaine rejoué après l'ajout de la correspondance est traité (CA-5)"
+  },
   "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
   "connecteur": {
     "gabaritCode": "E2E-GX-######",
@@ -29,7 +35,8 @@
   },
   "medicaments": {
     "connu": "GX-PIPTAZ45",
-    "inconnu": "GX-INCONNU"
+    "inconnu": "GX-INCONNU",
+    "gabaritCorrigeable": "GX-NV-######"
   },
   "message": {
     "segments": [
@@ -53,6 +60,14 @@
     "etat": "En vigueur",
     "texteMotif": "Code médicament sans correspondance pour ce système source",
     "titreModale": "Rejouer le message {controle}",
-    "toujoursEnException": "Message {controle} rejoué : toujours en exception."
+    "toujoursEnException": "Message {controle} rejoué : toujours en exception.",
+    "rejoueTraite": "Message {controle} rejoué : traité.",
+    "boutonConfirmer": "Rejouer le message",
+    "boutonRejouer": "Rejouer {controle}",
+    "ecranExceptions": "/administration/integration"
+  },
+  "correspondance": {
+    "catalogueMedicaments": "7c3f1e8d-0000-4000-8000-0000000009b0",
+    "valeurAntimicrobien": "7c3f1e8d-0000-4000-8000-0000000009b1"
   }
 }

@@ -1,30 +1,31 @@
 package ca.vinaitsolution.vinamedic.integration.infrastructure;
 
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.commun.infrastructure.proprietes.ProprietesChiffrement;
+import ca.vinaitsolution.vinamedic.integration.domaine.exception.ContenuIndechiffrable;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessageId;
 import ca.vinaitsolution.vinamedic.integration.infrastructure.chiffrement.adaptateur.ChiffrementQuarantaineAdaptateur;
-import ca.vinaitsolution.vinamedic.integration.infrastructure.proprietes.ProprietesQuarantaine;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.Base64;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
-import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 /**
  * Chiffrement du contenu en quarantaine (VM-04, ADR 0042) : AES-256-GCM, vecteur aléatoire, clé dérivée par tenant, tenant et
- * message authentifiés — un contenu déplacé vers un autre tenant ou un autre message ne se déchiffre pas.
+ * message authentifiés, version de clé en préfixe — un contenu déplacé, altéré ou d'une version inconnue ne se déchiffre pas et
+ * le refus porte un code stable.
  */
 class ChiffrementQuarantaineAdaptateurTest {
 
     private static final String CLE = Base64.getEncoder().encodeToString("cle-maitresse-de-test-32-octets!".getBytes());
     private static final String CONTENU = "MSH|^~\\&|GESPHARX\rPID|1||TREJ85041299^^^RAMQ^JHN||Tremblay^Jeanne";
-    private final ChiffrementQuarantaineAdaptateur chiffrement = new ChiffrementQuarantaineAdaptateur(new ProprietesQuarantaine(CLE));
+    private final ChiffrementQuarantaineAdaptateur chiffrement = new ChiffrementQuarantaineAdaptateur(
+            new ProprietesChiffrement(CLE, CLE));
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final MessageId message = new MessageId(UUID.randomUUID());
 
@@ -38,16 +39,27 @@ class ChiffrementQuarantaineAdaptateurTest {
 
         // Assert
         assertThat(clair).isEqualTo(CONTENU);
-        assertThat(chiffre).doesNotContain("MSH", "Tremblay");
+    }
+
+    @Test
+    void doitPrefixerLaVersionDeLaCleSansRienLaisserEnClair() {
+        // Act
+        String chiffre = chiffrement.chiffrer(locataire, message, CONTENU);
+
+        // Assert
+        assertThat(chiffre).startsWith("v1:").doesNotContain("MSH", "Tremblay");
     }
 
     @Test
     void doitChiffrerDifferemmentLeMemeContenu() {
-        // Act
+        // Arrange
         String premier = chiffrement.chiffrer(locataire, message, CONTENU);
 
+        // Act
+        String second = chiffrement.chiffrer(locataire, message, CONTENU);
+
         // Assert
-        assertThat(chiffrement.chiffrer(locataire, message, CONTENU)).isNotEqualTo(premier);
+        assertThat(second).isNotEqualTo(premier);
     }
 
     @Test
@@ -57,7 +69,8 @@ class ChiffrementQuarantaineAdaptateurTest {
         LocataireId autre = new LocataireId(UUID.randomUUID());
 
         // Act & Assert
-        assertThatIllegalStateException().isThrownBy(() -> chiffrement.dechiffrer(autre, message, chiffre));
+        assertThatExceptionOfType(ContenuIndechiffrable.class).isThrownBy(() -> chiffrement.dechiffrer(autre, message, chiffre))
+                .withMessage(ContenuIndechiffrable.CODE);
     }
 
     @Test
@@ -67,15 +80,13 @@ class ChiffrementQuarantaineAdaptateurTest {
         MessageId autre = new MessageId(UUID.randomUUID());
 
         // Act & Assert
-        assertThatIllegalStateException().isThrownBy(() -> chiffrement.dechiffrer(locataire, autre, chiffre));
+        assertThatExceptionOfType(ContenuIndechiffrable.class).isThrownBy(() -> chiffrement.dechiffrer(locataire, autre, chiffre));
     }
 
-    @ParameterizedTest(name = "clé « {0} » refusée")
-    @NullSource
-    @ValueSource(strings = {"Y291cnRl"})
-    void doitExigerUneCleMaitresseDe32Octets(String cle) {
+    @ParameterizedTest(name = "« {0} » refusé")
+    @ValueSource(strings = {"v2:AAAA", "sans-version", "v1:pas*du*base64", "v1:AAAA"})
+    void doitRefuserUnContenuDUneVersionInconnueOuAltere(String conserve) {
         // Act & Assert
-        assertThatIllegalArgumentException().isThrownBy(() -> new ProprietesQuarantaine(cle))
-                .withMessageContaining("vinamedic.chiffrement.cle-maitresse");
+        assertThatExceptionOfType(ContenuIndechiffrable.class).isThrownBy(() -> chiffrement.dechiffrer(locataire, message, conserve));
     }
 }

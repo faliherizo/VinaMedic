@@ -3,20 +3,23 @@ package ca.vinaitsolution.vinamedic.integration.application.commande.gestionnair
 import ca.vinaitsolution.vinamedic.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
 import ca.vinaitsolution.vinamedic.commun.application.port.PublicateurEvenements;
-import ca.vinaitsolution.vinamedic.integration.domaine.evenement.MessageEnException;
-import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinamedic.integration.domaine.entite.Connecteur;
 import ca.vinaitsolution.vinamedic.integration.domaine.entite.MessageEntrant;
+import ca.vinaitsolution.vinamedic.integration.domaine.evenement.MessageEnException;
+import ca.vinaitsolution.vinamedic.integration.domaine.evenement.MessageRejoue;
 import ca.vinaitsolution.vinamedic.integration.domaine.port.MessageRepository;
 import ca.vinaitsolution.vinamedic.integration.domaine.port.QuarantaineRepository;
+import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessageHl7;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessageId;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.StatutMessage;
 
 import java.util.Optional;
 
 /**
- * Trace des messages : idempotence par identifiant de contrôle, consignation de l'issue (sans contenu, ENF-021) et quarantaine
- * du contenu d'un message en exception, pour son rejeu (EF-21, ADR 0042) ; un message traité n'a plus de contenu conservé.
+ * Trace des messages (sans contenu, ENF-21) : réservation par identifiant de contrôle en tête de l'unité de travail (idempotence
+ * MSH-10 même sous concurrence, ENF-07, VM-04), consignation de l'issue et quarantaine chiffrée du contenu d'un message en exception
+ * pour son rejeu (EF-21, ADR 0042) ; un message traité n'a plus de contenu conservé.
  */
 public class JournalMessagesGestionnaire {
 
@@ -34,29 +37,34 @@ public class JournalMessagesGestionnaire {
     public record Outils(GenerateurIdentifiant generateur, Horloge horloge, PublicateurEvenements publicateur) {
     }
 
-    /** Le message de cet identifiant de contrôle a-t-il déjà été appliqué ou acquitté (doublon, CA-2) ? */
-    public Optional<MessageEntrant> definitif(LocataireId locataire, Connecteur connecteur, String controle) {
-        return messages.parControle(locataire, connecteur.id(), controle).filter(MessageEntrant::estDefinitif);
+    /**
+     * Trace du message, réservée (statut {@code RECU}) ou déjà présente, verrouillée jusqu'à la fin de l'unité de travail : une
+     * trace définitive signale un doublon, à acquitter sans retraitement.
+     */
+    public MessageEntrant reserver(Connecteur connecteur, MessageHl7 message) {
+        MessageEntrant recu = new MessageEntrant(new MessageId(outils.generateur().nouveau()), connecteur.locataire(),
+                connecteur.id(), issue(message, StatutMessage.RECU, Optional.empty()));
+        return messages.reserver(recu).orElse(recu);
     }
 
     /**
-     * Consigne l'issue ; un message en exception est annoncé (MT-08 a) sans aucune donnée du message et son contenu est mis en
-     * quarantaine, celui d'un message traité en est retiré.
+     * Consigne l'issue sur la trace réservée ; un message en exception est annoncé (MT-08 a) sans aucune donnée du message et son
+     * contenu est mis en quarantaine, celui d'un message traité en est retiré. Un rejeu est publié dans la même transaction, pour
+     * le journal de configuration (ADR 0013).
      */
-    public MessageId consigner(Connecteur connecteur, MessageEntrant.Reception issue, String contenu) {
-        MessageId id = messages.parControle(connecteur.locataire(), connecteur.id(), issue.controle())
-                .map(MessageEntrant::id).orElseGet(() -> new MessageId(outils.generateur().nouveau()));
-        messages.enregistrer(new MessageEntrant(id, connecteur.locataire(), connecteur.id(), issue));
+    public void consigner(MessageEntrant trace, MessageEntrant.Reception issue, String contenu, Optional<Acteur> rejouePar) {
+        messages.enregistrer(new MessageEntrant(trace.id(), trace.locataire(), trace.connecteur(), issue));
         if (issue.statut() == StatutMessage.EXCEPTION) {
-            quarantaine.conserver(connecteur.locataire(), id, contenu);
-            outils.publicateur().publier(new MessageEnException(connecteur.locataire(), connecteur.id().valeur()));
+            quarantaine.conserver(trace.locataire(), trace.id(), contenu);
+            outils.publicateur().publier(new MessageEnException(trace.locataire(), trace.connecteur().valeur()));
         } else {
-            quarantaine.retirer(connecteur.locataire(), id);
+            quarantaine.retirer(trace.locataire(), trace.id());
         }
-        return id;
+        rejouePar.ifPresent(acteur -> outils.publicateur().publier(new MessageRejoue(trace.locataire(), trace.id().valeur(),
+                acteur.sujet(), issue.statut().name())));
     }
 
-    public MessageEntrant.Reception issue(String controle, String evenement, StatutMessage statut, Optional<String> motif) {
-        return new MessageEntrant.Reception(controle, evenement, statut, motif, outils.horloge().maintenant());
+    public MessageEntrant.Reception issue(MessageHl7 message, StatutMessage statut, Optional<String> motif) {
+        return new MessageEntrant.Reception(message.controle(), message.evenement(), statut, motif, outils.horloge().maintenant());
     }
 }

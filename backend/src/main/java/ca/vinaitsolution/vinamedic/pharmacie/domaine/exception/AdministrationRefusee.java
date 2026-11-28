@@ -13,6 +13,7 @@ public final class AdministrationRefusee extends RegleMetierViolee {
     public static final String VOIE = "pharmacie.administration.voie-sans-correspondance";
     public static final String UNITE = "pharmacie.administration.unite-sans-correspondance";
     public static final String ORIGINALE = "pharmacie.administration.originale-inconnue";
+    public static final String DEJA_ANNULEE = "pharmacie.administration.deja-annulee";
 
     private AdministrationRefusee(String code) {
         super(code);
@@ -37,5 +38,10 @@ public final class AdministrationRefusee extends RegleMetierViolee {
     /** Une correction (remplacement, annulation) vise une administration sans ligne en vigueur. */
     public static AdministrationRefusee originaleInconnue() {
         return new AdministrationRefusee(ORIGINALE);
+    }
+
+    /** Nouvel ajout d'une administration déjà reçue puis annulée : jamais de « résurrection » sous le même identifiant (ADR 0042). */
+    public static AdministrationRefusee dejaAnnulee() {
+        return new AdministrationRefusee(DEJA_ANNULEE);
     }
 }

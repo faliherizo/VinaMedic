@@ -12,10 +12,12 @@ import ca.vinaitsolution.vinamedic.pharmacie.application.vue.AntimicrobienPublie
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.ConsommationJourVue;
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.PeriodeAdministrationsVue;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.entite.Administration;
-import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.CorrectionConcurrente;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.HistoriqueIncoherent;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.ReceptionConcurrente;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.port.AdministrationRepository;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.ActionAdministration;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.AdministrationId;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.OrigineAdministration;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.PatientRef;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.PeriodeJours;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.SejourRef;
@@ -41,17 +43,35 @@ public final class AdministrationsMemoire implements AdministrationRepository, A
     }
 
     @Override
-    public Optional<Administration> enVigueur(LocataireId locataire, String systemeSource, String identifiantSource) {
-        return du(locataire).filter(ligne -> ligne.origine().systemeSource().equals(systemeSource)
-                && ligne.origine().identifiantSource().equals(identifiantSource) && estEnVigueur(ligne)).findFirst();
+    public Optional<Administration> enVigueur(LocataireId locataire, OrigineAdministration.CleSource cle) {
+        List<Administration> enVigueur = du(locataire).filter(ligne -> ligne.origine().cle().equals(cle) && estEnVigueur(ligne))
+                .toList();
+        if (enVigueur.size() > 1) {
+            throw new HistoriqueIncoherent();
+        }
+        return enVigueur.stream().findFirst();
     }
 
     @Override
+    public boolean estDejaRecue(LocataireId locataire, OrigineAdministration.CleSource cle) {
+        return du(locataire).anyMatch(ligne -> ligne.origine().cle().equals(cle) && ligne.action() == ActionAdministration.AJOUT);
+    }
+
+    /** Mêmes unicités que la base : un ajout par clé, une clôture par ligne. */
+    @Override
     public void ajouter(Administration administration) {
-        if (administration.cloture().filter(cloturee -> lignes.stream().anyMatch(ligne -> ligne.locataire()
-                .equals(administration.locataire()) && ligne.cloture().equals(Optional.of(cloturee)))).isPresent()) {
-            throw new CorrectionConcurrente();
+        boolean clotureDejaPosee = administration.cloture().filter(cloturee -> du(administration.locataire())
+                .anyMatch(ligne -> ligne.cloture().equals(Optional.of(cloturee)))).isPresent();
+        boolean ajoutDejaRecu = administration.action() == ActionAdministration.AJOUT
+                && estDejaRecue(administration.locataire(), administration.origine().cle());
+        if (clotureDejaPosee || ajoutDejaRecu) {
+            throw new ReceptionConcurrente();
         }
+        lignes.add(administration);
+    }
+
+    /** Ligne ajoutée sans contrôle, pour simuler un historique corrompu (au moins deux lignes en vigueur). */
+    public void forcer(Administration administration) {
         lignes.add(administration);
     }
 
@@ -118,7 +138,7 @@ public final class AdministrationsMemoire implements AdministrationRepository, A
                 molecule.abreviation(), molecule.libelles()), ligne.faits().dose().quantite().valeur(),
                 ligne.faits().dose().unite().code(), ligne.faits().dose().voie().code(), ligne.faits().administreeLe(), ligne.jour(),
                 ligne.faits().prescription().frequence(), ligne.faits().prescription().ordonnance(),
-                ligne.origine().identifiantSource(), ligne.faits().sejour().map(SejourRef::valeur), etat, ligne.recueLe());
+                ligne.origine().cle().identifiant(), ligne.faits().sejour().map(SejourRef::valeur), etat, ligne.recueLe());
     }
 
     private static AdministrationPublieeVue publiee(Administration ligne) {

@@ -33,6 +33,36 @@ public interface IntegrationRepositoryContrat {
     }
 
     @Test
+    default void doitReserverLaTraceDUnNouveauMessage() {
+        // Arrange
+        Connecteur connecteur = connecteurAjoute("GESPHARX-R1");
+        MessageEntrant recu = IntegrationFabrique.message(connecteur, "R-1", StatutMessage.RECU);
+
+        // Act
+        Optional<MessageEntrant> existante = messages().reserver(recu);
+
+        // Assert
+        assertThat(existante).isEmpty();
+        assertThat(messages().parControle(connecteur.locataire(), connecteur.id(), "R-1")).get()
+                .extracting(message -> message.reception().statut()).isEqualTo(StatutMessage.RECU);
+    }
+
+    @Test
+    default void doitRendreLaTraceDejaPresenteSansEnReserverUneSeconde() {
+        // Arrange
+        Connecteur connecteur = connecteurAjoute("GESPHARX-R2");
+        MessageEntrant traite = IntegrationFabrique.message(connecteur, "R-2", StatutMessage.TRAITE);
+        messages().enregistrer(traite);
+
+        // Act
+        Optional<MessageEntrant> existante = messages().reserver(IntegrationFabrique.message(connecteur, "R-2", StatutMessage.RECU));
+
+        // Assert
+        assertThat(existante).get().extracting(MessageEntrant::id, message -> message.reception().statut())
+                .containsExactly(traite.id(), StatutMessage.TRAITE);
+    }
+
+    @Test
     default void doitRelireUneTraceParSonIdentifiantDansSonTenantSeulement() {
         // Arrange
         MessageEntrant message = enException("Q-1");

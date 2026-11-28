@@ -1,76 +1,79 @@
 # ADR 0042 — Administrations HL7 : correspondances par le référentiel, corrections ajoutées, quarantaine chiffrée rejouable
 
 - **Statut :** Accepté · **Date :** 2026-11-27 · **Story :** [VM-04](../stories/VM-04.md) · **Précise :** [ADR 0005](0005-configuration-dynamique-par-catalogues.md),
-  [ADR 0012](0012-unite-de-travail-pour-les-commandes-inter-modules.md), [ADR 0041](0041-referentiel-des-antimicrobiens-historique-en-ajout-seul.md)
-- **Écart déclaré** à la règle « la trace d'un message ne contient jamais son contenu » (ENF-021, schéma `integration` de ST-01) :
-  voir « Décision », point 3.
+  [ADR 0012](0012-unite-de-travail-pour-les-commandes-inter-modules.md), [ADR 0013](0013-journal-de-configuration-par-interception.md),
+  [ADR 0015](0015-purge-par-fonction-de-base-a-liste-blanche.md), [ADR 0041](0041-referentiel-des-antimicrobiens-historique-en-ajout-seul.md)
+- **Écart déclaré** à la règle de ST-01 « la trace d'un message ne contient jamais son contenu » : voir « Décision », point 4. Références
+  du dossier : ENF-07 (intégrité, MSH-10), ENF-08 (chiffrement au repos), ENF-14 (file d'entrée persistante et rejouable), ENF-21
+  (journalisation et rétention), `10_securite.md` (« message reçu, rejeté, rejoué » : 1 an).
 
 ## Contexte
-VM-04 reçoit les administrations d'antibiotiques de GespharX (RAS^O17 v2.5.1) et doit : traduire les codes de la source sans
-rien coder (EF-22), retrouver chaque dose au jour près dans les calculs (EF-25), acquitter, mettre en quarantaine un message dont
-un code est inconnu et le **rejouer** après correction depuis l'écran d'administration (EF-21, `09_integrations_hl7.md` §2). Trois
-questions structurantes : où vit la correspondance « code médicament GespharX → antimicrobien » ; comment s'inscrivent les
-corrections que la source envoie (RXA-21 = `U` ou `D`) dans un historique de faits ; comment rejouer un message dont la trace, par
-construction, ne garde pas le contenu.
+VM-04 reçoit les administrations d'antibiotiques de GespharX (RAS^O17 v2.5.1) et doit : traduire les codes de la source sans rien
+coder (EF-22), retrouver chaque dose au jour près, sans double compte, dans les calculs (EF-25), acquitter, mettre en quarantaine
+un message dont un code est inconnu **ou dont un segment obligatoire manque**, et le **rejouer** après correction depuis l'écran
+d'administration (EF-21, `09_integrations_hl7.md` §2). Questions structurantes : où vit la correspondance « code GespharX →
+antimicrobien » ; comment s'inscrivent les corrections RXA-21 dans un historique de faits ; comment garantir l'unicité d'une dose
+quand le MLLP traite chaque connexion dans son propre fil et qu'une source renvoie un message non acquitté ; comment rejouer un
+message dont la trace ne garde pas le contenu, et comment journaliser ce rejeu.
 
 ## Options
 **Correspondance du médicament**
-1. **Table de correspondances propre à la pharmacie** (code source → antimicrobien, datée). Écartée : elle reproduit ce que le
-   `referentiel` offre déjà (datation, remplacement sans réécriture, unicité concurrente, journal de configuration, écran MT-04,
-   résolution publiée), avec un second écran à rendre accessible et à tester.
-2. **Code GespharX porté par l'antimicrobien** (attribut). Écartée : ni daté, ni multiple (plusieurs présentations d'une molécule),
-   ni propre à un système source — un second système de pharmacie exigerait une évolution du modèle.
-3. **Correspondances du `referentiel`** vers un catalogue que le tenant **désigne pour le rôle `pharmacie.medicament`**, dont les
-   valeurs portent les codes des antimicrobiens. Retenue. Voies et unités suivent le même chemin, par les catalogues que les
-   paramètres de la pharmacie désignent déjà (VM-01).
+1. Table propre à la pharmacie — écartée : reproduit le `referentiel` (datation, remplacement, unicité, journal, écran MT-04).
+2. Code GespharX en attribut de l'antimicrobien — écartée : ni daté, ni multiple, ni propre à un système source.
+3. **Correspondances du `referentiel`** vers un catalogue désigné pour le rôle `pharmacie.medicament` — retenue.
 
-**Corrections de la source**
-- (a) mettre à jour ou supprimer l'administration corrigée — écartée : une donnée reçue est un fait, et un DDD/1 000
-  jours-présence déjà publié deviendrait irreproductible ; (b) **nouvelle ligne qui clôt** la ligne corrigée (remplacement ou
-  annulation), état calculé à la lecture — retenue.
+**Unicité d'une dose**
+- (a) vérifier puis insérer dans l'application — écartée : deux réceptions simultanées passent toutes deux la vérification ;
+  (b) **trace MSH-10 réservée en tête de l'unité de travail** (`INSERT … ON CONFLICT DO NOTHING` puis `SELECT … FOR UPDATE`,
+  séquence S1) **et index unique partiel** sur les ajouts — retenue.
 
-**Rejeu**
-- (i) seulement par renvoi de la source (le message en exception est retraité à son renvoi, comportement de ST-01) — conservé, mais
-  insuffisant : EF-21 et le §2 demandent un rejeu par l'écran ; (ii) conserver le contenu en clair dans la trace — écartée (ENF-021,
-  renseignements de santé) ; (iii) **conserver le contenu chiffré, à part, le temps de la quarantaine** — retenue.
+**Corrections de la source** — (a) mise à jour ou suppression — écartée (faits, indicateurs reproductibles) ; (b) **nouvelle ligne
+qui clôt** — retenue.
+
+**Rejeu et journal** — contenu en clair dans la trace : écarté ; **contenu chiffré à part, le temps de la quarantaine** : retenu.
+Journal par interception (`@ModificationConfiguration`) : écarté, son entrée était validée après l'effet du rejeu (deux transactions,
+contraire à l'ADR 0013) ; **événement publié dans la transaction de l'effet** : retenu.
 
 ## Décision
-1. **Aucun code de GespharX dans le logiciel.** `TraductionAdministrationGestionnaire` résout, pour le système source du
-   connecteur, le code médicament (RXA-5.1) par la correspondance en vigueur du catalogue désigné `pharmacie.medicament`, puis
-   l'antimicrobien de ce code (`ReferentielAntimicrobiens`) ; la voie (RXR-1.1) et l'unité (RXA-7.1) par les catalogues désignés
-   dans `ParametresPharmacie`. Un code sans correspondance, une cible qui ne désigne aucun antimicrobien, un catalogue non désigné :
-   refus métier à code stable (`pharmacie.administration.*-sans-correspondance`, `…antimicrobien-inconnu`), jamais de valeur par
-   défaut. `GET /api/v1/pharmacie/parametres` rend le catalogue désigné (`catalogueMedicamentsId`) ; sa désignation passe par
-   `POST /api/v1/referentiels/designations` (journalisée par le référentiel).
-2. **Historique en ajout seul** (prolonge l'ADR 0041) : `pharmacie.administration` n'accorde au rôle applicatif que
-   `SELECT, INSERT` ; un déclencheur refuse `UPDATE`, `DELETE` et `TRUNCATE` hors portée plateforme. Une correction (`U`) ajoute
-   une ligne `REMPLACEMENT`, une annulation (`D`, ou `U` d'une dose finalement non donnée) une ligne `ANNULATION` ; chacune
-   **clôt** la ligne en vigueur par `cloture_id`, **unique** (deux corrections concurrentes : la seconde est refusée et mise en
-   quarantaine, rejouable). Une ligne est en vigueur tant qu'aucune ne la clôt ; les ports publiés n'additionnent que celles-là.
-   Un ajout dont l'identifiant source (ORC-3.1 + RXA-2) est déjà en vigueur est ignoré : jamais de double compte.
-3. **Quarantaine chiffrée.** Le contenu d'un message mis en exception est conservé dans `integration.quarantaine`, chiffré
-   AES-256-GCM (clé dérivée par HKDF de la clé maîtresse du coffre pour le tenant et l'usage « quarantaine », tenant et message en
-   données authentifiées), et **effacé** dès que le message est traité (rejeu ou renvoi). La trace `integration.message` reste
-   sans contenu ; la purge de la trace emporte le contenu (`ON DELETE CASCADE`). Le rejeu (`POST /api/v1/integration/exceptions/
-   {id}/rejeu`, `integration.administrer`) retraite le message tel que reçu par la réception courante, est journalisé au journal
-   de configuration (`integration.message.rejouer`, identifiant du message seulement), et n'est admis que pour un message en
-   exception dont le contenu est conservé (409 sinon).
-4. **Unité de travail propre.** `UniteDeTravailAdaptateur` ouvre toujours une transaction nouvelle (`REQUIRES_NEW`) : sous la
-   transaction du journal de configuration d'un rejeu, le refus du message n'annule que son traitement, pas sa trace ni l'entrée
-   du journal (ADR 0012 inchangé hors de ce cas : sans transaction englobante, le comportement est identique).
-5. **Usager jamais inscrit par la pharmacie** : une administration d'un usager non rapproché est mise en quarantaine
-   (`integration.patient.non-rapproche`), rejouable après son admission — contrairement aux ADT et ORU qui inscrivent.
+1. **Aucun code de GespharX dans le logiciel.** Médicament (RXA-5.1) par la correspondance en vigueur du catalogue désigné
+   `pharmacie.medicament` puis l'antimicrobien de ce code ; voie (RXR-1.1) et unité (RXA-7.1) par les catalogues désignés dans
+   `ParametresPharmacie`. Sans correspondance : refus à code stable, jamais de valeur par défaut.
+2. **Clé d'une administration chez la source : connecteur récepteur + ORC-3.1 + RXA-2.** Le connecteur (un par site) sépare deux
+   sites aux numéros d'ordre qui se recouvrent ; ORC-3.1 (ordre exécuté par la pharmacie) est seul retenu, ORC-2.1 (ordonnance) ne
+   le remplace jamais : son absence met le message en quarantaine. Un connecteur dont la source numérote autrement relèvera d'un
+   paramètre de connecteur, non requis par GespharX.
+3. **Historique en ajout seul, unicité en base.** `pharmacie.administration` : `SELECT, INSERT` seulement, déclencheur qui refuse
+   `UPDATE`, `DELETE`, `TRUNCATE` hors portée plateforme. Une correction (`U`) ajoute un `REMPLACEMENT`, une annulation (`D`, ou
+   `U` d'une dose non donnée) une `ANNULATION`, chacune **clôt** la ligne en vigueur (`cloture_id` unique). Index unique partiel
+   `administration_ajout_uk (locataire_id, connecteur, identifiant_source) WHERE action = 'AJOUT'` : un seul ajout par administration,
+   même sous deux messages simultanés (le second est mis en quarantaine `reception-concurrente`, rejouable). Un nouvel ajout d'une
+   administration **déjà reçue puis annulée** est refusé (`pharmacie.administration.deja-annulee`) : jamais de « résurrection » sous
+   le même identifiant ; la source doit émettre un nouvel identifiant. Plus d'une ligne en vigueur → `historique-incoherent`, jamais
+   une erreur 500.
+4. **Idempotence MSH-10 dans l'unité de travail.** La trace est réservée (statut `RECU`, jamais validé sous cet état) en tête de la
+   même transaction que l'application et l'issue ; un second dépôt du même MSH-10 attend la fin du premier puis devient un doublon
+   (ACK AA). Un refus métier annule cette transaction ; la mise en exception suit dans une seconde, qui réserve de nouveau et ne
+   remplace jamais une trace devenue définitive entre-temps.
+5. **Quarantaine chiffrée et purgée.** Contenu d'un message en exception dans `integration.quarantaine`, chiffré AES-256-GCM (clé
+   dérivée par HKDF de la clé maîtresse partagée `vinamedic.chiffrement`, pour le tenant et l'usage « quarantaine » ; tenant et
+   message en données authentifiées ; préfixe de version `v1:` pour une rotation future), effacé dès que le message est traité. Un
+   contenu indéchiffrable refuse le rejeu à code stable (409 `integration.message.contenu-indechiffrable`). Catégorie de rétention
+   `QUARANTAINE_MESSAGES` (durée du tenant, **un an par défaut**) : la trace part, son contenu avec elle (`ON DELETE CASCADE`) ;
+   l'archivage ne garde que la trace.
+6. **Rejeu journalisé avec son effet.** `POST /api/v1/integration/exceptions/{id}/rejeu` (`integration.administrer`) retraite le
+   message par la réception courante ; l'issue publie `MessageRejoue` dans la transaction qui la consigne, et `audit` l'inscrit au
+   journal de configuration (`integration.message.rejouer`, identifiant du message et issue seulement). Un échec du journal annule
+   le rejeu.
+7. **Segment obligatoire absent : quarantaine.** Pour un RAS dont l'en-tête est lisible, un segment ou un champ obligatoire absent
+   ou mal formé met le message en quarantaine rejouable (`integration.message.segment-obligatoire-absent`) ; seul un en-tête
+   illisible est rejeté (AR).
+8. **Usager jamais inscrit par la pharmacie** : non rapproché, le message est mis en quarantaine (`integration.patient.non-rapproche`).
 
 ## Conséquences
-- (+) EF-22 servi par configuration : un autre système de pharmacie se branche par un connecteur et ses correspondances.
-- (+) Les indicateurs passés restent reproductibles : une correction ne réécrit rien, l'état se recalcule.
-- (+) Le rejeu après correction ne dépend plus d'un renvoi par la source.
-- (−) Le tenant tient un catalogue des médicaments dont les codes doublent ceux des antimicrobiens ; un code sans antimicrobien
-  est signalé (`antimicrobien-inconnu`), pas empêché à la saisie. À outiller (gabarit d'amorçage, contrôle de cohérence) si
-  l'exploitation le demande.
-- (−) La correspondance est résolue au jour du traitement (en vigueur ce jour), non au jour de l'administration : voulu pour le
-  rejeu, à revoir si une correspondance doit un jour changer de cible rétroactivement.
-- (−) Le contenu en quarantaine non rejoué doit être purgé par la politique de rétention (1 an, `10_securite.md`) : non branché
-  dans VM-04 (reste à faire).
-- (−) La fusion d'usagers (A40) ne peut pas réécrire `patient_id` : la lecture par usager survivant devra passer par la table de
-  fusion du module `patient` (story qui livrera A40).
+- (+) EF-22 servi par configuration ; un autre système de pharmacie se branche par un connecteur et ses correspondances.
+- (+) Aucun double compte, même sous réceptions parallèles (essais `CyclicBarrier` sur PostgreSQL) ; indicateurs reproductibles.
+- (+) Rejeu sans renvoi par la source, journalisé de façon indivisible ; quarantaine bornée dans le temps (Loi 25).
+- (−) Le tenant tient un catalogue des médicaments dont les codes doublent ceux des antimicrobiens (`antimicrobien-inconnu` signalé).
+- (−) Correspondance résolue au jour du traitement, voulu pour le rejeu.
+- (−) Une source qui réutilise un identifiant d'ordre après annulation voit ses messages mis en quarantaine (choix assumé).
+- (−) La fusion d'usagers (A40) ne peut pas réécrire `patient_id` : lecture par table de fusion, à traiter avec A40.

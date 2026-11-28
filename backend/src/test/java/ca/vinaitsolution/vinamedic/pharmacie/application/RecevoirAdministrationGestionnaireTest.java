@@ -19,7 +19,10 @@ import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.AdministrationRef
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.ActionAdministration;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.CatalogueRef;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.QuantiteAdministree;
+import ca.vinaitsolution.vinamedic.pharmacie.doublure.AdministrationFabrique;
 import ca.vinaitsolution.vinamedic.pharmacie.doublure.AdministrationsMemoire;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.HistoriqueIncoherent;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.PatientRef;
 import ca.vinaitsolution.vinamedic.pharmacie.doublure.AntimicrobienFabrique;
 import ca.vinaitsolution.vinamedic.pharmacie.doublure.AntimicrobiensMemoire;
 import ca.vinaitsolution.vinamedic.pharmacie.doublure.CataloguesPharmacieFixes;
@@ -103,8 +106,8 @@ class RecevoirAdministrationGestionnaireTest {
     }
 
     private AdministrationRecueVue recue(String action, boolean estAdministree, AdministrationRecueVue.Dose dose) {
-        return new AdministrationRecueVue(patient, Optional.of(sejour), new AdministrationRecueVue.Source("GESPHARX", "EXE-77-1",
-                "MSG-" + action), action, estAdministree, dose, MATIN, Optional.of("Q8H"), Optional.of("ORD-77"));
+        return new AdministrationRecueVue(patient, Optional.of(sejour), new AdministrationRecueVue.Source("GESPHARX-HULL",
+                "GESPHARX", "EXE-77-1", "MSG-" + action), action, estAdministree, dose, MATIN, Optional.of("Q8H"), Optional.of("ORD-77"));
     }
 
     private static AdministrationRecueVue.Dose dose(String medicament, String quantite, String unite, String voie) {
@@ -144,7 +147,7 @@ class RecevoirAdministrationGestionnaireTest {
     void doitEnregistrerSansSejourQuandIlEstInconnu() {
         // Arrange
         AdministrationRecueVue sansSejour = new AdministrationRecueVue(patient, Optional.empty(),
-                new AdministrationRecueVue.Source("GESPHARX", "EXE-9", "MSG-9"), "AJOUT", true, dose(), MATIN, Optional.empty(),
+                new AdministrationRecueVue.Source("GESPHARX-HULL", "GESPHARX", "EXE-9", "MSG-9"), "AJOUT", true, dose(), MATIN, Optional.empty(),
                 Optional.empty());
 
         // Act
@@ -166,6 +169,39 @@ class RecevoirAdministrationGestionnaireTest {
         assertThat(enregistree).isFalse();
         assertThat(administrations.lignes()).hasSize(1);
         assertThat(publies).hasSize(1);
+    }
+
+    @Test
+    void doitRefuserDeRessusciterUneAdministrationAnnulee() {
+        // Arrange
+        recevoir(recue("AJOUT", true, dose()));
+        recevoir(recue("ANNULATION", true, dose()));
+        AdministrationRecueVue reajout = recue("AJOUT", true, dose());
+
+        // Act & Assert
+        assertThatThrownBy(() -> recevoir(reajout)).isInstanceOf(AdministrationRefusee.class)
+                .hasMessage(AdministrationRefusee.DEJA_ANNULEE);
+    }
+
+    @Test
+    void doitSignalerUnHistoriqueIncoherentPlutotQuEchouer() {
+        // Arrange
+        Administration.Faits faits = AdministrationFabrique.faits(new PatientRef(UUID.randomUUID()), antimicrobien, MATIN);
+        administrations.forcer(AdministrationFabrique.ajout(faits, locataire, "EXE-77-1"));
+        administrations.forcer(AdministrationFabrique.ajout(faits, locataire, "EXE-77-1"));
+        AdministrationRecueVue ajout = recue("AJOUT", true, dose());
+
+        // Act & Assert
+        assertThatThrownBy(() -> recevoir(ajout)).isInstanceOf(HistoriqueIncoherent.class);
+    }
+
+    @Test
+    void doitRefuserUneActionInconnue() {
+        // Arrange
+        AdministrationRecueVue inconnue = recue("SUPPRESSION", true, dose());
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> recevoir(inconnue));
     }
 
     @Test
@@ -212,7 +248,7 @@ class RecevoirAdministrationGestionnaireTest {
         Administration annulation = administrations.lignes().getLast();
         assertThat(annulation.action()).isEqualTo(ActionAdministration.ANNULATION);
         assertThat(annulation.faits()).isEqualTo(administrations.lignes().getFirst().faits());
-        assertThat(administrations.enVigueur(locataire, "GESPHARX", "EXE-77-1")).isEmpty();
+        assertThat(administrations.enVigueur(locataire, AdministrationFabrique.cle("EXE-77-1"))).isEmpty();
     }
 
     @ParameterizedTest(name = "{0} sans administration en vigueur : refusé")

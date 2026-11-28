@@ -46,7 +46,7 @@ public final class AnalyseurHl7 {
         return switch (entete.type()) {
             case "ADT" -> adt(entete, segments);
             case "ORU" -> AnalyseurOru.analyser(entete, segments);
-            case "RAS" -> AnalyseurPharmacie.administrations(entete, segments);
+            case "RAS" -> AnalyseurPharmacie.analyser(entete, segments);
             case "RDE", "RDS" -> new MessageOrdonnance(entete.type(), entete.evenement(), entete.controle());
             default -> throw illisible();
         };

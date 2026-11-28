@@ -3,8 +3,10 @@ package ca.vinaitsolution.vinamedic.pharmacie.domaine;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.AdministrationRefusee;
-import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.CorrectionConcurrente;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.HistoriqueIncoherent;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.ReceptionConcurrente;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.UsagerIntrouvable;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.ActionAdministration;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.OrigineAdministration;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.PeriodeJours;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.Prescription;
@@ -51,32 +53,74 @@ class AdministrationValeursTest {
 
     static Stream<Arguments> originesInvalides() {
         String longue = "X".repeat(61);
-        return Stream.of(Arguments.of(null, "EXE-1", "MSG-1", "systemeSource"), Arguments.of(" ", "EXE-1", "MSG-1", "systemeSource"),
-                Arguments.of("X".repeat(31), "EXE-1", "MSG-1", "systemeSource"),
-                Arguments.of("GESPHARX", longue, "MSG-1", "identifiantSource"),
-                Arguments.of("GESPHARX", "EXE\u00071", "MSG-1", "identifiantSource"),
-                Arguments.of("GESPHARX", "EXE-1", "X".repeat(51), "controle"));
+        return Stream.of(Arguments.of(null, "EXE-1", "GESPHARX", "connecteur"), Arguments.of("X".repeat(41), "EXE-1", "GESPHARX",
+                "connecteur"), Arguments.of("GX-HULL", longue, "GESPHARX", "identifiantSource"),
+                Arguments.of("GX-HULL", "EXE\u00071", "GESPHARX", "identifiantSource"),
+                Arguments.of("GX-HULL", " ", "GESPHARX", "identifiantSource"),
+                Arguments.of("GX-HULL", "EXE-1", "X".repeat(31), "systemeSource"));
     }
 
     @ParameterizedTest(name = "{3} refusé")
     @MethodSource("originesInvalides")
-    void doitRefuserUneOrigineInvalideEnNommantLeChamp(String systeme, String identifiant, String controle, String champ) {
+    void doitRefuserUneOrigineInvalideEnNommantLeChamp(String connecteur, String identifiant, String systeme, String champ) {
         // Act & Assert
-        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new OrigineAdministration(systeme, identifiant, controle))
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new OrigineAdministration(
+                new OrigineAdministration.CleSource(connecteur, identifiant), systeme, "MSG-1"))
                 .extracting(ValidationEchouee::erreurs).asList()
                 .containsExactly(new ErreurChamp(champ, OrigineAdministration.INVALIDE));
+    }
+
+    @ParameterizedTest(name = "contrôle « {0} » refusé")
+    @NullSource
+    @ValueSource(strings = {" "})
+    void doitRefuserUnControleInvalide(String controle) {
+        // Arrange
+        OrigineAdministration.CleSource cle = new OrigineAdministration.CleSource("GX-HULL", "EXE-1");
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new OrigineAdministration(cle, "GESPHARX", controle))
+                .extracting(ValidationEchouee::erreurs).asList().containsExactly(new ErreurChamp("controle", OrigineAdministration.INVALIDE));
+    }
+
+    @Test
+    void doitExigerUneCleSource() {
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new OrigineAdministration(null, "GESPHARX", "MSG-1"))
+                .extracting(ValidationEchouee::erreurs).asList()
+                .containsExactly(new ErreurChamp("identifiantSource", OrigineAdministration.INVALIDE));
     }
 
     @Test
     void doitPorterLaMemeAdministrationParUnAutreMessage() {
         // Arrange
-        OrigineAdministration origine = new OrigineAdministration("GESPHARX", "EXE-1", "MSG-1");
+        OrigineAdministration origine = new OrigineAdministration(new OrigineAdministration.CleSource("GX-HULL", "EXE-1"),
+                "GESPHARX", "MSG-1");
 
         // Act
         OrigineAdministration correction = origine.parLeMessage("MSG-2");
 
         // Assert
-        assertThat(correction).isEqualTo(new OrigineAdministration("GESPHARX", "EXE-1", "MSG-2"));
+        assertThat(correction).isEqualTo(new OrigineAdministration(origine.cle(), "GESPHARX", "MSG-2"));
+    }
+
+    @ParameterizedTest(name = "{0} → {0}")
+    @ValueSource(strings = {"AJOUT", "REMPLACEMENT", "ANNULATION"})
+    void doitConvertirUneActionConnue(String nom) {
+        // Act
+        ActionAdministration action = ActionAdministration.depuis(nom);
+
+        // Assert
+        assertThat(action.name()).isEqualTo(nom);
+    }
+
+    @ParameterizedTest(name = "« {0} » refusée")
+    @NullSource
+    @ValueSource(strings = {"ajout", "SUPPRESSION"})
+    void doitRefuserUneActionInconnueAUnCodeStable(String nom) {
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> ActionAdministration.depuis(nom))
+                .extracting(ValidationEchouee::erreurs).asList()
+                .containsExactly(new ErreurChamp("action", ActionAdministration.INVALIDE));
     }
 
     @Test
@@ -142,7 +186,9 @@ class AdministrationValeursTest {
                         "pharmacie.administration.unite-sans-correspondance"),
                 Arguments.of((Supplier<RuntimeException>) AdministrationRefusee::originaleInconnue,
                         "pharmacie.administration.originale-inconnue"),
-                Arguments.of((Supplier<RuntimeException>) CorrectionConcurrente::new, "pharmacie.administration.correction-concurrente"),
+                Arguments.of((Supplier<RuntimeException>) ReceptionConcurrente::new, "pharmacie.administration.reception-concurrente"),
+                Arguments.of((Supplier<RuntimeException>) HistoriqueIncoherent::new, "pharmacie.administration.historique-incoherent"),
+                Arguments.of((Supplier<RuntimeException>) AdministrationRefusee::dejaAnnulee, "pharmacie.administration.deja-annulee"),
                 Arguments.of((Supplier<RuntimeException>) UsagerIntrouvable::new, "pharmacie.patient.introuvable"));
     }
 

@@ -158,33 +158,33 @@ FROM (VALUES ('7c3f1e8d-0000-4000-8000-0000000007a1', '7c3f1e8d-0000-4000-8000-0
 --rollback DELETE FROM referentiel.valeur_catalogue WHERE catalogue_id IN ('7c3f1e8d-0000-4000-8000-0000000007a0', '7c3f1e8d-0000-4000-8000-0000000007b0');
 --rollback DELETE FROM referentiel.catalogue WHERE id IN ('7c3f1e8d-0000-4000-8000-0000000007a0', '7c3f1e8d-0000-4000-8000-0000000007b0');
 
---changeset vinamedic:referentiel:demo-007-medicaments-gespharx context:demo
+--changeset vinamedic:referentiel:demo-008-medicaments-gespharx context:demo
 -- VM-04 (ADR 0042) : catalogue de DÉMONSTRATION des médicaments antimicrobiens (codes des antimicrobiens fictifs de pharmacie
 -- demo-027), désigné pour le rôle pharmacie.medicament, et correspondances fictives du système source GESPHARX : médicaments,
 -- voies (codes HL7 de la table 0162) et unités. Aucun code de GespharX n'est dans le logiciel ; en production, ces
 -- correspondances sont saisies par l'administrateur du tenant (écran des catalogues, MT-04).
 SELECT set_config('app.locataire_id', '0f3c2b1a-0000-4000-8000-00000000d3a0', true);
 INSERT INTO referentiel.catalogue (locataire_id, id, code, libelles)
-VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', '7c3f1e8d-0000-4000-8000-0000000008a0', 'medicament-antimicrobien',
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', '7c3f1e8d-0000-4000-8000-0000000009b0', 'medicament-antimicrobien',
         '{"fr-CA": "Médicaments antimicrobiens", "en-CA": "Antimicrobial drugs"}');
 INSERT INTO referentiel.valeur_catalogue (locataire_id, id, catalogue_id, code, libelles, ordre, effet_du)
-SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid, v.id::uuid, '7c3f1e8d-0000-4000-8000-0000000008a0'::uuid, v.code,
+SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid, v.id::uuid, '7c3f1e8d-0000-4000-8000-0000000009b0'::uuid, v.code,
        v.libelles::jsonb, v.ordre, DATE '2020-01-01'
-FROM (VALUES ('7c3f1e8d-0000-4000-8000-0000000008a1', 'PIP-TAZO', '{"fr-CA": "Pipéracilline-tazobactam", "en-CA": "Piperacillin-tazobactam"}', 1),
-             ('7c3f1e8d-0000-4000-8000-0000000008a2', 'VANCO', '{"fr-CA": "Vancomycine", "en-CA": "Vancomycin"}', 2),
-             ('7c3f1e8d-0000-4000-8000-0000000008a3', 'MERO', '{"fr-CA": "Méropénem", "en-CA": "Meropenem"}', 3),
-             ('7c3f1e8d-0000-4000-8000-0000000008a4', 'CEFTRI', '{"fr-CA": "Ceftriaxone", "en-CA": "Ceftriaxone"}', 4))
+FROM (VALUES ('7c3f1e8d-0000-4000-8000-0000000009b1', 'PIP-TAZO', '{"fr-CA": "Pipéracilline-tazobactam", "en-CA": "Piperacillin-tazobactam"}', 1),
+             ('7c3f1e8d-0000-4000-8000-0000000009b2', 'VANCO', '{"fr-CA": "Vancomycine", "en-CA": "Vancomycin"}', 2),
+             ('7c3f1e8d-0000-4000-8000-0000000009b3', 'MERO', '{"fr-CA": "Méropénem", "en-CA": "Meropenem"}', 3),
+             ('7c3f1e8d-0000-4000-8000-0000000009b4', 'CEFTRI', '{"fr-CA": "Ceftriaxone", "en-CA": "Ceftriaxone"}', 4))
      AS v(id, code, libelles, ordre);
 INSERT INTO referentiel.designation_catalogue (locataire_id, role, catalogue_id)
-VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', 'pharmacie.medicament', '7c3f1e8d-0000-4000-8000-0000000008a0');
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', 'pharmacie.medicament', '7c3f1e8d-0000-4000-8000-0000000009b0');
 INSERT INTO referentiel.correspondance_code (locataire_id, id, catalogue_id, systeme_source, code_source, valeur_catalogue_id,
                                              effet_du)
 SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid, md5('GESPHARX' || c.catalogue || c.code)::uuid, c.catalogue::uuid,
        'GESPHARX', c.code, c.valeur::uuid, DATE '2020-01-01'
-FROM (VALUES ('7c3f1e8d-0000-4000-8000-0000000008a0', 'GX-PIPTAZ45', '7c3f1e8d-0000-4000-8000-0000000008a1'),
-             ('7c3f1e8d-0000-4000-8000-0000000008a0', 'GX-VANCO1G', '7c3f1e8d-0000-4000-8000-0000000008a2'),
-             ('7c3f1e8d-0000-4000-8000-0000000008a0', 'GX-MERO1G', '7c3f1e8d-0000-4000-8000-0000000008a3'),
-             ('7c3f1e8d-0000-4000-8000-0000000008a0', 'GX-CEFTRI2G', '7c3f1e8d-0000-4000-8000-0000000008a4'),
+FROM (VALUES ('7c3f1e8d-0000-4000-8000-0000000009b0', 'GX-PIPTAZ45', '7c3f1e8d-0000-4000-8000-0000000009b1'),
+             ('7c3f1e8d-0000-4000-8000-0000000009b0', 'GX-VANCO1G', '7c3f1e8d-0000-4000-8000-0000000009b2'),
+             ('7c3f1e8d-0000-4000-8000-0000000009b0', 'GX-MERO1G', '7c3f1e8d-0000-4000-8000-0000000009b3'),
+             ('7c3f1e8d-0000-4000-8000-0000000009b0', 'GX-CEFTRI2G', '7c3f1e8d-0000-4000-8000-0000000009b4'),
              ('7c3f1e8d-0000-4000-8000-0000000007a0', 'IV', '7c3f1e8d-0000-4000-8000-0000000007a1'),
              ('7c3f1e8d-0000-4000-8000-0000000007a0', 'PO', '7c3f1e8d-0000-4000-8000-0000000007a2'),
              ('7c3f1e8d-0000-4000-8000-0000000007a0', 'IM', '7c3f1e8d-0000-4000-8000-0000000007a3'),
@@ -193,5 +193,5 @@ FROM (VALUES ('7c3f1e8d-0000-4000-8000-0000000008a0', 'GX-PIPTAZ45', '7c3f1e8d-0
      AS c(catalogue, code, valeur);
 --rollback DELETE FROM referentiel.correspondance_code WHERE systeme_source = 'GESPHARX';
 --rollback DELETE FROM referentiel.designation_catalogue WHERE role = 'pharmacie.medicament';
---rollback DELETE FROM referentiel.valeur_catalogue WHERE catalogue_id = '7c3f1e8d-0000-4000-8000-0000000008a0';
---rollback DELETE FROM referentiel.catalogue WHERE id = '7c3f1e8d-0000-4000-8000-0000000008a0';
+--rollback DELETE FROM referentiel.valeur_catalogue WHERE catalogue_id = '7c3f1e8d-0000-4000-8000-0000000009b0';
+--rollback DELETE FROM referentiel.catalogue WHERE id = '7c3f1e8d-0000-4000-8000-0000000009b0';

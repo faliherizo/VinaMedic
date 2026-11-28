@@ -2,7 +2,8 @@ package ca.vinaitsolution.vinamedic.integration.infrastructure.chiffrement.adapt
 
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessageId;
-import ca.vinaitsolution.vinamedic.integration.infrastructure.proprietes.ProprietesQuarantaine;
+import ca.vinaitsolution.vinamedic.commun.infrastructure.proprietes.ProprietesChiffrement;
+import ca.vinaitsolution.vinamedic.integration.domaine.exception.ContenuIndechiffrable;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.Cipher;
@@ -20,12 +21,14 @@ import java.util.UUID;
 /**
  * AES-256-GCM du contenu d'un message en quarantaine (VM-04, ADR 0042) : clé dérivée (HKDF-SHA-256, RFC 5869) de la clé maîtresse
  * pour le tenant et l'usage {@value #CONTEXTE}, vecteur aléatoire de 96 bits par chiffrement, tenant et message en données
- * authentifiées — un contenu copié vers un autre message ou un autre tenant ne se déchiffre pas.
+ * authentifiées — un contenu copié vers un autre message ou un autre tenant ne se déchiffre pas. Le texte conservé porte la
+ * version de la clé ({@value #VERSION}) en préfixe : une rotation ajoutera une version sans rendre l'ancienne illisible.
  */
 @Component
 public class ChiffrementQuarantaineAdaptateur {
 
     static final String CONTEXTE = "vinamedic/integration/quarantaine/v1";
+    static final String VERSION = "v1:";
     private static final String HMAC = "HmacSHA256";
     private static final String AES_GCM = "AES/GCM/NoPadding";
     private static final int OCTETS_VECTEUR = 12;
@@ -34,7 +37,7 @@ public class ChiffrementQuarantaineAdaptateur {
     private final byte[] cleMaitresse;
     private final SecureRandom aleatoire = new SecureRandom();
 
-    public ChiffrementQuarantaineAdaptateur(ProprietesQuarantaine proprietes) {
+    public ChiffrementQuarantaineAdaptateur(ProprietesChiffrement proprietes) {
         this.cleMaitresse = proprietes.octetsCleMaitresse();
     }
 
@@ -43,12 +46,24 @@ public class ChiffrementQuarantaineAdaptateur {
         aleatoire.nextBytes(vecteur);
         byte[] chiffre = executer(Cipher.ENCRYPT_MODE, new Contexte(locataire, message), vecteur,
                 contenu.getBytes(StandardCharsets.UTF_8));
-        return Base64.getEncoder().encodeToString(ByteBuffer.allocate(vecteur.length + chiffre.length).put(vecteur).put(chiffre)
-                .array());
+        return VERSION + Base64.getEncoder().encodeToString(ByteBuffer.allocate(vecteur.length + chiffre.length).put(vecteur)
+                .put(chiffre).array());
     }
 
-    public String dechiffrer(LocataireId locataire, MessageId message, String encode) {
-        byte[] octets = Base64.getDecoder().decode(encode);
+    /** @throws ContenuIndechiffrable version inconnue, encodage invalide, clé ou données authentifiées différentes */
+    public String dechiffrer(LocataireId locataire, MessageId message, String conserve) {
+        if (!conserve.startsWith(VERSION)) {
+            throw new ContenuIndechiffrable();
+        }
+        byte[] octets;
+        try {
+            octets = Base64.getDecoder().decode(conserve.substring(VERSION.length()));
+        } catch (IllegalArgumentException illisible) {
+            throw new ContenuIndechiffrable();
+        }
+        if (octets.length <= OCTETS_VECTEUR) {
+            throw new ContenuIndechiffrable();
+        }
         byte[] vecteur = Arrays.copyOfRange(octets, 0, OCTETS_VECTEUR);
         byte[] chiffre = Arrays.copyOfRange(octets, OCTETS_VECTEUR, octets.length);
         return new String(executer(Cipher.DECRYPT_MODE, new Contexte(locataire, message), vecteur, chiffre),
@@ -85,7 +100,7 @@ public class ChiffrementQuarantaineAdaptateur {
         try {
             return operation.executer();
         } catch (GeneralSecurityException exception) {
-            throw new IllegalStateException("Échec cryptographique sur un message en quarantaine", exception);
+            throw new ContenuIndechiffrable();
         }
     }
 

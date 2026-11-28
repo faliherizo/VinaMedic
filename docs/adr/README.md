@@ -46,7 +46,7 @@ le faut, ce que la décision devient ici. Les nouvelles décisions de VinaMedic 
 | [0039](0039-session-locale-signee-par-la-plateforme.md) | Connexion par compte local : session RS256 signée par la plateforme, révoquée par génération ; Argon2id | Accepté |
 | [0040](0040-edition-concurrente-verrou-optimiste.md) | Édition concurrente : verrou optimiste versionné, `ETag` / `If-Match`, 428 sans version, 409 nommant l'auteur | Accepté |
 | [0041](0041-referentiel-des-antimicrobiens-historique-en-ajout-seul.md) | Référentiel des antimicrobiens dans le module `pharmacie`, historique en ajout seul, verrou optimiste, dates au plus tôt aujourd'hui | Accepté |
-| [0042](0042-administrations-hl7-correspondances-et-quarantaine-rejouable.md) | Administrations HL7 : correspondance médicament → antimicrobien par le référentiel (rôle `pharmacie.medicament`), corrections RXA-21 ajoutées sans réécriture, quarantaine chiffrée rejouable | Accepté |
+| [0042](0042-administrations-hl7-correspondances-et-quarantaine-rejouable.md) | Administrations HL7 : correspondance médicament → antimicrobien par le référentiel (rôle `pharmacie.medicament`), clé connecteur + ORC-3, unicité en base et trace MSH-10 réservée, corrections RXA-21 ajoutées sans réécriture, quarantaine chiffrée rejouable et purgée, rejeu journalisé avec son effet | Accepté |
 
 **Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
 aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à

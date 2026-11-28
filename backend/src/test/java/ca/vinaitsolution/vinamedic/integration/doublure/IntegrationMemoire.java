@@ -66,6 +66,15 @@ public class IntegrationMemoire implements ConnecteurRepository, MessageReposito
     }
 
     @Override
+    public Optional<MessageEntrant> reserver(MessageEntrant recu) {
+        Optional<MessageEntrant> existante = parControle(recu.locataire(), recu.connecteur(), recu.reception().controle());
+        if (existante.isEmpty()) {
+            messages.add(recu);
+        }
+        return existante;
+    }
+
+    @Override
     public Optional<MessageEntrant> parId(LocataireId locataire, MessageId id) {
         return messages.stream().filter(message -> message.locataire().equals(locataire) && message.id().equals(id)).findFirst();
     }

@@ -23,6 +23,7 @@ import java.util.UUID;
 public final class AdministrationFabrique {
 
     public static final String SYSTEME = "GESPHARX";
+    public static final String CONNECTEUR = "GESPHARX-HULL";
     public static final Instant RECUE_LE = Instant.parse("2026-11-27T13:00:00Z");
     public static final LocalDateTime MATIN = LocalDateTime.parse("2026-11-27T08:00");
 
@@ -39,9 +40,14 @@ public final class AdministrationFabrique {
                 administreeLe, new Prescription(Optional.of("Q8H"), Optional.of("ORD-77")));
     }
 
+    /** Clé de l'administration {@code identifiant} reçue par le connecteur d'essai. */
+    public static OrigineAdministration.CleSource cle(String identifiant) {
+        return new OrigineAdministration.CleSource(CONNECTEUR, identifiant);
+    }
+
     /** Ajout reçu par le message {@code controle}, pour l'administration {@code identifiant} chez la source. */
     public static Administration ajout(Administration.Faits faits, LocataireId locataire, String identifiant) {
         return Administration.recue(new Administration.Identite(new AdministrationId(UUID.randomUUID()), locataire),
-                new OrigineAdministration(SYSTEME, identifiant, "MSG-" + identifiant), faits, RECUE_LE);
+                new OrigineAdministration(cle(identifiant), SYSTEME, "MSG-" + identifiant), faits, RECUE_LE);
     }
 }

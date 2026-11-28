@@ -1,9 +1,9 @@
-import { expect, test, type APIRequestContext } from "../src/session";
-import { creerConnecteur, creerPatient, envoyerHl7, valeurUnique } from "../src/api";
+import { expect, test, type APIRequestContext, type Locator, type Page } from "../src/session";
+import { creerConnecteur, creerCorrespondance, creerPatient, envoyerHl7, valeurUnique } from "../src/api";
 import { verifierConformite } from "../src/conformite";
 import { messageHl7, VM04 } from "../src/donnees";
 
-const { attendus: ATTENDUS, gabarits: GABARITS } = VM04;
+const { attendus: ATTENDUS, gabarits: GABARITS, libelles: LIBELLES } = VM04;
 
 /** Instant courant en heure locale, au format HL7 AAAAMMJJHHMM : l'administration est la plus récente de l'usager (tri décroissant). */
 function maintenant(): { readonly moment: string; readonly jour: string } {
@@ -41,8 +41,8 @@ function nommant(gabarit: string, controle: string): string {
  * VM-04 — administrations d'antibiotiques reçues de GespharX (EF-21, EF-22, EF-25) : RAS^O17 déposés par l'API comme le ferait le
  * moteur d'interface ; codes de la source traduits par les correspondances GESPHARX du contexte `demo` (ADR 0042).
  */
-test.describe("VM-04 — administrations reçues de GespharX", () => {
-  test("une administration reçue est traitée et figure dans la fiche de l'usager (CA-1, CA-3, CA-10)", async ({ page, request }) => {
+test.describe(LIBELLES.suite, () => {
+  test(LIBELLES.traitee, async ({ page, request }) => {
     // Arrange
     const preparation = await preparer(request);
 
@@ -59,30 +59,55 @@ test.describe("VM-04 — administrations reçues de GespharX", () => {
     await verifierConformite(page);
   });
 
-  test("un code médicament sans correspondance est mis en quarantaine et se rejoue depuis l'écran des exceptions (CA-4, CA-5)",
-    async ({ page, request }) => {
-      // Arrange
-      const preparation = await preparer(request);
-      const controle = valeurUnique(GABARITS.controle);
-      const reponse = await envoyerHl7(request, VM04.tenant, preparation.connecteur,
-        ras(preparation, VM04.medicaments.inconnu, controle));
-      expect(await reponse.json()).toMatchObject({ statut: ATTENDUS.exception, motif: ATTENDUS.motifSansCorrespondance });
-      await page.goto("/administration/integration");
-      const ligne = page.getByRole("row").filter({ hasText: controle });
-      await expect(ligne.getByRole("cell", { name: preparation.connecteur, exact: true })).toBeVisible();
-      await expect(ligne).toContainText(ATTENDUS.texteMotif);
-      await verifierConformite(page);
+  test(LIBELLES.toujoursRefusee, async ({ page, request }) => {
+    // Arrange
+    const preparation = await preparer(request);
+    const controle = valeurUnique(GABARITS.controle);
+    const reponse = await envoyerHl7(request, VM04.tenant, preparation.connecteur, ras(preparation, VM04.medicaments.inconnu, controle));
+    expect(await reponse.json()).toMatchObject({ statut: ATTENDUS.exception, motif: ATTENDUS.motifSansCorrespondance });
+    const modale = await ouvrirLeRejeu(page, preparation, controle);
 
-      // Act
-      await ligne.getByRole("button", { name: `Rejouer ${controle}` }).click();
+    // Act
+    await modale.getByRole("button", { name: ATTENDUS.boutonConfirmer }).click();
 
-      // Assert
-      const modale = page.getByRole("dialog", { name: nommant(ATTENDUS.titreModale, controle) });
-      await expect(modale).toBeVisible();
-      await verifierConformite(page);
-      await modale.getByRole("button", { name: "Rejouer le message" }).click();
-      await expect(page.getByRole("status").filter({ hasText: nommant(ATTENDUS.toujoursEnException, controle) })).toBeVisible();
-      await expect(modale).toBeHidden();
-      await verifierConformite(page);
-    });
+    // Assert
+    await expect(page.getByRole("status").filter({ hasText: nommant(ATTENDUS.toujoursEnException, controle) })).toBeVisible();
+    await expect(modale).toBeHidden();
+    await verifierConformite(page);
+  });
+
+  test(LIBELLES.rejeuReussi, async ({ page, request }) => {
+    // Arrange
+    const preparation = await preparer(request);
+    const controle = valeurUnique(GABARITS.controle);
+    const medicament = valeurUnique(VM04.medicaments.gabaritCorrigeable);
+    await envoyerHl7(request, VM04.tenant, preparation.connecteur, ras(preparation, medicament, controle));
+    await creerCorrespondance({ api: request, tenant: VM04.tenant, catalogue: VM04.correspondance.catalogueMedicaments },
+      { systemeSource: VM04.connecteur.systemeSource, codeSource: medicament }, VM04.correspondance.valeurAntimicrobien);
+    const modale = await ouvrirLeRejeu(page, preparation, controle);
+
+    // Act
+    await modale.getByRole("button", { name: ATTENDUS.boutonConfirmer }).click();
+
+    // Assert
+    await expect(page.getByRole("status").filter({ hasText: nommant(ATTENDUS.rejoueTraite, controle) })).toBeVisible();
+    await expect(page.getByRole("row").filter({ hasText: controle })).toHaveCount(0);
+    await verifierConformite(page);
+    await page.goto(`/patients/${preparation.patient}`);
+    await expect(page.getByRole("region", { name: ATTENDUS.section }).getByRole("row").filter({ hasText: ATTENDUS.molecule }))
+      .toContainText(ATTENDUS.quantite);
+  });
 });
+
+/** Écran des exceptions, ligne du message, modale de rejeu ouverte et conforme (Arrange des essais de rejeu). */
+async function ouvrirLeRejeu(page: Page, preparation: Preparation, controle: string): Promise<Locator> {
+  await page.goto(ATTENDUS.ecranExceptions);
+  const ligne = page.getByRole("row").filter({ hasText: controle });
+  await expect(ligne.getByRole("cell", { name: preparation.connecteur, exact: true })).toBeVisible();
+  await verifierConformite(page);
+  await ligne.getByRole("button", { name: nommant(ATTENDUS.boutonRejouer, controle) }).click();
+  const modale = page.getByRole("dialog", { name: nommant(ATTENDUS.titreModale, controle) });
+  await expect(modale).toBeVisible();
+  await verifierConformite(page);
+  return modale;
+}

@@ -10,6 +10,7 @@ CREATE TABLE pharmacie.administration (
     id                 UUID          NOT NULL,
     patient_id         UUID          NOT NULL,
     sejour_id          UUID,
+    connecteur         VARCHAR(40)   NOT NULL,
     systeme_source     VARCHAR(30)   NOT NULL,
     identifiant_source VARCHAR(60)   NOT NULL,
     controle           VARCHAR(50)   NOT NULL,
@@ -40,8 +41,12 @@ CREATE TABLE pharmacie.administration (
 -- Liste de l'usager, la plus récente d'abord ; ports publiés par période.
 CREATE INDEX administration_patient_ix ON pharmacie.administration (locataire_id, patient_id, administree_le DESC, id DESC);
 CREATE INDEX administration_patient_jour_ix ON pharmacie.administration (locataire_id, patient_id, jour);
+-- Clé d'une administration chez la source : connecteur récepteur (un par site) et identifiant (ORC-3.1 + RXA-2). Un seul ajout
+-- par clé, même sous deux réceptions simultanées (ADR 0042) : un ajout d'une administration annulée est refusé, jamais ressuscité.
+CREATE UNIQUE INDEX administration_ajout_uk ON pharmacie.administration (locataire_id, connecteur, identifiant_source)
+    WHERE action = 'AJOUT';
 -- Corrections : ligne en vigueur d'une administration chez la source.
-CREATE INDEX administration_source_ix ON pharmacie.administration (locataire_id, systeme_source, identifiant_source);
+CREATE INDEX administration_source_ix ON pharmacie.administration (locataire_id, connecteur, identifiant_source);
 ALTER TABLE pharmacie.administration ENABLE ROW LEVEL SECURITY;
 ALTER TABLE pharmacie.administration FORCE ROW LEVEL SECURITY;
 CREATE POLICY isolation_locataire ON pharmacie.administration

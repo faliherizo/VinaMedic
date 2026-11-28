@@ -1,6 +1,9 @@
 package ca.vinaitsolution.vinamedic.integration.domaine.service;
 
+import ca.vinaitsolution.vinamedic.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessageAdministration;
+import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessageHl7;
+import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessagePharmacieIncomplet;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -13,9 +16,10 @@ import static ca.vinaitsolution.vinamedic.integration.domaine.service.SegmentsHl
 import static ca.vinaitsolution.vinamedic.integration.domaine.service.SegmentsHl7.premiere;
 
 /**
- * Analyse d'un RAS^O17 HL7 v2.5.1 (VM-04, docs/stories/VM-04.md §4.2) : PID, PV1-19 facultatif, puis un groupe par ORC (ORC-2.1,
- * ORC-3.1, TQ1-3.1 ou RXE-1.2, RXR-1.1) avec ses RXA. Un champ structurel absent, trop long ou mal formé rend le message
- * illisible (rien n'est conservé) ; les valeurs métier (statut, action, quantité nulle, codes inconnus) sont jugées plus loin.
+ * Analyse d'un RAS^O17 HL7 v2.5.1 (VM-04, docs/stories/VM-04.md §4.2) : PID, PV1-19 facultatif, puis un groupe par ORC (ORC-2.1
+ * ordonnance, ORC-3.1 ordre exécuté — seul identifiant retenu, jamais remplacé par ORC-2 —, TQ1-3.1 ou RXE-1.2, RXR-1.1) avec ses
+ * RXA. L'en-tête lisible, un segment ou un champ obligatoire absent, trop long ou mal formé donne un message incomplet : mis en
+ * quarantaine, rejouable (09_integrations_hl7.md §2). Les valeurs métier (statut, action, quantité, codes) sont jugées plus loin.
  */
 final class AnalyseurPharmacie {
 
@@ -29,6 +33,15 @@ final class AnalyseurPharmacie {
     static final int LONGUEUR_TABLE = 10;
 
     private AnalyseurPharmacie() {
+    }
+
+    /** Le RAS analysé, ou, s'il manque un segment ou un champ obligatoire, sa forme incomplète (en-tête seulement). */
+    static MessageHl7 analyser(AnalyseurHl7.Entete entete, SegmentsHl7 segments) {
+        try {
+            return administrations(entete, segments);
+        } catch (ValidationEchouee incomplet) {
+            return new MessagePharmacieIncomplet(entete.evenement(), entete.controle());
+        }
     }
 
     static MessageAdministration administrations(AnalyseurHl7.Entete entete, SegmentsHl7 segments) {
@@ -62,7 +75,7 @@ final class AnalyseurPharmacie {
     private static List<MessageAdministration.Dose> doses(List<String[]> ordre) {
         String[] orc = ordre.getFirst();
         Optional<String> ordonnance = borne(premiere(orc, 2), LONGUEUR_ORDONNANCE);
-        String execute = exiger(premiere(orc, 3).isEmpty() ? premiere(orc, 2) : premiere(orc, 3), LONGUEUR_IDENTIFIANT);
+        String execute = exiger(premiere(orc, 3), LONGUEUR_IDENTIFIANT);
         String voie = segment(ordre, "RXR").map(rxr -> premiere(rxr, 1)).filter(code -> !code.isEmpty())
                 .orElseThrow(AnalyseurHl7::illisible);
         Contexte contexte = new Contexte(execute, ordonnance, frequence(ordre), exiger(voie, LONGUEUR_CODE));

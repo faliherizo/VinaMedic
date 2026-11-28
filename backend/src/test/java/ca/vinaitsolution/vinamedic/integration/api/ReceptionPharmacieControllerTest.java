@@ -1,21 +1,38 @@
 package ca.vinaitsolution.vinamedic.integration.api;
 
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Acteur;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.integration.application.commande.RecevoirMessageCommande;
+import ca.vinaitsolution.vinamedic.integration.application.commande.RejouerMessageCommande;
+import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.RecevoirMessageGestionnaire;
+import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.RejouerMessageGestionnaire;
+import ca.vinaitsolution.vinamedic.integration.application.vue.ReceptionVue;
+import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessageId;
 import ca.vinaitsolution.vinamedic.integration.doublure.RasFabrique;
 import ca.vinaitsolution.vinamedic.support.IntegrationPostgres;
 import ca.vinaitsolution.vinamedic.support.Jetons;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -41,6 +58,12 @@ class ReceptionPharmacieControllerTest extends IntegrationPostgres {
             "patient.creer", "pharmacie.lire", "pharmacie.administrer", "pharmacie.administration.lire");
     private final String moteur = Jetons.porteur(locataire, "integration.recevoir");
     private final String lecteurIntegration = Jetons.porteur(locataire, "integration.lire", "pharmacie.lire");
+
+    @Autowired
+    private RecevoirMessageGestionnaire reception;
+
+    @Autowired
+    private RejouerMessageGestionnaire rejeu;
     private String patient;
     private String medicaments;
     private String pipTazo;
@@ -57,6 +80,11 @@ class ReceptionPharmacieControllerTest extends IntegrationPostgres {
                 "{\"code\": \"HULL\", \"nom\": \"Hôpital de Hull\", \"activeDu\": \"2020-01-01\"}"));
         idCree(envoyer("/api/v1/integration/connecteurs", "{\"code\": \"GESPHARX-HULL\", \"nom\": \"GespharX\", "
                 + "\"systemeSource\": \"GESPHARX\", \"installationId\": \"" + installation + "\", \"typeDossier\": \"DOSSIER\", "
+                + "\"typeProvincial\": \"NAM\"}"));
+        String septIles = idCree(envoyer("/api/v1/installations",
+                "{\"code\": \"SEPTILES\", \"nom\": \"Hôpital de Sept-Îles\", \"activeDu\": \"2020-01-01\"}"));
+        idCree(envoyer("/api/v1/integration/connecteurs", "{\"code\": \"GESPHARX-SEPTILES\", \"nom\": \"GespharX Sept-Îles\", "
+                + "\"systemeSource\": \"GESPHARX\", \"installationId\": \"" + septIles + "\", \"typeDossier\": \"DOSSIER\", "
                 + "\"typeProvincial\": \"NAM\"}"));
         patient = idCree(envoyer("/api/v1/patients", "{\"nom\": \"Tremblay\", \"prenom\": \"Jeanne\", \"dateNaissance\": "
                 + "\"1985-04-12\", \"identifiants\": [{\"codeType\": \"NAM\", \"valeur\": \"TREJ85041299\"}]}"));
@@ -164,8 +192,131 @@ class ReceptionPharmacieControllerTest extends IntegrationPostgres {
         lire(administrateur, EXCEPTIONS).andExpect(jsonPath("$.total").value(0));
         assertThat(proprietaire().sql("SELECT count(*) FROM integration.quarantaine WHERE locataire_id = :locataire")
                 .param("locataire", locataire).query(Long.class).single()).isZero();
-        rejouer(administrateur, message).andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("integration.message.non-rejouable"));
+    }
+
+    @Test
+    void doitConsignerLeRejeuAuJournalDeConfigurationDansLaTransactionDeSonEffet() throws Exception {
+        // Arrange
+        String message = enQuarantaine("GX-000140");
+        correspondance(medicaments, "GX-NOUVEAU", pipTazo);
+
+        // Act
+        rejouer(administrateur, message).andExpect(status().isOk());
+
+        // Assert
+        List<Map<String, Object>> entrees = proprietaire().sql("SELECT objet, contenu::text AS contenu FROM "
+                + "audit.entree_journal_configuration WHERE locataire_id = :locataire AND domaine = 'integration.message.rejouer'")
+                .param("locataire", locataire).query().listOfRows();
+        assertThat(entrees).singleElement().satisfies(entree -> {
+            assertThat(entree.get("objet")).isEqualTo(message);
+            assertThat(entree.get("contenu").toString()).contains("TRAITE").doesNotContain("MSH", "Tremblay");
+        });
+    }
+
+    @Test
+    void doitAnnulerLeRejeuQuandLeJournalLeRefuse() throws Exception {
+        // Arrange
+        String message = enQuarantaine("GX-000141");
+        correspondance(medicaments, "GX-NOUVEAU", pipTazo);
+        RejouerMessageCommande commande = new RejouerMessageCommande(new LocataireId(locataire), new MessageId(UUID.fromString(message)),
+                new Acteur("x".repeat(300)));
+
+        // Act
+        Throwable refus = catchThrowable(() -> rejeu.traiter(commande));
+
+        // Assert
+        assertThat(refus).isInstanceOf(IllegalArgumentException.class);
+        assertThat(compter("pharmacie.administration")).isZero();
+        assertThat(compter("integration.quarantaine")).isEqualTo(1);
+        lire(administrateur, EXCEPTIONS).andExpect(jsonPath("$.elements[0].id").value(message));
+    }
+
+    @Test
+    void doitRefuserDeRejouerUnMessageDejaTraite() throws Exception {
+        // Arrange
+        String message = enQuarantaine("GX-000142");
+        correspondance(medicaments, "GX-NOUVEAU", pipTazo);
+        rejouer(administrateur, message).andExpect(status().isOk());
+
+        // Act
+        ResultActions reponse = rejouer(administrateur, message);
+
+        // Assert
+        reponse.andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("integration.message.non-rejouable"));
+    }
+
+    @Test
+    void doitNEnregistrerQuUneAdministrationPourDeuxReceptionsSimultaneesDuMemeMessage() throws Exception {
+        // Arrange
+        String contenu = RasFabrique.ras("GX-000143").texte();
+
+        // Act
+        List<Object> issues = enParallele(() -> reception.traiter(commande(contenu)), () -> reception.traiter(commande(contenu)));
+
+        // Assert
+        assertThat(issues).allSatisfy(issue -> assertThat(issue).isInstanceOf(ReceptionVue.class));
+        assertThat(issues).extracting(issue -> ((ReceptionVue) issue).statut()).containsOnly("TRAITE");
+        assertThat(issues).extracting(issue -> ((ReceptionVue) issue).estDoublon()).containsExactlyInAnyOrder(true, false);
+        assertThat(compter("pharmacie.administration")).isEqualTo(1);
+    }
+
+    @Test
+    void doitNEnregistrerQuUneAdministrationPourDeuxMessagesSimultanesDeLaMemeDose() throws Exception {
+        // Arrange
+        String premier = RasFabrique.ras("GX-000144").texte();
+        String second = RasFabrique.ras("GX-000145").texte();
+
+        // Act
+        List<Object> issues = enParallele(() -> reception.traiter(commande(premier)), () -> reception.traiter(commande(second)));
+
+        // Assert
+        assertThat(issues).allSatisfy(issue -> assertThat(issue).isInstanceOf(ReceptionVue.class));
+        assertThat(issues).extracting(issue -> ((ReceptionVue) issue).statut()).contains("TRAITE")
+                .allSatisfy(statut -> assertThat(statut).isIn("TRAITE", "SANS_EFFET", "EXCEPTION"));
+        assertThat(compter("pharmacie.administration")).isEqualTo(1);
+    }
+
+    @Test
+    void doitDistinguerDeuxSitesAuxNumerosDOrdreQuiSeRecouvrent() throws Exception {
+        // Arrange
+        recevoir(RasFabrique.ras("GX-000146").texte()).andExpect(jsonPath("$.statut").value("TRAITE"));
+
+        // Act
+        ResultActions reponse = mvc.perform(post("/api/v1/integration/connecteurs/GESPHARX-SEPTILES/messages")
+                .header(HttpHeaders.AUTHORIZATION, moteur).contentType(MediaType.TEXT_PLAIN)
+                .content(RasFabrique.ras("GX-000146").texte()));
+
+        // Assert
+        reponse.andExpect(jsonPath("$.statut").value("TRAITE")).andExpect(jsonPath("$.doublon").value(false));
+        administrations(administrateur, patient, "").andExpect(jsonPath("$.total").value(2));
+    }
+
+    @Test
+    void doitRefuserDeRessusciterUneAdministrationAnnulee() throws Exception {
+        // Arrange
+        recevoir(RasFabrique.ras("GX-000147").texte()).andExpect(status().isOk());
+        recevoir(RasFabrique.ras("GX-000148").action("D").texte()).andExpect(status().isOk());
+
+        // Act
+        ResultActions reponse = recevoir(RasFabrique.ras("GX-000149").texte());
+
+        // Assert
+        reponse.andExpect(jsonPath("$.statut").value("EXCEPTION"))
+                .andExpect(jsonPath("$.motif").value("pharmacie.administration.deja-annulee"));
+    }
+
+    @Test
+    void doitMettreEnQuarantaineRejouableUnRasSansSegmentObligatoire() throws Exception {
+        // Arrange
+        String sansVoie = RasFabrique.ras("GX-000150").texte().replace("\rRXR|IV", "");
+
+        // Act
+        ResultActions reponse = recevoir(sansVoie);
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.statut").value("EXCEPTION"))
+                .andExpect(jsonPath("$.motif").value("integration.message.segment-obligatoire-absent"));
+        lire(administrateur, EXCEPTIONS).andExpect(jsonPath("$.elements[0].estRejouable").value(true));
     }
 
     @Test
@@ -225,7 +376,7 @@ class ReceptionPharmacieControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitFiltrerParPeriodeEtNommerLeChampDUnePeriodeInvalide() throws Exception {
+    void doitNommerLeChampDUnePeriodeInvalide() throws Exception {
         // Arrange
         recevoir(RasFabrique.ras("GX-000133").texte()).andExpect(status().isOk());
 
@@ -235,8 +386,30 @@ class ReceptionPharmacieControllerTest extends IntegrationPostgres {
         // Assert
         reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("au"))
                 .andExpect(jsonPath("$.erreurs[0].code").value("pharmacie.administration.periode-invalide"));
-        administrations(administrateur, patient, "?du=2026-11-28").andExpect(jsonPath("$.total").value(0));
-        administrations(administrateur, patient, "?du=2026-11-27&au=2026-11-27").andExpect(jsonPath("$.elements", hasSize(1)));
+    }
+
+    @Test
+    void doitExclureLesJoursHorsDeLaPeriode() throws Exception {
+        // Arrange
+        recevoir(RasFabrique.ras("GX-000151").texte()).andExpect(status().isOk());
+
+        // Act
+        ResultActions reponse = administrations(administrateur, patient, "?du=2026-11-28");
+
+        // Assert
+        reponse.andExpect(jsonPath("$.total").value(0));
+    }
+
+    @Test
+    void doitInclureLesBornesDeLaPeriode() throws Exception {
+        // Arrange
+        recevoir(RasFabrique.ras("GX-000152").texte()).andExpect(status().isOk());
+
+        // Act
+        ResultActions reponse = administrations(administrateur, patient, "?du=2026-11-27&au=2026-11-27");
+
+        // Assert
+        reponse.andExpect(jsonPath("$.elements", hasSize(1)));
     }
 
     @Test
@@ -282,6 +455,40 @@ class ReceptionPharmacieControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("integration.message.introuvable"));
+    }
+
+    private String enQuarantaine(String controle) throws Exception {
+        recevoir(RasFabrique.ras(controle).medicament("GX-NOUVEAU").texte()).andExpect(jsonPath("$.statut").value("EXCEPTION"));
+        return JsonPath.read(lire(administrateur, EXCEPTIONS).andReturn().getResponse().getContentAsString(), "$.elements[0].id");
+    }
+
+    private RecevoirMessageCommande commande(String contenu) {
+        return new RecevoirMessageCommande(new LocataireId(locataire), "GESPHARX-HULL", contenu);
+    }
+
+    private long compter(String table) {
+        return proprietaire().sql("SELECT count(*) FROM " + table + " WHERE locataire_id = :locataire").param("locataire", locataire)
+                .query(Long.class).single();
+    }
+
+    /** Lance les deux réceptions au même instant (barrière) et rend leur issue, ou l'exception levée. */
+    private static List<Object> enParallele(Callable<Object> premiere, Callable<Object> seconde) throws Exception {
+        CyclicBarrier depart = new CyclicBarrier(2);
+        try (ExecutorService fils = Executors.newFixedThreadPool(2)) {
+            List<Future<Object>> issues = List.of(premiere, seconde).stream().map(tache -> fils.submit(() -> {
+                depart.await();
+                try {
+                    return tache.call();
+                } catch (RuntimeException erreur) {
+                    return erreur;
+                }
+            })).toList();
+            List<Object> resultats = new ArrayList<>();
+            for (Future<Object> issue : issues) {
+                resultats.add(issue.get(60, TimeUnit.SECONDS));
+            }
+            return resultats;
+        }
     }
 
     private String catalogue(String code) throws Exception {

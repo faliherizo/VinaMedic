@@ -2,6 +2,7 @@ package ca.vinaitsolution.vinamedic.integration.application.commande.gestionnair
 
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ExceptionMetier;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ValidationEchouee;
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinamedic.integration.application.port.UniteDeTravail;
 import ca.vinaitsolution.vinamedic.integration.application.commande.RecevoirMessageCommande;
 import ca.vinaitsolution.vinamedic.integration.application.vue.ReceptionVue;
@@ -18,8 +19,10 @@ import java.util.Optional;
 
 /**
  * Réception d'un message ADT, ORU ou de pharmacie (ST-01, ST-01 bis, VM-04) : connecteur actif du tenant du jeton (jamais celui du
- * message), analyse, idempotence par MSH-10, application atomique (tout ou rien) ou mise en exception (code stable, visible dans
- * UI-23, contenu en quarantaine chiffrée pour le rejeu), trace sans contenu.
+ * message), analyse, puis, dans une même unité de travail (séquence S1) : réservation de la trace MSH-10 — un doublon est acquitté
+ * sans retraitement, même reçu en parallèle —, application (tout ou rien) et consignation de l'issue. Un refus métier annule
+ * l'application ; la mise en exception (code stable visible dans UI-23, contenu en quarantaine chiffrée) suit dans une seconde
+ * unité, qui ne remplace jamais une trace devenue définitive entre-temps.
  */
 public class RecevoirMessageGestionnaire {
 
@@ -40,32 +43,46 @@ public class RecevoirMessageGestionnaire {
         Connecteur connecteur = connecteurs.parCode(commande.locataire(), new CodeConnecteur(commande.codeConnecteur()))
                 .orElseThrow(ConnecteurIntrouvable::new);
         connecteur.exigerActif();
-        MessageHl7 message = AnalyseurHl7.analyser(commande.contenu());
-        Optional<MessageEntrant> doublon = journal.definitif(commande.locataire(), connecteur, message.controle());
-        if (doublon.isPresent()) {
-            MessageEntrant.Reception deja = doublon.get().reception();
-            return new ReceptionVue(deja.statut().name(), deja.motif(), true);
-        }
-        return appliquer(connecteur, message, commande.contenu());
+        return appliquer(connecteur, AnalyseurHl7.analyser(commande.contenu()), commande.contenu(), Optional.empty());
     }
 
     /**
-     * Applique un message lisible et non définitif, puis consigne son issue (réception ou rejeu) : trace et quarantaine dans la
-     * même unité de travail.
+     * Applique un message lisible (réception ou rejeu) et consigne son issue ; un rejeu est publié dans la transaction de son
+     * issue, pour que le journal de configuration et l'effet soient validés ensemble (ADR 0013).
      */
-    public ReceptionVue appliquer(Connecteur connecteur, MessageHl7 message, String contenu) {
-        MessageEntrant.Reception issue = issue(connecteur, message);
-        uniteDeTravail.executer(() -> journal.consigner(connecteur, issue, contenu));
-        return new ReceptionVue(issue.statut().name(), issue.motif(), false);
+    public ReceptionVue appliquer(Connecteur connecteur, MessageHl7 message, String contenu, Optional<Acteur> rejouePar) {
+        try {
+            return uniteDeTravail.executer(() -> {
+                MessageEntrant trace = journal.reserver(connecteur, message);
+                if (trace.estDefinitif()) {
+                    return doublon(trace);
+                }
+                StatutMessage statut = traitement.appliquer(connecteur, message);
+                journal.consigner(trace, journal.issue(message, statut, Optional.empty()), contenu, rejouePar);
+                return new ReceptionVue(statut.name(), Optional.empty(), false);
+            });
+        } catch (ExceptionMetier refus) {
+            return uniteDeTravail.executer(() -> mettreEnException(connecteur, message, motif(refus),
+                    new Contenu(contenu, rejouePar)));
+        }
     }
 
-    private MessageEntrant.Reception issue(Connecteur connecteur, MessageHl7 message) {
-        try {
-            StatutMessage statut = uniteDeTravail.executer(() -> traitement.appliquer(connecteur, message));
-            return journal.issue(message.controle(), message.evenement(), statut, Optional.empty());
-        } catch (ExceptionMetier refus) {
-            return journal.issue(message.controle(), message.evenement(), StatutMessage.EXCEPTION, Optional.of(motif(refus)));
+    /** Contenu reçu et acteur d'un rejeu, consignés avec l'exception. */
+    private record Contenu(String texte, Optional<Acteur> rejouePar) {
+    }
+
+    private ReceptionVue mettreEnException(Connecteur connecteur, MessageHl7 message, String motif, Contenu contenu) {
+        MessageEntrant trace = journal.reserver(connecteur, message);
+        if (trace.estDefinitif()) {
+            return doublon(trace);
         }
+        journal.consigner(trace, journal.issue(message, StatutMessage.EXCEPTION, Optional.of(motif)), contenu.texte(),
+                contenu.rejouePar());
+        return new ReceptionVue(StatutMessage.EXCEPTION.name(), Optional.of(motif), false);
+    }
+
+    private static ReceptionVue doublon(MessageEntrant trace) {
+        return new ReceptionVue(trace.reception().statut().name(), trace.reception().motif(), true);
     }
 
     /** Motif stable visible dans UI-23 : pour une validation, le code du premier champ refusé, plus parlant que le générique. */

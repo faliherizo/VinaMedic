@@ -14,8 +14,11 @@ public record AdministrationRecueVue(String patientId, Optional<String> sejourId
                                      boolean estAdministree, Dose dose, LocalDateTime administreeLe,
                                      Optional<String> frequence, Optional<String> ordonnance) {
 
-    /** Système source (du connecteur), identifiant de l'administration chez lui, identifiant de contrôle du message. */
-    public record Source(String systeme, String identifiant, String controle) {
+    /**
+     * Connecteur récepteur (code), son système source (clé des correspondances), identifiant de l'administration chez la source
+     * (unique par connecteur) et identifiant de contrôle du message.
+     */
+    public record Source(String connecteur, String systeme, String identifiant, String controle) {
     }
 
     /** Codes de la source : médicament, unité, voie ; quantité administrée. */

@@ -7,7 +7,8 @@ import java.util.Optional;
 
 /**
  * Contenu d'un message en quarantaine, conservé pour son rejeu après correction (EF-21, ADR 0042) : chiffré au repos par
- * l'adaptateur, jamais journalisé, effacé dès que le message est traité. La trace du message reste sans contenu (ENF-021).
+ * l'adaptateur, jamais journalisé, effacé dès que le message est traité. La trace du message reste sans contenu (ENF-21 ;
+ * chiffrement au repos : ENF-08).
  */
 public interface QuarantaineRepository {
 

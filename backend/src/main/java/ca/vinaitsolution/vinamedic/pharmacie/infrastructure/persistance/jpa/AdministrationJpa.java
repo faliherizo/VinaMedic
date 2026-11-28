@@ -38,6 +38,9 @@ public class AdministrationJpa {
     @Column(name = "sejour_id")
     private UUID sejourId;
 
+    @Column(nullable = false)
+    private String connecteur;
+
     @Column(name = "systeme_source", nullable = false)
     private String systemeSource;
 
@@ -92,8 +95,9 @@ public class AdministrationJpa {
     public AdministrationJpa(Administration administration) {
         this.locataireId = administration.locataire().valeur();
         this.id = administration.id().valeur();
+        this.connecteur = administration.origine().cle().connecteur();
         this.systemeSource = administration.origine().systemeSource();
-        this.identifiantSource = administration.origine().identifiantSource();
+        this.identifiantSource = administration.origine().cle().identifiant();
         this.controle = administration.origine().controle();
         this.action = administration.action().name();
         this.clotureId = administration.cloture().map(AdministrationId::valeur).orElse(null);
@@ -130,6 +134,10 @@ public class AdministrationJpa {
 
     public UUID sejourId() {
         return sejourId;
+    }
+
+    public String connecteur() {
+        return connecteur;
     }
 
     public String systemeSource() {

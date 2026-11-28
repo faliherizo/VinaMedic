@@ -34,8 +34,8 @@ public record MessageEntrant(MessageId id, LocataireId locataire, ConnecteurId c
         Objects.requireNonNull(reception, "reception");
     }
 
-    /** Un message déjà appliqué (ou acquitté) n'est jamais retraité ; un message en exception l'est à son renvoi. */
+    /** Un message déjà appliqué (ou acquitté) n'est jamais retraité ; un message en exception l'est à son renvoi ou son rejeu. */
     public boolean estDefinitif() {
-        return reception.statut() != StatutMessage.EXCEPTION;
+        return reception.statut() == StatutMessage.TRAITE || reception.statut() == StatutMessage.SANS_EFFET;
     }
 }

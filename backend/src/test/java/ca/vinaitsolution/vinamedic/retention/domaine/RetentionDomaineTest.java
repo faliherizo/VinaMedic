@@ -103,4 +103,30 @@ class RetentionDomaineTest {
         // Act & Assert
         assertThatNullPointerException().isThrownBy(() -> new PurgeId(null));
     }
+
+    @Test
+    void doitAppliquerUnAnAuxMessagesEnQuarantaineTantQueLeTenantNAFixeAucuneDuree() {
+        // Arrange
+        DureesRetention politique = DureesRetention.aucune(LOCATAIRE);
+
+        // Act
+        Optional<Instant> limite = politique.limite(CategorieRetention.QUARANTAINE_MESSAGES, MAINTENANT);
+
+        // Assert
+        assertThat(limite).contains(MAINTENANT.minus(java.time.Duration.ofDays(365)));
+        assertThat(politique.limite(CategorieRetention.TRACES_MESSAGES, MAINTENANT)).isEmpty();
+    }
+
+    @Test
+    void doitPrefererLaDureeDuTenantALaDureeParDefaut() {
+        // Arrange
+        DureesRetention politique = new DureesRetention(LOCATAIRE, Map.of(CategorieRetention.QUARANTAINE_MESSAGES, 30));
+
+        // Act
+        Optional<Instant> limite = politique.limite(CategorieRetention.QUARANTAINE_MESSAGES, MAINTENANT);
+
+        // Assert
+        assertThat(limite).contains(MAINTENANT.minus(java.time.Duration.ofDays(30)));
+        assertThat(CategorieRetention.QUARANTAINE_MESSAGES.parDefaut()).contains(365);
+    }
 }

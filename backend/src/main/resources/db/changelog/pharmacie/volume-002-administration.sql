@@ -6,7 +6,7 @@
 -- du jeu volume-001, IV ou PO ; 2 % des usagers ont leur dernière dose annulée et 2 % leur avant-dernière remplacée (lignes en
 -- ajout seul qui clôturent, ADR 0042). Amorçage : portée plateforme.
 SELECT set_config('app.portee', 'plateforme', true);
-INSERT INTO pharmacie.administration (locataire_id, id, patient_id, sejour_id, systeme_source, identifiant_source, controle,
+INSERT INTO pharmacie.administration (locataire_id, id, patient_id, sejour_id, connecteur, systeme_source, identifiant_source, controle,
                                       action, cloture_id, antimicrobien_id, antimicrobien_code, quantite, unite, voie,
                                       administree_le, jour, frequence, ordonnance_source, recue_le)
 WITH usagers AS (
@@ -16,15 +16,16 @@ WITH usagers AS (
     SELECT u.locataire_id, u.id AS patient_id, u.rang, d, 1 + (u.rang + d / 3) % 400 AS molecule,
            TIMESTAMP '2026-10-01 08:00' + (d / 3) * INTERVAL '1 day' + (d % 3) * INTERVAL '8 hours' AS instant
     FROM usagers u CROSS JOIN generate_series(0, 29) AS d WHERE u.rang <= 2000)
-SELECT locataire_id, md5(locataire_id::text || 'ADM' || rang || '-' || d)::uuid, patient_id, NULL, 'GESPHARX',
+SELECT locataire_id, md5(locataire_id::text || 'ADM' || rang || '-' || d)::uuid, patient_id, NULL, 'GESPHARX-VOLUME', 'GESPHARX',
        'VOL-' || rang || '-' || d, 'VOL-' || rang || '-' || d, 'AJOUT', NULL,
        md5(locataire_id::text || 'ATB' || molecule)::uuid, 'ATB-' || lpad(molecule::text, 3, '0'), 1 + d % 3, 'G',
        CASE WHEN rang % 5 = 0 THEN 'PO' ELSE 'IV' END, instant, instant::date, 'Q8H', 'ORD-' || rang, instant + INTERVAL '1 hour'
 FROM doses;
-INSERT INTO pharmacie.administration (locataire_id, id, patient_id, sejour_id, systeme_source, identifiant_source, controle,
+INSERT INTO pharmacie.administration (locataire_id, id, patient_id, sejour_id, connecteur, systeme_source, identifiant_source, controle,
                                       action, cloture_id, antimicrobien_id, antimicrobien_code, quantite, unite, voie,
                                       administree_le, jour, frequence, ordonnance_source, recue_le)
-SELECT a.locataire_id, md5(a.id::text || 'CORR')::uuid, a.patient_id, a.sejour_id, a.systeme_source, a.identifiant_source,
+SELECT a.locataire_id, md5(a.id::text || 'CORR')::uuid, a.patient_id, a.sejour_id, a.connecteur, a.systeme_source,
+       a.identifiant_source,
        a.controle || '-C', CASE WHEN a.identifiant_source LIKE '%-29' THEN 'ANNULATION' ELSE 'REMPLACEMENT' END, a.id,
        a.antimicrobien_id, a.antimicrobien_code,
        CASE WHEN a.identifiant_source LIKE '%-29' THEN a.quantite ELSE a.quantite + 0.5 END, a.unite, a.voie,

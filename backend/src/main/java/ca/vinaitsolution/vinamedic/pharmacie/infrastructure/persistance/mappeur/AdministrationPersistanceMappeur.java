@@ -32,8 +32,9 @@ public final class AdministrationPersistanceMappeur {
                 Optional.ofNullable(ligne.sejourId()).map(SejourRef::new), dose, ligne.administreeLe(),
                 new Prescription(Optional.ofNullable(ligne.frequence()), Optional.ofNullable(ligne.ordonnanceSource())));
         return new Administration(new AdministrationId(ligne.id()), new LocataireId(ligne.locataireId()),
-                new OrigineAdministration(ligne.systemeSource(), ligne.identifiantSource(), ligne.controle()),
-                ActionAdministration.valueOf(ligne.action()), Optional.ofNullable(ligne.clotureId()).map(AdministrationId::new),
+                new OrigineAdministration(new OrigineAdministration.CleSource(ligne.connecteur(), ligne.identifiantSource()),
+                        ligne.systemeSource(), ligne.controle()),
+                ActionAdministration.depuis(ligne.action()), Optional.ofNullable(ligne.clotureId()).map(AdministrationId::new),
                 faits, ligne.recueLe());
     }
 }

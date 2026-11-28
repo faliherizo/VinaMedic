@@ -336,6 +336,11 @@
       "pharmacie.administration.quantite-invalide": "Invalid administered quantity (zero, negative or out of range): the source must correct and resend the message.",
       "pharmacie.administration.originale-inconnue": "Correction of an unknown administration: receive the original administration first, then replay the message.",
       "integration.patient.non-rapproche": "No patient carries the transmitted identifiers: admit the patient, then replay the message.",
+      "integration.message.contenu-indechiffrable": "The kept content of this message can no longer be decrypted: ask the source to resend it.",
+      "integration.message.segment-obligatoire-absent": "A mandatory segment or field is missing or malformed in the message.",
+      "pharmacie.administration.historique-incoherent": "Several current administrations under the same source identifier: history to check.",
+      "pharmacie.administration.deja-annulee": "This administration was already received then cancelled: a new addition under the same identifier is refused.",
+      "pharmacie.administration.reception-concurrente": "Another reception of the same administration was just recorded; replay the message.",
       "integration.pharmacie.statut-non-pris-en-charge": "Unsupported administration status (CP, PA, RE or NA expected).",
       "integration.pharmacie.action-non-prise-en-charge": "Unsupported correction action (A, U or D expected).",
       "integration.message.introuvable": "This message cannot be found.",
@@ -1098,6 +1103,7 @@
     "enregistrees": "Retention periods saved.",
     "categorie": {
       "TRACES_MESSAGES": "Processed HL7 message traces",
+      "QUARANTAINE_MESSAGES": "Messages left in quarantine (encrypted content)",
       "NOTIFICATIONS": "Sent or failed notifications",
       "CONSULTATIONS_SENSIBLES": "Sensitive access log",
       "SEJOURS_CLOS": "Closed stays (and their movements)"

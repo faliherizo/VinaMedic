@@ -5,7 +5,7 @@ import ca.vinaitsolution.vinamedic.patient.application.port.ChiffrementIdentifia
 import ca.vinaitsolution.vinamedic.patient.domaine.valeur.Empreinte;
 import ca.vinaitsolution.vinamedic.patient.domaine.valeur.TypeIdentifiantRef;
 import ca.vinaitsolution.vinamedic.patient.domaine.valeur.ValeurChiffree;
-import ca.vinaitsolution.vinamedic.patient.infrastructure.proprietes.ProprietesChiffrement;
+import ca.vinaitsolution.vinamedic.commun.infrastructure.proprietes.ProprietesChiffrement;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.Cipher;

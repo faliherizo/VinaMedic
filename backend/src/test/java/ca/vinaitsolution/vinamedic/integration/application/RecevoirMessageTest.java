@@ -90,8 +90,8 @@ class RecevoirMessageTest {
         assertThat(voisins.admissions()).containsExactly(new AdmissionVue(PortsVoisinsFixes.PATIENT_INSCRIT,
                 installation.toString(), "V-1001", urgence.toString(), MOMENT, new AdmissionVue.Profil(connecteur.parametres().systemeSource(),
                 Optional.of("F"), Optional.of(LocalDate.parse("1985-04-12")))));
-        // Une unité pour le traitement (tout ou rien), une pour la trace et la quarantaine (VM-04).
-        assertThat(unitesDeTravail).isEqualTo(2);
+        // Réservation de la trace, traitement et issue : une seule unité de travail (séquence S1, VM-04).
+        assertThat(unitesDeTravail).isEqualTo(1);
     }
 
     @Test

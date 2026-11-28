@@ -20,9 +20,11 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Verse une administration reçue à l'historique en ajout seul (VM-04, ADR 0042) : un ajout déjà en vigueur est ignoré (aucun
- * double compte, même sous un autre MSH-10) ; une correction clôt la ligne en vigueur par une nouvelle ligne ; chaque ligne
- * ajoutée publie {@code AdministrationEnregistree} dans la même transaction.
+ * Verse une administration reçue à l'historique en ajout seul (VM-04, ADR 0042). Clé de l'administration : connecteur et
+ * identifiant chez la source. Un ajout déjà en vigueur est ignoré (aucun double compte, même sous un autre MSH-10) ; un ajout
+ * d'une administration déjà reçue puis annulée est refusé (jamais de « résurrection ») ; une correction clôt la ligne en vigueur
+ * par une nouvelle ligne. L'unicité en base tranche deux réceptions simultanées ; chaque ligne ajoutée publie
+ * {@code AdministrationEnregistree} dans la même transaction.
  */
 public class RecevoirAdministrationGestionnaire {
 
@@ -44,10 +46,10 @@ public class RecevoirAdministrationGestionnaire {
     public boolean traiter(RecevoirAdministrationCommande commande) {
         LocataireId locataire = commande.locataire();
         AdministrationRecueVue recue = commande.administration();
-        AdministrationRecueVue.Source source = recue.source();
-        Optional<Administration> enVigueur = administrations.enVigueur(locataire, source.systeme(), source.identifiant());
-        Optional<Administration> ligne = ActionAdministration.valueOf(recue.action()) == ActionAdministration.AJOUT
-                ? ajout(locataire, recue, enVigueur) : Optional.of(correction(locataire, recue, enVigueur));
+        OrigineAdministration origine = origine(recue.source());
+        Optional<Administration> enVigueur = administrations.enVigueur(locataire, origine.cle());
+        Optional<Administration> ligne = ActionAdministration.depuis(recue.action()) == ActionAdministration.AJOUT
+                ? ajout(locataire, recue, new Recu(origine, enVigueur)) : Optional.of(correction(locataire, recue, enVigueur));
         ligne.ifPresent(nouvelle -> {
             administrations.ajouter(nouvelle);
             outils.publicateur().publier(nouvelle.evenement());
@@ -55,24 +57,34 @@ public class RecevoirAdministrationGestionnaire {
         return ligne.isPresent();
     }
 
-    private Optional<Administration> ajout(LocataireId locataire, AdministrationRecueVue recue,
-                                           Optional<Administration> enVigueur) {
-        if (!recue.estAdministree() || enVigueur.isPresent()) {
+    /** Provenance de la dose reçue et ligne déjà en vigueur pour la même administration chez la source. */
+    private record Recu(OrigineAdministration origine, Optional<Administration> enVigueur) {
+    }
+
+    private Optional<Administration> ajout(LocataireId locataire, AdministrationRecueVue recue, Recu recu) {
+        if (!recue.estAdministree() || recu.enVigueur().isPresent()) {
             return Optional.empty();
         }
-        AdministrationRecueVue.Source source = recue.source();
-        return Optional.of(Administration.recue(new Administration.Identite(nouvelId(), locataire), new OrigineAdministration(source.systeme(),
-                source.identifiant(), source.controle()), faits(locataire, recue), outils.horloge().maintenant()));
+        if (administrations.estDejaRecue(locataire, recu.origine().cle())) {
+            throw AdministrationRefusee.dejaAnnulee();
+        }
+        return Optional.of(Administration.recue(new Administration.Identite(nouvelId(), locataire), recu.origine(),
+                faits(locataire, recue), outils.horloge().maintenant()));
     }
 
     /** Remplacement d'une dose administrée ; annulation explicite, ou remplacement par une dose finalement non donnée. */
     private Administration correction(LocataireId locataire, AdministrationRecueVue recue, Optional<Administration> enVigueur) {
         Administration originale = enVigueur.orElseThrow(AdministrationRefusee::originaleInconnue);
-        boolean estAnnulation = ActionAdministration.valueOf(recue.action()) == ActionAdministration.ANNULATION
+        boolean estAnnulation = ActionAdministration.depuis(recue.action()) == ActionAdministration.ANNULATION
                 || !recue.estAdministree();
         String controle = recue.source().controle();
         return estAnnulation ? originale.annuleePar(nouvelId(), controle, outils.horloge().maintenant())
                 : originale.remplaceePar(nouvelId(), controle, faits(locataire, recue), outils.horloge().maintenant());
+    }
+
+    private static OrigineAdministration origine(AdministrationRecueVue.Source source) {
+        return new OrigineAdministration(new OrigineAdministration.CleSource(source.connecteur(), source.identifiant()),
+                source.systeme(), source.controle());
     }
 
     private Administration.Faits faits(LocataireId locataire, AdministrationRecueVue recue) {

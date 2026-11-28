@@ -3,10 +3,12 @@ package ca.vinaitsolution.vinamedic.integration.application.commande.gestionnair
 import ca.vinaitsolution.vinamedic.integration.domaine.entite.Connecteur;
 import ca.vinaitsolution.vinamedic.integration.domaine.exception.DoseNonPriseEnCharge;
 import ca.vinaitsolution.vinamedic.integration.domaine.exception.EvenementNonPrisEnCharge;
+import ca.vinaitsolution.vinamedic.integration.domaine.exception.SegmentObligatoireAbsent;
 import ca.vinaitsolution.vinamedic.integration.domaine.exception.SejourAutrePatient;
 import ca.vinaitsolution.vinamedic.integration.domaine.exception.SejourInconnu;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessageAdministration;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessageOrdonnance;
+import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessagePharmacieIncomplet;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.StatutMessage;
 import ca.vinaitsolution.vinamedic.parcours.application.port.RepertoireSejours;
 import ca.vinaitsolution.vinamedic.parcours.application.vue.SejourRefVue;
@@ -40,6 +42,12 @@ public class TraitementPharmacieGestionnaire {
         this.administrations = administrations;
     }
 
+    /** RAS dont un segment ou un champ obligatoire manque : quarantaine rejouable (09_integrations_hl7.md §2), jamais illisible. */
+    public StatutMessage appliquer(Connecteur connecteur, MessagePharmacieIncomplet message) {
+        exigerEvenement("RAS", message.evenement());
+        throw new SegmentObligatoireAbsent();
+    }
+
     public StatutMessage appliquer(Connecteur connecteur, MessageOrdonnance message) {
         exigerEvenement(message.type(), message.evenement());
         return StatutMessage.SANS_EFFET;
@@ -54,21 +62,26 @@ public class TraitementPharmacieGestionnaire {
             Optional<String> sejour = visite.or(() -> sejours.enCoursLe(connecteur.locataire(), patient, dose.administreeLe())
                     .map(trouve -> trouve.id().toString()));
             estEnregistree |= administrations.recevoir(connecteur.locataire(),
-                    recue(new Porteur(connecteur.parametres().systemeSource(), message.controle(), patient, sejour), dose));
+                    recue(new Porteur(connecteur.definition().code().valeur(), connecteur.parametres().systemeSource(),
+                            message.controle(), new Usager(patient, sejour)), dose));
         }
         return estEnregistree ? StatutMessage.TRAITE : StatutMessage.SANS_EFFET;
     }
 
     /** Ce que le message et son rapprochement apportent à chacune de ses doses. */
-    private record Porteur(String systemeSource, String controle, String patient, Optional<String> sejour) {
+    private record Porteur(String connecteur, String systemeSource, String controle, Usager usager) {
+    }
+
+    /** Usager rapproché et séjour de la dose. */
+    private record Usager(String patient, Optional<String> sejour) {
     }
 
     private static AdministrationRecueVue recue(Porteur porteur, MessageAdministration.Dose dose) {
         String action = Optional.ofNullable(ACTIONS.get(dose.action())).orElseThrow(DoseNonPriseEnCharge::action);
         boolean estAdministree = Optional.ofNullable(STATUTS.get(dose.statut())).orElseThrow(DoseNonPriseEnCharge::statut);
         MessageAdministration.Produit produit = dose.produit();
-        return new AdministrationRecueVue(porteur.patient(), porteur.sejour(), new AdministrationRecueVue.Source(
-                porteur.systemeSource(), dose.identifiant(), porteur.controle()), action, estAdministree,
+        return new AdministrationRecueVue(porteur.usager().patient(), porteur.usager().sejour(), new AdministrationRecueVue.Source(
+                porteur.connecteur(), porteur.systemeSource(), dose.identifiant(), porteur.controle()), action, estAdministree,
                 new AdministrationRecueVue.Dose(produit.codeMedicament(), produit.quantite(), produit.codeUnite(),
                         produit.codeVoie()), dose.administreeLe(), dose.frequence(), dose.ordonnance());
     }

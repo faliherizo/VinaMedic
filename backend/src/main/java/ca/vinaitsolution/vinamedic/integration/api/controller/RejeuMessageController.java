@@ -1,6 +1,7 @@
 package ca.vinaitsolution.vinamedic.integration.api.controller;
 
 import ca.vinaitsolution.vinamedic.commun.application.port.ContexteLocataire;
+import ca.vinaitsolution.vinamedic.commun.application.port.ContexteUtilisateur;
 import ca.vinaitsolution.vinamedic.integration.api.dto.ReceptionReponse;
 import ca.vinaitsolution.vinamedic.integration.api.mappeur.IntegrationMappeur;
 import ca.vinaitsolution.vinamedic.integration.application.commande.RejouerMessageCommande;
@@ -21,16 +22,19 @@ import java.util.UUID;
 public class RejeuMessageController {
 
     private final ContexteLocataire contexte;
+    private final ContexteUtilisateur utilisateur;
     private final RejouerMessageGestionnaire rejeu;
 
-    public RejeuMessageController(ContexteLocataire contexte, RejouerMessageGestionnaire rejeu) {
+    public RejeuMessageController(ContexteLocataire contexte, ContexteUtilisateur utilisateur, RejouerMessageGestionnaire rejeu) {
         this.contexte = contexte;
+        this.utilisateur = utilisateur;
         this.rejeu = rejeu;
     }
 
     @PostMapping("/api/v1/integration/exceptions/{id}/rejeu")
     @Operation(operationId = "rejouerMessageEnException")
     public ReceptionReponse rejouer(@PathVariable UUID id) {
-        return IntegrationMappeur.reception(rejeu.traiter(new RejouerMessageCommande(contexte.locataireId(), new MessageId(id))));
+        return IntegrationMappeur.reception(rejeu.traiter(new RejouerMessageCommande(contexte.locataireId(), new MessageId(id),
+                utilisateur.acteur())));
     }
 }

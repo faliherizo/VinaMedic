@@ -11,10 +11,11 @@ import ca.vinaitsolution.vinamedic.pharmacie.application.vue.ConsommationJourVue
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.PeriodeAdministrationsVue;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.entite.Administration;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.entite.Antimicrobien;
-import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.CorrectionConcurrente;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.ReceptionConcurrente;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.port.AdministrationRepository;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.port.AntimicrobienRepository;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.AdministrationId;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.OrigineAdministration;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.PatientRef;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.PeriodeJours;
 import org.junit.jupiter.api.Test;
@@ -70,13 +71,14 @@ public interface AdministrationsContrat {
                 AdministrationFabrique.MATIN), locataire, "EXE-1-1");
 
         // Act
-        Optional<Administration> enVigueur = administrations().enVigueur(locataire, AdministrationFabrique.SYSTEME, "EXE-1-1");
+        Optional<Administration> enVigueur = administrations().enVigueur(locataire, AdministrationFabrique.cle("EXE-1-1"));
 
         // Assert
         assertThat(enVigueur).contains(ajout);
-        assertThat(administrations().enVigueur(new LocataireId(UUID.randomUUID()), AdministrationFabrique.SYSTEME, "EXE-1-1"))
+        assertThat(administrations().enVigueur(new LocataireId(UUID.randomUUID()), AdministrationFabrique.cle("EXE-1-1")))
                 .isEmpty();
-        assertThat(administrations().enVigueur(locataire, "AUTRE", "EXE-1-1")).isEmpty();
+        assertThat(administrations().enVigueur(locataire, new OrigineAdministration.CleSource("GESPHARX-AUTRE-SITE", "EXE-1-1")))
+                .isEmpty();
     }
 
     @Test
@@ -93,7 +95,7 @@ public interface AdministrationsContrat {
         administrations().ajouter(remplacement);
 
         // Act
-        Optional<Administration> enVigueur = administrations().enVigueur(locataire, AdministrationFabrique.SYSTEME, "EXE-2-1");
+        Optional<Administration> enVigueur = administrations().enVigueur(locataire, AdministrationFabrique.cle("EXE-2-1"));
 
         // Assert
         assertThat(enVigueur).contains(remplacement);
@@ -108,7 +110,7 @@ public interface AdministrationsContrat {
         administrations().ajouter(ajout.annuleePar(nouvel(), "MSG-D", AdministrationFabrique.RECUE_LE));
 
         // Act
-        Optional<Administration> enVigueur = administrations().enVigueur(locataire, AdministrationFabrique.SYSTEME, "EXE-3-1");
+        Optional<Administration> enVigueur = administrations().enVigueur(locataire, AdministrationFabrique.cle("EXE-3-1"));
 
         // Assert
         assertThat(enVigueur).isEmpty();
@@ -124,7 +126,56 @@ public interface AdministrationsContrat {
         Administration seconde = ajout.annuleePar(nouvel(), "MSG-D2", AdministrationFabrique.RECUE_LE);
 
         // Act & Assert
-        assertThatThrownBy(() -> administrations().ajouter(seconde)).isInstanceOf(CorrectionConcurrente.class);
+        assertThatThrownBy(() -> administrations().ajouter(seconde)).isInstanceOf(ReceptionConcurrente.class);
+    }
+
+    @Test
+    default void doitRefuserUnSecondAjoutDeLaMemeAdministrationMemeAnnulee() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        Administration.Faits faits = AdministrationFabrique.faits(new PatientRef(UUID.randomUUID()), molecule(locataire),
+                AdministrationFabrique.MATIN);
+        Administration ajout = ajoutee(faits, locataire, "EXE-4-2");
+        administrations().ajouter(ajout.annuleePar(nouvel(), "MSG-D", AdministrationFabrique.RECUE_LE));
+        Administration resurrection = AdministrationFabrique.ajout(faits, locataire, "EXE-4-2");
+
+        // Act & Assert
+        assertThatThrownBy(() -> administrations().ajouter(resurrection)).isInstanceOf(ReceptionConcurrente.class);
+    }
+
+    @Test
+    default void doitSavoirQuUneAdministrationAnnuleeADejaEteRecue() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        Administration ajout = ajoutee(AdministrationFabrique.faits(new PatientRef(UUID.randomUUID()), molecule(locataire),
+                AdministrationFabrique.MATIN), locataire, "EXE-4-3");
+        administrations().ajouter(ajout.annuleePar(nouvel(), "MSG-D", AdministrationFabrique.RECUE_LE));
+
+        // Act
+        boolean estDejaRecue = administrations().estDejaRecue(locataire, AdministrationFabrique.cle("EXE-4-3"));
+
+        // Assert
+        assertThat(estDejaRecue).isTrue();
+        assertThat(administrations().estDejaRecue(locataire, AdministrationFabrique.cle("EXE-JAMAIS"))).isFalse();
+    }
+
+    @Test
+    default void doitDistinguerDeuxSitesAuxNumerosDOrdreQuiSeRecouvrent() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        Administration.Faits faits = AdministrationFabrique.faits(new PatientRef(UUID.randomUUID()), molecule(locataire),
+                AdministrationFabrique.MATIN);
+        ajoutee(faits, locataire, "EXE-5-0");
+        Administration autreSite = Administration.recue(new Administration.Identite(nouvel(), locataire),
+                new OrigineAdministration(new OrigineAdministration.CleSource("GESPHARX-SEPT-ILES", "EXE-5-0"),
+                        AdministrationFabrique.SYSTEME, "MSG-SI"), faits, AdministrationFabrique.RECUE_LE);
+
+        // Act
+        administrations().ajouter(autreSite);
+
+        // Assert
+        assertThat(administrations().enVigueur(locataire, autreSite.origine().cle())).contains(autreSite);
+        assertThat(administrations().enVigueur(locataire, AdministrationFabrique.cle("EXE-5-0"))).isPresent();
     }
 
     @Test
