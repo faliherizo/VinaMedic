@@ -7,11 +7,13 @@ import ca.vinaitsolution.vinamedic.integration.application.commande.RejouerMessa
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.RecevoirMessageGestionnaire;
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.RejouerMessageGestionnaire;
 import ca.vinaitsolution.vinamedic.integration.application.vue.ReceptionVue;
+import ca.vinaitsolution.vinamedic.integration.domaine.exception.RejeuNonJournalise;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessageId;
 import ca.vinaitsolution.vinamedic.integration.doublure.RasFabrique;
 import ca.vinaitsolution.vinamedic.support.IntegrationPostgres;
 import ca.vinaitsolution.vinamedic.support.Jetons;
 import com.jayway.jsonpath.JsonPath;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +22,10 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -37,6 +43,7 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -64,6 +71,7 @@ class ReceptionPharmacieControllerTest extends IntegrationPostgres {
 
     @Autowired
     private RejouerMessageGestionnaire rejeu;
+    private Connection concurrente;
     private String patient;
     private String medicaments;
     private String pipTazo;
@@ -214,6 +222,43 @@ class ReceptionPharmacieControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitRefuserPourUnTempsAvecRetryAfterUneReceptionDontLaTraceResteVerrouillee() throws Exception {
+        // Arrange
+        reserverSansValider("GX-000150");
+
+        // Act
+        ResultActions reponse = recevoir(RasFabrique.ras("GX-000150").texte());
+
+        // Assert
+        reponse.andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.code").value("integration.message.reception-occupee"))
+                .andExpect(header().string(HttpHeaders.RETRY_AFTER, "2"));
+        assertThat(compter("integration.message")).isZero();
+        assertThat(compter("integration.quarantaine")).isZero();
+    }
+
+    /** Session concurrente fermée sans validation après chaque essai : sa trace {@code RECU} n'est jamais visible. */
+    @AfterEach
+    void fermerLaSessionConcurrente() throws SQLException {
+        if (concurrente != null) {
+            concurrente.close();
+        }
+    }
+
+    /** Trace {@code RECU} insérée par une autre session et non validée : la réservation du même MSH-10 attend son issue. */
+    private void reserverSansValider(String controle) throws SQLException {
+        concurrente = DriverManager.getConnection(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
+        concurrente.setAutoCommit(false);
+        try (PreparedStatement insertion = concurrente.prepareStatement("INSERT INTO integration.message (locataire_id, id, "
+                + "connecteur_id, controle, evenement, statut, recu_le) SELECT locataire_id, ?, id, ?, 'O17', 'RECU', now() "
+                + "FROM integration.connecteur WHERE locataire_id = ? AND code = 'GESPHARX-HULL'")) {
+            insertion.setObject(1, UUID.randomUUID());
+            insertion.setString(2, controle);
+            insertion.setObject(3, locataire);
+            insertion.executeUpdate();
+        }
+    }
+
+    @Test
     void doitAnnulerLeRejeuQuandLeJournalLeRefuse() throws Exception {
         // Arrange
         String message = enQuarantaine("GX-000141");
@@ -225,7 +270,7 @@ class ReceptionPharmacieControllerTest extends IntegrationPostgres {
         Throwable refus = catchThrowable(() -> rejeu.traiter(commande));
 
         // Assert
-        assertThat(refus).isInstanceOf(IllegalArgumentException.class);
+        assertThat(refus).isInstanceOf(RejeuNonJournalise.class).hasMessage("integration.message.rejeu-non-journalise");
         assertThat(compter("pharmacie.administration")).isZero();
         assertThat(compter("integration.quarantaine")).isEqualTo(1);
         lire(administrateur, EXCEPTIONS).andExpect(jsonPath("$.elements[0].id").value(message));
@@ -306,7 +351,7 @@ class ReceptionPharmacieControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitMettreEnQuarantaineRejouableUnRasSansSegmentObligatoire() throws Exception {
+    void doitMettreEnQuarantaineNonRejouableUnRasSansSegmentObligatoire() throws Exception {
         // Arrange
         String sansVoie = RasFabrique.ras("GX-000150").texte().replace("\rRXR|IV", "");
 
@@ -316,7 +361,8 @@ class ReceptionPharmacieControllerTest extends IntegrationPostgres {
         // Assert
         reponse.andExpect(status().isOk()).andExpect(jsonPath("$.statut").value("EXCEPTION"))
                 .andExpect(jsonPath("$.motif").value("integration.message.segment-obligatoire-absent"));
-        lire(administrateur, EXCEPTIONS).andExpect(jsonPath("$.elements[0].estRejouable").value(true));
+        lire(administrateur, EXCEPTIONS).andExpect(jsonPath("$.elements[0].estRejouable").value(false));
+        assertThat(compter("integration.quarantaine")).isZero();
     }
 
     @Test

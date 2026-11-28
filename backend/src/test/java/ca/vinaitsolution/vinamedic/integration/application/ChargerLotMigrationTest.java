@@ -13,7 +13,6 @@ import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementMessageGestionnaire;
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementOruGestionnaire;
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementPharmacieGestionnaire;
-import ca.vinaitsolution.vinamedic.integration.application.port.UniteDeTravail;
 import ca.vinaitsolution.vinamedic.integration.application.requete.ListerLotsMigrationRequete;
 import ca.vinaitsolution.vinamedic.integration.application.requete.gestionnaire.ListerLotsMigrationGestionnaire;
 import ca.vinaitsolution.vinamedic.integration.application.vue.LotMigrationVue;
@@ -32,7 +31,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.Supplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
@@ -53,7 +51,7 @@ class ChargerLotMigrationTest {
             new TraitementMessageGestionnaire(
                     new TraitementAdtGestionnaire(voisins, new RapprochementPatientGestionnaire(voisins), voisins),
                     new TraitementOruGestionnaire(new RapprochementPatientGestionnaire(voisins), voisins, voisins, voisins),
-                    new TraitementPharmacieGestionnaire(new RapprochementPatientGestionnaire(voisins), voisins, voisins)), new ParTransaction());
+                    new TraitementPharmacieGestionnaire(new RapprochementPatientGestionnaire(voisins), voisins, voisins)), memoire);
     private final ChargerLotMigrationGestionnaire chargement = new ChargerLotMigrationGestionnaire(memoire, reception, lots,
             new ChargerLotMigrationGestionnaire.Outils(horloge(), UUID::randomUUID));
     private final String lot = String.join("\n", "BHS|^~\\&|CLINIBASE", Hl7Fabrique.adt("A01", "HIST-1").texte(),
@@ -151,12 +149,4 @@ class ChargerLotMigrationTest {
         };
     }
 
-    /** Unité de travail comptée : le traitement s'y exécute une fois par message appliqué. */
-    private static final class ParTransaction implements UniteDeTravail {
-
-        @Override
-        public <T> T executer(Supplier<T> traitement) {
-            return traitement.get();
-        }
-    }
 }

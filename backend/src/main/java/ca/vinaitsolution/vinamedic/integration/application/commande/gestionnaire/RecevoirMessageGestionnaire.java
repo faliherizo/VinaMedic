@@ -9,6 +9,9 @@ import ca.vinaitsolution.vinamedic.integration.application.vue.ReceptionVue;
 import ca.vinaitsolution.vinamedic.integration.domaine.entite.Connecteur;
 import ca.vinaitsolution.vinamedic.integration.domaine.entite.MessageEntrant;
 import ca.vinaitsolution.vinamedic.integration.domaine.exception.ConnecteurIntrouvable;
+import ca.vinaitsolution.vinamedic.integration.domaine.exception.ReceptionOccupee;
+import ca.vinaitsolution.vinamedic.integration.domaine.exception.RefusDuContenu;
+import ca.vinaitsolution.vinamedic.integration.domaine.exception.RejeuNonJournalise;
 import ca.vinaitsolution.vinamedic.integration.domaine.port.ConnecteurRepository;
 import ca.vinaitsolution.vinamedic.integration.domaine.service.AnalyseurHl7;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.CodeConnecteur;
@@ -21,8 +24,9 @@ import java.util.Optional;
  * Réception d'un message ADT, ORU ou de pharmacie (ST-01, ST-01 bis, VM-04) : connecteur actif du tenant du jeton (jamais celui du
  * message), analyse, puis, dans une même unité de travail (séquence S1) : réservation de la trace MSH-10 — un doublon est acquitté
  * sans retraitement, même reçu en parallèle —, application (tout ou rien) et consignation de l'issue. Un refus métier annule
- * l'application ; la mise en exception (code stable visible dans UI-23, contenu en quarantaine chiffrée) suit dans une seconde
- * unité, qui ne remplace jamais une trace devenue définitive entre-temps.
+ * l'application ; la mise en exception (code stable visible dans UI-23, contenu en quarantaine chiffrée s'il est rejouable) suit
+ * dans une seconde unité, qui ne remplace jamais une trace devenue définitive entre-temps. Une réception concurrente qui tient la
+ * trace trop longtemps, ou un rejeu que le journal refuse, ne laisse aucune quarantaine : le refus est rendu tel quel (VM-04b).
  */
 public class RecevoirMessageGestionnaire {
 
@@ -58,17 +62,23 @@ public class RecevoirMessageGestionnaire {
                     return doublon(trace);
                 }
                 StatutMessage statut = traitement.appliquer(connecteur, message);
-                journal.consigner(trace, journal.issue(message, statut, Optional.empty()), contenu, rejouePar);
+                journal.consigner(trace, journal.issue(message, statut, Optional.empty()), Optional.empty(), rejouePar);
                 return new ReceptionVue(statut.name(), Optional.empty(), false);
             });
+        } catch (ReceptionOccupee | RejeuNonJournalise refusSansQuarantaine) {
+            throw refusSansQuarantaine;
         } catch (ExceptionMetier refus) {
+            Optional<String> aConserver = refus instanceof RefusDuContenu ? Optional.empty() : Optional.of(contenu);
             return uniteDeTravail.executer(() -> mettreEnException(connecteur, message, motif(refus),
-                    new Contenu(contenu, rejouePar)));
+                    new Contenu(aConserver, rejouePar)));
         }
     }
 
-    /** Contenu reçu et acteur d'un rejeu, consignés avec l'exception. */
-    private record Contenu(String texte, Optional<Acteur> rejouePar) {
+    /**
+     * Contenu à conserver pour un rejeu depuis l'écran (absent pour un refus que seule la source peut corriger, VM-04b) et acteur
+     * d'un rejeu, consignés avec l'exception.
+     */
+    private record Contenu(Optional<String> aConserver, Optional<Acteur> rejouePar) {
     }
 
     private ReceptionVue mettreEnException(Connecteur connecteur, MessageHl7 message, String motif, Contenu contenu) {
@@ -76,7 +86,7 @@ public class RecevoirMessageGestionnaire {
         if (trace.estDefinitif()) {
             return doublon(trace);
         }
-        journal.consigner(trace, journal.issue(message, StatutMessage.EXCEPTION, Optional.of(motif)), contenu.texte(),
+        journal.consigner(trace, journal.issue(message, StatutMessage.EXCEPTION, Optional.of(motif)), contenu.aConserver(),
                 contenu.rejouePar());
         return new ReceptionVue(StatutMessage.EXCEPTION.name(), Optional.of(motif), false);
     }

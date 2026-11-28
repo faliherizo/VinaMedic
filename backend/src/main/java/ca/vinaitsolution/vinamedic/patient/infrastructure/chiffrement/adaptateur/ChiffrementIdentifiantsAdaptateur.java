@@ -1,6 +1,7 @@
 package ca.vinaitsolution.vinamedic.patient.infrastructure.chiffrement.adaptateur;
 
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.commun.infrastructure.chiffrement.DerivationCles;
 import ca.vinaitsolution.vinamedic.patient.application.port.ChiffrementIdentifiants;
 import ca.vinaitsolution.vinamedic.patient.domaine.valeur.Empreinte;
 import ca.vinaitsolution.vinamedic.patient.domaine.valeur.TypeIdentifiantRef;
@@ -9,7 +10,6 @@ import ca.vinaitsolution.vinamedic.commun.infrastructure.proprietes.ProprietesCh
 import org.springframework.stereotype.Component;
 
 import javax.crypto.Cipher;
-import javax.crypto.Mac;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.ByteBuffer;
@@ -30,7 +30,6 @@ public class ChiffrementIdentifiantsAdaptateur implements ChiffrementIdentifiant
 
     static final String CONTEXTE_CHIFFREMENT = "vinamedic/identifiant-patient/chiffrement/v1";
     static final String CONTEXTE_EMPREINTE = "vinamedic/identifiant-patient/empreinte/v1";
-    private static final String HMAC = "HmacSHA256";
     private static final String AES_GCM = "AES/GCM/NoPadding";
     private static final int OCTETS_VECTEUR = 12;
     private static final int BITS_ETIQUETTE = 128;
@@ -85,19 +84,13 @@ public class ChiffrementIdentifiantsAdaptateur implements ChiffrementIdentifiant
                 .put(octets(contexte.type().valeur())).array();
     }
 
-    /** HKDF-SHA-256 : extraction avec le tenant pour sel, expansion avec le contexte d'usage (une clé par usage). */
+    /** HKDF-SHA-256 commun à la plateforme (une clé par usage et par tenant), clés inchangées. */
     private static byte[] deriver(byte[] cleMaitresse, LocataireId locataire, String contexte) {
-        byte[] pseudoAleatoire = hmac(octets(locataire.valeur()), cleMaitresse);
-        byte[] information = (contexte + '\u0001').getBytes(StandardCharsets.UTF_8);
-        return hmac(pseudoAleatoire, information);
+        return DerivationCles.deriver(cleMaitresse, locataire.valeur(), contexte);
     }
 
     private static byte[] hmac(byte[] cle, byte[] message) {
-        return cryptographie(() -> {
-            Mac mac = Mac.getInstance(HMAC);
-            mac.init(new SecretKeySpec(cle, HMAC));
-            return mac.doFinal(message);
-        });
+        return DerivationCles.hmac(cle, message);
     }
 
     /** Un seul point de traduction des erreurs cryptographiques (clé, étiquette d'authenticité, algorithme). */
@@ -110,8 +103,7 @@ public class ChiffrementIdentifiantsAdaptateur implements ChiffrementIdentifiant
     }
 
     private static byte[] octets(UUID uuid) {
-        return ByteBuffer.allocate(Long.BYTES * 2).putLong(uuid.getMostSignificantBits())
-                .putLong(uuid.getLeastSignificantBits()).array();
+        return DerivationCles.octets(uuid);
     }
 
     /** Opération JCA qui peut échouer. */
