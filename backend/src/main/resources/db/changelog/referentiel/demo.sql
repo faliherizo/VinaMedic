@@ -222,3 +222,30 @@ VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', 'microbiologie.antibiotiques', '
 --rollback DELETE FROM referentiel.correspondance_code WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND catalogue_id = '7c3f1e8d-0000-4000-8000-0000000008a0';
 --rollback DELETE FROM referentiel.valeur_catalogue WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND catalogue_id = '7c3f1e8d-0000-4000-8000-0000000008a0';
 --rollback DELETE FROM referentiel.catalogue WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND id = '7c3f1e8d-0000-4000-8000-0000000008a0';
+
+--changeset vinamedic:referentiel:demo-009-organismes-specimens context:demo
+-- VM-14 : catalogues de DÉMONSTRATION des organismes et des types de spécimen du laboratoire (désignés par laboratoire demo-001),
+-- pour que l'antibiogramme cumulé de démonstration porte des libellés ; « Écouvillon rectal (dépistage) » illustre le paramètre
+-- des spécimens de dépistage. En production, le tenant les crée (gabarit d'amorçage, ADR 0005).
+SELECT set_config('app.locataire_id', '0f3c2b1a-0000-4000-8000-00000000d3a0', true);
+INSERT INTO referentiel.catalogue (locataire_id, id, code, libelles)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', '7c3f1e8d-0000-4000-8000-0000000009a0', 'organisme-laboratoire',
+        '{"fr-CA": "Organismes du laboratoire", "en-CA": "Laboratory organisms"}'),
+       ('0f3c2b1a-0000-4000-8000-00000000d3a0', '7c3f1e8d-0000-4000-8000-0000000009b0', 'type-specimen',
+        '{"fr-CA": "Types de spécimen", "en-CA": "Specimen types"}');
+INSERT INTO referentiel.valeur_catalogue (locataire_id, id, catalogue_id, code, libelles, ordre, effet_du)
+SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid, v.id::uuid, v.catalogue::uuid, v.code, v.libelles::jsonb, v.ordre,
+       DATE '2020-01-01'
+FROM (VALUES ('7c3f1e8d-0000-4000-8000-000000000901', '7c3f1e8d-0000-4000-8000-0000000009a0', 'ECOLI',
+              '{"fr-CA": "Escherichia coli", "en-CA": "Escherichia coli"}', 1),
+             ('7c3f1e8d-0000-4000-8000-000000000902', '7c3f1e8d-0000-4000-8000-0000000009a0', 'SAUR',
+              '{"fr-CA": "Staphylococcus aureus", "en-CA": "Staphylococcus aureus"}', 2),
+             ('7c3f1e8d-0000-4000-8000-000000000911', '7c3f1e8d-0000-4000-8000-0000000009b0', 'URINE',
+              '{"fr-CA": "Urine", "en-CA": "Urine"}', 1),
+             ('7c3f1e8d-0000-4000-8000-000000000912', '7c3f1e8d-0000-4000-8000-0000000009b0', 'HEMOC',
+              '{"fr-CA": "Hémoculture", "en-CA": "Blood culture"}', 2),
+             ('7c3f1e8d-0000-4000-8000-000000000913', '7c3f1e8d-0000-4000-8000-0000000009b0', 'ECOUV-R',
+              '{"fr-CA": "Écouvillon rectal (dépistage)", "en-CA": "Rectal swab (screening)"}', 3))
+     AS v(id, catalogue, code, libelles, ordre);
+--rollback DELETE FROM referentiel.valeur_catalogue WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND catalogue_id IN ('7c3f1e8d-0000-4000-8000-0000000009a0', '7c3f1e8d-0000-4000-8000-0000000009b0');
+--rollback DELETE FROM referentiel.catalogue WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND id IN ('7c3f1e8d-0000-4000-8000-0000000009a0', '7c3f1e8d-0000-4000-8000-0000000009b0');

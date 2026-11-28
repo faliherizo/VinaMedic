@@ -41,7 +41,7 @@ parallèle.
 | VM-11 | Antibioprophylaxie chirurgicale : choix, moment, durée jugés par règles | EF-28 | `decision` | VM-10 | D | À faire |
 | VM-12 | Interventions typées et leur suivi ; historique immuable | EF-13 | `intervention` (nouveau) | VM-10 | D | À faire |
 | VM-13 | Notes évolutives par modèles, PDF/A, codes à barres, contenu minimal ; signature électronique | EF-14, EF-15, EF-16 | `intervention` | VM-12 | E | À faire |
-| VM-14 | Antibiogrammes cumulés (premier isolat, seuil minimal), export | EF-18 | `microbiologie` | VM-05 | C | À faire |
+| VM-14 | Antibiogrammes cumulés (premier isolat, seuil minimal), export | EF-18 | `microbiologie` | VM-05 | C | Livrée (branche `feature/VM-14-antibiogrammes-cumules`) — [conception](VM-14.md), [ADR 0046](../adr/0046-antibiogramme-cumule-calcule-a-la-lecture.md) |
 | VM-15 | Rapports préconfigurés et ad hoc, filtres combinés, graphiques, exports PDF / Excel / CSV | EF-04 à EF-07 | `rapport` (nouveau) | VM-07, VM-12 | E | À faire |
 | VM-16 | Corrélations résistance ↔ consommation ↔ *C. difficile* par niveau | EF-27 | `rapport` | VM-07, VM-14 | F | À faire |
 | VM-01-R | Reprise du référentiel des antimicrobiens : annulation journalisée et motivée d'une DDD ou d'un retrait de surveillance saisis par erreur **qui n'ont pas encore pris effet** ; correction motivée d'une saisie passée ([ADR 0041](../adr/0041-referentiel-des-antimicrobiens-historique-en-ajout-seul.md), conséquences) | EF-19, EF-24, EF-34 | `pharmacie` | VM-01 | B | À faire |
