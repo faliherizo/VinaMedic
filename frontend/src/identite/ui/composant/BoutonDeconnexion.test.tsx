@@ -6,7 +6,6 @@ import { jetonDeTest } from "../../../test/ConnexionMemoire";
 import { ConnexionLocaleMemoire } from "../../../test/ConnexionLocaleMemoire";
 import { rendreRoute } from "../../../test/rendu";
 import { sessionOnglet } from "../../../test/sessionOnglet";
-import { EMETTEUR_SESSION_LOCALE } from "../../domaine/regle/sessionLocale";
 
 const ATTENTE = { timeout: 5000 };
 const DECONNECTE = "Vous êtes déconnecté.";
@@ -21,7 +20,7 @@ describe("Déconnexion d'une session locale (VM-02, ADR 0039)", () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const connexionLocale = new ConnexionLocaleMemoire();
-    const { session, container } = ouvrir({ iss: EMETTEUR_SESSION_LOCALE }, connexionLocale);
+    const { session, container } = ouvrir({ generation: 1 }, connexionLocale);
 
     // Act
     await utilisateur.click(await screen.findByRole("button", { name: "Se déconnecter" }, ATTENTE));
@@ -38,7 +37,7 @@ describe("Déconnexion d'une session locale (VM-02, ADR 0039)", () => {
     const utilisateur = userEvent.setup();
     const connexionLocale = new ConnexionLocaleMemoire();
     connexionLocale.estFermetureRefusee = true;
-    const { session } = ouvrir({ iss: EMETTEUR_SESSION_LOCALE }, connexionLocale);
+    const { session } = ouvrir({ generation: 1 }, connexionLocale);
 
     // Act
     await utilisateur.click(await screen.findByRole("button", { name: "Se déconnecter" }, ATTENTE));

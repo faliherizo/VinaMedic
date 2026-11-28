@@ -64,3 +64,15 @@ export interface Invitation {
   readonly code: string;
   readonly expireLe: string;
 }
+
+/** Paramètres de session du tenant (ST-25, VM-02b) : une durée absolue nulle s'en remet à celle de la plateforme. */
+export interface ParametresSession {
+  readonly inactiviteMinutes: number;
+  readonly dureeAbsolueMinutes: number | null;
+}
+
+/** Saisie des paramètres de session : un champ vide vaut null ; la durée absolue est toujours envoyée (ADR 0044). */
+export interface SaisieParametresSession {
+  readonly inactiviteMinutes: number | null;
+  readonly dureeAbsolueMinutes: number | null;
+}

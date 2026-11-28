@@ -68,6 +68,7 @@ public class ConfigurationConnexionLocale {
     @Bean
     LimiteDebit limiteDebit(ProprietesConnexionLocale proprietes) {
         return new LimiteDebitMemoireAdaptateur(Map.of(CleDebit.Portee.ORIGINE, quota(proprietes.parOrigine()),
+                CleDebit.Portee.ORIGINE_IDENTIFIANT, quota(proprietes.parOrigineIdentifiant()),
                 CleDebit.Portee.ORGANISATION, quota(proprietes.parOrganisation()),
                 CleDebit.Portee.LIENS_DU_COMPTE, quota(proprietes.liensParCompte())), horloge);
     }
@@ -90,7 +91,7 @@ public class ConfigurationConnexionLocale {
     RenouvelerSessionLocaleGestionnaire renouvelerSessionLocaleGestionnaire(RechercheCompteLocal recherche,
                                                                             ParametresSessionRepository sessions,
                                                                             EmetteurSessionLocale emetteur) {
-        return new RenouvelerSessionLocaleGestionnaire(recherche, sessions, emetteur);
+        return new RenouvelerSessionLocaleGestionnaire(recherche, sessions, emetteur, horloge);
     }
 
     @Bean

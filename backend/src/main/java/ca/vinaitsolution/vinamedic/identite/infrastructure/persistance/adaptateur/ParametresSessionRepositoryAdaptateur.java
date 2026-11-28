@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinamedic.commun.infrastructure.locataire.PorteeLocatai
 import ca.vinaitsolution.vinamedic.identite.domaine.entite.ParametresSession;
 import ca.vinaitsolution.vinamedic.identite.domaine.port.ParametresSessionRepository;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.DelaiInactivite;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.DureeAbsolueSession;
 import ca.vinaitsolution.vinamedic.identite.infrastructure.persistance.depot.ParametresSessionDepot;
 import ca.vinaitsolution.vinamedic.identite.infrastructure.persistance.jpa.ParametresSessionJpa;
 import jakarta.persistence.EntityManager;
@@ -31,7 +32,8 @@ public class ParametresSessionRepositoryAdaptateur implements ParametresSessionR
     @Transactional
     public void enregistrer(ParametresSession parametres) {
         portee.appliquer(parametres.locataire());
-        entites.merge(new ParametresSessionJpa(parametres.locataire().valeur(), parametres.inactivite().minutes()));
+        entites.merge(new ParametresSessionJpa(parametres.locataire().valeur(), parametres.inactivite().minutes(),
+                parametres.dureeAbsolue().map(DureeAbsolueSession::minutes).orElse(null)));
     }
 
     @Override
@@ -39,6 +41,7 @@ public class ParametresSessionRepositoryAdaptateur implements ParametresSessionR
     public Optional<ParametresSession> charger(LocataireId locataire) {
         portee.appliquer(locataire);
         return depot.findById(locataire.valeur())
-                .map(ligne -> new ParametresSession(locataire, new DelaiInactivite(ligne.inactiviteMinutes())));
+                .map(ligne -> new ParametresSession(locataire, new DelaiInactivite(ligne.inactiviteMinutes()),
+                        Optional.ofNullable(ligne.dureeAbsolueMinutes()).map(DureeAbsolueSession::new)));
     }
 }

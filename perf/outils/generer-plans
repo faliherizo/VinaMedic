@@ -89,12 +89,15 @@ def compteur(nom):
             '<boolProp name="CounterConfig.per_user">false</boolProp></CounterConfig><hashTree/>')
 
 
-ENTETES = ('<HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="En-têtes" enabled="true">'
-           '<collectionProp name="HeaderManager.headers">' + "".join(
-               f'<elementProp name="" elementType="Header">{chaine("Header.name", nom)}{chaine("Header.value", valeur)}'
-               '</elementProp>' for nom, valeur in [("Authorization", "Bearer ${__P(jeton)}"),
-                                                    ("Content-Type", "application/json"),
-                                                    ("Accept-Language", "fr-CA")]) + '</collectionProp></HeaderManager><hashTree/>')
+def entetes(paires):
+    return ('<HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="En-têtes" enabled="true">'
+            '<collectionProp name="HeaderManager.headers">' + "".join(
+                f'<elementProp name="" elementType="Header">{chaine("Header.name", nom)}{chaine("Header.value", valeur)}'
+                '</elementProp>' for nom, valeur in paires) + '</collectionProp></HeaderManager><hashTree/>')
+
+
+ENTETES_ANONYMES = entetes([("Content-Type", "application/json"), ("Accept-Language", "fr-CA")])
+ENTETES = entetes([("Authorization", "Bearer ${__P(jeton)}"), ("Content-Type", "application/json"), ("Accept-Language", "fr-CA")])
 
 
 def jeton_plateforme():
@@ -105,22 +108,23 @@ def jeton_plateforme():
             '</elementProp></collectionProp></HeaderManager><hashTree/>')
 
 
-def groupe(nom, fils, duree, contenu):
+def groupe(nom, fils, duree, contenu, montee="10"):
     return (f'<ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="{nom}" enabled="true">'
             f'{chaine("ThreadGroup.on_sample_error", "continue")}<elementProp name="ThreadGroup.main_controller" '
             'elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController">'
             '<boolProp name="LoopController.continue_forever">false</boolProp>'
             f'{chaine("LoopController.loops", "-1")}</elementProp>{chaine("ThreadGroup.num_threads", fils)}'
-            f'{chaine("ThreadGroup.ramp_time", "10")}<boolProp name="ThreadGroup.scheduler">true</boolProp>'
+            f'{chaine("ThreadGroup.ramp_time", montee)}<boolProp name="ThreadGroup.scheduler">true</boolProp>'
             f'{chaine("ThreadGroup.duration", duree)}{chaine("ThreadGroup.delay", "")}</ThreadGroup>'
             f'<hashTree>{contenu}</hashTree>')
 
 
-def plan(nom, groupes):
+def plan(nom, groupes, en_tetes=ENTETES):
+    """Plan de mesure ; en_tetes=ENTETES_ANONYMES pour un plan qui n'appelle que des routes publiques (aucun jeton envoyé)."""
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">'
             f'<hashTree><TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="{nom}" enabled="true">'
             '<boolProp name="TestPlan.functional_mode">false</boolProp><boolProp name="TestPlan.serialize_threadgroups">'
-            'false</boolProp></TestPlan><hashTree>' + ENTETES + "".join(groupes) + '</hashTree></hashTree></jmeterTestPlan>\n')
+            'false</boolProp></TestPlan><hashTree>' + en_tetes + "".join(groupes) + '</hashTree></hashTree></jmeterTestPlan>\n')
 
 
 TYPES = "/api/v1/referentiels/types-identifiant"
@@ -579,6 +583,23 @@ VM02 = plan("VM-02 — connexion par compte local (Argon2id), lien de réinitial
 ])
 
 
+# VM-02b, ADR 0044 : changement de quart derrière le NAT d'un établissement — toutes les requêtes partent d'une même origine (celle
+# de l'injecteur), chaque fil est une personne distincte (identifiant propre) qui consulte la politique puis ouvre sa session, sans
+# jeton (routes publiques). Les quotas de production (300/min par origine, 10/min par couple origine-identifiant, 3 000/min par
+# organisation) ne doivent refuser personne (aucun 429) : ~200 personnes arrivant sur 5 minutes font ~80 requêtes/min. 401 attendu
+# (comptes inexistants : coût Argon2id factice identique à celui d'un vrai compte). Tir avec les quotas de production (profil local,
+# sans « perf ») :
+#   perf/outils/executer.sh vm02b-quart 200 900
+VM02B_QUART = plan("VM-02b — changement de quart derrière un NAT (une origine, ~200 personnes distinctes, quotas de production)", [
+    groupe("Personnel du quart (une personne par fil, une connexion chacune, même adresse de sortie)", "${__P(fils,200)}",
+           "${__P(duree,900)}",
+           une_fois("Arrivée de la personne",
+                    requete("GET /api/v1/connexion/locale/politique", LOCALE + "/politique?organisation=" + ORGANISATION, "200")
+                    + requete("POST /api/v1/connexion/locale/sessions", LOCALE + "/sessions", "401",
+                              '{"organisation": "' + ORGANISATION + '", "identifiant": "quart-${__threadNum}", '
+                              '"motDePasse": "Mesure-2026!"}')), montee="${__P(montee,300)}"),
+], en_tetes=ENTETES_ANONYMES)
+
 ANTIMICROBIENS = "/api/v1/pharmacie/antimicrobiens"
 PARAMETRES_PHARMACIE = "/api/v1/pharmacie/parametres"
 NOUVEL_ANTIMICROBIEN = ('{"code": "PERF-${__P(tir)}-${compteurAntimicrobien}", "libelles": {"fr-CA": "Antimicrobien de mesure"}, '
@@ -670,6 +691,7 @@ VM04 = plan("VM-04 — administrations reçues de GespharX (RAS^O17) et lecture 
 
 if __name__ == "__main__":
     (PLANS / "vm04.jmx").write_text(VM04, encoding="utf-8")
+    (PLANS / "vm02b-quart.jmx").write_text(VM02B_QUART, encoding="utf-8")
     (PLANS / "vm02.jmx").write_text(VM02, encoding="utf-8")
     (PLANS / "vm01.jmx").write_text(VM01, encoding="utf-8")
     (PLANS / "st10.jmx").write_text(ST10, encoding="utf-8")

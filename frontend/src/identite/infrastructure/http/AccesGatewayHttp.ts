@@ -1,9 +1,10 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { AccesGateway } from "../../application/port/AccesGateway";
 import type {
-  Attribution, IdentiteExterne, InstallationPortee, Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur, PageUtilisateurs, Role,
+  Attribution, IdentiteExterne, InstallationPortee, Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur, PageUtilisateurs, ParametresSession, Role,
+  SaisieParametresSession,
 } from "../../domaine/modele/Acces";
-import type { AttributionDto, IdentifiantCreeDto, PageUtilisateursDto } from "../dto/AccesDto";
+import type { AttributionDto, IdentifiantCreeDto, PageUtilisateursDto, ParametresSessionDto } from "../dto/AccesDto";
 import { versAttribution, versDemandeAttribution } from "../mappeur/mappeurAcces";
 import { TAILLE_PAGE } from "../../../commun/domaine/regle/pagination";
 
@@ -65,12 +66,14 @@ export class AccesGatewayHttp implements AccesGateway {
     return this.http.envoyer<Invitation>(`${utilisateur(id)}/invitation`, {});
   }
 
-  async lireDelaiInactivite(): Promise<number> {
-    return (await this.http.lire<{ readonly inactiviteMinutes: number }>(`${ACCES}/session`)).inactiviteMinutes;
+  async lireParametresSession(): Promise<ParametresSession> {
+    const lus = await this.http.lire<ParametresSessionDto>(`${ACCES}/session`);
+    return { inactiviteMinutes: lus.inactiviteMinutes, dureeAbsolueMinutes: lus.dureeAbsolueMinutes ?? null };
   }
 
-  async definirDelaiInactivite(minutes: number | null): Promise<void> {
-    await this.http.envoyer<unknown>(`${ACCES}/session`, { inactiviteMinutes: minutes });
+  async definirParametresSession(saisie: SaisieParametresSession): Promise<void> {
+    await this.http.envoyer<unknown>(`${ACCES}/session`,
+      { inactiviteMinutes: saisie.inactiviteMinutes, dureeAbsolueMinutes: saisie.dureeAbsolueMinutes });
   }
 
   async retirerAttribution(id: string, attribution: string): Promise<void> {

@@ -26,16 +26,28 @@ function gateway() {
 }
 
 describe("AccesGatewayHttp", () => {
-  it("lit puis définit le délai d'inactivité du tenant (ST-25)", async () => {
+  it("lit puis définit les paramètres de session du tenant, durée absolue toujours envoyée (ST-25, VM-02b)", async () => {
     // Arrange
     const { acces, http } = gateway();
 
     // Act
-    const [minutes] = await Promise.all([acces.lireDelaiInactivite(), acces.definirDelaiInactivite(60)]);
+    const [lus] = await Promise.all([acces.lireParametresSession(),
+      acces.definirParametresSession({ inactiviteMinutes: 60, dureeAbsolueMinutes: null })]);
 
     // Assert
-    expect(minutes).toBe(45);
-    expect(http.appels.find((appel) => appel.corps !== undefined)?.corps).toEqual({ inactiviteMinutes: 60 });
+    expect(lus).toEqual({ inactiviteMinutes: 45, dureeAbsolueMinutes: null });
+    expect(http.appels.find((appel) => appel.corps !== undefined)?.corps).toEqual({ inactiviteMinutes: 60, dureeAbsolueMinutes: null });
+  });
+
+  it("lit la durée absolue définie par le tenant", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ [`${ACCES}/session`]: () => ({ inactiviteMinutes: 30, dureeAbsolueMinutes: 120 }) });
+
+    // Act
+    const lus = await new AccesGatewayHttp(http).lireParametresSession();
+
+    // Assert
+    expect(lus).toEqual({ inactiviteMinutes: 30, dureeAbsolueMinutes: 120 });
   });
 
   it("lit, rattache et détache des identités, et émet une invitation (MT-12 a)", async () => {

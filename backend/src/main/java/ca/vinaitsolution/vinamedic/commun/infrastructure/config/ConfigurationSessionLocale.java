@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinamedic.commun.infrastructure.config;
 
+import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
 import ca.vinaitsolution.vinamedic.commun.application.port.RegistreLocataires;
 import ca.vinaitsolution.vinamedic.commun.application.port.SessionsLocales;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.jeton.CleSessionLocale;
@@ -23,7 +24,7 @@ public class ConfigurationSessionLocale {
     }
 
     @Bean
-    ChaineDecodage chaineDecodage(RegistreLocataires registre, CleSessionLocale cle, SessionsLocales sessions) {
-        return new ChaineDecodage(registre, new DecodeurSessionLocale(cle, sessions));
+    ChaineDecodage chaineDecodage(RegistreLocataires registre, CleSessionLocale cle, SessionsLocales sessions, Horloge horloge) {
+        return new ChaineDecodage(registre, new DecodeurSessionLocale(cle, sessions, horloge));
     }
 }

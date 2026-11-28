@@ -8,14 +8,23 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.ReentrantLock;
 
 /**
- * Fenêtre glissante en mémoire, propre à chaque instance de l'API (la règle du pare-feu applicatif borne l'ensemble). Au-delà de
- * {@link #CLES_MAXIMUM} clés suivies, les clés sans demande récente sont oubliées : la mémoire reste bornée même sous un balayage.
+ * Fenêtre glissante en mémoire, propre à chaque instance de l'API (la règle du pare-feu applicatif borne l'ensemble).
+ * <ul>
+ *   <li>Mémoire à plafond dur : au plus {@code plafond} clés, la moins récemment sollicitée cédant sa place (ordre d'accès
+ *   d'une {@link LinkedHashMap}, éviction en O(1) à chaque insertion) ; chaque clé garde au plus {@code maximum} instants.</li>
+ *   <li>Aucun balayage : une file n'est purgée que lorsqu'on la consulte ; une clé inactive finit évincée par les plus récentes.</li>
+ *   <li>Aucun sous-comptage : lecture, décision et ajout se font sous un même verrou.</li>
+ * </ul>
+ * Une structure de la bibliothèque standard plutôt que Caffeine : aucune dépendance de plus (construction hors ligne, chaîne
+ * d'approvisionnement) pour une carte que ces routes sollicitent peu ; sous un balayage, la clé évincée est la plus ancienne, donc le
+ * plus souvent celle d'un balayeur.
  */
 public class LimiteDebitMemoireAdaptateur implements LimiteDebit {
 
@@ -23,7 +32,8 @@ public class LimiteDebitMemoireAdaptateur implements LimiteDebit {
 
     private final Map<CleDebit.Portee, Quota> quotas;
     private final Horloge horloge;
-    private final Map<CleDebit, Deque<Instant>> demandes = new ConcurrentHashMap<>();
+    private final Map<CleDebit, Deque<Instant>> demandes;
+    private final ReentrantLock verrou = new ReentrantLock();
 
     /** Nombre de demandes permises dans la fenêtre. */
     public record Quota(int maximum, Duration fenetre) {
@@ -37,42 +47,46 @@ public class LimiteDebitMemoireAdaptateur implements LimiteDebit {
     }
 
     public LimiteDebitMemoireAdaptateur(Map<CleDebit.Portee, Quota> quotas, Horloge horloge) {
+        this(quotas, horloge, CLES_MAXIMUM);
+    }
+
+    public LimiteDebitMemoireAdaptateur(Map<CleDebit.Portee, Quota> quotas, Horloge horloge, int plafond) {
         this.quotas = Map.copyOf(quotas);
         this.horloge = Objects.requireNonNull(horloge, "horloge");
+        this.demandes = new LinkedHashMap<>(16, 0.75f, true) {
+            @Override
+            protected boolean removeEldestEntry(Map.Entry<CleDebit, Deque<Instant>> plusAncienne) {
+                return size() > plafond;
+            }
+        };
     }
 
     @Override
     public Optional<Duration> consommer(CleDebit cle) {
         Quota quota = Objects.requireNonNull(quotas.get(cle.portee()), "quota absent");
         Instant maintenant = horloge.maintenant();
-        if (demandes.size() > CLES_MAXIMUM) {
-            oublierLesClesInactives(maintenant);
-        }
-        Deque<Instant> recentes = demandes.computeIfAbsent(cle, inconnue -> new ArrayDeque<>());
-        synchronized (recentes) {
+        verrou.lock();
+        try {
+            Deque<Instant> recentes = demandes.computeIfAbsent(cle, inconnue -> new ArrayDeque<>());
             retirerLesPerimees(recentes, maintenant.minus(quota.fenetre()));
             if (recentes.size() >= quota.maximum()) {
                 return Optional.of(Duration.between(maintenant, recentes.peekFirst().plus(quota.fenetre())));
             }
             recentes.addLast(maintenant);
             return Optional.empty();
+        } finally {
+            verrou.unlock();
         }
     }
 
-    /** Nombre de clés suivies : borné, même sous un balayage d'origines ou d'organisations. */
+    /** Nombre de clés suivies : jamais au-delà du plafond, même sous un balayage d'origines ou d'organisations actives. */
     public int clesSuivies() {
-        return demandes.size();
-    }
-
-    private void oublierLesClesInactives(Instant maintenant) {
-        demandes.forEach((cle, recentes) -> {
-            synchronized (recentes) {
-                retirerLesPerimees(recentes, maintenant.minus(quotas.get(cle.portee()).fenetre()));
-                if (recentes.isEmpty()) {
-                    demandes.remove(cle, recentes);
-                }
-            }
-        });
+        verrou.lock();
+        try {
+            return demandes.size();
+        } finally {
+            verrou.unlock();
+        }
     }
 
     private static void retirerLesPerimees(Deque<Instant> recentes, Instant limite) {

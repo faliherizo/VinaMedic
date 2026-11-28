@@ -73,11 +73,16 @@ vinamedic:
     adresse-application: ${VINAMEDIC_ADRESSE_APPLICATION:}
     calculs-simultanes: ${VINAMEDIC_CONNEXION_LOCALE_CALCULS_SIMULTANES:8}
     attente-calcul: PT0.2S
+    # VM-02b (NAT des établissements) : une tentative visant un compte compte par couple (origine, identifiant) ; l'origine seule ne
+    # compte que les routes sans identifiant ; le quota de l'organisation absorbe un changement de quart (ADR 0039).
+    par-origine-identifiant:
+      maximum: ${VINAMEDIC_CONNEXION_LOCALE_PAR_ORIGINE_IDENTIFIANT:10}
+      fenetre: PT1M
     par-origine:
-      maximum: ${VINAMEDIC_CONNEXION_LOCALE_PAR_ORIGINE:30}
+      maximum: ${VINAMEDIC_CONNEXION_LOCALE_PAR_ORIGINE:300}
       fenetre: PT1M
     par-organisation:
-      maximum: ${VINAMEDIC_CONNEXION_LOCALE_PAR_ORGANISATION:600}
+      maximum: ${VINAMEDIC_CONNEXION_LOCALE_PAR_ORGANISATION:3000}
       fenetre: PT1M
     liens-par-compte:
       maximum: 5

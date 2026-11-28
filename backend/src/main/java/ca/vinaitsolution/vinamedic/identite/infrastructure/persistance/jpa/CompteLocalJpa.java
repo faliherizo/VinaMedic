@@ -4,6 +4,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -28,6 +29,10 @@ public class CompteLocalJpa {
     private int echecs;
     @Column(name = "essai_permis_le")
     private Instant essaiPermisLe;
+    /** Dernière écriture du compte (R8, VM-02b), horodatée par Hibernate à chaque insertion ou mise à jour. */
+    @UpdateTimestamp
+    @Column(name = "modifie_le", nullable = false)
+    private Instant modifieLe;
 
     protected CompteLocalJpa() {
     }

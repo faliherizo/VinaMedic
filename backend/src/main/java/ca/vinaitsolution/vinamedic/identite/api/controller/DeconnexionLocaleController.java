@@ -1,0 +1,35 @@
+package ca.vinaitsolution.vinamedic.identite.api.controller;
+
+import ca.vinaitsolution.vinamedic.commun.application.port.ContexteLocataire;
+import ca.vinaitsolution.vinamedic.commun.application.port.ContexteUtilisateur;
+import ca.vinaitsolution.vinamedic.identite.application.commande.SessionLocaleCommande;
+import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.FermerSessionsLocalesGestionnaire;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.SujetUtilisateur;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+/** Déconnexion côté serveur d'une session locale (ASVS V7.4.1) : toutes les sessions locales du compte sont fermées. */
+@RestController
+@RequestMapping(ConnexionLocaleController.RACINE)
+public class DeconnexionLocaleController {
+
+    private final ContexteLocataire locataire;
+    private final ContexteUtilisateur utilisateur;
+    private final FermerSessionsLocalesGestionnaire fermeture;
+
+    public DeconnexionLocaleController(ContexteLocataire locataire, ContexteUtilisateur utilisateur,
+                                       FermerSessionsLocalesGestionnaire fermeture) {
+        this.locataire = locataire;
+        this.utilisateur = utilisateur;
+        this.fermeture = fermeture;
+    }
+
+    @PostMapping("/deconnexion")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deconnecter() {
+        fermeture.traiter(new SessionLocaleCommande(locataire.locataireId(), new SujetUtilisateur(utilisateur.acteur().sujet())));
+    }
+}

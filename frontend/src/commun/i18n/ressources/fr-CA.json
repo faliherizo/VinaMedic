@@ -286,6 +286,7 @@
       "identite.invitation.invalide": "Invitation invalide, déjà utilisée ou expirée : demandez-en une nouvelle",
       "identite.attribution.auto-attribution": "Vous ne pouvez pas vous attribuer un rôle : demandez à une autre personne qui administre les accès",
       "identite.session.inactivite-invalide": "Saisissez un délai d'inactivité de 5 à 480 minutes",
+      "identite.session.duree-absolue-invalide": "Saisissez une durée absolue de session de 60 à 1440 minutes, ou laissez le champ vide",
       "identite.connexion.refusee": "Connexion refusée : vérifiez l'organisation, l'identifiant et le mot de passe. Après plusieurs essais infructueux, le compte est verrouillé quelques minutes.",
       "identite.reinitialisation.lien-invalide": "Ce lien a expiré ou a déjà été utilisé. Demandez-en un nouveau.",
       "identite.mot-de-passe.longueur-minimale": "Le mot de passe doit compter au moins {{longueur}} caractères.",
@@ -681,11 +682,13 @@
     },
     "session": {
       "titre": "Fin de session",
-      "explication": "Une session sans activité se ferme après ce délai, quel que soit le mode de connexion.",
+      "explication": "Une session sans activité se ferme après le délai d'inactivité, quel que soit le mode de connexion. Une session locale se ferme aussi au terme de sa durée absolue, même active.",
       "inactivite": "Délai d'inactivité (minutes)",
       "aide": "De 5 à 480 minutes ; 30 par défaut.",
-      "enregistrer": "Enregistrer le délai",
-      "enregistre": "Délai enregistré. Il s'applique aux sessions ouvertes."
+      "dureeAbsolue": "Durée absolue de session (minutes, facultative)",
+      "aideDureeAbsolue": "De 60 à 1440 minutes depuis la connexion, renouvellements compris. Laissez vide pour appliquer la durée de la plateforme ; une durée plus longue que celle-ci reste bornée par elle.",
+      "enregistrer": "Enregistrer la fin de session",
+      "enregistre": "Fin de session enregistrée. Elle s'applique aux sessions ouvertes."
     }
   },
   "integration": {

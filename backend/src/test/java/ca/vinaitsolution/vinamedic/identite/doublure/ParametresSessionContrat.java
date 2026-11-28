@@ -4,8 +4,10 @@ import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.identite.domaine.entite.ParametresSession;
 import ca.vinaitsolution.vinamedic.identite.domaine.port.ParametresSessionRepository;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.DelaiInactivite;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.DureeAbsolueSession;
 import org.junit.jupiter.api.Test;
 
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -27,5 +29,18 @@ public interface ParametresSessionContrat {
         // Assert
         assertThat(parametres().charger(locataire)).contains(new ParametresSession(locataire, new DelaiInactivite(45)));
         assertThat(parametres().charger(new LocataireId(UUID.randomUUID()))).isEmpty();
+    }
+
+    @Test
+    default void doitRelireLaDureeAbsolueDuTenant() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        ParametresSession stricts = new ParametresSession(locataire, new DelaiInactivite(30), Optional.of(new DureeAbsolueSession(120)));
+
+        // Act
+        parametres().enregistrer(stricts);
+
+        // Assert
+        assertThat(parametres().charger(locataire)).contains(stricts);
     }
 }
