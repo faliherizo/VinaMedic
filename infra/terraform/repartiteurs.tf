@@ -91,7 +91,8 @@ resource "aws_lb_listener" "mllp_tls" {
   }
 }
 
-# Sorties NAT de l'établissement (VM-02b) : exemptées de la limite propre à la connexion locale, jamais de la limite générale.
+# Sorties NAT de l'établissement (VM-02b, ADR 0044) : exemptées de la limite propre à la connexion locale ; leur limite générale est
+# la règle « limite-sorties-etablissement » (priorité 38), plus large que la règle 40 qui garde ses 2 000 pour le reste d'Internet.
 resource "aws_wafv2_ip_set" "sorties_etablissement" {
   name               = "${local.prefixe}-sorties-etablissement"
   scope              = "REGIONAL"
@@ -130,6 +131,32 @@ resource "aws_wafv2_web_acl" "web" {
       }
     }
   }
+  # ADR 0044 : limite générale par sortie NAT déclarée, toutes routes ; remplace pour ces adresses la règle 40.
+  rule {
+    name     = "limite-sorties-etablissement"
+    priority = 38
+    action {
+      block {}
+    }
+    statement {
+      rate_based_statement {
+        limit                 = var.limite_sorties_etablissement
+        aggregate_key_type    = "IP"
+        evaluation_window_sec = 300
+        scope_down_statement {
+          ip_set_reference_statement {
+            arn = aws_wafv2_ip_set.sorties_etablissement.arn
+          }
+        }
+      }
+    }
+    visibility_config {
+      cloudwatch_metrics_enabled = true
+      metric_name                = "limite-sorties-etablissement"
+      sampled_requests_enabled   = true
+    }
+  }
+  # Limite générale du reste d'Internet : les sorties déclarées en sont retirées, la règle 38 les borne.
   rule {
     name     = "limite-par-adresse"
     priority = 40
@@ -138,8 +165,18 @@ resource "aws_wafv2_web_acl" "web" {
     }
     statement {
       rate_based_statement {
-        limit              = 2000
-        aggregate_key_type = "IP"
+        limit                 = 2000
+        aggregate_key_type    = "IP"
+        evaluation_window_sec = 300
+        scope_down_statement {
+          not_statement {
+            statement {
+              ip_set_reference_statement {
+                arn = aws_wafv2_ip_set.sorties_etablissement.arn
+              }
+            }
+          }
+        }
       }
     }
     visibility_config {
@@ -150,7 +187,8 @@ resource "aws_wafv2_web_acl" "web" {
   }
   # VM-02 (ADR 0039, API4:2023) : routes anonymes de la connexion locale, coûteuses (Argon2id, 19 Mio par calcul) : quota propre par
   # adresse, plus strict que la limite générale ; l'API y ajoute ses quotas par (origine, identifiant) et par organisation (429).
-  # VM-02b : les sorties NAT déclarées de l'établissement en sont exemptées (tout le personnel d'un site partage une adresse).
+  # VM-02b : les sorties NAT déclarées de l'établissement en sont exemptées (tout le personnel d'un site partage une adresse) ; l'API
+  # les borne encore par origine (300/min), par (origine, identifiant) et par organisation (ADR 0044).
   rule {
     name     = "limite-connexion-locale"
     priority = 35

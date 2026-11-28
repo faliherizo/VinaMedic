@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinamedic.identite.domaine.valeur.CleDebit;
 import ca.vinaitsolution.vinamedic.identite.infrastructure.debit.adaptateur.LimiteDebitMemoireAdaptateur;
 import ca.vinaitsolution.vinamedic.identite.infrastructure.debit.adaptateur.LimiteDebitMemoireAdaptateur.Quota;
 import ca.vinaitsolution.vinamedic.support.HorlogeReglable;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -17,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.stream.Collectors;
@@ -37,6 +39,14 @@ class LimiteDebitMemoireAdaptateurTest implements LimiteDebitContrat {
     private final LimiteDebitMemoireAdaptateur limite = new LimiteDebitMemoireAdaptateur(
             Arrays.stream(CleDebit.Portee.values()).collect(Collectors.toMap(portee -> portee,
                     portee -> new Quota(MAXIMUM_DU_CONTRAT, Duration.ofMinutes(1)))), horloge, PLAFOND);
+
+    /** Fils des demandes concurrentes, créés à la demande et fermés après chaque essai. */
+    private final ExecutorService fils = Executors.newFixedThreadPool(16);
+
+    @AfterEach
+    void fermer() {
+        fils.close();
+    }
 
     @Override
     public LimiteDebit limite() {
@@ -112,7 +122,7 @@ class LimiteDebitMemoireAdaptateurTest implements LimiteDebitContrat {
         List<Callable<Boolean>> demandes = java.util.Collections.nCopies(64, () -> limite.consommer(ORIGINE).isEmpty());
 
         // Act
-        List<Future<Boolean>> issues = Executors.newFixedThreadPool(16).invokeAll(demandes);
+        List<Future<Boolean>> issues = fils.invokeAll(demandes);
 
         // Assert
         assertThat(issues.stream().filter(LimiteDebitMemoireAdaptateurTest::estPermise).count()).isEqualTo(MAXIMUM_DU_CONTRAT);

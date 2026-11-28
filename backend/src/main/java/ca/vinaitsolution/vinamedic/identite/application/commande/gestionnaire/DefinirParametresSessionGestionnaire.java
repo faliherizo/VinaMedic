@@ -20,7 +20,15 @@ public class DefinirParametresSessionGestionnaire {
 
     @ModificationConfiguration(domaine = "identite.session.definir")
     public void traiter(DefinirParametresSessionCommande commande) {
-        parametres.enregistrer(new ParametresSession(commande.locataire(), DelaiInactivite.saisi(commande.inactiviteMinutes()),
-                Optional.ofNullable(commande.dureeAbsolueMinutes()).map(DureeAbsolueSession::new)));
+        DelaiInactivite inactivite = DelaiInactivite.saisi(commande.inactiviteMinutes());
+        parametres.enregistrer(new ParametresSession(commande.locataire(), inactivite, dureeAbsolue(commande)));
+    }
+
+    /** Durée saisie si elle est fournie ; sinon celle que le tenant avait déjà, pour qu'une saisie partielle ne l'efface pas. */
+    private Optional<DureeAbsolueSession> dureeAbsolue(DefinirParametresSessionCommande commande) {
+        if (commande.estDureeAbsolueFournie()) {
+            return Optional.ofNullable(commande.dureeAbsolueMinutes()).map(DureeAbsolueSession::new);
+        }
+        return parametres.charger(commande.locataire()).flatMap(ParametresSession::dureeAbsolue);
     }
 }

@@ -1,5 +1,7 @@
 package ca.vinaitsolution.vinamedic.identite.api;
 
+import ca.vinaitsolution.vinamedic.identite.application.port.LimiteDebit;
+import ca.vinaitsolution.vinamedic.identite.infrastructure.debit.adaptateur.LimiteDebitMemoireAdaptateur;
 import ca.vinaitsolution.vinamedic.support.IntegrationPostgres;
 import ca.vinaitsolution.vinamedic.support.Jetons;
 import com.jayway.jsonpath.JsonPath;
@@ -7,6 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.json.JsonCompareMode;
@@ -50,6 +53,9 @@ class ConnexionLocaleControllerTest extends IntegrationPostgres {
     private final String administrateur = Jetons.porteur(tenant, "identite.lire", "identite.administrer");
     private String sujet;
     private UUID utilisateur;
+
+    @Autowired
+    private LimiteDebit limite;
 
     @BeforeEach
     void preparer() throws Exception {
@@ -401,6 +407,28 @@ class ConnexionLocaleControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isOk()).andExpect(content().json("{\"longueurMinimale\": 8}", JsonCompareMode.STRICT));
+    }
+
+    /** Clés que suit le limiteur : une demande comptée depuis une origine nouvelle en ajoute. */
+    private int clesSuivies() {
+        return ((LimiteDebitMemoireAdaptateur) limite).clesSuivies();
+    }
+
+    @Test
+    void doitRefuserUnCodeDOrganisationMalFormeAvantToutComptage() throws Exception {
+        // Arrange
+        int avant = clesSuivies();
+        String corps = "{\"organisation\": \"pas un code!\", \"identifiant\": \"" + sujet + "\", \"motDePasse\": \"" + BON + "\"}";
+
+        // Act
+        ResultActions reponse = mvc.perform(post(RACINE + "/sessions").with(requete -> {
+            requete.setRemoteAddr("198.51.100.23");
+            return requete;
+        }).contentType(MediaType.APPLICATION_JSON).content(corps));
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("organisation"));
+        assertThat(clesSuivies()).isEqualTo(avant);
     }
 
     @Test

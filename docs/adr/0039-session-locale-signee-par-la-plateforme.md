@@ -1,7 +1,8 @@
 # ADR 0039 — Connexion par compte local : session signée par la plateforme (RS256), hachage Argon2id
 
 - **Statut :** Accepté · **Date :** 2026-11-27 · **Complète :** [ADR 0026](0026-authentification-par-annuaire-ldap.md),
-  [ADR 0036](0036-fournisseur-identite-par-tenant.md) · **Story :** [VM-02](../stories/VM-02.md)
+  [ADR 0036](0036-fournisseur-identite-par-tenant.md) · **Story :** [VM-02](../stories/VM-02.md) · **Complété par :**
+  [ADR 0044](0044-connexion-locale-nat-duree-absolue-garde-demarrage.md) (NAT des établissements, durée absolue, garde de démarrage)
 
 ## Contexte
 DV-4.3 et DV-4.5 exigent une authentification **par code utilisateur et mot de passe** en mode local (« gestion interne par
@@ -52,23 +53,11 @@ d'accessibilité de la plateforme (SGQRI 008) et la politique de mot de passe do
 - **Consommation de ressources bornée (API4:2023)** :
   - calculs Argon2id simultanés limités par un sémaphore (8 par instance, attente 200 ms) ; au-delà, 503
     `identite.connexion.capacite-depassee` avec `Retry-After`, quel que soit le compte visé ;
-  - quotas en fenêtre glissante, en mémoire à plafond dur de chaque instance (VM-02b : éviction de la clé la moins récente,
-    aucun balayage, aucun sous-comptage) : une tentative visant un compte compte par couple (origine, identifiant), 10 par minute ;
-    les routes sans identifiant, par origine (300/min) ; l'organisation, 3 000/min ; au-delà, 429
-    `identite.connexion.debit-depasse` avec `Retry-After` ; 5 liens par heure et par compte, jamais deux à moins d'une minute.
-    L'origine est l'adresse ajoutée à `X-Forwarded-For` par le répartiteur (`append`), acceptée du seul réseau privé ;
-  - **NAT des établissements (arbitrage VM-02b)** : un CISSS sort par une ou quelques adresses ; compter par adresse seule
-    bloquerait tout un site à cause d'une personne. Le couple (origine, identifiant) isole l'acharnement ; la règle propre du pare-feu
-    applicatif sur `/api/v1/connexion/locale/*` passe à 1 000 requêtes par 5 min et par adresse (un changement de quart de ~200
-    personnes produit ~200 à 600 requêtes par fenêtre), et les sorties NAT déclarées (`cidr_sorties_etablissement`) en sont
-    exemptées. Option écartée : exempter `cidr_etablissement`, qui désigne les systèmes sources MLLP et non le personnel.
-- **Durée absolue (ASVS V3.3.2, VM-02b)** : le jeton porte `auth_time`, reconduit tel quel à chaque renouvellement ; au-delà de la
-  durée absolue de la plateforme (`vinamedic.securite.session-locale.duree`, 8 h), le décodage refuse la session ; le tenant peut la
-  resserrer (`parametres_session.duree_absolue_minutes`) : échéance et renouvellement en tiennent compte.
-- **Permis Argon2 hors transaction (VM-02b)** : la vérification et le hachage précèdent l'unité de travail ; celle-ci relit le compte
-  verrouillé et ne consigne l'issue que s'il n'a pas changé entre-temps ; ni verrou ni connexion du pool pendant l'attente d'un permis.
-- **Données de démonstration (VM-02b)** : l'API refuse de démarrer hors des profils `local`/`perf` si le contexte Liquibase est vide
-  (= tous) ou contient `demo`.
+  - quotas en fenêtre glissante, en mémoire de chaque instance : 30 demandes par minute et par origine réseau (en-tête
+    `X-Forwarded-For` accepté du seul répartiteur), 600 par minute et par organisation ; au-delà, 429
+    `identite.connexion.debit-depasse` avec `Retry-After` ; 5 liens par heure et par compte, jamais deux à moins d'une minute ;
+  - règle propre du pare-feu applicatif sur `/api/v1/connexion/locale/*` (100 requêtes par 5 min et par adresse), en plus de la
+    limite générale.
 - **Fin de session** : l'échéance d'une session locale est le délai d'inactivité du tenant (`identite.parametres_session`) ; le client
   la renouvelle après activité (`POST /api/v1/connexion/locale/renouvellement`) ; la déconnexion
   (`POST /api/v1/connexion/locale/deconnexion`) incrémente la génération et ferme toutes les sessions locales du compte.
@@ -84,10 +73,6 @@ d'accessibilité de la plateforme (SGQRI 008) et la politique de mot de passe do
 - (−) Les quotas applicatifs sont propres à chaque instance : à N instances, le débit permis est N fois le quota ; la règle du pare-feu
   applicatif, commune, borne l'ensemble.
 - (−) Une déconnexion ferme toutes les sessions locales de la personne, sur tous ses appareils.
-- (−) Sous un balayage de plus de 100 000 clés, une clé légitime peu sollicitée peut être évincée (son compteur repart à zéro) ; la
-  règle du pare-feu applicatif et le délai progressif par compte restent en place.
-- (−) La limite générale du pare-feu (2 000 requêtes / 5 min / adresse, toutes routes) s'applique encore à un NAT non déclaré.
-- Le client reconnaît une session locale à la revendication `generation`, non à l'émetteur, qui reste configurable côté serveur.
 - (−) L'API reçoit des mots de passe : jamais journalisés, jamais dans un `toString()`, jamais dans une commande journalisée
   (ADR 0013) ; le corps de requête n'est consigné nulle part.
 - (−) Les verrouillages et réinitialisations ne sont pas encore inscrits au journal des accès (famille « Accès », 10_securite §4) :

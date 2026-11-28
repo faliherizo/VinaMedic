@@ -82,6 +82,48 @@ class ParametresSessionControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitConserverLaDureeAbsolueQuandLeCorpsNeLaPortePas() throws Exception {
+        // Arrange
+        mvc.perform(post("/api/v1/acces/session").header(HttpHeaders.AUTHORIZATION, administrateur)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"inactiviteMinutes\": 30, \"dureeAbsolueMinutes\": 120}"))
+                .andExpect(status().isNoContent());
+
+        // Act
+        ResultActions reponse = definir(administrateur, "45");
+
+        // Assert
+        reponse.andExpect(status().isNoContent());
+        lire("/api/v1/acces/session", administrateur).andExpect(jsonPath("$.inactiviteMinutes").value(45))
+                .andExpect(jsonPath("$.dureeAbsolueMinutes").value(120));
+    }
+
+    @Test
+    void doitSEnRemettreALaPlateformeSurUnNullExplicite() throws Exception {
+        // Arrange
+        mvc.perform(post("/api/v1/acces/session").header(HttpHeaders.AUTHORIZATION, administrateur)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"inactiviteMinutes\": 30, \"dureeAbsolueMinutes\": 120}"))
+                .andExpect(status().isNoContent());
+
+        // Act
+        ResultActions reponse = mvc.perform(post("/api/v1/acces/session").header(HttpHeaders.AUTHORIZATION, administrateur)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"inactiviteMinutes\": 30, \"dureeAbsolueMinutes\": null}"));
+
+        // Assert
+        reponse.andExpect(status().isNoContent());
+        lire("/api/v1/acces/session", administrateur).andExpect(jsonPath("$.dureeAbsolueMinutes").doesNotExist());
+    }
+
+    @Test
+    void doitRefuserUneDureeAbsolueQuiNEstPasUnNombre() throws Exception {
+        // Act
+        ResultActions reponse = mvc.perform(post("/api/v1/acces/session").header(HttpHeaders.AUTHORIZATION, administrateur)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"inactiviteMinutes\": 30, \"dureeAbsolueMinutes\": \"deux heures\"}"));
+
+        // Assert
+        reponse.andExpect(status().isBadRequest());
+    }
+
+    @Test
     void doitRefuserUneDureeAbsolueHorsBornes() throws Exception {
         // Act
         ResultActions reponse = mvc.perform(post("/api/v1/acces/session").header(HttpHeaders.AUTHORIZATION, administrateur)

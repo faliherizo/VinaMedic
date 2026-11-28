@@ -2,6 +2,7 @@ package ca.vinaitsolution.vinamedic.commun.infrastructure.securite;
 
 import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.commun.infrastructure.horloge.adaptateur.HorlogeSystemeAdaptateur;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.jeton.CleSessionLocale;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.proprietes.ProprietesSessionLocale;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.PeriodeSession;
@@ -49,6 +50,7 @@ class SessionLocaleJetonTest {
 
     private static final CleSessionLocale CLE = ChaineDecodageEssai.CLE;
     private static final LocataireId TENANT = new LocataireId(UUID.randomUUID());
+    private static final Instant AUTHENTIFIE_LE = Instant.parse("2026-11-27T07:00:00Z");
 
     private static Horloge horloge(Instant instant) {
         return new Horloge() {
@@ -69,8 +71,22 @@ class SessionLocaleJetonTest {
     }
 
     private static DecodeurSessionLocale decodeur(int generationEnVigueur) {
+        return decodeur(generationEnVigueur, new HorlogeSystemeAdaptateur(java.time.Clock.systemUTC()));
+    }
+
+    private static DecodeurSessionLocale decodeur(int generationEnVigueur, Horloge horloge) {
         return new DecodeurSessionLocale(CLE, (tenant, sujet, generation) -> tenant.equals(TENANT) && "jtremblay".equals(sujet)
-                && generation == generationEnVigueur);
+                && generation == generationEnVigueur, horloge);
+    }
+
+    /** Jeton valide authentifié à {@link #AUTHENTIFIE_LE}, d'une échéance lointaine : seule la durée absolue peut le refuser. */
+    private static String jetonAuthentifieAuMatin() throws JOSEException {
+        SignedJWT jeton = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), new JWTClaimsSet.Builder().issuer(CLE.emetteur())
+                .audience(CLE.audience()).subject("jtremblay").claim("locataire", TENANT.valeur().toString()).claim("generation", 3)
+                .claim("auth_time", AUTHENTIFIE_LE.getEpochSecond()).issueTime(Date.from(AUTHENTIFIE_LE))
+                .expirationTime(Date.from(AUTHENTIFIE_LE.plus(Duration.ofDays(1)))).build());
+        jeton.sign(new RSASSASigner(CLE.paire().getPrivate()));
+        return jeton.serialize();
     }
 
     private static String jeton(int generation) {
@@ -295,5 +311,52 @@ class SessionLocaleJetonTest {
 
         // Assert
         assertThat(((Number) decode.getClaims().get("auth_time")).longValue()).isEqualTo(authentifieLe.getEpochSecond());
+    }
+
+    @Test
+    void doitAccepterLaSessionUneSecondeAvantLaDureeAbsolueSurHorlogeFixe() throws JOSEException {
+        // Arrange
+        DecodeurSessionLocale decodeur = decodeur(3, horloge(AUTHENTIFIE_LE.plus(CLE.duree()).minusSeconds(1)));
+
+        // Act
+        Jwt decode = decodeur.decode(jetonAuthentifieAuMatin());
+
+        // Assert
+        assertThat(decode.getSubject()).isEqualTo("jtremblay");
+    }
+
+    @Test
+    void doitRefuserLaSessionAuTermeExactDeLaDureeAbsolueSurHorlogeFixe() throws JOSEException {
+        // Arrange
+        DecodeurSessionLocale decodeur = decodeur(3, horloge(AUTHENTIFIE_LE.plus(CLE.duree())));
+        String jeton = jetonAuthentifieAuMatin();
+
+        // Act & Assert
+        assertThatExceptionOfType(JwtException.class).isThrownBy(() -> decodeur.decode(jeton))
+                .withMessageContaining(ValidateurDureeAbsolue.SESSION_ECHUE);
+    }
+
+    @Test
+    void doitGarderLInstantDeLHorlogeInjecteeDansUnAutreFuseau() {
+        // Arrange
+        DecodeurSessionLocale.HorlogeDuJeton horlogeDuJeton = new DecodeurSessionLocale.HorlogeDuJeton(horloge(AUTHENTIFIE_LE));
+
+        // Act
+        java.time.Clock montreal = horlogeDuJeton.withZone(java.time.ZoneId.of("America/Toronto"));
+
+        // Assert
+        assertThat(horlogeDuJeton.getZone()).isEqualTo(ZoneOffset.UTC);
+        assertThat(montreal.getZone()).isEqualTo(java.time.ZoneId.of("America/Toronto"));
+        assertThat(montreal.instant()).isEqualTo(AUTHENTIFIE_LE);
+    }
+
+    @Test
+    void doitLireLExpirationSurLHorlogeInjectee() throws JOSEException {
+        // Arrange
+        DecodeurSessionLocale decodeur = decodeur(3, horloge(AUTHENTIFIE_LE.plus(Duration.ofDays(2))));
+        String jeton = jetonAuthentifieAuMatin();
+
+        // Act & Assert
+        assertThatExceptionOfType(JwtException.class).isThrownBy(() -> decodeur.decode(jeton)).withMessageContaining("expired");
     }
 }

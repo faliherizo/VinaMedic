@@ -1,6 +1,6 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
-import type { Attribution, IdentiteExterne, InstallationPortee, PageUtilisateurs, Role } from "../../domaine/modele/Acces";
+import type { Attribution, IdentiteExterne, InstallationPortee, PageUtilisateurs, ParametresSession, Role } from "../../domaine/modele/Acces";
 import { clesIdentite } from "../cle/clesIdentite";
 import { useAccesGateway } from "./useAccesGateway";
 
@@ -42,8 +42,8 @@ export function useIdentitesExternes(utilisateur: string): UseQueryResult<readon
   return useQuery({ queryKey: clesIdentite.identites(session.locataire(), utilisateur), queryFn: () => gateway.listerIdentites(utilisateur) });
 }
 
-export function useDelaiInactiviteAdministre(): UseQueryResult<number> {
+export function useParametresSessionAdministres(): UseQueryResult<ParametresSession> {
   const gateway = useAccesGateway();
   const session = useSession();
-  return useQuery({ queryKey: clesIdentite.sessionTenant(session.locataire()), queryFn: () => gateway.lireDelaiInactivite() });
+  return useQuery({ queryKey: clesIdentite.sessionTenant(session.locataire()), queryFn: () => gateway.lireParametresSession() });
 }

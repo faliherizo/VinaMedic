@@ -107,6 +107,26 @@ variable "limite_connexion_locale" {
 
 variable "cidr_sorties_etablissement" {
   type        = list(string)
-  description = "Adresses de sortie (NAT) du personnel de l'établissement, exemptées de la limite propre à la connexion locale"
+  description = "Adresses de sortie (NAT) du personnel de l'établissement : exemptées de la limite de la connexion locale, soumises à leur propre limite générale (ADR 0044)"
   default     = []
+  # Une exemption trop large (0.0.0.0/0, un /8 d'opérateur) retirerait la limite de tout Internet : seules des sorties précises, en
+  # IPv4 (ensemble IPV4 du pare-feu), d'un /24 au plus, écrites par leur adresse de réseau, sont admises.
+  validation {
+    condition = alltrue([for cidr in var.cidr_sorties_etablissement :
+      can(regex("^[0-9]{1,3}(\\.[0-9]{1,3}){3}/(2[4-9]|3[0-2])$", cidr)) && try(cidrsubnet(cidr, 0, 0) == cidr, false)
+    && !startswith(cidr, "0.0.0.0/")])
+    error_message = "Chaque sortie de l'établissement doit être un bloc IPv4 valide d'un /24 au plus (ex. 203.0.113.0/28), écrit par son adresse de réseau ; 0.0.0.0/0 est refusé."
+  }
+}
+
+variable "limite_sorties_etablissement" {
+  type = number
+  # Une sortie NAT porte tout le personnel d'un site (~200 personnes au changement de quart, chacune chargeant l'application) : la
+  # limite générale de 2 000 requêtes / 5 min par adresse la bloquerait. 10 000 couvre ~50 requêtes par personne et par fenêtre.
+  description = "Requêtes permises par sortie NAT déclarée et par 5 minutes, toutes routes (remplace pour elles la limite générale, ADR 0044)"
+  default     = 10000
+  validation {
+    condition     = var.limite_sorties_etablissement > 2000 && var.limite_sorties_etablissement <= 50000
+    error_message = "La limite des sorties de l'établissement doit dépasser la limite générale (2000) et rester bornée (50000 au plus)."
+  }
 }

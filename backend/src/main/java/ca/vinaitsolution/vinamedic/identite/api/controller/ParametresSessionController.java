@@ -43,7 +43,7 @@ public class ParametresSessionController {
     @PostMapping(ADMINISTRATION)
     public ResponseEntity<Void> definir(@RequestBody ParametresSessionDemande demande) {
         definition.traiter(new DefinirParametresSessionCommande(contexte.locataireId(), demande.inactiviteMinutes(),
-                demande.dureeAbsolueMinutes()));
+                demande.dureeAbsolueMinutes(), demande.estDureeAbsolueFournie()));
         return ResponseEntity.noContent().build();
     }
 }

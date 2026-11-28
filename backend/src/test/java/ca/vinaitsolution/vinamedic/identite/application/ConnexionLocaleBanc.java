@@ -128,6 +128,10 @@ final class ConnexionLocaleBanc {
     private final EmetteurSessionLocaleFactice emetteur = new EmetteurSessionLocaleFactice(horloge, Duration.ofHours(8));
 
     /** Mot de passe redéfini par une autre requête pendant un calcul (concurrence simulée) : le compte n'est plus celui vérifié. */
+    int sessionsEmises() {
+        return emetteur.emissions();
+    }
+
     void redefinirLeMotDePasse(Utilisateur utilisateur, String motDePasse) {
         CompteLocal compte = locale.charger(TENANT, utilisateur.id()).orElseThrow();
         compte.definirMotDePasse(hachage.hacher(new MotDePasse(motDePasse)));

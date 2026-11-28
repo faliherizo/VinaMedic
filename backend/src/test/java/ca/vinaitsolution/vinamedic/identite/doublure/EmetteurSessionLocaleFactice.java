@@ -15,6 +15,7 @@ public final class EmetteurSessionLocaleFactice implements EmetteurSessionLocale
 
     private final Horloge horloge;
     private final Duration dureeMaximale;
+    private int emissions;
 
     public EmetteurSessionLocaleFactice(Horloge horloge, Duration dureeMaximale) {
         this.horloge = horloge;
@@ -24,6 +25,12 @@ public final class EmetteurSessionLocaleFactice implements EmetteurSessionLocale
     @Override
     public SessionLocaleVue emettre(LocataireId locataire, SujetUtilisateur sujet, int generation, PeriodeSession periode) {
         Instant echeance = periode.echeance(horloge.maintenant(), dureeMaximale);
+        emissions++;
         return new SessionLocaleVue(locataire.valeur() + "/" + sujet.valeur() + "/" + generation, echeance);
+    }
+
+    /** Nombre de sessions émises : une connexion refusée n'en émet aucune. */
+    public int emissions() {
+        return emissions;
     }
 }

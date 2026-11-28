@@ -188,10 +188,62 @@ run "aucune_donnee_de_demonstration_en_production" {
   command = plan
   assert {
     condition = alltrue([for e in local.environnement_api :
-      !(e.name == "SPRING_PROFILES_ACTIVE" && can(regex("local", e.value)))
-    && !(e.name == "VINAMEDIC_LIQUIBASE_CONTEXTES" && can(regex("demo", e.value)))])
-    error_message = "Ni profil local ni contexte Liquibase demo dans la définition de tâche de l'API (VM-02b)."
+      !(e.name == "SPRING_PROFILES_ACTIVE" && can(regex("(?i)\\b(local|perf)\\b", e.value)))
+    && !(e.name == "VINAMEDIC_LIQUIBASE_CONTEXTES" && can(regex("(?i)\\b(demo|perf)\\b", e.value)))])
+    error_message = "Ni profil local ou perf ni contexte Liquibase demo ou perf dans la définition de tâche de l'API (VM-02b, ADR 0044)."
   }
+}
+
+run "sorties_etablissement_sous_leur_propre_limite_generale" {
+  command = plan
+  variables {
+    cidr_sorties_etablissement = ["203.0.113.0/28"]
+  }
+  assert {
+    condition = anytrue([for regle in aws_wafv2_web_acl.web.rule : regle.name == "limite-sorties-etablissement"
+      && regle.priority > 35 && regle.priority < 40
+      && regle.statement[0].rate_based_statement[0].limit == var.limite_sorties_etablissement
+    && length(regle.statement[0].rate_based_statement[0].scope_down_statement[0].ip_set_reference_statement) == 1])
+    error_message = "Les sorties déclarées doivent avoir leur propre limite générale, entre les priorités 35 et 40 (ADR 0044)."
+  }
+  assert {
+    condition = anytrue([for regle in aws_wafv2_web_acl.web.rule : regle.name == "limite-par-adresse"
+      && regle.priority == 40 && regle.statement[0].rate_based_statement[0].limit == 2000
+    && length(regle.statement[0].rate_based_statement[0].scope_down_statement[0].not_statement) == 1])
+    error_message = "La limite générale de 2 000 doit s'appliquer au reste d'Internet, sorties déclarées exclues (ADR 0044)."
+  }
+}
+
+run "exemption_de_tout_internet_refusee" {
+  command = plan
+  variables {
+    cidr_sorties_etablissement = ["0.0.0.0/0"]
+  }
+  expect_failures = [var.cidr_sorties_etablissement]
+}
+
+run "exemption_plus_large_qu_un_slash_24_refusee" {
+  command = plan
+  variables {
+    cidr_sorties_etablissement = ["203.0.112.0/23"]
+  }
+  expect_failures = [var.cidr_sorties_etablissement]
+}
+
+run "sortie_mal_formee_refusee" {
+  command = plan
+  variables {
+    cidr_sorties_etablissement = ["203.0.113.5/24"]
+  }
+  expect_failures = [var.cidr_sorties_etablissement]
+}
+
+run "limite_des_sorties_sous_la_limite_generale_refusee" {
+  command = plan
+  variables {
+    limite_sorties_etablissement = 1500
+  }
+  expect_failures = [var.limite_sorties_etablissement]
 }
 
 run "region_hors_quebec_refusee" {

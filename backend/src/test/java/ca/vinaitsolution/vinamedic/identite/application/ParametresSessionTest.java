@@ -45,6 +45,41 @@ class ParametresSessionTest {
     }
 
     @Test
+    void doitConserverLaDureeAbsolueDuTenantQuandElleNEstPasFournie() {
+        // Arrange
+        definition.traiter(new DefinirParametresSessionCommande(locataire, 30, 120));
+
+        // Act
+        definition.traiter(new DefinirParametresSessionCommande(locataire, 45, null, false));
+
+        // Assert
+        assertThat(lecture.traiter(new LireParametresSessionRequete(locataire)).orElseThrow())
+                .isEqualTo(new ParametresSessionVue(45, 120));
+    }
+
+    @Test
+    void doitSEnRemettreALaPlateformeQuandLaDureeAbsolueEstFournieSansValeur() {
+        // Arrange
+        definition.traiter(new DefinirParametresSessionCommande(locataire, 30, 120));
+
+        // Act
+        definition.traiter(new DefinirParametresSessionCommande(locataire, 30, null, true));
+
+        // Assert
+        assertThat(lecture.traiter(new LireParametresSessionRequete(locataire)).orElseThrow().dureeAbsolueMinutes()).isNull();
+    }
+
+    @Test
+    void doitLaisserLaDureeDeLaPlateformeAUnTenantSansReglageQuandElleNEstPasFournie() {
+        // Act
+        definition.traiter(new DefinirParametresSessionCommande(locataire, 45, null, false));
+
+        // Assert
+        assertThat(lecture.traiter(new LireParametresSessionRequete(locataire)).orElseThrow())
+                .isEqualTo(new ParametresSessionVue(45, null));
+    }
+
+    @Test
     void doitRefuserUnDelaiAbsent() {
         // Arrange
         DefinirParametresSessionCommande commande = new DefinirParametresSessionCommande(locataire, null, null);

@@ -25,6 +25,8 @@ import ca.vinaitsolution.vinamedic.identite.domaine.valeur.MotDePasse;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.UtilisateurId;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.DebitDepasse;
 import ca.vinaitsolution.vinamedic.identite.application.commande.ControlerDebitCommande;
+import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.ControlerDebitGestionnaire;
+import ca.vinaitsolution.vinamedic.identite.doublure.LimiteDebitComptee;
 import ca.vinaitsolution.vinamedic.identite.application.commande.RenouvelerSessionLocaleCommande;
 import ca.vinaitsolution.vinamedic.identite.application.commande.SessionLocaleCommande;
 import ca.vinaitsolution.vinamedic.identite.domaine.entite.ParametresSession;
@@ -38,6 +40,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 import static ca.vinaitsolution.vinamedic.identite.application.ConnexionLocaleBanc.BON;
 import static ca.vinaitsolution.vinamedic.identite.application.ConnexionLocaleBanc.ORGANISATION;
@@ -532,8 +535,8 @@ class ConnexionLocaleTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @CsvSource({"ORIGINE_IDENTIFIANT, 203.0.113.7/jtremblay", "ORGANISATION, cisss-cn"})
-    void doitRefuserAuDelaDuQuotaDuCoupleOrigineIdentifiantOuDeLOrganisation(CleDebit.Portee portee, String valeur) {
+    @CsvSource({"ORIGINE_IDENTIFIANT, 203.0.113.7/jtremblay", "ORIGINE, 203.0.113.7", "ORGANISATION, cisss-cn"})
+    void doitRefuserAuDelaDuQuotaDuCoupleDeLOrigineOuDeLOrganisation(CleDebit.Portee portee, String valeur) {
         // Arrange
         banc.epuisees.add(new CleDebit(portee, valeur));
         ControlerDebitCommande commande = new ControlerDebitCommande("203.0.113.7", ORGANISATION, Optional.of(banc.sujet("jtremblay")));
@@ -554,6 +557,20 @@ class ConnexionLocaleTest {
 
         // Assert
         assertThat(issue).isNull();
+    }
+
+    @Test
+    void doitBornerParOrigineUnePulverisationDIdentifiantsVaries() {
+        // Arrange
+        LimiteDebitComptee limite = new LimiteDebitComptee(300);
+        ControlerDebitGestionnaire debit = new ControlerDebitGestionnaire(limite);
+        IntStream.range(0, 300).forEach(rang -> debit.traiter(new ControlerDebitCommande("203.0.113.7",
+                new CodeOrganisation("org-" + rang), Optional.of(banc.sujet("pulverise-" + rang)))));
+        ControlerDebitCommande suivante = new ControlerDebitCommande("203.0.113.7", new CodeOrganisation("org-neuve"),
+                Optional.of(banc.sujet("pulverise-neuf")));
+
+        // Act & Assert
+        assertThatExceptionOfType(DebitDepasse.class).isThrownBy(() -> debit.traiter(suivante));
     }
 
     @Test
@@ -604,6 +621,20 @@ class ConnexionLocaleTest {
         // Assert
         assertThat(refus).isInstanceOf(ConnexionRefusee.class);
         assertThat(banc.locale.charger(TENANT, utilisateur.id()).orElseThrow().etat().echecs()).isZero();
+    }
+
+    @Test
+    void doitRefuserLeBonMotDePasseSiLeCompteEstRedefiniPendantLaVerification() {
+        // Arrange
+        Utilisateur utilisateur = banc.compteAvecMotDePasse("jtremblay");
+        banc.pendantLaVerification = () -> banc.redefinirLeMotDePasse(utilisateur, "Concurrent-2026");
+
+        // Act
+        Throwable refus = catchThrowable(() -> banc.ouverture().traiter(connexion("cisss-cn", "jtremblay", BON)));
+
+        // Assert
+        assertThat(refus).isInstanceOf(ConnexionRefusee.class);
+        assertThat(banc.sessionsEmises()).isZero();
     }
 
     @Test
