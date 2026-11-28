@@ -52,12 +52,20 @@ public class ConfigurationSuivi {
     }
 
     @Bean
+    ConsulterLigneTempsGestionnaire.Sources sourcesLigneTemps(AntibiotiquesLigneTempsGestionnaire antibiotiques,
+                                                              ResultatsLigneTempsGestionnaire resultats) {
+        return new ConsulterLigneTempsGestionnaire.Sources(antibiotiques, resultats);
+    }
+
+    @Bean
+    ConsulterLigneTempsGestionnaire.Services servicesLigneTemps(Horloge horloge, PublicateurEvenements publicateur) {
+        return new ConsulterLigneTempsGestionnaire.Services(horloge, publicateur);
+    }
+
+    @Bean
     ConsulterLigneTempsGestionnaire consulterLigneTempsGestionnaire(RepertoirePatients patients, SejoursPatient sejours,
-                                                                    AntibiotiquesLigneTempsGestionnaire antibiotiques,
-                                                                    ResultatsLigneTempsGestionnaire resultats,
-                                                                    Horloge horloge, PublicateurEvenements publicateur) {
-        return new ConsulterLigneTempsGestionnaire(patients, sejours,
-                new ConsulterLigneTempsGestionnaire.Sources(antibiotiques, resultats),
-                new ConsulterLigneTempsGestionnaire.Services(horloge, publicateur));
+                                                                    ConsulterLigneTempsGestionnaire.Sources sources,
+                                                                    ConsulterLigneTempsGestionnaire.Services services) {
+        return new ConsulterLigneTempsGestionnaire(patients, sejours, sources, services);
     }
 }

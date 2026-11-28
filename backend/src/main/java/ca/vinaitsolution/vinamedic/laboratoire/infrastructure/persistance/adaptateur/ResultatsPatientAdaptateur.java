@@ -58,8 +58,8 @@ public class ResultatsPatientAdaptateur implements ResultatsPatient {
             return List.of();
         }
         portee.appliquer(locataire);
-        List<Courante> courantes = exigerLaLimite(limite, lire(ResultatsPatientSql.CULTURES, locataire, patientId, periode, limite)
-                .query((ligne, rang) -> new Courante(ligne.getObject("resultat_id", UUID.class),
+        List<Courante> courantes = exigerLaLimite(limite, lire(ResultatsPatientSql.CULTURES, locataire, patientId, periode)
+                .param("limite", borner(limite) + 1).query((ligne, rang) -> new Courante(ligne.getObject("resultat_id", UUID.class),
                         ligne.getObject("type_specimen_id", UUID.class), ligne.getTimestamp("preleve_le").toLocalDateTime()))
                 .list());
         if (courantes.isEmpty()) {
@@ -80,14 +80,14 @@ public class ResultatsPatientAdaptateur implements ResultatsPatient {
             return List.of();
         }
         portee.appliquer(locataire);
-        return exigerLaLimite(limite, lire(ResultatsPatientSql.MESURES, locataire, patientId, periode, limite)
-                .query((ligne, rang) -> mesure(ligne)).list());
+        return exigerLaLimite(limite, lire(ResultatsPatientSql.MESURES, locataire, patientId, periode)
+                .param("limite", borner(limite) + 1).query((ligne, rang) -> mesure(ligne)).list());
     }
 
-    private JdbcClient.StatementSpec lire(String sql, LocataireId locataire, String patientId, PeriodeResultatsVue periode,
-                                          int limite) {
+    /** Lecture de l'usager sur la période ; l'appelant y ajoute la limite (une ligne de plus que demandé). */
+    private JdbcClient.StatementSpec lire(String sql, LocataireId locataire, String patientId, PeriodeResultatsVue periode) {
         return jdbc.sql(sql).param("locataire", locataire.valeur()).param("patient", UUID.fromString(patientId))
-                .param("debut", periode.debut()).param("fin", periode.fin()).param("limite", borner(limite) + 1);
+                .param("debut", periode.debut()).param("fin", periode.fin());
     }
 
     private static <T> List<T> exigerLaLimite(int limite, List<T> lus) {
