@@ -135,14 +135,15 @@ class CalculConsommationTest {
     }
 
     @Test
-    void doitRestreindreLaPopulationALUniteFiltreeSansSignalerLesDosesHorsSejour() {
+    void doitRestreindreLaPopulationALUniteFiltreeEtSignalerAPartLesDosesHorsSejour() {
         // Act
         ResultatConsommation resultat = CalculConsommation.calculer(demande(JeuReferenceDomaine.unites(A)), sources());
 
         // Assert
         assertThat(resultat.total()).isEqualTo(indicateurs("3.69 6 6 410.05 666.67 666.67 7 0"));
         assertThat(resultat.joursPresence()).isEqualTo(9);
-        assertThat(resultat.nonCalculables()).isEmpty();
+        assertThat(resultat.nonCalculables()).containsExactly(new ResultatConsommation.NonCalculable(
+                MotifNonCalculable.HORS_SEJOUR_NON_ATTRIBUABLE, 1, new TreeSet<>(List.of("CEFTRI"))));
     }
 
     @Test
@@ -243,7 +244,8 @@ class CalculConsommationTest {
         // Assert
         assertThat(resultat.total()).isEqualTo(indicateurs("0.00 0 0 - - - 0 0"));
         assertThat(resultat.joursPresence()).isZero();
-        assertThat(resultat.nonCalculables()).isEmpty();
+        assertThat(resultat.nonCalculables()).containsExactly(new ResultatConsommation.NonCalculable(
+                MotifNonCalculable.HORS_SEJOUR_NON_ATTRIBUABLE, 1, new TreeSet<>(List.of("CEFTRI"))));
     }
 
     @Test

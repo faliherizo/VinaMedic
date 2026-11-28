@@ -771,6 +771,33 @@ VM05 = plan("VM-05 — antibiogrammes Softmic : ORU^R01 à 20 sensibilités, pr�
 ])
 
 
+CUMULS = "/api/v1/microbiologie/antibiogrammes-cumules"
+PARAMETRES_CUMUL = "/api/v1/microbiologie/parametres-cumul"
+# Un an complet du jeu « volume » (microbiologie volume-001 : 5 000 cultures prélevées du 2025-11-01 au 2026-10-31).
+ANNEE_VOLUME = "?du=2025-11-01&au=2026-10-31"
+
+# VM-14, ADR 0046 : antibiogramme cumulé calculé à la lecture (une requête agrégée), sur une année du jeu volume ; export CSV et XLSX
+# du même calcul ; paramètres lus (ETag) puis redéfinis sur la version lue (If-Match, un seul administrateur : 204).
+VM14 = plan("VM-14 — antibiogramme cumulé : calcul d'une année (premier isolat, seuil), options, export CSV / XLSX, paramètres", [
+    groupe("Pharmaciennes et microbiologistes (lecture du cumul)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/microbiologie/antibiogrammes-cumules", CUMULS + ANNEE_VOLUME, "200",
+                   enfants=contenu_attendu('"premiersIsolats"'))
+           + requete("GET /api/v1/microbiologie/antibiogrammes-cumules", CUMULS + ANNEE_VOLUME + "&classeAtc=J01", "200")
+           + requete("GET /api/v1/microbiologie/antibiogrammes-cumules/options", CUMULS + "/options", "200")
+           + requete("GET /api/v1/microbiologie/parametres-cumul", PARAMETRES_CUMUL, "200")),
+    groupe("Exports du cumul", "${__P(fils_export,2)}", "${__P(duree,120)}",
+           requete("GET /api/v1/microbiologie/antibiogrammes-cumules/export", CUMULS + "/export" + ANNEE_VOLUME + "&format=csv",
+                   "200")
+           + requete("GET /api/v1/microbiologie/antibiogrammes-cumules/export", CUMULS + "/export" + ANNEE_VOLUME + "&format=xlsx",
+                     "200")),
+    groupe("Administrateur du programme (paramètres)", "1", "${__P(duree,120)}",
+           requete("GET /api/v1/microbiologie/parametres-cumul", PARAMETRES_CUMUL, "200",
+                   enfants=extraire_entete("versionCumul", "ETag"))
+           + requete("PUT /api/v1/microbiologie/parametres-cumul", PARAMETRES_CUMUL, "204",
+                     '{"seuilMinimal": 30, "specimensDepistage": []}', entete("If-Match", "${versionCumul}"))),
+])
+
+
 # VM-07 : consommation calculée à la lecture (ADR 0047) sur le jeu « volume » : octobre 2026 entier (60 000 administrations de
 # pharmacie volume-002, 2 000 séjours de parcours volume-001), ventilé par unité puis par molécule ; valeurs proposées aux
 # filtres ; conversions du tenant. L'administrateur ajoute une conversion propre au tir (paire inédite : 201, jamais 409).
@@ -793,6 +820,7 @@ VM07 = plan("VM-07 — consommation des antimicrobiens : DDD, DOT, LOT pour 1 00
 
 
 if __name__ == "__main__":
+    (PLANS / "vm14.jmx").write_text(VM14, encoding="utf-8")
     (PLANS / "vm07.jmx").write_text(VM07, encoding="utf-8")
     (PLANS / "vm04.jmx").write_text(VM04, encoding="utf-8")
     (PLANS / "vm05.jmx").write_text(VM05, encoding="utf-8")

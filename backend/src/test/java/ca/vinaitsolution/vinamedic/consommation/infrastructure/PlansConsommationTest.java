@@ -57,16 +57,19 @@ class PlansConsommationTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitLireLesPresencesParLesClesDesSejoursEtDesMouvements() {
+    void doitLireLesSejoursDeLaPeriodeParLIndexDePeriode() {
         // Arrange
         UUID locataire = UUID.randomUUID();
+        amorcerTroisAnsDeSejours(locataire);
+        portee.appliquer(new LocataireId(locataire));
 
         // Act
         String plan = plan(jdbc.sql("EXPLAIN " + PresencesUnitesSql.PRESENCES).param("locataire", locataire)
-                .param("debut", DU.atStartOfDay()).param("fin", AU.plusDays(1).atStartOfDay()).param("limite", 200_001));
+                .param("toutes", true).param("unites", "").param("debut", DU.atStartOfDay())
+                .param("fin", AU.plusDays(1).atStartOfDay()).param("limite", 200_001));
 
         // Assert
-        assertThat(plan).contains("WindowAgg").containsAnyOf("mouvement_pk", "sejour_pk");
+        assertThat(plan).contains("WindowAgg").contains("sejour_periode_ix").contains("mouvement_pk");
     }
 
     @Test
@@ -99,6 +102,25 @@ class PlansConsommationTest extends IntegrationPostgres {
                 + "(TIMESTAMP '2026-01-01 08:00' + (n / 10) * INTERVAL '1 day')::date, now() FROM generate_series(0, 3649) AS n")
                 .param("locataire", locataire).param("antimicrobien", antimicrobien).update();
         proprietaire.sql("ANALYZE pharmacie.administration").update();
+    }
+
+    /**
+     * Trois ans de séjours d'une semaine (10 admissions par jour), chacun avec son admission et sa sortie, statistiques
+     * recalculées : un mois n'en touche qu'un trente-sixième, l'index de période l'emporte sur la clé primaire.
+     */
+    private static void amorcerTroisAnsDeSejours(UUID locataire) {
+        JdbcClient proprietaire = proprietaire();
+        proprietaire.sql("INSERT INTO parcours.sejour (locataire_id, id, patient_id, installation_id, numero_visite, admis_le, "
+                + "sorti_le) SELECT :locataire, md5(:texte || n)::uuid, gen_random_uuid(), gen_random_uuid(), 'PLAN-' || n, "
+                + "TIMESTAMP '2024-01-01 08:00' + (n / 10) * INTERVAL '1 day', "
+                + "TIMESTAMP '2024-01-08 08:00' + (n / 10) * INTERVAL '1 day' FROM generate_series(0, 10949) AS n")
+                .param("locataire", locataire).param("texte", locataire.toString()).update();
+        proprietaire.sql("INSERT INTO parcours.mouvement (locataire_id, sejour_id, rang, unite_id, debut, nature) "
+                + "SELECT locataire_id, id, 1, installation_id, admis_le, 'ADMISSION' FROM parcours.sejour "
+                + "WHERE locataire_id = :locataire UNION ALL SELECT locataire_id, id, 2, installation_id, sorti_le, 'SORTIE' "
+                + "FROM parcours.sejour WHERE locataire_id = :locataire").param("locataire", locataire).update();
+        proprietaire.sql("ANALYZE parcours.sejour").update();
+        proprietaire.sql("ANALYZE parcours.mouvement").update();
     }
 
     private static String plan(JdbcClient.StatementSpec explain) {

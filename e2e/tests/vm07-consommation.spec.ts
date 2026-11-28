@@ -81,8 +81,12 @@ test.describe(LIBELLES.suite, () => {
     const tableau = page.getByRole("table", { name: ATTENDUS.tableau });
     await expect(tableau).toBeVisible();
     await verifierLignes(page, tableau, ATTENDUS.lignes);
-    await expect(page.getByRole("region", { name: ATTENDUS.nonCalculables.titre }).getByRole("listitem"))
-      .toHaveText([...ATTENDUS.nonCalculables.motifs]);
+    // Le tenant de démonstration est partagé : sous un filtre de lieu, des doses hors séjour d'autres tirs peuvent s'ajouter
+    // (motif « hors séjour, non attribuable », compté au niveau du tenant) ; seuls les motifs propres à ce tir sont exigés.
+    const motifs = page.getByRole("region", { name: ATTENDUS.nonCalculables.titre }).getByRole("listitem");
+    for (const motif of ATTENDUS.nonCalculables.motifs) {
+      await expect(motifs.filter({ hasText: motif })).toHaveCount(1);
+    }
     await expect(page.getByLabel(preparation.libelleUnite)).toBeChecked();
     await verifierConformite(page);
   });

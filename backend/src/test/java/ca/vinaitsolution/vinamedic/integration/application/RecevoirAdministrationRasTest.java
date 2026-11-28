@@ -1,7 +1,12 @@
 package ca.vinaitsolution.vinamedic.integration.application;
 
 import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
+import ca.vinaitsolution.vinamedic.commun.domaine.evenement.EvenementDomaine;
+import ca.vinaitsolution.vinamedic.commun.domaine.exception.RegleMetierViolee;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Acteur;
+import ca.vinaitsolution.vinamedic.integration.domaine.evenement.MessageEnException;
+import ca.vinaitsolution.vinamedic.integration.domaine.evenement.MessageRejoue;
+import ca.vinaitsolution.vinamedic.integration.domaine.exception.RejeuNonJournalise;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.integration.application.commande.RecevoirMessageCommande;
 import ca.vinaitsolution.vinamedic.integration.application.commande.RejouerMessageCommande;
@@ -13,7 +18,6 @@ import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementMessageGestionnaire;
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementOruGestionnaire;
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementPharmacieGestionnaire;
-import ca.vinaitsolution.vinamedic.integration.application.port.UniteDeTravail;
 import ca.vinaitsolution.vinamedic.integration.application.vue.ReceptionVue;
 import ca.vinaitsolution.vinamedic.integration.domaine.entite.Connecteur;
 import ca.vinaitsolution.vinamedic.integration.domaine.entite.MessageEntrant;
@@ -34,17 +38,21 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /**
  * Réception des messages de pharmacie (VM-04 ; CA-1, CA-2, CA-4, CA-5, CA-7) avec des doublures des ports voisins : RAS^O17 remis
@@ -63,11 +71,30 @@ class RecevoirAdministrationRasTest {
     private final RapprochementPatientGestionnaire rapprochement = new RapprochementPatientGestionnaire(voisins);
     private final RecevoirMessageGestionnaire reception = new RecevoirMessageGestionnaire(memoire,
             new JournalMessagesGestionnaire(memoire, memoire,
-                    new JournalMessagesGestionnaire.Outils(UUID::randomUUID, horloge(), evenement -> { })),
+                    new JournalMessagesGestionnaire.Outils(UUID::randomUUID, horloge(), this::publier)),
             new TraitementMessageGestionnaire(new TraitementAdtGestionnaire(voisins, rapprochement, voisins),
                     new TraitementOruGestionnaire(rapprochement, voisins, voisins, voisins),
-                    new TraitementPharmacieGestionnaire(rapprochement, voisins, voisins)), new ParTransaction());
+                    new TraitementPharmacieGestionnaire(rapprochement, voisins, voisins)), memoire);
     private final RejouerMessageGestionnaire rejeu = new RejouerMessageGestionnaire(memoire, memoire, memoire, reception);
+
+    private final List<MessageEnException> annonces = new ArrayList<>();
+    private Optional<RuntimeException> erreurDuJournal = Optional.empty();
+
+    /** Publication synchrone : annonces observées ; le journal de configuration lève l'erreur que l'essai lui donne. */
+    private void publier(EvenementDomaine evenement) {
+        if (evenement instanceof MessageEnException annonce) {
+            annonces.add(annonce);
+        }
+        if (evenement instanceof MessageRejoue) {
+            erreurDuJournal.ifPresent(erreur -> {
+                throw erreur;
+            });
+        }
+    }
+
+    static Stream<RuntimeException> refusDuJournal() {
+        return Stream.of(new IllegalArgumentException("acteur invalide"), new RegleMetierViolee("audit.contenu-trop-volumineux"));
+    }
 
     @BeforeEach
     void configurer() {
@@ -112,19 +139,109 @@ class RecevoirAdministrationRasTest {
         assertThat(voisins.administrations()).isEmpty();
     }
 
-    @ParameterizedTest(name = "RAS^{0} sans ordre → {1}")
-    @CsvSource({"O17,integration.message.segment-obligatoire-absent", "O11,integration.evenement-non-pris-en-charge"})
-    void doitMettreEnQuarantaineUnRasIncomplet(String evenement, String motif) {
+    @Test
+    void doitMettreEnQuarantaineSansConserverLeContenuUnRasAuquelManqueUnSegment() {
         // Arrange
-        String incomplet = "MSH|^~\\&|GESPHARX|PHARM|VinaMedic|SQO|20261127101500||RAS^" + evenement + "|GX-20|P|2.5.1\r"
+        String incomplet = "MSH|^~\\&|GESPHARX|PHARM|VinaMedic|SQO|20261127101500||RAS^O17|GX-20|P|2.5.1\r"
                 + "PID|1||TREJ85041299^^^RAMQ^JHN||Tremblay^Jeanne";
 
         // Act
         ReceptionVue vue = recevoir(incomplet);
 
         // Assert
-        assertThat(vue).isEqualTo(new ReceptionVue("EXCEPTION", Optional.of(motif), false));
-        assertThat(memoire.contenu(locataire, trace("GX-20").id())).contains(incomplet);
+        assertThat(vue).isEqualTo(new ReceptionVue("EXCEPTION", Optional.of("integration.message.segment-obligatoire-absent"), false));
+        assertThat(memoire.contenu(locataire, trace("GX-20").id())).isEmpty();
+    }
+
+    @Test
+    void doitMettreEnQuarantaineSansConserverLeContenuUnRasAIdentifiantSourceInvalide() {
+        // Arrange
+        String invalide = RasFabrique.ras("GX-21").texte().replace("RXA|0|1|", "RXA|0|A|");
+
+        // Act
+        ReceptionVue vue = recevoir(invalide);
+
+        // Assert
+        assertThat(vue.motif()).contains("integration.pharmacie.identifiant-source-invalide");
+        assertThat(memoire.contenu(locataire, trace("GX-21").id())).isEmpty();
+        assertThat(voisins.administrations()).isEmpty();
+    }
+
+    @Test
+    void doitNePasConserverLeContenuDUnEvenementNonPrisEnCharge() {
+        // Arrange
+        String autre = "MSH|^~\\&|GESPHARX|PHARM|VinaMedic|SQO|20261127101500||RAS^O11|GX-22|P|2.5.1\r"
+                + "PID|1||TREJ85041299^^^RAMQ^JHN||Tremblay^Jeanne";
+
+        // Act
+        ReceptionVue vue = recevoir(autre);
+
+        // Assert
+        assertThat(vue.motif()).contains("integration.evenement-non-pris-en-charge");
+        assertThat(memoire.contenu(locataire, trace("GX-22").id())).isEmpty();
+    }
+
+    @Test
+    void doitAnnulerLaTraceReserveeQuandLaReceptionEstRefusee() {
+        // Arrange
+        voisins.refuserLesAdministrations(AdministrationRefusee::voieSansCorrespondance);
+
+        // Act
+        recevoir(RasFabrique.ras("GX-23").texte());
+
+        // Assert
+        assertThat(memoire.messages()).extracting(message -> message.reception().statut()).containsExactly(StatutMessage.EXCEPTION);
+    }
+
+    @Test
+    void doitNAnnoncerQuUneFoisUnMessageRefuseDeuxFois() {
+        // Arrange
+        voisins.refuserLesAdministrations(AdministrationRefusee::voieSansCorrespondance);
+        recevoir(RasFabrique.ras("GX-24").texte());
+
+        // Act
+        recevoir(RasFabrique.ras("GX-24").texte());
+
+        // Assert
+        assertThat(annonces).hasSize(1);
+    }
+
+    @ParameterizedTest
+    @MethodSource("refusDuJournal")
+    void doitAnnulerAvecUnMotifExactUnRejeuQueLeJournalRefuse(RuntimeException refusDuJournal) {
+        // Arrange
+        voisins.refuserLesAdministrations(AdministrationRefusee::medicamentSansCorrespondance);
+        recevoir(RasFabrique.ras("GX-25").texte());
+        voisins.accepterLesAdministrations();
+        erreurDuJournal = Optional.of(refusDuJournal);
+        RejouerMessageCommande commande = new RejouerMessageCommande(locataire, trace("GX-25").id(), ACTEUR);
+
+        // Act
+        Throwable refus = catchThrowable(() -> rejeu.traiter(commande));
+
+        // Assert
+        assertThat(refus).isInstanceOf(RejeuNonJournalise.class).hasMessage(RejeuNonJournalise.CODE).hasCause(refusDuJournal);
+        assertThat(trace("GX-25").reception().statut()).isEqualTo(StatutMessage.EXCEPTION);
+        assertThat(memoire.contenu(locataire, trace("GX-25").id())).isPresent();
+    }
+
+    @Test
+    void doitLaisserRemonterTelleQuelleUnePanneDuJournalPendantUnRejeu() {
+        // Arrange
+        voisins.refuserLesAdministrations(AdministrationRefusee::medicamentSansCorrespondance);
+        recevoir(RasFabrique.ras("GX-26").texte());
+        voisins.accepterLesAdministrations();
+        IllegalStateException panne = new IllegalStateException("base indisponible");
+        erreurDuJournal = Optional.of(panne);
+        RejouerMessageCommande commande = new RejouerMessageCommande(locataire, trace("GX-26").id(), ACTEUR);
+
+        // Act
+        Throwable refus = catchThrowable(() -> rejeu.traiter(commande));
+
+        // Assert
+        assertThat(refus).isSameAs(panne);
+        assertThat(trace("GX-26").reception().statut()).isEqualTo(StatutMessage.EXCEPTION);
+        assertThat(memoire.contenu(locataire, trace("GX-26").id())).isPresent();
     }
 
     @Test
@@ -329,12 +446,4 @@ class RecevoirAdministrationRasTest {
         };
     }
 
-    /** Exécution directe : la doublure n'a pas de transaction à annuler. */
-    private static final class ParTransaction implements UniteDeTravail {
-
-        @Override
-        public <T> T executer(Supplier<T> traitement) {
-            return traitement.get();
-        }
-    }
 }

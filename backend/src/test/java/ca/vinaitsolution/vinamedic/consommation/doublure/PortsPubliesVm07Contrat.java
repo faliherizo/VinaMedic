@@ -1,8 +1,8 @@
 package ca.vinaitsolution.vinamedic.consommation.doublure;
 
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
-import ca.vinaitsolution.vinamedic.organisation.application.port.StructureInstallations;
-import ca.vinaitsolution.vinamedic.organisation.application.vue.InstallationStructureVue;
+import ca.vinaitsolution.vinamedic.organisation.application.port.RepertoireInstallations;
+import ca.vinaitsolution.vinamedic.organisation.application.vue.InstallationVue;
 import ca.vinaitsolution.vinamedic.organisation.application.vue.UniteVue;
 import ca.vinaitsolution.vinamedic.parcours.application.port.PresencesUnites;
 import ca.vinaitsolution.vinamedic.parcours.application.vue.LotPresencesVue;
@@ -29,7 +29,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Contrat des quatre ports lus par la consommation (VM-07, CA-8) — administrations en vigueur et référentiel des DDD
- * (pharmacie), présences par unité (parcours), structure (organisation) —, exécuté contre les adaptateurs SQL sur PostgreSQL
+ * (pharmacie), présences par unité (parcours, port partagé avec VM-14), structure (organisation, VM-14) —, exécuté contre les adaptateurs SQL sur PostgreSQL
  * réel et contre {@link SourcesConsommationMemoire} (LSP). Les crochets d'arrangement décrivent les faits sources (administration
  * reçue, annulée, remplacée ; séjour et ses mouvements ; antimicrobien et ses DDD ; installation et ses unités).
  */
@@ -46,7 +46,7 @@ public interface PortsPubliesVm07Contrat {
 
     PresencesUnites presences();
 
-    StructureInstallations structure();
+    RepertoireInstallations structure();
 
     /** Tenant propre à l'essai. */
     LocataireId tenant();
@@ -64,7 +64,11 @@ public interface PortsPubliesVm07Contrat {
 
     void sejour(LocataireId locataire, Sejour sejour);
 
-    void installation(LocataireId locataire, InstallationStructureVue installation);
+    void installation(LocataireId locataire, Installation installation);
+
+    /** Installation et ses unités, telles que l'organisation les enregistre. */
+    record Installation(UUID id, String code, String nom, List<UniteVue> unites) {
+    }
 
     /** Administration reçue : usager, séjour transmis, produit, instant (le jour en découle). */
     record Administration(UUID patient, Optional<UUID> sejour, String code, BigDecimal quantite, String unite, String voie,
@@ -93,6 +97,11 @@ public interface PortsPubliesVm07Contrat {
 
     private static Administration dose(UUID patient, String code, LocalDateTime instant) {
         return new Administration(patient, Optional.empty(), code, new BigDecimal("4"), "G", "IV", instant);
+    }
+
+    /** Période de présence couvrant ces jours, inclus. */
+    private static PresencesUnites.Periode jours(LocalDate du, LocalDate au) {
+        return new PresencesUnites.Periode(du.atStartOfDay(), au.plusDays(1).atStartOfDay());
     }
 
     private static LocalDateTime le(int jour, int heure) {
@@ -271,13 +280,13 @@ public interface PortsPubliesVm07Contrat {
                 new Mouvement(b, le(4, 14), "TRANSFERT", false), new Mouvement(b, le(8, 11), "SORTIE", false))));
 
         // Act
-        LotPresencesVue lot = presences().presences(tenant(), DU, LocalDate.of(2026, 7, 10), LIMITE);
+        LotPresencesVue lot = presences().presences(tenant(), PresencesUnites.Perimetre.toutes(), jours(DU, LocalDate.of(2026, 7, 10)), LIMITE);
 
         // Assert
         assertThat(lot.depasse()).isFalse();
         assertThat(lot.elements()).containsExactly(
-                new PresenceUniteVue(sejour, patient, installation, a, LocalDateTime.of(2026, 6, 29, 10, 0), Optional.of(le(4, 14))),
-                new PresenceUniteVue(sejour, patient, installation, b, le(4, 14), Optional.of(le(8, 11))));
+                new PresenceUniteVue(sejour, patient, installation, a, le(1, 0), le(4, 14)),
+                new PresenceUniteVue(sejour, patient, installation, b, le(4, 14), le(8, 11)));
     }
 
     @Test
@@ -291,11 +300,11 @@ public interface PortsPubliesVm07Contrat {
                 new Mouvement(UUID.randomUUID(), le(2, 8), "TRANSFERT", true))));
 
         // Act
-        LotPresencesVue lot = presences().presences(tenant(), DU, AU, LIMITE);
+        LotPresencesVue lot = presences().presences(tenant(), PresencesUnites.Perimetre.toutes(), jours(DU, AU), LIMITE);
 
         // Assert
         assertThat(lot.elements()).containsExactly(
-                new PresenceUniteVue(sejour, patient, installation, a, le(1, 8), Optional.empty()));
+                new PresenceUniteVue(sejour, patient, installation, a, le(1, 8), le(4, 0)));
     }
 
     @Test
@@ -315,11 +324,11 @@ public interface PortsPubliesVm07Contrat {
                         new Mouvement(b, LocalDateTime.of(2026, 6, 30, 8, 0), "SORTIE", false))));
 
         // Act
-        LotPresencesVue lot = presences().presences(tenant(), DU, AU, LIMITE);
+        LotPresencesVue lot = presences().presences(tenant(), PresencesUnites.Perimetre.toutes(), jours(DU, AU), LIMITE);
 
         // Assert
         assertThat(lot.elements()).containsExactly(
-                new PresenceUniteVue(sejour, patient, installation, b, LocalDateTime.of(2026, 6, 30, 12, 0), Optional.empty()));
+                new PresenceUniteVue(sejour, patient, installation, b, le(1, 0), le(4, 0)));
     }
 
     @Test
@@ -333,7 +342,7 @@ public interface PortsPubliesVm07Contrat {
                 List.of(new Mouvement(a, le(2, 8), "ADMISSION", false))));
 
         // Act
-        LotPresencesVue lot = presences().presences(tenant(), DU, AU, 1);
+        LotPresencesVue lot = presences().presences(tenant(), PresencesUnites.Perimetre.toutes(), jours(DU, AU), 1);
 
         // Assert
         assertThat(lot.depasse()).isTrue();
@@ -347,10 +356,29 @@ public interface PortsPubliesVm07Contrat {
                 List.of(new Mouvement(UUID.randomUUID(), le(1, 8), "ADMISSION", false))));
 
         // Act
-        LotPresencesVue lot = presences().presences(new LocataireId(UUID.randomUUID()), DU, AU, LIMITE);
+        LotPresencesVue lot = presences().presences(new LocataireId(UUID.randomUUID()), PresencesUnites.Perimetre.toutes(), jours(DU, AU), LIMITE);
 
         // Assert
         assertThat(lot.elements()).isEmpty();
+    }
+
+    @Test
+    default void doitRestreindreLesPresencesAuxUnitesDemandees() {
+        // Arrange
+        UUID sejour = UUID.randomUUID();
+        UUID patient = UUID.randomUUID();
+        UUID installation = UUID.randomUUID();
+        UUID a = UUID.randomUUID();
+        UUID b = UUID.randomUUID();
+        sejour(tenant(), new Sejour(sejour, patient, installation, List.of(new Mouvement(a, le(1, 8), "ADMISSION", false),
+                new Mouvement(b, le(2, 8), "TRANSFERT", false))));
+
+        // Act
+        LotPresencesVue lot = presences().presences(tenant(), PresencesUnites.Perimetre.unites(Set.of(b.toString(), "illisible")),
+                jours(DU, AU), LIMITE);
+
+        // Assert
+        assertThat(lot.elements()).containsExactly(new PresenceUniteVue(sejour, patient, installation, b, le(2, 8), le(4, 0)));
     }
 
     @Test
@@ -363,7 +391,7 @@ public interface PortsPubliesVm07Contrat {
         antimicrobien(tenant(), new Antimicrobien("AMOX", "AMX", "Amoxicilline", "J01CA04", List.of(poRevisee, iv, po)));
 
         // Act
-        List<AntimicrobienDddVue> catalogue = catalogue().antimicrobiens(tenant());
+        List<AntimicrobienDddVue> catalogue = catalogue().antimicrobiens(tenant()).elements();
 
         // Assert
         assertThat(catalogue).usingRecursiveFieldByFieldElementComparator(Comparaisons.DECIMAUX).containsExactly(
@@ -377,7 +405,7 @@ public interface PortsPubliesVm07Contrat {
         antimicrobien(tenant(), new Antimicrobien("AMOX", "AMX", "Amoxicilline", "J01CA04", List.of()));
 
         // Act
-        List<AntimicrobienDddVue> catalogue = catalogue().antimicrobiens(new LocataireId(UUID.randomUUID()));
+        List<AntimicrobienDddVue> catalogue = catalogue().antimicrobiens(new LocataireId(UUID.randomUUID())).elements();
 
         // Assert
         assertThat(catalogue).isEmpty();
@@ -390,26 +418,31 @@ public interface PortsPubliesVm07Contrat {
         UUID h2 = UUID.randomUUID();
         UniteVue a = new UniteVue(UUID.randomUUID(), h1, "A", "Unité A");
         UniteVue b = new UniteVue(UUID.randomUUID(), h1, "B", "Unité B");
-        installation(tenant(), new InstallationStructureVue(h2, "H2", "Hôpital 2", List.of()));
-        installation(tenant(), new InstallationStructureVue(h1, "H1", "Hôpital 1", List.of(b, a)));
+        installation(tenant(), new Installation(h2, "H2", "Hôpital 2", List.of()));
+        installation(tenant(), new Installation(h1, "H1", "Hôpital 1", List.of(b, a)));
 
         // Act
-        List<InstallationStructureVue> structure = structure().installations(tenant());
+        List<InstallationVue> installations = structure().installations(tenant());
 
         // Assert
-        assertThat(structure).containsExactly(new InstallationStructureVue(h1, "H1", "Hôpital 1", List.of(a, b)),
-                new InstallationStructureVue(h2, "H2", "Hôpital 2", List.of()));
+        assertThat(installations).extracting(InstallationVue::id, InstallationVue::code, InstallationVue::nom)
+                .containsExactly(org.assertj.core.groups.Tuple.tuple(h1, "H1", "Hôpital 1"),
+                        org.assertj.core.groups.Tuple.tuple(h2, "H2", "Hôpital 2"));
+        assertThat(structure().unites(tenant())).containsExactly(a, b);
     }
 
     @Test
     default void doitTenirLaStructureDUnAutreTenantPourInvisible() {
         // Arrange
-        installation(tenant(), new InstallationStructureVue(UUID.randomUUID(), "H1", "Hôpital 1", List.of()));
+        UUID h1 = UUID.randomUUID();
+        installation(tenant(), new Installation(h1, "H1", "Hôpital 1", List.of(new UniteVue(UUID.randomUUID(), h1, "A", "A"))));
+        LocataireId autre = new LocataireId(UUID.randomUUID());
 
         // Act
-        List<InstallationStructureVue> structure = structure().installations(new LocataireId(UUID.randomUUID()));
+        List<InstallationVue> installations = structure().installations(autre);
 
         // Assert
-        assertThat(structure).isEmpty();
+        assertThat(installations).isEmpty();
+        assertThat(structure().unites(autre)).isEmpty();
     }
 }

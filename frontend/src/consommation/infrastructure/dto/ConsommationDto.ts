@@ -41,7 +41,7 @@ export interface LigneConsommationDto {
 }
 
 export interface NonCalculableDto {
-  readonly motif: "DDD_ABSENTE" | "UNITE_NON_CONVERTIBLE" | "SEJOUR_INCONNU";
+  readonly motif: "DDD_ABSENTE" | "UNITE_NON_CONVERTIBLE" | "SEJOUR_INCONNU" | "HORS_SEJOUR_NON_ATTRIBUABLE";
   readonly administrations: number;
   readonly molecules: readonly string[];
 }

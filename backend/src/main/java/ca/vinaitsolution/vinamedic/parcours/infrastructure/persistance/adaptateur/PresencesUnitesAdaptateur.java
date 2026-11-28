@@ -10,17 +10,18 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
-/** Présences lues dans la portée du tenant (RLS) en une requête, limite + 1 lignes pour savoir si la limite est dépassée. */
+/** Présences par unité lues dans la portée du tenant (RLS) : une ligne de plus que la limite est lue pour signaler le dépassement. */
 @Component
 public class PresencesUnitesAdaptateur implements PresencesUnites {
+
+    private static final Pattern UUID_TEXTE = Pattern.compile(
+            "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
 
     private final JdbcClient jdbc;
     private final PorteeLocataire portee;
@@ -32,18 +33,25 @@ public class PresencesUnitesAdaptateur implements PresencesUnites {
 
     @Override
     @Transactional(readOnly = true)
-    public LotPresencesVue presences(LocataireId locataire, LocalDate du, LocalDate au, int limite) {
+    public LotPresencesVue presences(LocataireId locataire, Perimetre perimetre, Periode periode, int limite) {
+        String connues = perimetre.unites().map(PresencesUnitesAdaptateur::connues).orElse("");
+        if (perimetre.unites().isPresent() && connues.isEmpty()) {
+            return new LotPresencesVue(List.of(), false);
+        }
+        int borne = Math.max(limite, 0);
         portee.appliquer(locataire);
         List<PresenceUniteVue> lues = jdbc.sql(PresencesUnitesSql.PRESENCES).param("locataire", locataire.valeur())
-                .param("debut", du.atStartOfDay()).param("fin", au.plusDays(1).atStartOfDay()).param("limite", limite + 1)
-                .query((ligne, rang) -> presence(ligne)).list();
-        boolean depasse = lues.size() > limite;
-        return new LotPresencesVue(depasse ? lues.subList(0, limite) : lues, depasse);
+                .param("toutes", perimetre.unites().isEmpty()).param("unites", connues).param("debut", periode.debut())
+                .param("fin", periode.fin()).param("limite", borne + 1)
+                .query((ligne, rang) -> new PresenceUniteVue(ligne.getObject("sejour_id", UUID.class),
+                        ligne.getObject("patient_id", UUID.class), ligne.getObject("installation_id", UUID.class),
+                        ligne.getObject("unite_id", UUID.class), ligne.getTimestamp("debut").toLocalDateTime(),
+                        ligne.getTimestamp("fin").toLocalDateTime())).list();
+        return new LotPresencesVue(lues.stream().limit(borne).toList(), lues.size() > borne);
     }
 
-    private static PresenceUniteVue presence(ResultSet ligne) throws SQLException {
-        return new PresenceUniteVue(ligne.getObject("sejour_id", UUID.class), ligne.getObject("patient_id", UUID.class),
-                ligne.getObject("installation_id", UUID.class), ligne.getObject("unite_id", UUID.class),
-                ligne.getObject("debut", LocalDateTime.class), Optional.ofNullable(ligne.getObject("fin", LocalDateTime.class)));
+    private static String connues(Set<String> unites) {
+        return unites.stream().filter(unite -> unite != null && UUID_TEXTE.matcher(unite).matches()).sorted()
+                .collect(Collectors.joining(","));
     }
 }

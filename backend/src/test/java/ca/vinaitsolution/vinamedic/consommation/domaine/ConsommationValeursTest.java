@@ -233,7 +233,7 @@ class ConsommationValeursTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"0.001, 0.001", "0.0010, 0.001", "1000, 1000", "1E+3, 1000", "1000000000000, 1000000000000",
+    @CsvSource({"0.001, 0.001", "0.0010, 0.001", "1000, 1000", "1E+3, 1000", "999999999999.999999999999, 999999999999.999999999999",
         "0.000000000001, 0.000000000001", "2.50, 2.5"})
     void doitNormaliserUnFacteurAdmis(String facteur, String attendu) {
         // Act
@@ -245,7 +245,7 @@ class ConsommationValeursTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"0", "-0.5", "1000000000000.000000000001", "1000000000001", "0.0000000000001"})
+    @ValueSource(strings = {"0", "-0.5", "1000000000000", "1000000000000.000000000001", "1000000000001", "0.0000000000001"})
     void doitRefuserUnFacteurHorsBornes(String facteur) {
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new FacteurConversion(new BigDecimal(facteur)))

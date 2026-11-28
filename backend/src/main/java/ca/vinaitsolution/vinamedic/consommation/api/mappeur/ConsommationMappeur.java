@@ -2,8 +2,6 @@ package ca.vinaitsolution.vinamedic.consommation.api.mappeur;
 
 import ca.vinaitsolution.vinamedic.commun.api.dto.PageReponse;
 import ca.vinaitsolution.vinamedic.commun.application.pagination.Page;
-import ca.vinaitsolution.vinamedic.commun.application.pagination.Pagination;
-import ca.vinaitsolution.vinamedic.commun.application.validator.ErreursValidation;
 import ca.vinaitsolution.vinamedic.consommation.api.dto.AntibiotiquesInfectionReponse;
 import ca.vinaitsolution.vinamedic.consommation.api.dto.ConsommationReponse;
 import ca.vinaitsolution.vinamedic.consommation.api.dto.ConversionUniteReponse;
@@ -27,40 +25,15 @@ import ca.vinaitsolution.vinamedic.consommation.application.vue.LigneConsommatio
 import ca.vinaitsolution.vinamedic.consommation.application.vue.MoleculeConsommationVue;
 import ca.vinaitsolution.vinamedic.consommation.application.vue.MoleculeFenetreVue;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
 
 /** Vues de la consommation → réponses de l'API ; un champ facultatif vide est rendu {@code null}. */
 public final class ConsommationMappeur {
 
-    static final String LIEU_INVALIDE = "consommation.filtre.lieu-invalide";
-
     private ConsommationMappeur() {
     }
 
-    /** Identifiants de lieux reçus (installation, unité) : un identifiant illisible est refusé sur le champ nommé. */
-    public static Set<UUID> identifiants(ErreursValidation erreurs, String champ, List<String> valeurs) {
-        Set<UUID> identifiants = new HashSet<>();
-        for (String valeur : Optional.ofNullable(valeurs).orElse(List.of())) {
-            try {
-                identifiants.add(UUID.fromString(valeur));
-            } catch (IllegalArgumentException illisible) {
-                erreurs.ajouter(champ, LIEU_INVALIDE);
-                return Set.of();
-            }
-        }
-        return identifiants;
-    }
-
-    /** Lignes calculées (toutes) rendues par page : la pagination de l'écran s'applique au résultat, jamais au calcul. */
-    public static ConsommationReponse consommation(ConsommationVue vue, Pagination pagination) {
-        List<LigneConsommationVue> lignes = vue.lignes();
-        int debut = Math.min(pagination.decalage(), lignes.size());
-        Page<LigneConsommationVue> page = new Page<>(lignes.subList(debut, Math.min(debut + pagination.taille(), lignes.size())),
-                pagination.page(), pagination.taille(), lignes.size());
+    /** Résultat du calcul et page de ses lignes (paginée par la vue de l'application). */
+    public static ConsommationReponse consommation(ConsommationVue vue, Page<LigneConsommationVue> page) {
         return new ConsommationReponse(vue.du(), vue.au(), vue.axes(), vue.joursPresence(), indicateurs(vue.total()),
                 new PageReponse<>(page.elements().stream().map(ConsommationMappeur::ligne).toList(), page.page(), page.taille(),
                         page.total(), page.totalPages()),

@@ -75,6 +75,26 @@ class ConversionsUnitesControllerTest extends IntegrationPostgres {
         reponse.andExpect(status().isForbidden());
     }
 
+    @Test
+    void doitAccepterLePlusGrandFacteurQueLaColonneConserve() throws Exception {
+        // Act
+        ResultActions reponse = definir(parametreur,
+                "{\"uniteSource\": \"MU\", \"uniteCible\": \"UI\", \"facteur\": 999999999999.999999999999}");
+
+        // Assert
+        reponse.andExpect(status().isCreated());
+    }
+
+    @Test
+    void doitRefuserUnFacteurALaBorneDeLaColonne() throws Exception {
+        // Act
+        ResultActions reponse = definir(parametreur, "{\"uniteSource\": \"MU\", \"uniteCible\": \"UI\", \"facteur\": 1000000000000}");
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("facteur"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("consommation.conversion.facteur-invalide"));
+    }
+
     private ResultActions definir(String jeton, String corps) throws Exception {
         return mvc.perform(post(CONVERSIONS).header(HttpHeaders.AUTHORIZATION, jeton).contentType(MediaType.APPLICATION_JSON)
                 .content(corps));

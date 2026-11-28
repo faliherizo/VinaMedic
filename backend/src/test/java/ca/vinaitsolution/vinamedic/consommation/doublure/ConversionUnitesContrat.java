@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinamedic.consommation.application.port.ConversionUnite
 import ca.vinaitsolution.vinamedic.consommation.application.vue.ConversionUniteVue;
 import ca.vinaitsolution.vinamedic.consommation.domaine.entite.ConversionUnite;
 import ca.vinaitsolution.vinamedic.consommation.domaine.exception.ConversionDejaDefinie;
+import ca.vinaitsolution.vinamedic.consommation.domaine.exception.VolumeDepasse;
 import ca.vinaitsolution.vinamedic.consommation.domaine.port.ConversionUniteRepository;
 import ca.vinaitsolution.vinamedic.consommation.domaine.valeur.CodeUnite;
 import ca.vinaitsolution.vinamedic.consommation.domaine.valeur.ConversionUniteId;
@@ -41,7 +42,7 @@ public interface ConversionUnitesContrat {
         conversions().ajouter(conversion(tenant, "MG", "G", "0.001"));
 
         // Act
-        TableConversions table = conversions().table(tenant);
+        TableConversions table = lecture().table(tenant);
 
         // Assert
         assertThat(table.convertir(new BigDecimal("1000"), "MG", "G")).hasValueSatisfying(quantite ->
@@ -87,7 +88,7 @@ public interface ConversionUnitesContrat {
         // Assert
         assertThat(page.total()).isZero();
         assertThat(conversions().existe(autre, new CodeUnite("MG"), new CodeUnite("G"))).isFalse();
-        assertThat(conversions().table(autre).conversions()).isEmpty();
+        assertThat(lecture().table(autre).conversions()).isEmpty();
     }
 
     @Test
@@ -107,5 +108,16 @@ public interface ConversionUnitesContrat {
         assertThat(page.elements().getFirst().facteur()).isEqualByComparingTo("0.001");
         assertThat(lecture().lister(tenant, new Pagination(2, 2)).elements()).extracting(ConversionUniteVue::uniteCible)
                 .containsExactly("MU");
+    }
+
+    @Test
+    default void doitRefuserDeLireUneTableAuDelaDeLaBorneDuReferentiel() {
+        // Arrange
+        LocataireId tenant = new LocataireId(UUID.randomUUID());
+        java.util.stream.IntStream.rangeClosed(0, ConversionUniteLecture.MAXIMUM).forEach(rang ->
+                conversions().ajouter(conversion(tenant, "U" + rang, "G", "1")));
+
+        // Act & Assert
+        assertThatThrownBy(() -> lecture().table(tenant)).isInstanceOf(VolumeDepasse.class);
     }
 }

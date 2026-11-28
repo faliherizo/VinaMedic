@@ -11,7 +11,7 @@ import ca.vinaitsolution.vinamedic.consommation.application.requete.gestionnaire
 import ca.vinaitsolution.vinamedic.consommation.application.requete.gestionnaire.ListerConversionsUnitesGestionnaire;
 import ca.vinaitsolution.vinamedic.consommation.domaine.port.ConversionUniteRepository;
 import ca.vinaitsolution.vinamedic.consommation.infrastructure.sources.adaptateur.SourcesConsommationAdaptateur;
-import ca.vinaitsolution.vinamedic.organisation.application.port.StructureInstallations;
+import ca.vinaitsolution.vinamedic.organisation.application.port.RepertoireInstallations;
 import ca.vinaitsolution.vinamedic.parcours.application.port.PresencesUnites;
 import ca.vinaitsolution.vinamedic.patient.application.port.RepertoirePatients;
 import ca.vinaitsolution.vinamedic.pharmacie.application.port.AdministrationsAntimicrobiens;
@@ -27,25 +27,25 @@ public class ConfigurationConsommation {
     SourcesConsommation sourcesConsommation(CatalogueDdd catalogue,
                                                                  AdministrationsAntimicrobiens administrations,
                                                                  PresencesUnites presences,
-                                                                 ConversionUniteRepository conversions) {
+                                                                 ConversionUniteLecture conversions) {
         return new SourcesConsommationAdaptateur(catalogue, administrations, presences, conversions);
     }
 
     @Bean
     CalculerConsommationGestionnaire calculerConsommationGestionnaire(SourcesConsommation sources,
-                                                                      StructureInstallations structure) {
+                                                                      RepertoireInstallations structure) {
         return new CalculerConsommationGestionnaire(sources, structure);
     }
 
     @Bean
     LireAntibiotiquesInfectionGestionnaire lireAntibiotiquesInfectionGestionnaire(RepertoirePatients patients,
-            CatalogueDdd catalogue, AdministrationsAntimicrobiens administrations, ConversionUniteRepository conversions) {
+            CatalogueDdd catalogue, AdministrationsAntimicrobiens administrations, ConversionUniteLecture conversions) {
         return new LireAntibiotiquesInfectionGestionnaire(patients, catalogue, administrations, conversions);
     }
 
     @Bean
     LireDimensionsConsommationGestionnaire lireDimensionsConsommationGestionnaire(CatalogueDdd catalogue,
-                                                                                  StructureInstallations structure) {
+                                                                                  RepertoireInstallations structure) {
         return new LireDimensionsConsommationGestionnaire(catalogue, structure);
     }
 

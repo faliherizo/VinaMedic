@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinamedic.commun.application.validator.ErreursValidatio
 import ca.vinaitsolution.vinamedic.consommation.application.commande.DefinirConversionUniteCommande;
 import ca.vinaitsolution.vinamedic.consommation.domaine.entite.ConversionUnite;
 import ca.vinaitsolution.vinamedic.consommation.domaine.exception.ConversionDejaDefinie;
+import ca.vinaitsolution.vinamedic.consommation.domaine.exception.ConversionsTropNombreuses;
 import ca.vinaitsolution.vinamedic.consommation.domaine.port.ConversionUniteRepository;
 import ca.vinaitsolution.vinamedic.consommation.domaine.valeur.CodeUnite;
 import ca.vinaitsolution.vinamedic.consommation.domaine.valeur.ConversionUniteId;
@@ -19,6 +20,9 @@ import java.util.Optional;
  * refusée (409). Journalisée au journal de configuration (ADR 0013).
  */
 public class DefinirConversionUniteGestionnaire {
+
+    /** Borne du référentiel des conversions, lu en entier par chaque calcul. */
+    public static final int CONVERSIONS_MAXIMUM = 200;
 
     private final ConversionUniteRepository conversions;
     private final GenerateurIdentifiant generateur;
@@ -36,6 +40,9 @@ public class DefinirConversionUniteGestionnaire {
         ConversionUnite.Definition definition = definition(commande);
         if (conversions.existe(commande.locataire(), definition.source(), definition.cible())) {
             throw new ConversionDejaDefinie();
+        }
+        if (conversions.nombre(commande.locataire()) >= CONVERSIONS_MAXIMUM) {
+            throw new ConversionsTropNombreuses();
         }
         ConversionUnite conversion = new ConversionUnite(new ConversionUniteId(generateur.nouveau()), commande.locataire(),
                 definition, horloge.maintenant());

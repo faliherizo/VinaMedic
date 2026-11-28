@@ -26,19 +26,20 @@ class ValorisationDddTest {
             "IV 3 G 2020-01-01", "IM 500 MG 2020-01-01"));
 
     @ParameterizedTest
-    @CsvSource({"2026-07-05T23:59, AMOX 1 G PO, 1.0000000000", "2026-07-06T00:00, AMOX 1 G PO, 0.6666666667",
-        "2026-07-06T09:00, AMOX 500 MG PO, 0.3333333333", "2026-07-06T09:00, AMOX 1 G IM, 2.0000000000",
-        "2026-07-06T09:00, AMOX 2 G IV, 0.6666666667", "2026-07-06T09:00, AMOX 4.5 G IV, 1.5000000000"})
+    @CsvSource({"2026-07-05T23:59, AMOX 1 G PO, 1", "2026-07-06T00:00, AMOX 1 G PO, 0.6666666666666666666666666666666667",
+        "2026-07-06T09:00, AMOX 500 MG PO, 0.3333333333333333333333333333333333", "2026-07-06T09:00, AMOX 1 G IM, 2",
+        "2026-07-06T09:00, AMOX 2 G IV, 0.6666666666666666666666666666666667", "2026-07-06T09:00, AMOX 4.5 G IV, 1.5"})
     void doitDiviserLaQuantiteConvertieParLaDddEnVigueurAuJour(String instant, String produit, String attendu) {
         // Act
         Valorisation valorisation = ValorisationDdd.valoriser(dose(P1, instant, produit), AMOX, CONVERSIONS);
 
         // Assert
-        assertThat(valorisation).isEqualTo(Valorisation.de(new BigDecimal(attendu)));
+        assertThat(valorisation.nombre()).hasValueSatisfying(nombre -> assertThat(nombre).isEqualByComparingTo(attendu));
+        assertThat(valorisation.motif()).isEmpty();
     }
 
     @Test
-    void doitArrondirLaDivisionADixDecimalesAuDemiSuperieur() {
+    void doitDiviserAvecTrenteQuatreChiffresSignificatifs() {
         // Arrange
         Molecule pip = molecule("PIP-TAZO", "J01CR05", ddd("IV 14 G 2020-01-01"));
 
@@ -46,7 +47,7 @@ class ValorisationDddTest {
         Valorisation valorisation = ValorisationDdd.valoriser(dose(P1, "2026-07-01T08:00", "PIP-TAZO 4 G IV"), pip, CONVERSIONS);
 
         // Assert
-        assertThat(valorisation.nombre()).contains(new BigDecimal("0.2857142857"));
+        assertThat(valorisation.nombre()).contains(new BigDecimal("0.2857142857142857142857142857142857"));
     }
 
     @ParameterizedTest

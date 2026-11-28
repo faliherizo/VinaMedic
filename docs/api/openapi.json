@@ -1995,6 +1995,319 @@
         "tags" : [ "parametres-laboratoire-controller" ]
       }
     },
+    "/api/v1/microbiologie/antibiogrammes-cumules" : {
+      "get" : {
+        "operationId" : "calculerAntibiogrammeCumule",
+        "parameters" : [ {
+          "description" : "Premier jour de la période (AAAA-MM-JJ), obligatoire",
+          "example" : "2026-01-01",
+          "in" : "query",
+          "name" : "du",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "Premier jour de la période (AAAA-MM-JJ), obligatoire",
+            "example" : "2026-01-01"
+          }
+        }, {
+          "description" : "Dernier jour de la période, inclus, obligatoire",
+          "example" : "2026-06-30",
+          "in" : "query",
+          "name" : "au",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "Dernier jour de la période, inclus, obligatoire",
+            "example" : "2026-06-30"
+          }
+        }, {
+          "description" : "Installations (UUID), au plus 50",
+          "in" : "query",
+          "name" : "installation",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "description" : "Installations (UUID), au plus 50",
+            "items" : {
+              "type" : "string",
+              "description" : "Installations (UUID), au plus 50"
+            }
+          }
+        }, {
+          "description" : "Unités où se trouvait l'usager au prélèvement (UUID), au plus 50",
+          "in" : "query",
+          "name" : "unite",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "description" : "Unités où se trouvait l'usager au prélèvement (UUID), au plus 50",
+            "items" : {
+              "type" : "string",
+              "description" : "Unités où se trouvait l'usager au prélèvement (UUID), au plus 50"
+            }
+          }
+        }, {
+          "description" : "Types de spécimen (UUID), au plus 50",
+          "in" : "query",
+          "name" : "typeSpecimen",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "description" : "Types de spécimen (UUID), au plus 50",
+            "items" : {
+              "type" : "string",
+              "description" : "Types de spécimen (UUID), au plus 50"
+            }
+          }
+        }, {
+          "description" : "Organismes (UUID), au plus 50",
+          "in" : "query",
+          "name" : "organisme",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "description" : "Organismes (UUID), au plus 50",
+            "items" : {
+              "type" : "string",
+              "description" : "Organismes (UUID), au plus 50"
+            }
+          }
+        }, {
+          "description" : "Codes d'antimicrobien du référentiel, au plus 50",
+          "in" : "query",
+          "name" : "antimicrobien",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "description" : "Codes d'antimicrobien du référentiel, au plus 50",
+            "items" : {
+              "type" : "string",
+              "description" : "Codes d'antimicrobien du référentiel, au plus 50"
+            }
+          }
+        }, {
+          "description" : "Classes ATC (préfixe du code ATC, ex. J01D), au plus 50",
+          "in" : "query",
+          "name" : "classeAtc",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "description" : "Classes ATC (préfixe du code ATC, ex. J01D), au plus 50",
+            "items" : {
+              "type" : "string",
+              "description" : "Classes ATC (préfixe du code ATC, ex. J01D), au plus 50"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AntibiogrammeCumuleReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Premier isolat par usager et période (CLSI M39), seuil du tenant",
+        "tags" : [ "antibiogramme-cumule-controller" ]
+      }
+    },
+    "/api/v1/microbiologie/antibiogrammes-cumules/export" : {
+      "get" : {
+        "operationId" : "exporterAntibiogrammeCumule",
+        "parameters" : [ {
+          "description" : "Premier jour de la période (AAAA-MM-JJ), obligatoire",
+          "example" : "2026-01-01",
+          "in" : "query",
+          "name" : "du",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "Premier jour de la période (AAAA-MM-JJ), obligatoire",
+            "example" : "2026-01-01"
+          }
+        }, {
+          "description" : "Dernier jour de la période, inclus, obligatoire",
+          "example" : "2026-06-30",
+          "in" : "query",
+          "name" : "au",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "Dernier jour de la période, inclus, obligatoire",
+            "example" : "2026-06-30"
+          }
+        }, {
+          "description" : "Installations (UUID), au plus 50",
+          "in" : "query",
+          "name" : "installation",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "description" : "Installations (UUID), au plus 50",
+            "items" : {
+              "type" : "string",
+              "description" : "Installations (UUID), au plus 50"
+            }
+          }
+        }, {
+          "description" : "Unités où se trouvait l'usager au prélèvement (UUID), au plus 50",
+          "in" : "query",
+          "name" : "unite",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "description" : "Unités où se trouvait l'usager au prélèvement (UUID), au plus 50",
+            "items" : {
+              "type" : "string",
+              "description" : "Unités où se trouvait l'usager au prélèvement (UUID), au plus 50"
+            }
+          }
+        }, {
+          "description" : "Types de spécimen (UUID), au plus 50",
+          "in" : "query",
+          "name" : "typeSpecimen",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "description" : "Types de spécimen (UUID), au plus 50",
+            "items" : {
+              "type" : "string",
+              "description" : "Types de spécimen (UUID), au plus 50"
+            }
+          }
+        }, {
+          "description" : "Organismes (UUID), au plus 50",
+          "in" : "query",
+          "name" : "organisme",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "description" : "Organismes (UUID), au plus 50",
+            "items" : {
+              "type" : "string",
+              "description" : "Organismes (UUID), au plus 50"
+            }
+          }
+        }, {
+          "description" : "Codes d'antimicrobien du référentiel, au plus 50",
+          "in" : "query",
+          "name" : "antimicrobien",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "description" : "Codes d'antimicrobien du référentiel, au plus 50",
+            "items" : {
+              "type" : "string",
+              "description" : "Codes d'antimicrobien du référentiel, au plus 50"
+            }
+          }
+        }, {
+          "description" : "Classes ATC (préfixe du code ATC, ex. J01D), au plus 50",
+          "in" : "query",
+          "name" : "classeAtc",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "description" : "Classes ATC (préfixe du code ATC, ex. J01D), au plus 50",
+            "items" : {
+              "type" : "string",
+              "description" : "Classes ATC (préfixe du code ATC, ex. J01D), au plus 50"
+            }
+          }
+        }, {
+          "in" : "query",
+          "name" : "format",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Même calcul, en fichier CSV ou XLSX (format=csv|xlsx)",
+        "tags" : [ "antibiogramme-cumule-controller" ]
+      }
+    },
+    "/api/v1/microbiologie/antibiogrammes-cumules/options" : {
+      "get" : {
+        "operationId" : "lireOptionsAntibiogrammeCumule",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OptionsCumulReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "antibiogramme-cumule-controller" ]
+      }
+    },
+    "/api/v1/microbiologie/parametres-cumul" : {
+      "get" : {
+        "operationId" : "lireParametresCumul",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParametresCumulReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "parametres-cumul-controller" ]
+      },
+      "put" : {
+        "operationId" : "definirParametresCumul",
+        "parameters" : [ {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DefinitionParametresCumulDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Seuil et spécimens de dépistage, sur la version lue (If-Match)",
+        "tags" : [ "parametres-cumul-controller" ]
+      }
+    },
     "/api/v1/notifications" : {
       "get" : {
         "operationId" : "lister_24",
@@ -4816,6 +5129,49 @@
           }
         }
       },
+      "AntibiogrammeCumuleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "antimicrobiens" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AntimicrobienCumuleReponse"
+            }
+          },
+          "au" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "cases" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CaseCumuleeReponse"
+            }
+          },
+          "du" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "organismes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OrganismeCumuleReponse"
+            }
+          },
+          "premiersIsolats" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "seuilMinimal" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "versionParametres" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "AntibiogrammeReponse" : {
         "type" : "object",
         "properties" : {
@@ -4870,6 +5226,26 @@
           "id" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "AntimicrobienCumuleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "abreviation" : {
+            "type" : "string"
+          },
+          "classeAtc" : {
+            "type" : "string"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
           }
         }
       },
@@ -5049,6 +5425,40 @@
         "type" : "object",
         "properties" : {
           "calculees" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "CaseCumuleeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "antimicrobien" : {
+            "type" : "string"
+          },
+          "intermediaires" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "organismeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "pourcentageSensible" : {
+            "type" : "number"
+          },
+          "resistants" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sensibles" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sousSeuil" : {
+            "type" : "boolean"
+          },
+          "testes" : {
             "type" : "integer",
             "format" : "int32"
           }
@@ -5543,6 +5953,22 @@
           },
           "voie" : {
             "type" : "string"
+          }
+        }
+      },
+      "DefinitionParametresCumulDemande" : {
+        "type" : "object",
+        "properties" : {
+          "seuilMinimal" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "specimensDepistage" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
           }
         }
       },
@@ -6296,6 +6722,18 @@
             "items" : {
               "$ref" : "#/components/schemas/LieuConsommationReponse"
             }
+          }
+        }
+      },
+      "InstallationOptionCumulReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
           }
         }
       },
@@ -7179,6 +7617,47 @@
           }
         }
       },
+      "OptionsCumulReponse" : {
+        "type" : "object",
+        "properties" : {
+          "antimicrobiens" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AntimicrobienCumuleReponse"
+            }
+          },
+          "classesAtc" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "installations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/InstallationOptionCumulReponse"
+            }
+          },
+          "organismes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurOptionCumulReponse"
+            }
+          },
+          "typesSpecimen" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurOptionCumulReponse"
+            }
+          },
+          "unites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/UniteOptionCumulReponse"
+            }
+          }
+        }
+      },
       "OrganisationConnexionReponse" : {
         "type" : "object",
         "properties" : {
@@ -7219,6 +7698,28 @@
           "id" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "OrganismeCumuleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "isolats" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "libelles" : {
             "type" : "object",
@@ -7894,6 +8395,32 @@
           "verrouillageMinutes" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "ParametresCumulReponse" : {
+        "type" : "object",
+        "properties" : {
+          "seuilMinimal" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "specimens" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurOptionCumulReponse"
+            }
+          },
+          "specimensDepistage" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },
@@ -8929,6 +9456,22 @@
           }
         }
       },
+      "UniteOptionCumulReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
       "UniteReponse" : {
         "type" : "object",
         "properties" : {
@@ -9044,6 +9587,24 @@
         "properties" : {
           "code" : {
             "type" : "string"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "ValeurOptionCumulReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
           },
           "libelles" : {
             "type" : "object",

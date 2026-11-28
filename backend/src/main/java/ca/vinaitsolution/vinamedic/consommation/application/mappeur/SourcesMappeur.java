@@ -38,6 +38,6 @@ public final class SourcesMappeur {
 
     public static Presence presence(PresenceUniteVue presence) {
         return new Presence(presence.sejourId(), presence.patientId(), new Lieu(presence.installationId(), presence.uniteId()),
-                presence.debut(), presence.fin());
+                presence.debut(), Optional.of(presence.fin()));
     }
 }

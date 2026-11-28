@@ -7,7 +7,6 @@ import ca.vinaitsolution.vinamedic.consommation.domaine.entite.ConversionUnite;
 import ca.vinaitsolution.vinamedic.consommation.domaine.exception.ConversionDejaDefinie;
 import ca.vinaitsolution.vinamedic.consommation.domaine.port.ConversionUniteRepository;
 import ca.vinaitsolution.vinamedic.consommation.domaine.valeur.CodeUnite;
-import ca.vinaitsolution.vinamedic.consommation.domaine.valeur.TableConversions;
 import ca.vinaitsolution.vinamedic.consommation.infrastructure.persistance.depot.ConversionUniteDepot;
 import ca.vinaitsolution.vinamedic.consommation.infrastructure.persistance.mappeur.ConversionPersistanceMappeur;
 import jakarta.persistence.EntityManager;
@@ -55,10 +54,8 @@ public class ConversionUniteRepositoryAdaptateur implements ConversionUniteRepos
 
     @Override
     @Transactional(readOnly = true)
-    public TableConversions table(LocataireId locataire) {
+    public long nombre(LocataireId locataire) {
         portee.appliquer(locataire);
-        return new TableConversions(depot.findByLocataireId(locataire.valeur()).stream()
-                .map(ligne -> new TableConversions.Conversion(ligne.uniteSource(), ligne.uniteCible(), ligne.facteur()))
-                .toList());
+        return depot.countByLocataireId(locataire.valeur());
     }
 }

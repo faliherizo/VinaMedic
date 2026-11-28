@@ -245,6 +245,13 @@ export async function designerCatalogue(api: APIRequestContext, tenant: string, 
   if (reponse.status() !== 204) throw new Error(`Désignation refusée : ${String(reponse.status())} ${await reponse.text()}`);
 }
 
+/** Paramètres courants du laboratoire du tenant : un essai qui ne change qu'un catalogue garde le reste (codes d'observation). */
+export async function lireParametresLaboratoire(api: APIRequestContext, tenant: string): Promise<Readonly<Record<string, unknown>>> {
+  const reponse = await api.get(`${ADRESSE_API}/api/v1/laboratoire/parametres`, { headers: { Authorization: `Bearer ${jeton(tenant)}` } });
+  if (reponse.status() !== 200) throw new Error(`Lecture refusée : ${String(reponse.status())} ${await reponse.text()}`);
+  return await reponse.json() as Readonly<Record<string, unknown>>;
+}
+
 /** Désigne les catalogues et les codes d'observation du laboratoire du tenant (ST-01 bis). */
 export async function designerLaboratoire(api: APIRequestContext, tenant: string, designation: Readonly<Record<string, unknown>>):
 Promise<void> {

@@ -5,8 +5,8 @@ import ca.vinaitsolution.vinamedic.commun.domaine.exception.ValidationEchouee;
 import java.math.BigDecimal;
 
 /**
- * Facteur d'une conversion d'unités : quantité cible = quantité source × facteur. Strictement positif, au plus 10¹², au plus
- * 12 décimales (colonne {@code NUMERIC(24,12)}).
+ * Facteur d'une conversion d'unités : quantité cible = quantité source × facteur. Strictement positif, strictement inférieur à
+ * 10¹² et au plus 12 décimales : exactement ce que la colonne {@code NUMERIC(24,12)} accepte (12 chiffres entiers, 12 décimaux).
  */
 public record FacteurConversion(BigDecimal valeur) {
 
@@ -15,7 +15,7 @@ public record FacteurConversion(BigDecimal valeur) {
     static final int DECIMALES = 12;
 
     public FacteurConversion {
-        if (valeur == null || valeur.signum() <= 0 || valeur.compareTo(MAXIMUM) > 0
+        if (valeur == null || valeur.signum() <= 0 || valeur.compareTo(MAXIMUM) >= 0
                 || valeur.stripTrailingZeros().scale() > DECIMALES) {
             throw ValidationEchouee.surLeChamp("facteur", INVALIDE);
         }

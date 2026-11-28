@@ -24,6 +24,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -89,7 +90,15 @@ class JeuReferenceConsommationTest extends IntegrationPostgres {
         // Assert
         reponse.andExpect(jsonPath("$.lignes.elements[*].molecule.code").value(
                         org.hamcrest.Matchers.contains("AMOX", "CEFTRI", "FOSFO", "PIP-TAZO", "VANCO")))
+                .andExpect(jsonPath("$.lignes.elements[0].indicateurs.ddd").value(4.33))
                 .andExpect(jsonPath("$.lignes.elements[0].indicateurs.dddPour1000").value(196.97))
+                .andExpect(jsonPath("$.lignes.elements[0].indicateurs.lot").value(5))
+                .andExpect(jsonPath("$.lignes.elements[0].indicateurs.lotPour1000").value(227.27))
+                .andExpect(jsonPath("$.lignes.elements[1].indicateurs.lotPour1000").value(90.91))
+                .andExpect(jsonPath("$.lignes.elements[2].indicateurs.lotPour1000").value(45.45))
+                .andExpect(jsonPath("$.lignes.elements[3].indicateurs.lot").value(3))
+                .andExpect(jsonPath("$.lignes.elements[3].indicateurs.lotPour1000").value(136.36))
+                .andExpect(jsonPath("$.lignes.elements[4].indicateurs.lotPour1000").value(90.91))
                 .andExpect(jsonPath("$.lignes.elements[0].indicateurs.dotPour1000").value(227.27))
                 .andExpect(jsonPath("$.lignes.elements[0].indicateurs.administrations").value(6))
                 .andExpect(jsonPath("$.lignes.elements[1].indicateurs.dddPour1000").value(90.91))
@@ -132,10 +141,7 @@ class JeuReferenceConsommationTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitFiltrerParClasseAtcEtParUnite() throws Exception {
-        // Arrange
-        String uniteA = JeuReferenceConsommation.id(tenant, "A").toString();
-
+    void doitFiltrerParPrefixeDeClasseAtc() throws Exception {
         // Act
         ResultActions classe = lire(lecteur, INDICATEURS + "&classeAtc=J01D");
 
@@ -143,10 +149,24 @@ class JeuReferenceConsommationTest extends IntegrationPostgres {
         classe.andExpect(jsonPath("$.joursPresence").value(22)).andExpect(jsonPath("$.total.ddd").value(2.00))
                 .andExpect(jsonPath("$.total.dddPour1000").value(90.91)).andExpect(jsonPath("$.total.dot").value(2))
                 .andExpect(jsonPath("$.total.lotPour1000").value(90.91)).andExpect(jsonPath("$.lignes.total").value(0));
-        lire(lecteur, INDICATEURS + "&unite=" + uniteA).andExpect(jsonPath("$.joursPresence").value(9))
+    }
+
+    @Test
+    void doitFiltrerParUniteEtSignalerAPartLaDoseHorsSejour() throws Exception {
+        // Arrange
+        String uniteA = JeuReferenceConsommation.id(tenant, "A").toString();
+
+        // Act
+        ResultActions unite = lire(lecteur, INDICATEURS + "&unite=" + uniteA);
+
+        // Assert
+        unite.andExpect(jsonPath("$.joursPresence").value(9))
                 .andExpect(jsonPath("$.total.dddPour1000").value(410.05)).andExpect(jsonPath("$.total.dotPour1000").value(666.67))
                 .andExpect(jsonPath("$.total.lotPour1000").value(666.67)).andExpect(jsonPath("$.total.administrations").value(7))
-                .andExpect(jsonPath("$.nonCalculables", hasSize(0)));
+                .andExpect(jsonPath("$.nonCalculables", hasSize(1)))
+                .andExpect(jsonPath("$.nonCalculables[0].motif").value("HORS_SEJOUR_NON_ATTRIBUABLE"))
+                .andExpect(jsonPath("$.nonCalculables[0].administrations").value(1))
+                .andExpect(jsonPath("$.nonCalculables[0].molecules[0]").value("CEFTRI"));
     }
 
     @Test
@@ -160,6 +180,8 @@ class JeuReferenceConsommationTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.nonCalculables[0].administrations").value(1))
                 .andExpect(jsonPath("$.nonCalculables[0].molecules[0]").value("FOSFO"))
                 .andExpect(jsonPath("$.nonCalculables[1].motif").value("UNITE_NON_CONVERTIBLE"))
+                .andExpect(jsonPath("$.nonCalculables[1].administrations").value(1))
+                .andExpect(jsonPath("$.nonCalculables[2].administrations").value(1))
                 .andExpect(jsonPath("$.nonCalculables[1].molecules[0]").value("PIP-TAZO"))
                 .andExpect(jsonPath("$.nonCalculables[2].motif").value("SEJOUR_INCONNU"))
                 .andExpect(jsonPath("$.nonCalculables[2].molecules[0]").value("CEFTRI"))
@@ -207,7 +229,7 @@ class JeuReferenceConsommationTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.pendant.molecules[0].ddd").value(1.67))
                 .andExpect(jsonPath("$.pendant.molecules[0].premierJour").value("2026-07-06"))
                 .andExpect(jsonPath("$.pendant.molecules[0].dernierJour").value("2026-07-07"))
-                .andExpect(jsonPath("$.pendant.molecules[1].ddd").value(org.hamcrest.Matchers.nullValue()))
+                .andExpect(jsonPath("$.pendant.molecules[1].ddd").value(nullValue()))
                 .andExpect(jsonPath("$.pendant.molecules[1].administrationsSansDdd").value(1))
                 .andExpect(jsonPath("$.pendant.molecules[2].administrations").value(2))
                 .andExpect(jsonPath("$.pendant.molecules[2].ddd").value(0.29))
@@ -217,19 +239,29 @@ class JeuReferenceConsommationTest extends IntegrationPostgres {
     @Test
     void doitTenirLaConsommationDUnAutreTenantPourInvisible() throws Exception {
         // Arrange
-        UUID autreTenant = UUID.randomUUID();
-        String autre = Jetons.porteur(autreTenant, "consommation.lire", "consommation.usager.lire");
+        String autre = Jetons.porteur(UUID.randomUUID(), "consommation.lire", "consommation.usager.lire");
 
         // Act
         ResultActions reponse = lire(autre, INDICATEURS + "&regrouperPar=UNITE");
 
         // Assert
         reponse.andExpect(status().isOk()).andExpect(jsonPath("$.joursPresence").value(0))
-                .andExpect(jsonPath("$.total.administrations").value(0)).andExpect(jsonPath("$.total.dddPour1000").value(org.hamcrest.Matchers.nullValue()))
+                .andExpect(jsonPath("$.total.administrations").value(0))
+                .andExpect(jsonPath("$.total.dddPour1000").value(nullValue()))
                 .andExpect(jsonPath("$.lignes.total").value(0)).andExpect(jsonPath("$.nonCalculables", hasSize(0)));
-        lire(autre, "/api/v1/patients/" + JeuReferenceConsommation.id(tenant, "P2")
-                + "/antibiotiques-infection?episodeLe=2026-07-06&joursAvant=5&joursPendant=3")
-                .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("consommation.patient.introuvable"));
+    }
+
+    @Test
+    void doitTenirPourIntrouvableLUsagerDUnAutreTenant() throws Exception {
+        // Arrange
+        String autre = Jetons.porteur(UUID.randomUUID(), "consommation.lire", "consommation.usager.lire");
+
+        // Act
+        ResultActions reponse = lire(autre, "/api/v1/patients/" + JeuReferenceConsommation.id(tenant, "P2")
+                + "/antibiotiques-infection?episodeLe=2026-07-06&joursAvant=5&joursPendant=3");
+
+        // Assert
+        reponse.andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("consommation.patient.introuvable"));
     }
 
     @Test
@@ -244,9 +276,33 @@ class JeuReferenceConsommationTest extends IntegrationPostgres {
         // Assert
         assertThat(vue.total().dddPour1000()).contains(new BigDecimal("413.69"));
         assertThat(vue.lignes()).extracting(LigneConsommationVue::joursPresence).containsExactly(9L, 13L);
-        Optional<AntibiotiquesInfectionVue> usager = port.autourDeLEpisode(new LocataireId(tenant),
-                JeuReferenceConsommation.id(tenant, "P2").toString(), new FenetreInfectionVue(LocalDate.of(2026, 7, 6), 5, 3));
+    }
+
+    @Test
+    void doitServirLesFenetresDeLUsagerAuPortPublie() {
+        // Arrange
+        String p2 = JeuReferenceConsommation.id(tenant, "P2").toString();
+
+        // Act
+        Optional<AntibiotiquesInfectionVue> usager = port.autourDeLEpisode(new LocataireId(tenant), p2,
+                new FenetreInfectionVue(LocalDate.of(2026, 7, 6), 5, 3));
+
+        // Assert
         assertThat(usager).hasValueSatisfying(antibiotiques -> assertThat(antibiotiques.pendant().lot()).isEqualTo(3));
+    }
+
+    @Test
+    void doitAppliquerLaDddReviseeAPartirDeSaDateDEffetDansLaPeriode() throws Exception {
+        // Act
+        ResultActions reponse = lire(lecteur, INDICATEURS + "&molecule=AMOX&voie=PO&regrouperPar=UNITE");
+
+        // Assert
+        reponse.andExpect(jsonPath("$.total.ddd").value(4.00)).andExpect(jsonPath("$.total.dddPour1000").value(181.82))
+                .andExpect(jsonPath("$.lignes.elements[0].unite.code").value("A"))
+                .andExpect(jsonPath("$.lignes.elements[0].indicateurs.ddd").value(0.00))
+                .andExpect(jsonPath("$.lignes.elements[1].unite.code").value("B"))
+                .andExpect(jsonPath("$.lignes.elements[1].indicateurs.ddd").value(4.00))
+                .andExpect(jsonPath("$.lignes.elements[1].indicateurs.administrations").value(5));
     }
 
     private ResultActions lire(String jeton, String chemin) throws Exception {

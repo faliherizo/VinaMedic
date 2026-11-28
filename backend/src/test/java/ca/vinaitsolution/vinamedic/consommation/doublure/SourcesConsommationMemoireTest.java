@@ -1,8 +1,8 @@
 package ca.vinaitsolution.vinamedic.consommation.doublure;
 
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
-import ca.vinaitsolution.vinamedic.organisation.application.port.StructureInstallations;
-import ca.vinaitsolution.vinamedic.organisation.application.vue.InstallationStructureVue;
+import ca.vinaitsolution.vinamedic.organisation.application.port.RepertoireInstallations;
+import ca.vinaitsolution.vinamedic.organisation.application.vue.InstallationVue;
 import ca.vinaitsolution.vinamedic.parcours.application.port.PresencesUnites;
 import ca.vinaitsolution.vinamedic.parcours.application.vue.PresenceUniteVue;
 import ca.vinaitsolution.vinamedic.pharmacie.application.port.AdministrationsAntimicrobiens;
@@ -10,6 +10,8 @@ import ca.vinaitsolution.vinamedic.pharmacie.application.port.CatalogueDdd;
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.AntimicrobienDddVue;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -27,7 +29,7 @@ class SourcesConsommationMemoireTest implements PortsPubliesVm07Contrat {
     private final Map<UUID, Consignee> administrations = new LinkedHashMap<>();
     private final List<Consigne<Sejour>> sejours = new ArrayList<>();
     private final List<Consigne<AntimicrobienDddVue>> antimicrobiens = new ArrayList<>();
-    private final List<Consigne<InstallationStructureVue>> installations = new ArrayList<>();
+    private final List<Consigne<Installation>> installations = new ArrayList<>();
 
     @Override
     public AdministrationsAntimicrobiens administrations() {
@@ -45,7 +47,7 @@ class SourcesConsommationMemoireTest implements PortsPubliesVm07Contrat {
     }
 
     @Override
-    public StructureInstallations structure() {
+    public RepertoireInstallations structure() {
         return sources();
     }
 
@@ -85,7 +87,7 @@ class SourcesConsommationMemoireTest implements PortsPubliesVm07Contrat {
     }
 
     @Override
-    public void installation(LocataireId locataire, InstallationStructureVue installation) {
+    public void installation(LocataireId locataire, Installation installation) {
         installations.add(new Consigne<>(locataire, installation));
     }
 
@@ -94,7 +96,9 @@ class SourcesConsommationMemoireTest implements PortsPubliesVm07Contrat {
         SourcesConsommationMemoire sources = new SourcesConsommationMemoire();
         administrations.values().forEach(consignee -> sources.administrer(consignee.locataire(), consignee.administration().vue()));
         antimicrobiens.forEach(consigne -> sources.antimicrobien(consigne.locataire(), consigne.element()));
-        installations.forEach(consigne -> sources.installation(consigne.locataire(), consigne.element()));
+        installations.forEach(consigne -> sources.installation(consigne.locataire(), new InstallationVue(consigne.element().id(),
+                consigne.element().code(), consigne.element().nom(), LocalDate.of(2020, 1, 1), Optional.empty(), true,
+                Optional.empty()), consigne.element().unites()));
         sejours.forEach(consigne -> presences(consigne.element())
                 .forEach(presence -> sources.presence(consigne.locataire(), presence)));
         return sources;
@@ -109,7 +113,7 @@ class SourcesConsommationMemoireTest implements PortsPubliesVm07Contrat {
             Optional<Mouvement> suivant = rang + 1 < effectifs.size() ? Optional.of(effectifs.get(rang + 1)) : Optional.empty();
             if (!"SORTIE".equals(mouvement.nature())) {
                 presences.add(new PresenceUniteVue(sejour.id(), sejour.patient(), sejour.installation(), mouvement.unite(),
-                        mouvement.debut(), suivant.map(Mouvement::debut)));
+                        mouvement.debut(), suivant.map(Mouvement::debut).orElse(LocalDateTime.MAX)));
             }
         }
         return presences;

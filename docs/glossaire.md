@@ -36,7 +36,13 @@
 | Interprétation (S, I, R) | Catégorie de sensibilité de la norme (HL7 0078, CLSI) : sensible, intermédiaire, résistant ; ensemble fermé, non une donnée du tenant | `Interpretation` (`microbiologie`) |
 | CMI | Concentration minimale inhibitrice, avec son comparateur (`<=0.5`) ; ou diamètre d'inhibition en diffusion | `ValeurMesuree` (`microbiologie`) |
 | Catalogue des antibiotiques (de l'antibiogramme) | Catalogue du référentiel que le tenant désigne pour le rôle `microbiologie.antibiotiques` : une valeur par antimicrobien (même code), et les correspondances datées des codes du SIL | `TraductionAntibiogrammeGestionnaire.ROLE_ANTIBIOTIQUES` |
-| Antibiogramme cumulé | Pourcentage d'isolats sensibles par organisme et antibiotique, premier isolat par usager et par période (CLSI M39) | module `microbiologie` |
+| Antibiogramme cumulé | Pourcentage d'isolats sensibles par organisme et antibiotique, premier isolat par usager et par période (CLSI M39), calculé à la lecture sur un périmètre choisi (période, installation, unité, spécimen, organisme, antibiotique, classe ATC) | `CalculerAntibiogrammeCumuleGestionnaire`, `AntibiogrammeCumuleLecture` (`microbiologie`, VM-14, ADR 0046) |
+| Premier isolat | Pour un usager et une espèce, le premier isolat de la période d'analyse dans le périmètre filtré, quel que soit son profil de sensibilité ; les suivants ne comptent pas (CLSI M39) | `ReglesCumul.premiersIsolats` |
+| Interprétation retenue | Molécule testée deux fois dans un même isolat (CMI et diffusion) : l'interprétation la moins sensible (R > I > S) | `ReglesCumul.interpretationRetenue` |
+| Seuil minimal d'isolats | Nombre de premiers isolats testés en dessous duquel une case de l'antibiogramme cumulé est masquée (mention « Moins de N isolats ») ; 30 par défaut (M39), paramètre versionné du tenant | `SeuilIsolats`, `ParametresCumul` |
+| Spécimen de dépistage | Type de spécimen que le tenant exclut de l'antibiogramme cumulé (ex. écouvillon rectal de dépistage) | `ParametresCumul.Definition.specimensDepistage` |
+| Pourcentage sensible (% S) | S / (S + I + R) × 100 sur les premiers isolats testés, arrondi au centième demi vers le haut | `PourcentageSensible` |
+| Présence dans une unité | Intervalle pendant lequel un séjour occupe une unité, reconstitué des mouvements effectifs ; sert à attribuer un isolat à l'unité du prélèvement | `PresencesUnites` (`parcours`) |
 | Règle (d'aide à la décision) | Condition versionnée de l'organisme qui détecte une opportunité d'intervention (désescalade, passage IV → PO, durée, dosage) | module `decision` |
 | Alerte | Opportunité d'intervention détectée par une règle ; priorité, nouveauté, suppression, report | module `decision` |
 | Liste de travail | Alertes et suivis présentés par portée (unité, installation) à la personne qui les traite | module `suivi` |

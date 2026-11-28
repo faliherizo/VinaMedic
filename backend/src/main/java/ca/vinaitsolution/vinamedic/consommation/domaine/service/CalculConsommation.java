@@ -70,11 +70,13 @@ public final class CalculConsommation {
         }
     }
 
-    /** Hors séjour connu : population inconnue ; signalée seulement si aucun filtre de lieu ne restreint la population. */
+    /**
+     * Hors séjour connu : population inconnue. Sous un filtre de lieu, rien ne rattache la dose à la population filtrée : elle est
+     * signalée à part, au niveau du tenant, jamais imputée à un lieu ni ignorée en silence.
+     */
     private void signalerHorsSejour(Molecule molecule) {
-        if (!demande.filtres().restreintLesLieux()) {
-            signaler(MotifNonCalculable.SEJOUR_INCONNU, molecule);
-        }
+        signaler(demande.filtres().restreintLesLieux() ? MotifNonCalculable.HORS_SEJOUR_NON_ATTRIBUABLE
+                : MotifNonCalculable.SEJOUR_INCONNU, molecule);
     }
 
     private void compter(Dose dose, Molecule molecule, Lieu lieu) {

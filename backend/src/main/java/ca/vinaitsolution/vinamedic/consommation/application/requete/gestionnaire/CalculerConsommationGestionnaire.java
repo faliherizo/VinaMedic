@@ -16,9 +16,11 @@ import ca.vinaitsolution.vinamedic.consommation.domaine.valeur.Molecule;
 import ca.vinaitsolution.vinamedic.consommation.domaine.valeur.PeriodeConsommation;
 import ca.vinaitsolution.vinamedic.consommation.domaine.valeur.Presence;
 import ca.vinaitsolution.vinamedic.consommation.domaine.valeur.SourcesCalcul;
-import ca.vinaitsolution.vinamedic.organisation.application.port.StructureInstallations;
+import ca.vinaitsolution.vinamedic.organisation.application.port.RepertoireInstallations;
+import ca.vinaitsolution.vinamedic.parcours.application.port.PresencesUnites;
 import ca.vinaitsolution.vinamedic.parcours.application.vue.LotPresencesVue;
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.AntimicrobienDddVue;
+import ca.vinaitsolution.vinamedic.pharmacie.application.vue.CatalogueDddVue;
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.LotAdministrationsVue;
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.PeriodeAdministrationsVue;
 
@@ -37,24 +39,27 @@ public class CalculerConsommationGestionnaire {
     public static final int LIGNES_SOURCES_MAXIMUM = 200_000;
 
     private final SourcesConsommation sources;
-    private final StructureInstallations structure;
+    private final RepertoireInstallations structure;
 
-    public CalculerConsommationGestionnaire(SourcesConsommation sources, StructureInstallations structure) {
+    public CalculerConsommationGestionnaire(SourcesConsommation sources, RepertoireInstallations structure) {
         this.sources = sources;
         this.structure = structure;
     }
 
-    /** Toutes les lignes, au plus {@value CalculConsommation#LIGNES_MAXIMUM} (borne du domaine) ; l'API les pagine. */
+    /**
+     * Toutes les lignes, au plus {@value CalculConsommation#LIGNES_MAXIMUM} (borne du domaine, 422 au-delà) ; l'API les pagine.
+     * Exception à la pagination assumée par l'ADR 0047 (§ « Lecture composée bornée »), en attendant l'annotation commune.
+     */
     @ReferentielBorne
     public ConsommationVue traiter(CalculerConsommationRequete requete) {
         DemandeConsommation demande = CriteresConsommationValidator.demande(requete.criteres());
         LocataireId locataire = requete.locataire();
-        List<AntimicrobienDddVue> catalogue = sources.catalogue().antimicrobiens(locataire);
+        List<AntimicrobienDddVue> catalogue = catalogue(sources.catalogue().antimicrobiens(locataire));
         Map<String, Molecule> molecules = SourcesMappeur.molecules(catalogue);
         SourcesCalcul calcul = new SourcesCalcul(doses(locataire, demande, molecules), molecules,
                 sources.conversions().table(locataire), presences(locataire, demande.periode()));
         return ConsommationVueMappeur.consommation(demande, CalculConsommation.calculer(demande, calcul),
-                ConsommationVueMappeur.Libelles.de(catalogue, structure.installations(locataire)));
+                ConsommationVueMappeur.Libelles.de(catalogue, structure.installations(locataire), structure.unites(locataire)));
     }
 
     private List<Dose> doses(LocataireId locataire, DemandeConsommation demande, Map<String, Molecule> molecules) {
@@ -73,8 +78,18 @@ public class CalculerConsommationGestionnaire {
         return lot.elements().stream().map(SourcesMappeur::dose).toList();
     }
 
+    /** Référentiel complet, ou refus : un référentiel tronqué fausserait les filtres de classe et la valorisation. */
+    static List<AntimicrobienDddVue> catalogue(CatalogueDddVue lu) {
+        if (lu.depasse()) {
+            throw new VolumeDepasse();
+        }
+        return lu.elements();
+    }
+
     private List<Presence> presences(LocataireId locataire, PeriodeConsommation periode) {
-        LotPresencesVue lot = sources.presences().presences(locataire, periode.du(), periode.au(), LIGNES_SOURCES_MAXIMUM);
+        LotPresencesVue lot = sources.presences().presences(locataire, PresencesUnites.Perimetre.toutes(),
+                new PresencesUnites.Periode(periode.du().atStartOfDay(), periode.au().plusDays(1).atStartOfDay()),
+                LIGNES_SOURCES_MAXIMUM);
         if (lot.depasse()) {
             throw new VolumeDepasse();
         }

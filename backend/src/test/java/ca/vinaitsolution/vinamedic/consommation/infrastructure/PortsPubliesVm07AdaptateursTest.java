@@ -2,8 +2,7 @@ package ca.vinaitsolution.vinamedic.consommation.infrastructure;
 
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.consommation.doublure.PortsPubliesVm07Contrat;
-import ca.vinaitsolution.vinamedic.organisation.application.port.StructureInstallations;
-import ca.vinaitsolution.vinamedic.organisation.application.vue.InstallationStructureVue;
+import ca.vinaitsolution.vinamedic.organisation.application.port.RepertoireInstallations;
 import ca.vinaitsolution.vinamedic.organisation.application.vue.UniteVue;
 import ca.vinaitsolution.vinamedic.parcours.application.port.PresencesUnites;
 import ca.vinaitsolution.vinamedic.pharmacie.application.port.AdministrationsAntimicrobiens;
@@ -47,7 +46,7 @@ class PortsPubliesVm07AdaptateursTest extends IntegrationPostgres implements Por
     private PresencesUnites presences;
 
     @Autowired
-    private StructureInstallations structure;
+    private RepertoireInstallations structure;
 
     @AfterEach
     void fermerLaConnexion() {
@@ -70,7 +69,7 @@ class PortsPubliesVm07AdaptateursTest extends IntegrationPostgres implements Por
     }
 
     @Override
-    public StructureInstallations structure() {
+    public RepertoireInstallations structure() {
         return structure;
     }
 
@@ -135,7 +134,7 @@ class PortsPubliesVm07AdaptateursTest extends IntegrationPostgres implements Por
     }
 
     @Override
-    public void installation(LocataireId locataire, InstallationStructureVue installation) {
+    public void installation(LocataireId locataire, Installation installation) {
         proprietaire.sql("INSERT INTO organisation.installation (locataire_id, id, code, nom, active_du) "
                         + "VALUES (:locataire, :id, :code, :nom, :du)")
                 .param("locataire", locataire.valeur()).param("id", installation.id()).param("code", installation.code())

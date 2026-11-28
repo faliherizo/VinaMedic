@@ -25,6 +25,8 @@ export function ResultatsConsommation({ requete, onChangerPage }: Proprietes) {
       <h2 id="titre-resultats-consommation">{t("consommation.resultats")}</h2>
       {consommation.nonCalculables.length > 0 && <AvertissementNonCalculables nonCalculables={consommation.nonCalculables} />}
       <TableauConsommation consommation={consommation} />
+      {consommation.regrouperPar.some((axe) => axe === "UNITE" || axe === "INSTALLATION")
+        && <p className="note-attribution">{t("consommation.noteAttribution")}</p>}
       {lignes.totalPages > 1 && <Pagination page={lignes.page} totalPages={lignes.totalPages} onChanger={onChangerPage} />}
     </section>
   );

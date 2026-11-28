@@ -5,7 +5,7 @@ import ca.vinaitsolution.vinamedic.consommation.application.vue.CriteresConsomma
 import ca.vinaitsolution.vinamedic.consommation.doublure.ConversionUnitesContrat;
 import ca.vinaitsolution.vinamedic.consommation.doublure.ConversionUnitesMemoire;
 import ca.vinaitsolution.vinamedic.consommation.doublure.SourcesConsommationMemoire;
-import ca.vinaitsolution.vinamedic.organisation.application.vue.InstallationStructureVue;
+import ca.vinaitsolution.vinamedic.organisation.application.vue.InstallationVue;
 import ca.vinaitsolution.vinamedic.organisation.application.vue.UniteVue;
 import ca.vinaitsolution.vinamedic.parcours.application.vue.PresenceUniteVue;
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.AdministrationPopulationVue;
@@ -42,19 +42,19 @@ final class SourcesApplication {
     /** P1 dans A du 1er au 6 juillet (5 jours), puis dans B jusqu'à la fin (5 jours) ; P2 dans B toute la période (10 jours). */
     static SourcesConsommationMemoire sources() {
         SourcesConsommationMemoire sources = new SourcesConsommationMemoire();
-        sources.installation(TENANT, new InstallationStructureVue(H1, "H1", "Hôpital 1", List.of(
-                new UniteVue(UNITE_A, H1, "A", "Unité A"), new UniteVue(UNITE_B, H1, "B", "Unité B"))));
+        sources.installation(TENANT, new InstallationVue(H1, "H1", "Hôpital 1", LocalDate.of(2020, 1, 1), Optional.empty(), true,
+                Optional.empty()), List.of(new UniteVue(UNITE_B, H1, "B", "Unité B"), new UniteVue(UNITE_A, H1, "A", "Unité A")));
         sources.antimicrobien(TENANT, new AntimicrobienDddVue("PIP-TAZO", "P/T", Map.of("fr-CA", "Pipéracilline-tazobactam"),
                 "J01CR05", "J01CR", List.of(new DddVue("IV", new BigDecimal("14"), "G", LocalDate.of(2020, 1, 1)))));
         sources.antimicrobien(TENANT, new AntimicrobienDddVue("CEFTRI", "CRO", Map.of("fr-CA", "Ceftriaxone"), "J01DD04",
                 "J01DD", List.of(new DddVue("IV", new BigDecimal("2"), "G", LocalDate.of(2020, 1, 1)))));
         UUID sejour1 = UUID.fromString("00000000-0000-4000-8000-0000000005e1");
         sources.presence(TENANT, new PresenceUniteVue(sejour1, P1, H1, UNITE_A, LocalDateTime.of(2026, 7, 1, 8, 0),
-                Optional.of(LocalDateTime.of(2026, 7, 6, 10, 0))));
+                LocalDateTime.of(2026, 7, 6, 10, 0)));
         sources.presence(TENANT, new PresenceUniteVue(sejour1, P1, H1, UNITE_B, LocalDateTime.of(2026, 7, 6, 10, 0),
-                Optional.empty()));
+                LocalDateTime.MAX));
         sources.presence(TENANT, new PresenceUniteVue(UUID.fromString("00000000-0000-4000-8000-0000000005e2"), P2, H1, UNITE_B,
-                LocalDateTime.of(2026, 6, 20, 8, 0), Optional.empty()));
+                LocalDateTime.of(2026, 6, 20, 8, 0), LocalDateTime.MAX));
         return sources;
     }
 

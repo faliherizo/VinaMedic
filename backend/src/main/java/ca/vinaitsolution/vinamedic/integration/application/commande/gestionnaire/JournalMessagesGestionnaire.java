@@ -3,11 +3,13 @@ package ca.vinaitsolution.vinamedic.integration.application.commande.gestionnair
 import ca.vinaitsolution.vinamedic.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
 import ca.vinaitsolution.vinamedic.commun.application.port.PublicateurEvenements;
+import ca.vinaitsolution.vinamedic.commun.domaine.exception.RegleMetierViolee;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinamedic.integration.domaine.entite.Connecteur;
 import ca.vinaitsolution.vinamedic.integration.domaine.entite.MessageEntrant;
 import ca.vinaitsolution.vinamedic.integration.domaine.evenement.MessageEnException;
 import ca.vinaitsolution.vinamedic.integration.domaine.evenement.MessageRejoue;
+import ca.vinaitsolution.vinamedic.integration.domaine.exception.RejeuNonJournalise;
 import ca.vinaitsolution.vinamedic.integration.domaine.port.MessageRepository;
 import ca.vinaitsolution.vinamedic.integration.domaine.port.QuarantaineRepository;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessageHl7;
@@ -48,20 +50,35 @@ public class JournalMessagesGestionnaire {
     }
 
     /**
-     * Consigne l'issue sur la trace réservée ; un message en exception est annoncé (MT-08 a) sans aucune donnée du message et son
-     * contenu est mis en quarantaine, celui d'un message traité en est retiré. Un rejeu est publié dans la même transaction, pour
-     * le journal de configuration (ADR 0013).
+     * Consigne l'issue sur la trace réservée. Un message qui entre en exception est annoncé une fois (MT-08 a), sans aucune donnée
+     * du message — pas de nouvelle annonce s'il y était déjà (VM-04b) ; son contenu est mis en quarantaine s'il est rejouable
+     * ({@code aConserver} présent), retiré sinon, et toujours retiré d'un message traité. Un rejeu est publié dans la même
+     * transaction, pour le journal de configuration (ADR 0013) ; un refus du journal devient {@link RejeuNonJournalise}.
      */
-    public void consigner(MessageEntrant trace, MessageEntrant.Reception issue, String contenu, Optional<Acteur> rejouePar) {
+    public void consigner(MessageEntrant trace, MessageEntrant.Reception issue, Optional<String> aConserver,
+                          Optional<Acteur> rejouePar) {
         messages.enregistrer(new MessageEntrant(trace.id(), trace.locataire(), trace.connecteur(), issue));
-        if (issue.statut() == StatutMessage.EXCEPTION) {
-            quarantaine.conserver(trace.locataire(), trace.id(), contenu);
+        aConserver.filter(contenu -> issue.statut() == StatutMessage.EXCEPTION).ifPresentOrElse(
+                contenu -> quarantaine.conserver(trace.locataire(), trace.id(), contenu),
+                () -> quarantaine.retirer(trace.locataire(), trace.id()));
+        if (issue.statut() == StatutMessage.EXCEPTION && trace.reception().statut() != StatutMessage.EXCEPTION) {
             outils.publicateur().publier(new MessageEnException(trace.locataire(), trace.connecteur().valeur()));
-        } else {
-            quarantaine.retirer(trace.locataire(), trace.id());
         }
-        rejouePar.ifPresent(acteur -> outils.publicateur().publier(new MessageRejoue(trace.locataire(), trace.id().valeur(),
-                acteur.sujet(), issue.statut().name())));
+        rejouePar.ifPresent(acteur -> journaliserLeRejeu(trace, issue, acteur));
+    }
+
+    /**
+     * Seul le refus de l'entrée par le journal (règle métier, ou valeur que ses objets valeur rejettent) devient
+     * {@link RejeuNonJournalise}, cause chaînée ; une panne (base indisponible, transaction annulée) remonte telle quelle, pour être
+     * rendue en 500 ou en AR et journalisée une seule fois par le traitement global des erreurs.
+     */
+    private void journaliserLeRejeu(MessageEntrant trace, MessageEntrant.Reception issue, Acteur acteur) {
+        try {
+            outils.publicateur().publier(new MessageRejoue(trace.locataire(), trace.id().valeur(), acteur.sujet(),
+                    issue.statut().name()));
+        } catch (RegleMetierViolee | IllegalArgumentException refus) {
+            throw new RejeuNonJournalise(refus);
+        }
     }
 
     public MessageEntrant.Reception issue(MessageHl7 message, StatutMessage statut, Optional<String> motif) {

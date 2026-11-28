@@ -46,6 +46,7 @@ import ef003 from "../donnees/ef003-edition-concurrente.json" with { type: "json
 import vm02 from "../donnees/vm02-connexion-locale.json" with { type: "json" };
 import vm04 from "../donnees/vm04-administrations.json" with { type: "json" };
 import vm05 from "../donnees/vm05-antibiogrammes.json" with { type: "json" };
+import vm14 from "../donnees/vm14-antibiogramme-cumule.json" with { type: "json" };
 import vm07 from "../donnees/vm07-consommation.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
@@ -697,6 +698,31 @@ export const VM05 = {
     final: { evenement: "R01", segments: vm05.messages.final } satisfies GabaritHl7 },
   attendus: Object.fromEntries(Object.entries(vm05.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
     Readonly<Record<keyof typeof vm05.attendus, string>>,
+};
+
+exiger(DATE.test(vm14.periode.du) && DATE.test(vm14.periode.au) && vm14.periode.du <= vm14.periode.au,
+  "VM-14 : période AAAA-MM-JJ, début avant la fin");
+exiger(vm14.antimicrobiens.length > 1 && vm14.antimicrobiens.every((code) => /^[A-Za-z0-9._-]{1,40}$/.test(code)),
+  "VM-14 : au moins deux codes d'antimicrobien conformes (valeurs multiples d'un filtre)");
+exiger(ECRANS.some((ecran) => ecran.chemin === vm14.chemin && ecran.titre === vm14.attendus.titre),
+  "VM-14 : l'écran figure dans ecrans.json avec le même titre");
+
+/**
+ * VM-14 — antibiogramme cumulé sur le tenant de démonstration (cultures FINAL du premier semestre 2026). Les motifs attendus
+ * tolèrent un seuil de 30 (cases masquées) comme un seuil de démonstration plus bas (pourcentages rendus).
+ */
+exiger([vm14.laboratoire.catalogueSpecimensId, vm14.laboratoire.catalogueOrganismesId].every((id) => /^[0-9a-f-]{36}$/.test(id)),
+  "VM-14 : catalogues de démonstration désignés par identifiant");
+
+export const VM14 = {
+  tenant: texte(vm14.tenant, "tenant"),
+  laboratoire: { catalogueSpecimensId: vm14.laboratoire.catalogueSpecimensId, catalogueOrganismesId: vm14.laboratoire.catalogueOrganismesId },
+  chemin: texte(vm14.chemin, "chemin"),
+  periode: vm14.periode,
+  antimicrobiens: vm14.antimicrobiens,
+  organisme: texte(vm14.organisme, "organisme"),
+  attendus: Object.fromEntries(Object.entries(vm14.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
+    Readonly<Record<keyof typeof vm14.attendus, string>>,
 };
 
 structureFixe(vm07.installation, "vm07.installation");

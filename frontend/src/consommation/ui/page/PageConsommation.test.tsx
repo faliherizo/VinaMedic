@@ -124,6 +124,37 @@ describe("PageConsommation", () => {
     ]);
   });
 
+  it("signale à part la dose hors séjour sous un filtre de lieu, non imputée à un lieu (C1)", async () => {
+    // Arrange
+    const resultat = { ...PAR_UNITE, nonCalculables: [{ motif: "HORS_SEJOUR_NON_ATTRIBUABLE" as const, administrations: 1,
+      molecules: ["CEFTRI"] }] };
+
+    // Act
+    rendre(PAR_UNITES, new ConsommationMemoire(resultat, DIMENSIONS));
+
+    // Assert
+    const encadre = await screen.findByRole("region", { name: "Attention : administrations non calculables" });
+    expect(within(encadre).getByRole("listitem")).toHaveTextContent(
+      "Hors séjour, non attribuable à la population filtrée : 1 administration (CEFTRI).");
+  });
+
+  it("explique, sous une ventilation par lieu, pourquoi la somme des unités peut différer du total", async () => {
+    // Act
+    rendre();
+
+    // Assert
+    expect(await screen.findByText(/^La somme des lignes par unité peut différer du total/u)).toBeInTheDocument();
+  });
+
+  it("n'ajoute pas cette explication sans ventilation par lieu", async () => {
+    // Act
+    rendre(`/consommation?${PERIODE}&regrouperPar=MOLECULE&regrouperPar=VOIE`, new ConsommationMemoire(PAR_MOLECULE_ET_VOIE, DIMENSIONS));
+
+    // Assert
+    await tableau();
+    expect(screen.queryByText(/^La somme des lignes par unité peut différer du total/u)).toBeNull();
+  });
+
   it("annonce un indicateur absent (dénominateur nul) par un tiret doublé d'un texte, et une dimension non rendue", async () => {
     // Arrange
     const resultat = { ...PAR_MOLECULE_ET_VOIE, total: { ...TOTAL, dddPour1000: null } };

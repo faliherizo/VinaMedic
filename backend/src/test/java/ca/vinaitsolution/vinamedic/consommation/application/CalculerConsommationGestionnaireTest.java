@@ -17,6 +17,8 @@ import ca.vinaitsolution.vinamedic.consommation.doublure.SourcesConsommationMemo
 import ca.vinaitsolution.vinamedic.consommation.doublure.SourcesDepassees;
 import ca.vinaitsolution.vinamedic.parcours.application.vue.PresenceUniteVue;
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.AdministrationPopulationVue;
+import ca.vinaitsolution.vinamedic.commun.application.pagination.Page;
+import ca.vinaitsolution.vinamedic.commun.application.pagination.Pagination;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -105,12 +107,12 @@ class CalculerConsommationGestionnaireTest {
         UUID retiree = UUID.fromString("00000000-0000-4000-8000-0000000000dd");
         UUID p3 = UUID.fromString("00000000-0000-4000-8000-0000000000f3");
         sources.presence(TENANT, new PresenceUniteVue(UUID.fromString("00000000-0000-4000-8000-0000000005e3"), p3,
-                SourcesApplication.H1, retiree, LocalDateTime.of(2026, 7, 9, 8, 0), Optional.empty()));
+                SourcesApplication.H1, retiree, LocalDateTime.of(2026, 7, 9, 8, 0), LocalDateTime.MAX));
         administrer(sources, p3, "FOSFO 4", "2026-07-09T10:00");
 
         // Act
         ConsommationVue vue = gestionnaire().traiter(new CalculerConsommationRequete(TENANT,
-                new CriteresConsommationVue(SourcesApplication.DU, SourcesApplication.AU, Set.of(), Set.of(retiree), Set.of(),
+                new CriteresConsommationVue(SourcesApplication.DU, SourcesApplication.AU, Set.of(), Set.of(retiree.toString()), Set.of(),
                         Set.of(), Set.of(), List.of("UNITE", "MOLECULE"))));
 
         // Assert
@@ -147,7 +149,7 @@ class CalculerConsommationGestionnaireTest {
 
         // Act
         ConsommationVue vue = gestionnaire.traiter(new CalculerConsommationRequete(TENANT,
-                new CriteresConsommationVue(SourcesApplication.DU, SourcesApplication.AU, Set.of(), Set.of(UNITE_A),
+                new CriteresConsommationVue(SourcesApplication.DU, SourcesApplication.AU, Set.of(), Set.of(UNITE_A.toString()),
                         Set.of("ABSENTE"), Set.of(), Set.of(), List.of())));
 
         // Assert
@@ -185,5 +187,62 @@ class CalculerConsommationGestionnaireTest {
         assertThatThrownBy(() -> gestionnaire().traiter(new CalculerConsommationRequete(TENANT, criteres)))
                 .isInstanceOfSatisfying(ValidationEchouee.class, erreur -> assertThat(erreur.erreurs())
                         .extracting(ErreurChamp::champ).containsExactly("du", "molecule", "regrouperPar"));
+    }
+
+    @Test
+    void doitRefuserLeCalculQuandLeReferentielDepasseSaBorne() {
+        // Arrange
+        CalculerConsommationGestionnaire gestionnaire = new CalculerConsommationGestionnaire(new SourcesFixes(
+                new SourcesDepassees(), sources, sources, conversions), sources);
+
+        // Act & Assert
+        assertThatThrownBy(() -> gestionnaire.traiter(new CalculerConsommationRequete(TENANT, criteres(List.of()))))
+                .isInstanceOf(VolumeDepasse.class);
+    }
+
+    @Test
+    void doitSignalerAPartLaDoseHorsSejourSousUnFiltreDeLieu() {
+        // Arrange
+        administrer(sources, UUID.fromString("00000000-0000-4000-8000-0000000000f9"), "CEFTRI 2", "2026-07-03T08:00");
+        administrer(sources, P1, "PIP-TAZO 4", "2026-07-02T08:00");
+
+        // Act
+        ConsommationVue vue = gestionnaire().traiter(new CalculerConsommationRequete(TENANT,
+                new CriteresConsommationVue(SourcesApplication.DU, SourcesApplication.AU, Set.of(), Set.of(UNITE_A.toString()),
+                        Set.of(), Set.of(), Set.of(), List.of())));
+
+        // Assert
+        assertThat(vue.total().administrations()).isEqualTo(1);
+        assertThat(vue.nonCalculables()).containsExactly(new NonCalculableVue("HORS_SEJOUR_NON_ATTRIBUABLE", 1,
+                List.of("CEFTRI")));
+    }
+
+    @Test
+    void doitRefuserUnIdentifiantDeLieuIllisibleSurSonChamp() {
+        // Arrange
+        CriteresConsommationVue criteres = new CriteresConsommationVue(SourcesApplication.DU, SourcesApplication.AU,
+                Set.of("H1"), Set.of(UNITE_A.toString(), "A"), Set.of(), Set.of(), Set.of(), List.of());
+
+        // Act & Assert
+        assertThatThrownBy(() -> gestionnaire().traiter(new CalculerConsommationRequete(TENANT, criteres)))
+                .isInstanceOfSatisfying(ValidationEchouee.class, erreur -> assertThat(erreur.erreurs())
+                        .containsExactly(new ErreurChamp("installation", "consommation.filtre.lieu-invalide"),
+                                new ErreurChamp("unite", "consommation.filtre.lieu-invalide")));
+    }
+
+    @Test
+    void doitPaginerLesLignesSansToucherAuTotal() {
+        // Arrange
+        administrer(sources, P1, "PIP-TAZO 4", "2026-07-02T08:00");
+        administrer(sources, P2, "CEFTRI 2", "2026-07-03T08:00");
+        ConsommationVue vue = gestionnaire().traiter(new CalculerConsommationRequete(TENANT, criteres(List.of("MOLECULE"))));
+
+        // Act
+        Page<LigneConsommationVue> page = vue.page(new Pagination(2, 1));
+
+        // Assert
+        assertThat(page.elements()).extracting(ligne -> ligne.molecule().orElseThrow().code()).containsExactly("PIP-TAZO");
+        assertThat(page.total()).isEqualTo(2);
+        assertThat(vue.page(new Pagination(5, 1)).elements()).isEmpty();
     }
 }

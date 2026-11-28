@@ -8,16 +8,17 @@ import ca.vinaitsolution.vinamedic.consommation.domaine.valeur.TableConversions;
 import ca.vinaitsolution.vinamedic.consommation.domaine.valeur.Valorisation;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
+import java.math.MathContext;
 import java.util.Optional;
 
 /**
  * Nombre de DDD d'une administration : quantité convertie dans l'unité de la DDD de sa voie en vigueur à son jour, divisée par
- * la quantité de cette DDD (10 décimales, aucun autre arrondi). Sans DDD en vigueur ou sans conversion : motif (ADR 0047).
+ * la quantité de cette DDD, en {@code DECIMAL128} (34 chiffres significatifs : aucun arrondi qui compte au centième). Sans DDD en
+ * vigueur ou sans conversion : motif (ADR 0047).
  */
 public final class ValorisationDdd {
 
-    public static final int DECIMALES = 10;
+    public static final MathContext PRECISION = MathContext.DECIMAL128;
 
     private ValorisationDdd() {
     }
@@ -29,7 +30,7 @@ public final class ValorisationDdd {
         }
         Optional<BigDecimal> quantite = conversions.convertir(dose.produit().quantite(), dose.produit().unite(),
                 ddd.get().unite());
-        return quantite.map(convertie -> Valorisation.de(convertie.divide(ddd.get().quantite(), DECIMALES, RoundingMode.HALF_UP)))
+        return quantite.map(convertie -> Valorisation.de(convertie.divide(ddd.get().quantite(), PRECISION)))
                 .orElseGet(() -> Valorisation.sans(MotifNonCalculable.UNITE_NON_CONVERTIBLE));
     }
 }

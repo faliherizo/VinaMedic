@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinamedic.commun.infrastructure.locataire.PorteeLocatai
 import ca.vinaitsolution.vinamedic.pharmacie.application.port.CatalogueDdd;
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.AntimicrobienDddVue;
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.AntimicrobienPublieVue;
+import ca.vinaitsolution.vinamedic.pharmacie.application.vue.CatalogueDddVue;
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.DddVue;
 import ca.vinaitsolution.vinamedic.pharmacie.infrastructure.persistance.mappeur.PharmacieLigneMappeur;
 import ca.vinaitsolution.vinamedic.pharmacie.infrastructure.persistance.sql.CatalogueDddSql;
@@ -32,17 +33,17 @@ public class CatalogueDddAdaptateur implements CatalogueDdd {
 
     @Override
     @Transactional(readOnly = true)
-    public List<AntimicrobienDddVue> antimicrobiens(LocataireId locataire) {
+    public CatalogueDddVue antimicrobiens(LocataireId locataire) {
         portee.appliquer(locataire);
         List<AntimicrobienPublieVue> molecules = jdbc.sql(CatalogueDddSql.ANTIMICROBIENS).param("locataire", locataire.valeur())
-                .param("limite", MAXIMUM).query((ligne, rang) -> PharmacieLigneMappeur.antimicrobien(ligne)).list();
+                .param("limite", MAXIMUM + 1).query((ligne, rang) -> PharmacieLigneMappeur.antimicrobien(ligne)).list();
         Map<UUID, List<DddVue>> ddd = new HashMap<>();
         jdbc.sql(CatalogueDddSql.DDD).param("locataire", locataire.valeur()).query(ligne -> {
             ddd.computeIfAbsent(ligne.getObject("antimicrobien_id", UUID.class), id -> new ArrayList<>())
                     .add(PharmacieLigneMappeur.ddd(ligne));
         });
-        return molecules.stream().map(molecule -> new AntimicrobienDddVue(molecule.code(), molecule.abreviation(),
-                molecule.libelles(), molecule.codeAtc(), molecule.classeAtc(), ddd.getOrDefault(molecule.id(), List.of())))
-                .toList();
+        return new CatalogueDddVue(molecules.stream().limit(MAXIMUM).map(molecule -> new AntimicrobienDddVue(molecule.code(),
+                molecule.abreviation(), molecule.libelles(), molecule.codeAtc(), molecule.classeAtc(),
+                ddd.getOrDefault(molecule.id(), List.of()))).toList(), molecules.size() > MAXIMUM);
     }
 }

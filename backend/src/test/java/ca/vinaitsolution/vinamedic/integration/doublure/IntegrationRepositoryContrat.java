@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
@@ -24,6 +25,11 @@ public interface IntegrationRepositoryContrat {
     MessageRepository messages();
 
     QuarantaineRepository quarantaine();
+
+    /** Unité de travail de l'appelant (VM-04b : la réservation l'exige) ; la doublure n'en a pas besoin. */
+    default <T> T enTransaction(Supplier<T> traitement) {
+        return traitement.get();
+    }
 
     private MessageEntrant enException(String controle) {
         Connecteur connecteur = connecteurAjoute("GESPHARX-" + controle);
@@ -39,7 +45,7 @@ public interface IntegrationRepositoryContrat {
         MessageEntrant recu = IntegrationFabrique.message(connecteur, "R-1", StatutMessage.RECU);
 
         // Act
-        Optional<MessageEntrant> existante = messages().reserver(recu);
+        Optional<MessageEntrant> existante = enTransaction(() -> messages().reserver(recu));
 
         // Assert
         assertThat(existante).isEmpty();
@@ -55,7 +61,8 @@ public interface IntegrationRepositoryContrat {
         messages().enregistrer(traite);
 
         // Act
-        Optional<MessageEntrant> existante = messages().reserver(IntegrationFabrique.message(connecteur, "R-2", StatutMessage.RECU));
+        Optional<MessageEntrant> existante = enTransaction(() -> messages().reserver(IntegrationFabrique.message(connecteur, "R-2",
+                StatutMessage.RECU)));
 
         // Assert
         assertThat(existante).get().extracting(MessageEntrant::id, message -> message.reception().statut())

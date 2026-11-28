@@ -41,6 +41,7 @@ public final class VoisinsMicrobiologie implements CataloguesLaboratoire, Histor
     private final List<String> codesOrganisme = new ArrayList<>();
     private final Set<String> inactifs = new HashSet<>();
     private Optional<String> organismes = Optional.empty();
+    private Optional<String> specimens = Optional.empty();
     private Optional<UUID> antibiotiques = Optional.empty();
     private final LocataireId locataire;
 
@@ -52,6 +53,13 @@ public final class VoisinsMicrobiologie implements CataloguesLaboratoire, Histor
         UUID catalogue = UUID.randomUUID();
         organismes = Optional.of(catalogue.toString());
         codesOrganisme.add("11475-1");
+        return catalogue;
+    }
+
+    /** Désigne un catalogue des spécimens du laboratoire (VM-14). */
+    public UUID catalogueSpecimens() {
+        UUID catalogue = UUID.randomUUID();
+        specimens = Optional.of(catalogue.toString());
         return catalogue;
     }
 
@@ -70,9 +78,20 @@ public final class VoisinsMicrobiologie implements CataloguesLaboratoire, Histor
         return valeur.id();
     }
 
+    /** Valeur de cet identifiant dans le catalogue, sans correspondance (VM-14) ; {@code enVigueur} faux : retirée des choix. */
+    public void valeurFixe(UUID catalogue, UUID id, String code, boolean enVigueur) {
+        valeurs.computeIfAbsent(catalogue.toString(), cle -> new ArrayList<>()).add(new ValeurCatalogueVue(id, catalogue, code,
+                Map.of("fr-CA", code), 1, LocalDate.parse("2020-01-01"), Optional.empty(), enVigueur, false));
+    }
+
     public void antimicrobien(String code, String abreviation) {
+        antimicrobien(code, abreviation, "J01CR05");
+    }
+
+    /** Antimicrobien de ce code ATC ; la classe est son niveau 4 (VM-14). */
+    public void antimicrobien(String code, String abreviation, String codeAtc) {
         antimicrobiens.put(code, new AntimicrobienPublieVue(UUID.randomUUID(), code, Map.of("fr-CA", code, "en-CA", code),
-                abreviation, "J01CR05", "J01CR"));
+                abreviation, codeAtc, codeAtc.substring(0, 5)));
     }
 
     public void resultat(String systemeSource, String identifiantSource, ResultatHistoriqueVue resultat) {
@@ -103,7 +122,7 @@ public final class VoisinsMicrobiologie implements CataloguesLaboratoire, Histor
 
     @Override
     public Optional<String> catalogueSpecimens(LocataireId locataire) {
-        return Optional.empty();
+        return specimens;
     }
 
     @Override

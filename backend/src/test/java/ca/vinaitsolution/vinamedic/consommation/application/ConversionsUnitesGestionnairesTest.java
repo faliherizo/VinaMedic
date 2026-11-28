@@ -10,6 +10,8 @@ import ca.vinaitsolution.vinamedic.consommation.application.requete.ListerConver
 import ca.vinaitsolution.vinamedic.consommation.application.requete.gestionnaire.ListerConversionsUnitesGestionnaire;
 import ca.vinaitsolution.vinamedic.consommation.application.vue.ConversionUniteVue;
 import ca.vinaitsolution.vinamedic.consommation.domaine.exception.ConversionDejaDefinie;
+import ca.vinaitsolution.vinamedic.consommation.domaine.exception.ConversionsTropNombreuses;
+import ca.vinaitsolution.vinamedic.consommation.doublure.ConversionUnitesContrat;
 import ca.vinaitsolution.vinamedic.consommation.domaine.valeur.ConversionUniteId;
 import ca.vinaitsolution.vinamedic.consommation.doublure.ConversionUnitesMemoire;
 import ca.vinaitsolution.vinamedic.support.HorlogeReglable;
@@ -78,5 +80,19 @@ class ConversionsUnitesGestionnairesTest {
         assertThatThrownBy(() -> definition.traiter(commande)).isInstanceOfSatisfying(ValidationEchouee.class, erreur ->
                 assertThat(erreur.erreurs()).containsExactly(new ErreurChamp("uniteCible",
                         "consommation.conversion.unites-identiques")));
+    }
+
+    @Test
+    void doitRefuserUneConversionAuDelaDeLaBorneDuReferentiel() {
+        // Arrange
+        ConversionUnitesMemoire pleines = new ConversionUnitesMemoire();
+        java.util.stream.IntStream.range(0, DefinirConversionUniteGestionnaire.CONVERSIONS_MAXIMUM).forEach(rang ->
+                pleines.ajouter(ConversionUnitesContrat.conversion(TENANT, "U" + rang, "G", "1")));
+        DefinirConversionUniteGestionnaire gestionnaire = new DefinirConversionUniteGestionnaire(pleines, () -> IDENTIFIANT,
+                new HorlogeReglable(Instant.parse("2026-11-28T15:00:00Z")));
+
+        // Act & Assert
+        assertThatThrownBy(() -> gestionnaire.traiter(new DefinirConversionUniteCommande(TENANT, "MG", "G",
+                new BigDecimal("0.001")))).isInstanceOf(ConversionsTropNombreuses.class);
     }
 }

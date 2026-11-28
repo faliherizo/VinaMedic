@@ -6,7 +6,7 @@ import ca.vinaitsolution.vinamedic.consommation.application.mappeur.SourcesMappe
 import ca.vinaitsolution.vinamedic.consommation.application.requete.LireAntibiotiquesInfectionRequete;
 import ca.vinaitsolution.vinamedic.consommation.application.vue.AntibiotiquesInfectionVue;
 import ca.vinaitsolution.vinamedic.consommation.domaine.exception.VolumeDepasse;
-import ca.vinaitsolution.vinamedic.consommation.domaine.port.ConversionUniteRepository;
+import ca.vinaitsolution.vinamedic.consommation.application.port.ConversionUniteLecture;
 import ca.vinaitsolution.vinamedic.consommation.domaine.service.AntibiotiquesFenetres;
 import ca.vinaitsolution.vinamedic.consommation.domaine.valeur.FenetreInfection;
 import ca.vinaitsolution.vinamedic.consommation.domaine.valeur.SourcesCalcul;
@@ -31,11 +31,11 @@ public class LireAntibiotiquesInfectionGestionnaire {
     private final RepertoirePatients patients;
     private final CatalogueDdd catalogue;
     private final AdministrationsAntimicrobiens administrations;
-    private final ConversionUniteRepository conversions;
+    private final ConversionUniteLecture conversions;
 
     public LireAntibiotiquesInfectionGestionnaire(RepertoirePatients patients, CatalogueDdd catalogue,
                                                   AdministrationsAntimicrobiens administrations,
-                                                  ConversionUniteRepository conversions) {
+                                                  ConversionUniteLecture conversions) {
         this.patients = patients;
         this.catalogue = catalogue;
         this.administrations = administrations;
@@ -55,10 +55,10 @@ public class LireAntibiotiquesInfectionGestionnaire {
         if (lot.depasse()) {
             throw new VolumeDepasse();
         }
-        List<AntimicrobienDddVue> antimicrobiens = catalogue.antimicrobiens(locataire);
+        List<AntimicrobienDddVue> antimicrobiens = CalculerConsommationGestionnaire.catalogue(catalogue.antimicrobiens(locataire));
         SourcesCalcul sources = new SourcesCalcul(lot.elements().stream().map(SourcesMappeur::dose).toList(),
                 SourcesMappeur.molecules(antimicrobiens), conversions.table(locataire), List.of());
         return Optional.of(ConsommationVueMappeur.antibiotiques(AntibiotiquesFenetres.autourDe(fenetre, sources),
-                ConsommationVueMappeur.Libelles.de(antimicrobiens, List.of())));
+                ConsommationVueMappeur.Libelles.de(antimicrobiens, List.of(), List.of())));
     }
 }

@@ -16,7 +16,8 @@ import ca.vinaitsolution.vinamedic.consommation.domaine.valeur.FenetreAntibiotiq
 import ca.vinaitsolution.vinamedic.consommation.domaine.valeur.Indicateurs;
 import ca.vinaitsolution.vinamedic.consommation.domaine.valeur.MoleculeFenetre;
 import ca.vinaitsolution.vinamedic.consommation.domaine.valeur.ResultatConsommation;
-import ca.vinaitsolution.vinamedic.organisation.application.vue.InstallationStructureVue;
+import ca.vinaitsolution.vinamedic.organisation.application.vue.InstallationVue;
+import ca.vinaitsolution.vinamedic.organisation.application.vue.UniteVue;
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.AntimicrobienDddVue;
 
 import java.util.Comparator;
@@ -97,12 +98,12 @@ public final class ConsommationVueMappeur {
             molecules = Map.copyOf(molecules);
         }
 
-        public static Libelles de(List<AntimicrobienDddVue> catalogue, List<InstallationStructureVue> structure) {
+        public static Libelles de(List<AntimicrobienDddVue> catalogue, List<InstallationVue> installations,
+                                  List<UniteVue> unites) {
             Map<UUID, LieuConsommationVue> lieux = new HashMap<>();
-            structure.forEach(installation -> {
-                lieux.put(installation.id(), lieu(installation.id(), installation.code(), installation.nom()));
-                installation.unites().forEach(unite -> lieux.put(unite.id(), lieu(unite.id(), unite.code(), unite.nom())));
-            });
+            installations.forEach(installation -> lieux.put(installation.id(), lieu(installation.id(), installation.code(),
+                    installation.nom())));
+            unites.forEach(unite -> lieux.put(unite.id(), lieu(unite.id(), unite.code(), unite.nom())));
             return new Libelles(lieux, catalogue.stream().map(ConsommationVueMappeur::molecule)
                     .collect(Collectors.toMap(MoleculeConsommationVue::code, Function.identity())));
         }

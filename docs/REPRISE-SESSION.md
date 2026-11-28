@@ -28,6 +28,9 @@ critères bloquants (DV-1.2, DV-4.1) décident de la soumission.
 ## Ce qui reste — dans l'ordre
 
 1. **Décision de soumettre** : envoyer Q-01 à Q-08 ([questions](SQCN-SRI-2026-5126-01_Dossier_Analyse/06_questions_client/01_questions_ouvertes.md)) avant le 10 décembre.
+   **Q-09 à porter au client (proposée par VM-07, non encore inscrite au dossier d'analyse)** : définition attendue de
+   l'« épisode infectieux » d'EF-26 (date du prélèvement positif ? jugement clinique ?) et durées par défaut des fenêtres « avant »
+   et « pendant » ; VinaMedic laisse aujourd'hui l'utilisateur choisir la date et les durées ([VM-07 §1](stories/VM-07.md)).
 2. **Modules métier** à bâtir sur le squelette (`domaine` / `application` / `infrastructure`, ArchUnit les surveille) :
    `pharmacie`, `microbiologie`, `consommation` (DDD/DOT/LOT), `decision` (règles de dépistage), `suivi` (listes de travail,
    ligne du temps), `intervention` (notes, signature), `rapport`. Ordre et lots : [feuille de route](SQCN-SRI-2026-5126-01_Dossier_Analyse/04_roadmap/01_roadmap.md).

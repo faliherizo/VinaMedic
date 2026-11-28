@@ -13,7 +13,10 @@ public interface ConversionUniteDepot extends Repository<ConversionUniteJpa, Con
 
     boolean existsByLocataireIdAndUniteSourceAndUniteCible(UUID locataireId, String uniteSource, String uniteCible);
 
-    List<ConversionUniteJpa> findByLocataireId(UUID locataireId);
+    /** Une de plus que la borne du référentiel ({@code ConversionUniteLecture.MAXIMUM}), pour détecter un dépassement. */
+    List<ConversionUniteJpa> findTop201ByLocataireIdOrderByUniteSourceAscUniteCibleAsc(UUID locataireId);
+
+    long countByLocataireId(UUID locataireId);
 
     Page<ConversionUniteJpa> findByLocataireIdOrderByUniteSourceAscUniteCibleAsc(UUID locataireId, Pageable pagination);
 }

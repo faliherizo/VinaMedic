@@ -1,6 +1,5 @@
 package ca.vinaitsolution.vinamedic.consommation.application.port;
 
-import ca.vinaitsolution.vinamedic.consommation.domaine.port.ConversionUniteRepository;
 import ca.vinaitsolution.vinamedic.parcours.application.port.PresencesUnites;
 import ca.vinaitsolution.vinamedic.pharmacie.application.port.AdministrationsAntimicrobiens;
 import ca.vinaitsolution.vinamedic.pharmacie.application.port.CatalogueDdd;
@@ -14,5 +13,5 @@ public interface SourcesConsommation {
 
     PresencesUnites presences();
 
-    ConversionUniteRepository conversions();
+    ConversionUniteLecture conversions();
 }

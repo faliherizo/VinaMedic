@@ -1,13 +1,13 @@
-package ca.vinaitsolution.vinamedic.integration.infrastructure.chiffrement.adaptateur;
+package ca.vinaitsolution.vinamedic.integration.infrastructure.chiffrement;
 
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.commun.infrastructure.chiffrement.DerivationCles;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessageId;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.proprietes.ProprietesChiffrement;
 import ca.vinaitsolution.vinamedic.integration.domaine.exception.ContenuIndechiffrable;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.Cipher;
-import javax.crypto.Mac;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.ByteBuffer;
@@ -19,17 +19,17 @@ import java.util.Base64;
 import java.util.UUID;
 
 /**
- * AES-256-GCM du contenu d'un message en quarantaine (VM-04, ADR 0042) : clé dérivée (HKDF-SHA-256, RFC 5869) de la clé maîtresse
+ * AES-256-GCM du contenu d'un message en quarantaine (VM-04, ADR 0042), outil de l'adaptateur de la quarantaine (il
+ * n'implémente aucun port) : clé dérivée (HKDF-SHA-256, RFC 5869) de la clé maîtresse
  * pour le tenant et l'usage {@value #CONTEXTE}, vecteur aléatoire de 96 bits par chiffrement, tenant et message en données
  * authentifiées — un contenu copié vers un autre message ou un autre tenant ne se déchiffre pas. Le texte conservé porte la
  * version de la clé ({@value #VERSION}) en préfixe : une rotation ajoutera une version sans rendre l'ancienne illisible.
  */
 @Component
-public class ChiffrementQuarantaineAdaptateur {
+public class ChiffrementQuarantaine {
 
     static final String CONTEXTE = "vinamedic/integration/quarantaine/v1";
     static final String VERSION = "v1:";
-    private static final String HMAC = "HmacSHA256";
     private static final String AES_GCM = "AES/GCM/NoPadding";
     private static final int OCTETS_VECTEUR = 12;
     private static final int BITS_ETIQUETTE = 128;
@@ -37,7 +37,7 @@ public class ChiffrementQuarantaineAdaptateur {
     private final byte[] cleMaitresse;
     private final SecureRandom aleatoire = new SecureRandom();
 
-    public ChiffrementQuarantaineAdaptateur(ProprietesChiffrement proprietes) {
+    public ChiffrementQuarantaine(ProprietesChiffrement proprietes) {
         this.cleMaitresse = proprietes.octetsCleMaitresse();
     }
 
@@ -81,18 +81,9 @@ public class ChiffrementQuarantaineAdaptateur {
         });
     }
 
-    /** HKDF-SHA-256 : extraction avec le tenant pour sel, expansion avec le contexte d'usage. */
+    /** HKDF-SHA-256 commun à la plateforme (une clé par usage et par tenant). */
     private byte[] deriver(LocataireId locataire) {
-        byte[] pseudoAleatoire = hmac(octets(locataire.valeur()), cleMaitresse);
-        return hmac(pseudoAleatoire, (CONTEXTE + '\u0001').getBytes(StandardCharsets.UTF_8));
-    }
-
-    private static byte[] hmac(byte[] cle, byte[] message) {
-        return cryptographie(() -> {
-            Mac mac = Mac.getInstance(HMAC);
-            mac.init(new SecretKeySpec(cle, HMAC));
-            return mac.doFinal(message);
-        });
+        return DerivationCles.deriver(cleMaitresse, locataire.valeur(), CONTEXTE);
     }
 
     /** Un seul point de traduction des erreurs cryptographiques (clé, étiquette d'authenticité, algorithme). */
@@ -105,8 +96,7 @@ public class ChiffrementQuarantaineAdaptateur {
     }
 
     private static byte[] octets(UUID uuid) {
-        return ByteBuffer.allocate(Long.BYTES * 2).putLong(uuid.getMostSignificantBits())
-                .putLong(uuid.getLeastSignificantBits()).array();
+        return DerivationCles.octets(uuid);
     }
 
     /** Opération JCA qui peut échouer. */

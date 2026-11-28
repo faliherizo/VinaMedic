@@ -3,13 +3,12 @@ package ca.vinaitsolution.vinamedic.consommation.application.vue;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
 
 /**
- * Critères d'un calcul de consommation en types neutres (port publié et API) : période, filtres à valeurs multiples et axes de
- * ventilation nommés. Des critères invalides lèvent la {@code ValidationEchouee} nommant le champ.
+ * Critères d'un calcul de consommation en types neutres (port publié et API) : période, filtres à valeurs multiples (lieux en UUID
+ * textuels) et axes de ventilation nommés. Des critères invalides lèvent la {@code ValidationEchouee} nommant le champ.
  */
-public record CriteresConsommationVue(LocalDate du, LocalDate au, Set<UUID> installations, Set<UUID> unites,
+public record CriteresConsommationVue(LocalDate du, LocalDate au, Set<String> installations, Set<String> unites,
                                       Set<String> molecules, Set<String> classesAtc, Set<String> voies, List<String> axes) {
 
     public CriteresConsommationVue {

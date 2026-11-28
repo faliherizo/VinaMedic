@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinamedic.consommation.application.port.ConversionUnite
 import ca.vinaitsolution.vinamedic.consommation.application.vue.ConversionUniteVue;
 import ca.vinaitsolution.vinamedic.consommation.domaine.entite.ConversionUnite;
 import ca.vinaitsolution.vinamedic.consommation.domaine.exception.ConversionDejaDefinie;
+import ca.vinaitsolution.vinamedic.consommation.domaine.exception.VolumeDepasse;
 import ca.vinaitsolution.vinamedic.consommation.domaine.port.ConversionUniteRepository;
 import ca.vinaitsolution.vinamedic.consommation.domaine.valeur.CodeUnite;
 import ca.vinaitsolution.vinamedic.consommation.domaine.valeur.TableConversions;
@@ -34,7 +35,15 @@ public final class ConversionUnitesMemoire implements ConversionUniteRepository,
     }
 
     @Override
+    public long nombre(LocataireId locataire) {
+        return du(locataire).size();
+    }
+
+    @Override
     public TableConversions table(LocataireId locataire) {
+        if (du(locataire).size() > MAXIMUM) {
+            throw new VolumeDepasse();
+        }
         return new TableConversions(du(locataire).stream().map(ConversionUnite::enConversion).toList());
     }
 

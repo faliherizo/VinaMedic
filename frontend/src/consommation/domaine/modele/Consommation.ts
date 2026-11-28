@@ -4,7 +4,7 @@ import type { Libelles } from "../../../commun/domaine/modele/Libelles";
 export type AxeRegroupement = "INSTALLATION" | "UNITE" | "MOLECULE" | "CLASSE_ATC" | "VOIE";
 
 /** Motifs d'une administration non calculable (VM-07 §1) : ensemble fermé du calcul. */
-export type MotifNonCalculable = "DDD_ABSENTE" | "UNITE_NON_CONVERTIBLE" | "SEJOUR_INCONNU";
+export type MotifNonCalculable = "DDD_ABSENTE" | "UNITE_NON_CONVERTIBLE" | "SEJOUR_INCONNU" | "HORS_SEJOUR_NON_ATTRIBUABLE";
 
 /**
  * Filtres combinés de l'écran (EF-04), portés par l'URL : en ET entre eux, en OU entre les valeurs d'un même filtre. Dates ISO

@@ -15,7 +15,7 @@ sont révisées (une révision ne réécrit pas le passé, ADR 0041) ; une admin
 Calcul :
 1. **Agrégats matérialisés quotidiens** (table `consommation.jour_unite_molecule` alimentée par les événements
    `AdministrationEnregistree` et les mouvements). Lecture rapide ; mais chaque correction tardive (remplacement, annulation,
-   mouvement annulé, révision rétroactive d'une conversion) impose de recalculer des jours déjà agrégés, dans l'ordre et sans perte ;
+   mouvement annulé, conversion d'unités ajoutée) impose de recalculer des jours déjà agrégés, dans l'ordre et sans perte ;
    une seconde vérité à réconcilier ; DOT et LOT ne s'additionnent pas d'un jour à l'autre ni d'une unité à l'autre (couples
    distincts), il faudrait stocker les couples (usager, jour, molécule), c'est-à-dire presque la donnée source.
 2. **Vue matérialisée PostgreSQL** rafraîchie la nuit. Écartée : franchit les schémas de trois modules (interdit), données de la
@@ -35,9 +35,27 @@ Une administration hors de tout séjour connu est exclue des trois indicateurs (
 - Bornes explicites : période ≤ 366 jours, ≤ 200 000 administrations et ≤ 200 000 présences par calcul, au-delà 422
   `consommation.volume.depasse` (jamais un résultat tronqué) ; index `pharmacie.administration (locataire_id, jour)`.
 - Arrondi : une seule fois, au centième, `HALF_UP`, sur l'indicateur pour 1 000 jours-présence ; calcul intermédiaire en
-  `BigDecimal` (10 décimales par division).
+  `BigDecimal` `DECIMAL128` (34 chiffres significatifs par division, aucun arrondi qui compte au centième).
 - Attribution d'une dose à l'unité du mouvement en cours à l'instant de l'administration ; jours-présence par unité au recensement de
   fin de journée (cohérent avec la convention de `PresenceSejours`).
+
+### Lecture composée bornée (exception à la pagination)
+La règle `lecturesPaginees` (ArchUnit) exige qu'une lecture rende une `Page`, un `Optional` ou un référentiel annoté
+`@ReferentielBorne` (≤ 200 éléments). Le calcul de consommation n'est pas une liste stockée qu'on pagine en base : c'est un
+résultat **composé** de quatre lectures, calculé en entier, dont le total porte sur toute la population. Il est donc rendu en
+entier au port publié (`rapport`, `decision`) et paginé en mémoire pour l'écran (`ConsommationVue.page`). Il est annoté
+`@ReferentielBorne` **par exception assumée ici**, avec sa borne réelle : **10 000 lignes** au plus (`CalculConsommation`),
+**200 000** administrations et présences lues, **5 000** molécules (`CatalogueDdd`, lot marqué `depasse`) ; au-delà, **422
+`consommation.volume.depasse`**, jamais un résultat tronqué. Les dimensions (200 installations, 5 000 molécules) suivent la même
+règle. Pourquoi pas une pagination en base : DOT et LOT ne s'additionnent pas d'une page à l'autre (couples distincts), et le
+total d'une page partielle serait faux. Cette exception sera remplacée par l'annotation commune des lectures composées bornées
+(VM-08, ADR 0050) après sa fusion, sans changer les bornes. La table des conversions, lue en entier par chaque calcul, est un
+vrai référentiel borné : au plus 200 conversions par tenant (la 201ᵉ est refusée, 422 `consommation.conversion.limite-atteinte`).
+
+### Administrations hors séjour sous un filtre de lieu
+Sans filtre de lieu, une administration qu'aucun mouvement ne couvre est signalée `SEJOUR_INCONNU`. Sous un filtre `installation`
+ou `unite`, rien ne la rattache à la population filtrée ; elle n'est ni imputée à un lieu ni ignorée : elle est signalée
+`HORS_SEJOUR_NON_ATTRIBUABLE`, comptée au niveau du tenant, visible à l'écran.
 
 ## Conséquences
 - **Positives :** toute correction (remplacement, annulation, mouvement annulé, DDD ou conversion ajoutée) est prise en compte au
