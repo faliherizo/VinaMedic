@@ -1,5 +1,4 @@
 import { useState } from "react";
-import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { Pagination } from "../../../commun/ui/composant/Pagination";
@@ -24,7 +23,7 @@ interface ProprietesListe extends Proprietes {
 }
 
 /** Message de la région d'état : chargement, aucune alerte, nombre de nouvelles du jour ; rien sur une erreur (annoncée à part). */
-function statutDeLaListe(alertes: ReturnType<typeof useAlertes>, t: TFunction): string {
+function statutDeLaListe(alertes: ReturnType<typeof useAlertes>, t: ReturnType<typeof useTranslation>["t"]): string {
   if (alertes.isPending) return t("commun.chargement");
   if (alertes.isError) return "";
   if (alertes.data.elements.length === 0) return t("decision.alertes.aucune");
