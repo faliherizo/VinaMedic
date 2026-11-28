@@ -119,6 +119,20 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/patients/{id}/resultats` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/patients/{id}/antibiogrammes` | L2 | 300 ms | à mesurer (plan `vm05`, fin de semaine) — antibiogrammes de l'usager paginés par culture, toutes versions, libellés en vigueur (VM-05) |
 | `ORU^R01 avec antibiogramme → accusé` | E1 | 500 ms | à mesurer (plan `vm05`, issue `TRAITE` ⇔ ACK AA vérifiée) — résultat, isolats et sensibilités traduits et versionnés dans l'unité de travail du message (VM-05) |
+| `GET /api/v1/decision/alertes` | L2 | 300 ms | à mesurer (plan `vm10`, fin de semaine) — alertes paginées par rang de priorité puis dernier constat, filtres état, priorité, nouvelles du jour, usager (VM-10) |
+| `GET /api/v1/decision/alertes/{id}` | L1 | 150 ms | à mesurer (plan `vm10`, fin de semaine) — une alerte et son ETag |
+| `POST /api/v1/decision/alertes/{id}/vue` | E1 | 500 ms | à mesurer (plan `vm10`, fin de semaine) — écriture conditionnelle et ligne d'historique |
+| `POST /api/v1/decision/alertes/{id}/report` | E1 | 500 ms | à mesurer (plan `vm10`, fin de semaine) |
+| `POST /api/v1/decision/alertes/{id}/impertinence` | E1 | 500 ms | à mesurer (plan `vm10`, fin de semaine) |
+| `GET /api/v1/decision/priorites` | L1 | 150 ms | à mesurer (plan `vm10`, fin de semaine) — échelle désignée au référentiel |
+| `GET /api/v1/decision/strategies` | L1 | 150 ms | à mesurer (plan `vm10`, fin de semaine) — stratégies livrées, en mémoire |
+| `GET /api/v1/decision/regles` | L2 | 300 ms | à mesurer (plan `vm10`, fin de semaine) — règles paginées par code et leurs versions, auteurs nommés |
+| `GET /api/v1/decision/regles/{id}` | L1 | 150 ms | à mesurer (plan `vm10`, fin de semaine) |
+| `POST /api/v1/decision/regles` | E1 | 500 ms | à mesurer (fin de semaine) — règle et premier brouillon, paramètres validés par la stratégie |
+| `POST /api/v1/decision/regles/{id}/versions` | E1 | 500 ms | à mesurer (fin de semaine) — brouillon sur la version lue |
+| `POST /api/v1/decision/regles/{id}/versions/{numero}/approbation` | E1 | 500 ms | à mesurer (fin de semaine) — quatre yeux |
+| `POST /api/v1/decision/regles/{id}/versions/{numero}/refus` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `Dépistage d'un usager après validation de l'événement` | E1 | 500 ms | à mesurer (fin de semaine) — évaluation des règles en vigueur sur le contexte borné (90 j), après l'accusé de l'administration (VM-10, ADR 0048) |
 | `GET /api/v1/laboratoire/parametres` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `POST /api/v1/laboratoire/parametres` | E1 | 500 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/pharmacie/antimicrobiens` | L2 | 300 ms | à mesurer (fin de semaine) — référentiel paginé, état et DDD en vigueur calculés au jour (VM-01) |
@@ -231,11 +245,15 @@ plans dans la [fiche VM-01](../stories/VM-01.md#7-plans-dexécution-explain)) ; 
 Les administrations d'un usager se lisent en deux requêtes par page (total, page) par l'index
 `(locataire_id, patient_id, administree_le DESC, id DESC)` ; l'état de chaque ligne par l'index unique de clôture (VM-04).
 | Antibiogrammes (VM-05) | jeu Liquibase `microbiologie volume-001` : 5 000 cultures positives sur un an (une sur quatre à deux isolats, ≈ 6 250 antibiogrammes), versions préliminaire puis finale, 20 lignes chacune (≈ 250 000 lignes) ; le plan y ajoute ses ORU^R01 à 20 antibiotiques distincts | ≈ 15 000 cultures positives par an, 3 à 4 versions chacune ; 20 lignes par isolat | `vm05` |
+| Règles et alertes (VM-10) | jeu Liquibase `decision volume-001` : échelle de 4 priorités, 20 règles approuvées, 20 000 alertes sur 10 000 usagers réparties sur les cinq états, une ligne d'historique chacune | ≈ 50 règles ; 50 à 200 alertes ouvertes par jour pour ≈ 300 lits | `vm10` |
 
 La liste paginée des antimicrobiens lit quatre requêtes par page quel que soit le volume (total, page, DDD et périodes de la page,
 plans dans la [fiche VM-01](../stories/VM-01.md#7-plans-dexécution-explain)) ; le port publié répond par une requête indexée.
 Les antibiogrammes d'un usager se lisent en quatre requêtes par page (total des cultures, page des cultures par `antibiogramme_patient_ix`, versions et lignes
 de la page par clé primaire) ; le port publié parcourt `version_antibiogramme_preleve_ix` ([fiche VM-05](../stories/VM-05.md), §8).
+Les alertes se lisent en deux requêtes par page (total, page) par `alerte_liste_ix (locataire_id, priorite_rang, constate_le DESC, id)` ;
+les alertes d'un usager par `alerte_patient_ix` ; le dépistage d'un usager lit au plus 20 pages d'administrations, ses antibiogrammes
+et les règles du tenant (≤ 200), puis verrouille chaque clé usager × règle constatée ([fiche VM-10](../stories/VM-10.md), ADR 0048).
 
 ## 5. SLI par tenant
 

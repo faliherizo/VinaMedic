@@ -317,3 +317,30 @@ export async function creerAntimicrobien(api: APIRequestContext, tenant: string,
   if (!reponse.ok()) throw new Error(`Création de l'antimicrobien refusée : ${String(reponse.status())}`);
   return ((await reponse.json()) as { id: string }).id;
 }
+
+/** Place l'antimicrobien sous surveillance à partir d'aujourd'hui (Arrange, VM-10 : seule une molécule surveillée est dépistée). */
+export async function placerSousSurveillance(api: APIRequestContext, tenant: string, id: string, aujourdhui: string): Promise<void> {
+  const reponse = await api.post(`${ADRESSE_API}${ANTIMICROBIENS}/${id}/surveillance`, {
+    headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: { effetDu: aujourdhui },
+  });
+  if (reponse.status() !== 204) throw new Error(`Mise sous surveillance refusée : ${String(reponse.status())}`);
+}
+
+const REGLES = "/api/v1/decision/regles";
+
+/** Règle de dépistage et son premier brouillon, rédigés par l'administratrice de démonstration (Arrange, VM-10) ; rend son identifiant. */
+export async function creerRegleDepistage(api: APIRequestContext, tenant: string, regle: Readonly<Record<string, unknown>>): Promise<string> {
+  const reponse = await api.post(`${ADRESSE_API}${REGLES}`, { headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: regle });
+  if (reponse.status() !== 201) throw new Error(`Création de la règle refusée : ${String(reponse.status())} ${await reponse.text()}`);
+  return ((await reponse.json()) as { id: string }).id;
+}
+
+/** Approuve le premier brouillon par une autre personne que sa rédactrice (quatre yeux, VM-10), sur la version lue. */
+export async function approuverPremiereVersion(api: APIRequestContext, tenant: string, approbateur: string, regle: string): Promise<void> {
+  const autorisation = { Authorization: `Bearer ${jetonSujet(tenant, approbateur)}` };
+  const lecture = await api.get(`${ADRESSE_API}${REGLES}/${regle}`, { headers: autorisation });
+  const version = lecture.headers()["etag"];
+  if (lecture.status() !== 200 || version === undefined) throw new Error(`Lecture de la règle refusée : ${String(lecture.status())}`);
+  const reponse = await api.post(`${ADRESSE_API}${REGLES}/${regle}/versions/1/approbation`, { headers: { ...autorisation, "If-Match": version } });
+  if (reponse.status() !== 204) throw new Error(`Approbation refusée : ${String(reponse.status())} ${await reponse.text()}`);
+}

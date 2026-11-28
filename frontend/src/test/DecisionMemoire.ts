@@ -1,0 +1,149 @@
+import { ErreurApi, type ConflitVersion } from "../commun/domaine/erreur/ErreursApi";
+import { TAILLE_PAGE, decouper } from "../commun/domaine/regle/pagination";
+import type { DecisionGateway } from "../decision/application/port/DecisionGateway";
+import type {
+  Alerte, ContenuSaisi, EtatAlerte, FiltresAlertes, NouvelleRegle, PageDe, Priorite, RegleDepistage, Strategie, VersionRegle,
+} from "../decision/domaine/modele/Decision";
+
+export const PRIORITES: readonly Priorite[] = [{ code: "URGENTE", rang: 1, libelles: { "fr-CA": "Urgente", "en-CA": "Urgent" } },
+  { code: "FAIBLE", rang: 2, libelles: { "fr-CA": "Faible", "en-CA": "Low" } }];
+
+export const STRATEGIES: readonly Strategie[] = [{ code: "DUREE_DEPASSEE", nature: "ALERTE", parametres: [
+  { nom: "molecules", type: "MOLECULES", estObligatoire: false, minimum: null, maximum: null },
+  { nom: "dureeMaxJours", type: "ENTIER", estObligatoire: true, minimum: 1, maximum: 90 }] },
+{ code: "PRESCRIPTION_HORS_PARAMETRES", nature: "AVERTISSEMENT", parametres: [
+  { nom: "unite", type: "CODE", estObligatoire: true, minimum: null, maximum: null },
+  { nom: "doseMax", type: "DECIMAL", estObligatoire: false, minimum: null, maximum: null }] }];
+
+const AUTRUI: ConflitVersion = { auteur: "Pharm. Bruno Gagnon", modifieLe: "2026-11-28T14:00:00Z" };
+
+function refus(champ: string, code: string): Promise<never> {
+  return Promise.reject(new ErreurApi(400, "commun.validation.invalide", [{ champ, code }]));
+}
+
+function page<T>(elements: readonly T[], numero: number): PageDe<T> {
+  const { visibles, totalPages } = decouper(elements, numero, TAILLE_PAGE);
+  return { elements: visibles, page: numero, totalPages, total: elements.length };
+}
+
+/**
+ * Doublure en mémoire du dépistage (VM-10) : mêmes refus que l'API pour les cas exercés par les écrans — version dépassée
+ * (409 nommant l'auteur), report à une date passée, seuil hors bornes, approbation par l'auteur du brouillon.
+ */
+export class DecisionMemoire implements DecisionGateway {
+  alertes: Alerte[];
+  regles: RegleDepistage[];
+  /** Sujet de la session de test : un brouillon qu'il a rédigé ne peut pas être approuvé par lui. */
+  estAuteurDesBrouillons = false;
+
+  constructor(alertes: readonly Alerte[] = [], regles: readonly RegleDepistage[] = []) {
+    this.alertes = [...alertes];
+    this.regles = [...regles];
+  }
+
+  /** Une autre session écrit l'alerte : la version lue par l'écran devient dépassée. */
+  modifierParAutrui(id: string): void {
+    this.alertes = this.alertes.map((alerte) => (alerte.id === id ? { ...alerte, version: alerte.version + 1 } : alerte));
+  }
+
+  listerAlertes(filtres: FiltresAlertes, numero: number): Promise<PageDe<Alerte>> {
+    const retenues = this.alertes.filter((alerte) => (filtres.etat === "" || alerte.etat === filtres.etat)
+      && (filtres.priorite === "" || alerte.priorite.code === filtres.priorite) && (!filtres.nouvellesDuJour || alerte.estNouvelleDuJour))
+      .sort((a, b) => a.priorite.rang - b.priorite.rang);
+    return Promise.resolve(page(retenues, numero));
+  }
+
+  lireAlerte(id: string): Promise<Alerte> {
+    const alerte = this.alertes.find((candidate) => candidate.id === id);
+    return alerte === undefined ? Promise.reject(new ErreurApi(404, "decision.alerte.introuvable")) : Promise.resolve(alerte);
+  }
+
+  lireRegle(id: string): Promise<RegleDepistage> {
+    const regle = this.regles.find((candidate) => candidate.id === id);
+    return regle === undefined ? Promise.reject(new ErreurApi(404, "decision.regle.introuvable")) : Promise.resolve(regle);
+  }
+
+  listerPriorites(): Promise<readonly Priorite[]> {
+    return Promise.resolve(PRIORITES);
+  }
+
+  marquerVue(id: string, version: number): Promise<void> {
+    return this.changer(id, version, { etat: "VUE", estNouvelleDuJour: false });
+  }
+
+  reporter(id: string, jusquAu: string, version: number): Promise<void> {
+    if (jusquAu === "" || jusquAu <= "2026-11-28") return refus("jusquAu", "decision.alerte.report-invalide");
+    return this.changer(id, version, { etat: "REPORTEE", reporteeAu: jusquAu, estNouvelleDuJour: false });
+  }
+
+  declarerImpertinente(id: string, motif: string, version: number): Promise<void> {
+    if (motif.trim() === "") return refus("motif", "decision.alerte.motif-invalide");
+    return this.changer(id, version, { etat: "IMPERTINENTE", estNouvelleDuJour: false });
+  }
+
+  private changer(id: string, version: number, changement: Partial<Alerte> & { readonly etat: EtatAlerte }): Promise<void> {
+    const alerte = this.alertes.find((candidate) => candidate.id === id);
+    if (alerte === undefined) return Promise.reject(new ErreurApi(404, "decision.alerte.introuvable"));
+    if (alerte.version !== version) return Promise.reject(new ErreurApi(409, "commun.conflit.modification-concurrente", [], AUTRUI));
+    this.alertes = this.alertes.map((candidate) => (candidate.id === id ? { ...candidate, ...changement, version: version + 1 } : candidate));
+    return Promise.resolve();
+  }
+
+  listerStrategies(): Promise<readonly Strategie[]> {
+    return Promise.resolve(STRATEGIES);
+  }
+
+  listerRegles(numero: number): Promise<PageDe<RegleDepistage>> {
+    return Promise.resolve(page([...this.regles].sort((a, b) => a.code.localeCompare(b.code)), numero));
+  }
+
+  creerRegle(nouvelle: NouvelleRegle): Promise<string> {
+    if (!/^[A-Z0-9][A-Z0-9_-]{1,39}$/.test(nouvelle.code)) return refus("code", "decision.regle.code-invalide");
+    const erreur = DecisionMemoire.verifier(nouvelle.contenu);
+    if (erreur !== null) return erreur;
+    const id = `r-${String(this.regles.length + 1)}`;
+    this.regles.push({ id, code: nouvelle.code, libelles: { "fr-CA": nouvelle.libelleFrancais }, version: 0,
+      versions: [DecisionMemoire.brouillon(1, nouvelle.contenu)] });
+    return Promise.resolve(id);
+  }
+
+  redigerVersion(id: string, contenu: ContenuSaisi, version: number): Promise<void> {
+    const erreur = DecisionMemoire.verifier(contenu);
+    if (erreur !== null) return erreur;
+    return this.reviser(id, version, (regle) => [...regle.versions, DecisionMemoire.brouillon(regle.versions.length + 1, contenu)]);
+  }
+
+  approuverVersion(id: string, numero: number, version: number): Promise<void> {
+    if (this.estAuteurDesBrouillons) return Promise.reject(new ErreurApi(422, "decision.regle.approbation-par-l-auteur"));
+    return this.reviser(id, version, (regle) => regle.versions.map((courante) => (courante.numero === numero
+      ? { ...courante, statut: "APPROUVEE", decidePar: "Approbateur", estEnVigueur: true } : courante)));
+  }
+
+  refuserVersion(id: string, numero: number, motif: string, version: number): Promise<void> {
+    if (motif.trim() === "") return refus("motif", "decision.regle.motif-invalide");
+    return this.reviser(id, version, (regle) => regle.versions.map((courante) => (courante.numero === numero
+      ? { ...courante, statut: "REFUSEE", motifRefus: motif, decidePar: "Approbateur" } : courante)));
+  }
+
+  private reviser(id: string, version: number, versions: (regle: RegleDepistage) => readonly VersionRegle[]): Promise<void> {
+    const regle = this.regles.find((candidate) => candidate.id === id);
+    if (regle === undefined) return Promise.reject(new ErreurApi(404, "decision.regle.introuvable"));
+    if (regle.version !== version) return Promise.reject(new ErreurApi(409, "commun.conflit.modification-concurrente", [], AUTRUI));
+    this.regles = this.regles.map((candidate) => (candidate.id === id ? { ...regle, version: version + 1, versions: versions(regle) }
+      : candidate));
+    return Promise.resolve();
+  }
+
+  /** Un seuil de durée au-delà de 90 jours est refusé en nommant le paramètre, comme le serveur. */
+  private static verifier(contenu: ContenuSaisi): Promise<never> | null {
+    const duree = contenu.parametres["dureeMaxJours"];
+    if (duree !== undefined && Number(duree) > 90) return refus("parametres.dureeMaxJours", "decision.parametre.hors-bornes");
+    return null;
+  }
+
+  private static brouillon(numero: number, contenu: ContenuSaisi): VersionRegle {
+    return { numero, strategie: contenu.strategie, parametres: contenu.parametres, priorite: contenu.priorite,
+      effetDu: contenu.effetDu, suggestion: { "fr-CA": contenu.suggestionFrancais }, delaiRearmementJours: Number(contenu.delaiRearmementJours),
+      estActive: contenu.estActive, statut: "BROUILLON", redigePar: "Rédacteur", decidePar: null, motifRefus: null, estEnVigueur: false };
+  }
+}

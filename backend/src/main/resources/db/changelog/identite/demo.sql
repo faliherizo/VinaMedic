@@ -166,3 +166,15 @@ INSERT INTO identite.permission_role (locataire_id, role_id, permission)
 SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, 'microbiologie.lire'
 FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id);
 --rollback DELETE FROM identite.permission_role WHERE permission = 'microbiologie.lire' AND role_id IN (SELECT md5(t.id || 'role-administrateur')::uuid FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id));
+
+--changeset vinamedic:identite:demo-032-decision context:demo
+-- VM-10 : le rôle d'administration fictif rédige les règles de dépistage et traite les alertes ; le rôle d'approbation fictif
+-- (demo-006) approuve les versions de règle, par une autre personne que leur auteur (quatre yeux).
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, p.permission
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id)
+CROSS JOIN (VALUES ('decision.alertes.lire'), ('decision.alertes.traiter'), ('decision.regles.administrer')) AS p(permission);
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-approbation-surveillance')::uuid, 'decision.regles.approuver'
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id);
+--rollback DELETE FROM identite.permission_role WHERE permission IN ('decision.alertes.lire', 'decision.alertes.traiter', 'decision.regles.administrer', 'decision.regles.approuver') AND locataire_id IN ('0f3c2b1a-0000-4000-8000-00000000d3a0', '0f3c2b1a-0000-4000-8000-00000000e2e9');

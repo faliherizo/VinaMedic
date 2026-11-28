@@ -2,10 +2,14 @@ import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NavLink, useLocation } from "react-router";
 
-/** Groupe de la barre latérale des maquettes : clé de traduction du groupe et liens (chemin, clé du libellé). */
+/**
+ * Groupe de la barre latérale des maquettes : clé de traduction du groupe et liens (chemin, clé du libellé). Un lien est permis
+ * par sa `permission`, ou par l'une de ses `permissions` (écran partagé par deux rôles, ex. rédaction et approbation).
+ */
 export interface GroupeNavigation {
   readonly cle: string;
-  readonly liens: readonly { readonly chemin: string; readonly libelle: string; readonly permission?: string }[];
+  readonly liens: readonly { readonly chemin: string; readonly libelle: string; readonly permission?: string;
+    readonly permissions?: readonly string[]; }[];
 }
 
 interface Proprietes {

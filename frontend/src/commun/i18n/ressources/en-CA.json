@@ -18,7 +18,8 @@
       "interoperabilite": "Interoperability",
       "administration": "Administration",
       "configuration": "VinaMedic configuration",
-      "plateforme": "Platform console"
+      "plateforme": "Platform console",
+      "antibiogouvernance": "Antimicrobial stewardship"
     },
     "tableau": {
       "explication": "Consolidated view of antimicrobial stewardship in the facilities within your scope.",
@@ -56,7 +57,9 @@
     "aide": "Help",
     "aidesTenant": "Organization help",
     "readmissions": "Readmissions",
-    "antimicrobiens": "Antimicrobials"
+    "antimicrobiens": "Antimicrobials",
+    "alertes": "Alerts",
+    "reglesDepistage": "Screening rules"
   },
   "commun": {
     "chargement": "Loading…",
@@ -366,7 +369,36 @@
       "integration.message.non-rejouable": "This message is no longer in exception: it cannot be replayed.",
       "integration.message.contenu-non-conserve": "This message's content was not retained: have the source system resend it.",
       "pharmacie.patient.introuvable": "This patient cannot be found.",
-      "pharmacie.administration.periode-invalide": "Choose an end date on or after the start date."
+      "pharmacie.administration.periode-invalide": "Choose an end date on or after the start date.",
+      "decision.regle.introuvable": "This screening rule cannot be found.",
+      "decision.regle.version-introuvable": "This rule version cannot be found.",
+      "decision.regle.code-deja-utilise": "Another rule already uses this code.",
+      "decision.regle.brouillon-en-cours": "A draft is already awaiting a decision: approve or reject it first.",
+      "decision.regle.version-non-brouillon": "Only a draft can be approved or rejected.",
+      "decision.regle.approbation-par-l-auteur": "You wrote this draft: another person must approve it.",
+      "decision.regle.date-effet-depassee": "The draft's effective date has passed: write a new draft.",
+      "decision.regle.versions-epuisees": "Maximum number of versions reached for this rule.",
+      "decision.regle.trop-nombreuses": "Maximum number of screening rules reached.",
+      "decision.regle.code-invalide": "Enter a code of 2 to 40 capital letters, digits, hyphens or underscores.",
+      "decision.regle.priorite-invalide": "Choose a priority.",
+      "decision.regle.priorite-inconnue": "This priority is not part of the priority scale.",
+      "decision.regle.delai-invalide": "Enter a delay of 0 to 365 days.",
+      "decision.regle.date-effet-passee": "The effective date cannot precede today.",
+      "decision.regle.motif-invalide": "Enter a reason of 1 to 500 characters.",
+      "decision.regle.strategie-inconnue": "Choose a screening strategy.",
+      "decision.texte.invalide": "Enter the text in French (English is optional).",
+      "decision.parametre.obligatoire": "This parameter is required.",
+      "decision.parametre.format-invalide": "This parameter's value is malformed.",
+      "decision.parametre.hors-bornes": "This parameter's value is out of the allowed range.",
+      "decision.parametre.inconnu": "This parameter does not belong to the strategy.",
+      "decision.parametre.trop-nombreux": "Too many parameters.",
+      "decision.parametre.dose-attendue": "Provide a maximum or minimum dose.",
+      "decision.parametre.molecule-inconnue": "A molecule is missing from the antimicrobial reference list.",
+      "decision.parametres.priorites-non-designees": "First designate the alert priority scale (role decision.priorites) in the catalogues.",
+      "decision.alerte.introuvable": "This alert cannot be found.",
+      "decision.alerte.etat-incompatible": "This action does not apply to the alert's current state.",
+      "decision.alerte.report-invalide": "Choose a postponement date from tomorrow to one year ahead.",
+      "decision.alerte.motif-invalide": "Enter a reason of 1 to 500 characters."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -2007,6 +2039,33 @@
         "DDD: WHO defined daily dose; a revision is added to the history without rewriting past consumption.",
         "Under surveillance: the molecule triggers alerts while the period is ongoing."
       ]
+    },
+    "alertes": {
+      "titre": "Alerts",
+      "objet": "Review the intervention opportunities screened by your organization's rules.",
+      "etapes": [
+        "Filter by status, priority or today's new alerts.",
+        "Open the patient record to review the context.",
+        "Mark the alert as seen, postpone it to a date, or declare it not relevant with a reason."
+      ],
+      "notions": [
+        "Only one open alert per patient and rule: a new finding updates it without duplicating it.",
+        "A postponed alert becomes new again on the chosen date.",
+        "The priority comes from your organization's scale; its rank is shown as text."
+      ]
+    },
+    "reglesDepistage": {
+      "titre": "Screening rules",
+      "objet": "Configure the rules that produce alerts and prescription warnings.",
+      "etapes": [
+        "Create a rule: choose a strategy and enter its parameters.",
+        "Another person approves the draft; it applies from its effective date.",
+        "To change a threshold, write a new version: the history remains available."
+      ],
+      "notions": [
+        "Versions are never modified: each change is a new dated version.",
+        "Only monitored molecules are screened."
+      ]
     }
   },
   "vitrine": {
@@ -2208,6 +2267,148 @@
         "REMPLACEE": "Replaced by a correction",
         "ANNULEE": "Cancelled by the source"
       }
+    }
+  },
+  "decision": {
+    "alertes": {
+      "titre": "Alerts",
+      "explication": "Intervention opportunities screened by the rules in force, by priority then most recent finding.",
+      "aucune": "No alert matches the filters.",
+      "nouvellesDuJour_one": "{{count}} new alert today on this page.",
+      "nouvellesDuJour_other": "{{count}} new alerts today on this page.",
+      "tableau": "Alerts",
+      "priorite": "Priority",
+      "regle": "Rule",
+      "motif": "Reason",
+      "suggestion": "Suggestion",
+      "etat": "Status",
+      "actions": "Actions",
+      "rang": "{{rang}} — {{libelle}}",
+      "nouvelle": "New",
+      "avertissement": "Prescription warning",
+      "reporteeAu": "Postponed until {{date}}",
+      "ouvrirUsager": "Open the patient record — {{regle}}",
+      "marquerVue": "Mark as seen — {{regle}}",
+      "reporter": "Postpone — {{regle}}",
+      "impertinente": "Declare not relevant — {{regle}}"
+    },
+    "etat": {
+      "NOUVELLE": "New",
+      "VUE": "Seen",
+      "REPORTEE": "Postponed",
+      "TRAITEE": "Handled",
+      "IMPERTINENTE": "Not relevant"
+    },
+    "filtres": {
+      "titre": "Filter alerts",
+      "etat": "Status",
+      "tousEtats": "All statuses",
+      "priorite": "Priority",
+      "toutesPriorites": "All priorities",
+      "nouvellesDuJour": "Today's new alerts only",
+      "appliquer": "Apply filters"
+    },
+    "action": {
+      "vue": {
+        "titre": "Mark the alert as seen — {{regle}}",
+        "explication": "The alert stays open; it is no longer flagged as new.",
+        "confirmer": "Mark as seen"
+      },
+      "report": {
+        "titre": "Postpone the alert — {{regle}}",
+        "explication": "The alert becomes new again on the chosen date.",
+        "date": "Postpone until",
+        "confirmer": "Postpone the alert"
+      },
+      "impertinence": {
+        "titre": "Declare the alert not relevant — {{regle}}",
+        "explication": "The alert is closed; the same finding only recreates it after the rule's re-arming delay.",
+        "motif": "Reason",
+        "confirmer": "Declare not relevant"
+      }
+    },
+    "motif": {
+      "duree-depassee": "{{molecule}} given for {{jours}} days (threshold: {{seuil}} days).",
+      "desescalade-possible": "{{molecule}} ongoing; the susceptibility test shows {{alternative}} susceptible.",
+      "passage-iv-po": "{{molecule}} by the {{voie}} route for {{jours}} days.",
+      "molecule-surveillee": "Monitored antibiotic given: {{molecules}}.",
+      "prescription-hors-parametres": "{{molecule}}: dose of {{dose}} {{unite}} outside parameter {{parametre}} ({{seuil}} {{unite}})."
+    },
+    "strategie": {
+      "DUREE_DEPASSEE": "Treatment duration exceeded",
+      "DESESCALADE_POSSIBLE": "De-escalation possible given the susceptibility test",
+      "PASSAGE_IV_PO": "Switch from parenteral to oral route",
+      "MOLECULE_SURVEILLEE": "Monitored molecule prescribed",
+      "PRESCRIPTION_HORS_PARAMETRES": "Prescription out of parameters (warning)"
+    },
+    "parametre": {
+      "molecules": "Targeted molecules (comma-separated codes)",
+      "classesAtc": "Targeted ATC classes (comma-separated prefixes)",
+      "dureeMaxJours": "Maximum duration (days)",
+      "alternatives": "Alternatives (codes, by order of preference)",
+      "fenetreJours": "Window (days)",
+      "voieParenterale": "Parenteral route (code)",
+      "joursMin": "Minimum parenteral days",
+      "unite": "Dose unit (code)",
+      "doseMax": "Maximum dose",
+      "doseMin": "Minimum dose",
+      "voie": "Route (code, optional)",
+      "obligatoire": "{{libelle}} (required)"
+    },
+    "regles": {
+      "titre": "Screening rules",
+      "explication": "Each rule applies a strategy with its parameters. A version written as a draft applies from its effective date, once approved by another person than its author.",
+      "nouvelle": "New rule",
+      "aucune": "No screening rule.",
+      "versions": "Versions of rule {{code}}",
+      "numero": "Version",
+      "strategie": "Strategy",
+      "parametres": "Parameters",
+      "priorite": "Priority",
+      "effetDu": "Effective",
+      "statut": "Status",
+      "redaction": "Written by",
+      "decision": "Decided by",
+      "actions": "Actions",
+      "enVigueur": "In force",
+      "autrePersonne": "Another person",
+      "nouvelleVersion": "New version — {{code}}",
+      "approuver": "Approve version {{numero}} — {{code}}",
+      "refuser": "Reject version {{numero}} — {{code}}",
+      "motifRefus": "Rejection reason: {{motif}}"
+    },
+    "statut": {
+      "BROUILLON": "Draft",
+      "APPROUVEE": "Approved",
+      "REFUSEE": "Rejected"
+    },
+    "redaction": {
+      "titreCreation": "New screening rule",
+      "titreVersion": "New version of rule {{code}}",
+      "explication": "The draft only alerts once approved by another person, from its effective date.",
+      "code": "Code",
+      "libelleFrancais": "Name (French)",
+      "libelleAnglais": "Name (English, optional)",
+      "strategie": "Strategy",
+      "choisirStrategie": "Choose a strategy",
+      "parametres": "Strategy parameters",
+      "priorite": "Priority",
+      "choisirPriorite": "Choose a priority",
+      "effetDu": "Effective date",
+      "suggestionFrancais": "Suggestion (French)",
+      "suggestionAnglais": "Suggestion (English, optional)",
+      "delai": "Re-arming delay after closing (days)",
+      "estActive": "Rule active on this date (unchecked: the rule is withdrawn)",
+      "enregistrer": "Save the draft"
+    },
+    "decisionVersion": {
+      "titreApprobation": "Approve version {{numero}} of rule {{code}}",
+      "titreRefus": "Reject version {{numero}} of rule {{code}}",
+      "explicationApprobation": "The version will apply from its effective date ({{date}}).",
+      "explicationRefus": "The version will never apply; a new draft can be written.",
+      "motif": "Rejection reason",
+      "approuver": "Approve the version",
+      "refuser": "Reject the version"
     }
   }
 }

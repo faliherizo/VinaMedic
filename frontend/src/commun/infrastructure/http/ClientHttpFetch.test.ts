@@ -124,6 +124,19 @@ describe("ClientHttpFetch", () => {
     }));
   });
 
+  it("envoie la version lue en If-Match lors d'une action sur une ressource versionnée (VM-10)", async () => {
+    // Arrange
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(reponse(204));
+
+    // Act
+    await new ClientHttpFetch(SESSION, () => "fr-CA", transport).envoyer("/api/v1/x/vue", {}, 3);
+
+    // Assert
+    expect(transport).toHaveBeenCalledWith("/api/v1/x/vue", expect.objectContaining({ method: "POST",
+      headers: { "If-Match": "\"3\"", Authorization: "Bearer jeton-abc", "Accept-Language": "fr-CA", "Content-Type": "application/json" },
+    }));
+  });
+
   it("convertit un 409 d'édition concurrente en conflit nommant l'auteur et l'instant (EF-03)", async () => {
     // Arrange
     const transport = vi.fn<typeof fetch>().mockResolvedValue(reponse(409, {

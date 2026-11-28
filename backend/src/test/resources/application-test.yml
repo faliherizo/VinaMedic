@@ -33,6 +33,9 @@ vinamedic:
   # Purge planifiée coupée : les tests la déclenchent eux-mêmes (MT-08 b).
   retention:
     purge-active: false
+  # Passage quotidien du dépistage coupé : les tests le déclenchent eux-mêmes (VM-10).
+  decision:
+    passage-actif: false
   # Distribution planifiée coupée : les tests la déclenchent eux-mêmes (ST-07 a).
   transmission:
     distribution-active: false

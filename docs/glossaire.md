@@ -33,8 +33,17 @@
 | CMI | Concentration minimale inhibitrice, avec son comparateur (`<=0.5`) ; ou diamètre d'inhibition en diffusion | `ValeurMesuree` (`microbiologie`) |
 | Catalogue des antibiotiques (de l'antibiogramme) | Catalogue du référentiel que le tenant désigne pour le rôle `microbiologie.antibiotiques` : une valeur par antimicrobien (même code), et les correspondances datées des codes du SIL | `TraductionAntibiogrammeGestionnaire.ROLE_ANTIBIOTIQUES` |
 | Antibiogramme cumulé | Pourcentage d'isolats sensibles par organisme et antibiotique, premier isolat par usager et par période (CLSI M39) | module `microbiologie` |
-| Règle (d'aide à la décision) | Condition versionnée de l'organisme qui détecte une opportunité d'intervention (désescalade, passage IV → PO, durée, dosage) | module `decision` |
-| Alerte | Opportunité d'intervention détectée par une règle ; priorité, nouveauté, suppression, report | module `decision` |
+| Règle de dépistage | Règle du tenant qui détecte une opportunité d'intervention : code immuable, libellés, versions successives ; chaque version choisit une stratégie et en fixe les paramètres | `RegleDepistage` (`decision`, VM-10) |
+| Stratégie (de dépistage) | Critère livré par le code et sélectionnable par une règle (durée dépassée, désescalade possible, passage IV → PO, molécule sous surveillance, prescription hors paramètres) ; le code ne porte que la stratégie, le tenant ses paramètres | `TypeCritere`, `PolitiqueDepistage` (`decision`) |
+| Version de règle | Contenu daté d'une règle (stratégie, paramètres, priorité, suggestion, délai de réarmement, date d'effet) : brouillon, puis approuvée ou refusée ; jamais réécrite ; s'applique de sa date d'effet à celle de la version approuvée suivante, sans rétroactivité | `VersionRegle`, `StatutVersion` |
+| Approbation à quatre yeux | Une version n'entre en vigueur qu'approuvée par une autre personne que son auteur, à une date d'effet non passée (EF-23) | `RegleDepistage.approuver`, `ApprobationParLAuteur` |
+| Alerte | Opportunité d'intervention détectée par une règle pour un usager : une seule alerte ouverte par usager et par règle, priorité, motif nommé, suggestion ; états nouvelle, vue, reportée, impertinente, traitée | `Alerte`, `EtatAlerte` (`decision`) |
+| Avertissement | Alerte de nature « avertissement » : prescription hors des paramètres de la règle (dose, voie), nommant le paramètre franchi (EF-29) | `NatureAlerte.AVERTISSEMENT` |
+| Nouvelle du jour | Alerte émise ou réarmée le jour courant (EF-11) | `Alerte.estNouvelleDuJour` |
+| Report | Mise de côté d'une alerte jusqu'à une date (au plus un an) ; elle redevient nouvelle à échéance si la règle se vérifie encore | `Alerte.reporter`, `Alerte.rearmerSiEchue` |
+| Délai de réarmement | Nombre de jours (0 à 365) après la clôture d'une alerte pendant lesquels la même règle ne réémet pas d'alerte pour le même usager (doublon supprimé) | `ContenuRegle.delai` |
+| Échelle de priorités | Catalogue du référentiel que le tenant désigne pour le rôle `decision.priorites` ; le rang d'une priorité est son ordre dans le catalogue | `EchellePriorites.ROLE` |
+| Passage quotidien | Réévaluation planifiée des usagers suivis et des reports échus, une fois par jour à l'heure du tenant (ADR 0048) | `ReevaluerGestionnaire`, `PassageQuotidienAdaptateur` |
 | Liste de travail | Alertes et suivis présentés par portée (unité, installation) à la personne qui les traite | module `suivi` |
 | Intervention | Action de la pharmacienne ATB sur une alerte (recommandation, résultat : acceptée, refusée…) | module `intervention` |
 | Note évolutive | Note générée d'un modèle, éditable, signée, rendue en PDF et déposée au dossier de l'usager | module `intervention` |

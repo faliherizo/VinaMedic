@@ -36,6 +36,9 @@ databaseChangeLog:
       file: microbiologie/microbiologie.changelog.yaml
       relativeToChangelogFile: true
   - include:
+      file: decision/decision.changelog.yaml
+      relativeToChangelogFile: true
+  - include:
       file: configuration/configuration.changelog.yaml
       relativeToChangelogFile: true
   - include:

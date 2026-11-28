@@ -107,12 +107,19 @@ vinamedic:
   # Les modules connus sont déduits des ReglesAcces : pharmacie (VM-01, référentiel des antimicrobiens) est activable par tenant,
   # hors socle et sans dépendance ; consommation et decision en dépendront (VM-07, VM-10). microbiologie (VM-05) dépend du
   # laboratoire (résultats, organismes) et de la pharmacie (référentiel des antimicrobiens) ; inactive par défaut (ADR 0043).
+  # decision (VM-10) dépend de la pharmacie (administrations, référentiel) ; active par défaut.
   modules:
     socle: [identite, patient, referentiel, organisation, audit, configuration, portabilite, retention, incident]
     dependances:
       laboratoire: [integration]
       microbiologie: [laboratoire, pharmacie]
       parcours: [integration]
+      decision: [pharmacie]
+  # Passage quotidien du dépistage (VM-10, ADR 0048) : reports échus réarmés, usagers suivis réévalués ; cron Spring dans le fuseau
+  # de la plateforme. Idempotent : un passage de plus ne crée aucun doublon.
+  decision:
+    passage-actif: ${VINAMEDIC_DECISION_PASSAGE_ACTIF:true}
+    cron: ${VINAMEDIC_DECISION_CRON:0 15 0 * * *}
   sauvegardes:
     retention: ${VINAMEDIC_SAUVEGARDES_RETENTION:P35D}
 
