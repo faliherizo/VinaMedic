@@ -1,0 +1,158 @@
+package ca.vinaitsolution.vinamedic.pharmacie.domaine;
+
+import ca.vinaitsolution.vinamedic.commun.domaine.exception.ErreurChamp;
+import ca.vinaitsolution.vinamedic.commun.domaine.exception.ValidationEchouee;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.AdministrationRefusee;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.CorrectionConcurrente;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.UsagerIntrouvable;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.OrigineAdministration;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.PeriodeJours;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.Prescription;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.QuantiteAdministree;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Optional;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+
+/** Objets valeur et refus des administrations (VM-04) : bornes, champs nommés, codes stables. */
+class AdministrationValeursTest {
+
+    @ParameterizedTest(name = "{0} → {1}")
+    @CsvSource({"4.5000,4.5", "100,100", "1E+2,100", "0.0001,0.0001", "9999999.9999,9999999.9999"})
+    void doitNormaliserUneQuantiteAdministree(BigDecimal recue, String attendue) {
+        // Act
+        QuantiteAdministree quantite = new QuantiteAdministree(recue);
+
+        // Assert
+        assertThat(quantite.valeur().toPlainString()).isEqualTo(attendue);
+    }
+
+    @ParameterizedTest(name = "« {0} » refusée")
+    @NullSource
+    @ValueSource(strings = {"0", "-1", "10000000", "1.00001"})
+    void doitRefuserUneQuantiteInvalideEnNommantLeChamp(BigDecimal recue) {
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new QuantiteAdministree(recue))
+                .extracting(ValidationEchouee::erreurs).asList()
+                .containsExactly(new ErreurChamp("quantite", QuantiteAdministree.INVALIDE));
+    }
+
+    static Stream<Arguments> originesInvalides() {
+        String longue = "X".repeat(61);
+        return Stream.of(Arguments.of(null, "EXE-1", "MSG-1", "systemeSource"), Arguments.of(" ", "EXE-1", "MSG-1", "systemeSource"),
+                Arguments.of("X".repeat(31), "EXE-1", "MSG-1", "systemeSource"),
+                Arguments.of("GESPHARX", longue, "MSG-1", "identifiantSource"),
+                Arguments.of("GESPHARX", "EXE\u00071", "MSG-1", "identifiantSource"),
+                Arguments.of("GESPHARX", "EXE-1", "X".repeat(51), "controle"));
+    }
+
+    @ParameterizedTest(name = "{3} refusé")
+    @MethodSource("originesInvalides")
+    void doitRefuserUneOrigineInvalideEnNommantLeChamp(String systeme, String identifiant, String controle, String champ) {
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new OrigineAdministration(systeme, identifiant, controle))
+                .extracting(ValidationEchouee::erreurs).asList()
+                .containsExactly(new ErreurChamp(champ, OrigineAdministration.INVALIDE));
+    }
+
+    @Test
+    void doitPorterLaMemeAdministrationParUnAutreMessage() {
+        // Arrange
+        OrigineAdministration origine = new OrigineAdministration("GESPHARX", "EXE-1", "MSG-1");
+
+        // Act
+        OrigineAdministration correction = origine.parLeMessage("MSG-2");
+
+        // Assert
+        assertThat(correction).isEqualTo(new OrigineAdministration("GESPHARX", "EXE-1", "MSG-2"));
+    }
+
+    @Test
+    void doitAdmettreUnePrescriptionAbsenteOuBornee() {
+        // Act
+        Prescription prescription = new Prescription(Optional.of("Q8H"), Optional.of("X".repeat(60)));
+
+        // Assert
+        assertThat(prescription.frequence()).contains("Q8H");
+        assertThat(Prescription.AUCUNE.ordonnance()).isEmpty();
+    }
+
+    @ParameterizedTest(name = "{2} refusée")
+    @CsvSource({"QUOTIDIEN-TROP-LONGUE-1,ORD,frequence", "Q8H,'',ordonnance"})
+    void doitRefuserUnePrescriptionInvalideEnNommantLeChamp(String frequence, String ordonnance, String champ) {
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class)
+                .isThrownBy(() -> new Prescription(Optional.of(frequence), Optional.of(ordonnance)))
+                .extracting(ValidationEchouee::erreurs).asList().containsExactly(new ErreurChamp(champ, Prescription.INVALIDE));
+    }
+
+    @Test
+    void doitBornerUnePeriodeOuverteAuxDatesAdmises() {
+        // Act
+        PeriodeJours periode = PeriodeJours.TOUTE;
+
+        // Assert
+        assertThat(periode.premierJour()).isEqualTo(LocalDate.parse("1800-01-01"));
+        assertThat(periode.dernierJour()).isEqualTo(LocalDate.parse("2200-12-31"));
+    }
+
+    @ParameterizedTest(name = "du {0} au {1}")
+    @CsvSource({"2026-11-01,2026-11-30,2026-11-01,2026-11-30", "2026-11-27,2026-11-27,2026-11-27,2026-11-27",
+            "2026-11-01,,2026-11-01,2200-12-31", ",2026-11-30,1800-01-01,2026-11-30"})
+    void doitAdmettreUnePeriodeDontLaFinNePrecedePasLeDebut(LocalDate du, LocalDate au, LocalDate premier, LocalDate dernier) {
+        // Act
+        PeriodeJours periode = new PeriodeJours(Optional.ofNullable(du), Optional.ofNullable(au));
+
+        // Assert
+        assertThat(periode.premierJour()).isEqualTo(premier);
+        assertThat(periode.dernierJour()).isEqualTo(dernier);
+    }
+
+    @ParameterizedTest(name = "du {0} au {1} : {2} sur {3}")
+    @CsvSource({"1799-12-31,,pharmacie.administration.date-invalide,du", "2201-01-01,,pharmacie.administration.date-invalide,du",
+            ",1799-12-31,pharmacie.administration.date-invalide,au", ",2201-01-01,pharmacie.administration.date-invalide,au",
+            "2026-11-30,2026-11-01,pharmacie.administration.periode-invalide,au"})
+    void doitRefuserUnePeriodeInvalideEnNommantLeChamp(LocalDate du, LocalDate au, String code, String champ) {
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class)
+                .isThrownBy(() -> new PeriodeJours(Optional.ofNullable(du), Optional.ofNullable(au)))
+                .extracting(ValidationEchouee::erreurs).asList().containsExactly(new ErreurChamp(champ, code));
+    }
+
+    static Stream<Arguments> refus() {
+        return Stream.of(Arguments.of((Supplier<RuntimeException>) AdministrationRefusee::medicamentSansCorrespondance,
+                        "pharmacie.administration.medicament-sans-correspondance"),
+                Arguments.of((Supplier<RuntimeException>) AdministrationRefusee::antimicrobienInconnu,
+                        "pharmacie.administration.antimicrobien-inconnu"),
+                Arguments.of((Supplier<RuntimeException>) AdministrationRefusee::voieSansCorrespondance,
+                        "pharmacie.administration.voie-sans-correspondance"),
+                Arguments.of((Supplier<RuntimeException>) AdministrationRefusee::uniteSansCorrespondance,
+                        "pharmacie.administration.unite-sans-correspondance"),
+                Arguments.of((Supplier<RuntimeException>) AdministrationRefusee::originaleInconnue,
+                        "pharmacie.administration.originale-inconnue"),
+                Arguments.of((Supplier<RuntimeException>) CorrectionConcurrente::new, "pharmacie.administration.correction-concurrente"),
+                Arguments.of((Supplier<RuntimeException>) UsagerIntrouvable::new, "pharmacie.patient.introuvable"));
+    }
+
+    @ParameterizedTest(name = "{1}")
+    @MethodSource("refus")
+    void doitPorterUnCodeStable(Supplier<RuntimeException> refus, String code) {
+        // Act
+        RuntimeException exception = refus.get();
+
+        // Assert
+        assertThat(exception).hasMessage(code);
+    }
+}

@@ -614,7 +614,44 @@ VM01 = plan("VM-01 — référentiel des antimicrobiens : liste paginée (état 
 ])
 
 
+# VM-04 : RAS^O17 de GespharX déposé après l'admission (A01) qui inscrit l'usager ; codes GX-ATB-… traduits par les
+# correspondances du jeu « volume » (referentiel volume-004) ; lecture de la section « antibiotiques administrés » de l'usager.
+MSH_RAS = "MSH|^~\\&|GESPHARX|PERF|VinaMedic|SQCN|20261127101500||RAS^O17|RAS-" + NUMERO + "|P|2.5.1"
+RXA_RAS = "RXA|0|1|202611270800||${medicament}^Mesure|${quantite}|g" + "|" * 13 + "CP|A"
+ADMINISTRATION = "\r".join([MSH_RAS, PID, "PV1|1|I", "ORC|RE|ORD-" + NUMERO + "|EXE-" + NUMERO, "TQ1|1||Q8H", RXA_RAS,
+                             "RXR|IV"])
+CODE_FIL_GX = CODE_FIL + "-GX"
+
+VM04 = plan("VM-04 — administrations reçues de GespharX (RAS^O17) et lecture par usager", [
+    groupe("Moteur d'interface (ADT puis GespharX, un connecteur de chaque par fil)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Démographie ADT", "st01-messages.csv") + csv("Doses GespharX", "vm04-administrations.csv")
+           + compteur("compteurMessage")
+           + une_fois("Préparation des connecteurs du fil",
+                      requete("POST /api/v1/installations", INSTALLATIONS, "201",
+                              '{"code": "' + CODE_FIL + '", "nom": "Installation de mesure RAS", "activeDu": "2020-01-01"}',
+                              extraire("installationRas", "$.id"))
+                      + requete("POST /api/v1/installations/{id}/unites", INSTALLATIONS + "/${installationRas}/unites", "201",
+                                '{"code": "URG", "nom": "Urgence"}')
+                      + requete("POST /api/v1/integration/connecteurs", INTEGRATION + "/connecteurs", "201",
+                                '{"code": "' + CODE_FIL + '", "nom": "ADT de mesure", "systemeSource": "PERF", '
+                                '"installationId": "${installationRas}", "typeDossier": "DOSSIER"}')
+                      + requete("POST /api/v1/integration/connecteurs", INTEGRATION + "/connecteurs", "201",
+                                '{"code": "' + CODE_FIL_GX + '", "nom": "GespharX de mesure", "systemeSource": "GESPHARX", '
+                                '"installationId": "${installationRas}", "typeDossier": "DOSSIER"}'))
+           + requete("POST /api/v1/integration/connecteurs/{code}/messages",
+                     INTEGRATION + "/connecteurs/" + CODE_FIL + "/messages", "200", ADMISSION, TEXTE_HL7)
+           + requete("POST /api/v1/integration/connecteurs/{code}/messages",
+                     INTEGRATION + "/connecteurs/" + CODE_FIL_GX + "/messages", "200", ADMINISTRATION, TEXTE_HL7)
+           + requete("POST /api/v1/patients/recherches", PATIENTS + "/recherches", "200",
+                     '{"identifiant": {"codeType": "DOSSIER", "valeur": "H-' + NUMERO + '"}}', extraire("usager", "$.elements[0].id"))
+           + requete("GET /api/v1/patients/{id}/administrations", PATIENTS + "/${usager}/administrations?taille=20", "200")),
+    groupe("Administrateur des interfaces (file des exceptions)", "1", "${__P(duree,120)}",
+           requete("GET /api/v1/integration/exceptions", INTEGRATION + "/exceptions?taille=50", "200")),
+])
+
+
 if __name__ == "__main__":
+    (PLANS / "vm04.jmx").write_text(VM04, encoding="utf-8")
     (PLANS / "vm02.jmx").write_text(VM02, encoding="utf-8")
     (PLANS / "vm01.jmx").write_text(VM01, encoding="utf-8")
     (PLANS / "st10.jmx").write_text(ST10, encoding="utf-8")

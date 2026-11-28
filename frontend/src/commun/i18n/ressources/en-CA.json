@@ -335,6 +335,7 @@
       "pharmacie.administration.unite-sans-correspondance": "Dose unit with no mapping for this source system: add the mapping to the designated unit catalogue, then replay the message.",
       "pharmacie.administration.quantite-invalide": "Invalid administered quantity (zero, negative or out of range): the source must correct and resend the message.",
       "pharmacie.administration.originale-inconnue": "Correction of an unknown administration: receive the original administration first, then replay the message.",
+      "integration.patient.non-rapproche": "No patient carries the transmitted identifiers: admit the patient, then replay the message.",
       "integration.pharmacie.statut-non-pris-en-charge": "Unsupported administration status (CP, PA, RE or NA expected).",
       "integration.pharmacie.action-non-prise-en-charge": "Unsupported correction action (A, U or D expected).",
       "integration.message.introuvable": "This message cannot be found.",

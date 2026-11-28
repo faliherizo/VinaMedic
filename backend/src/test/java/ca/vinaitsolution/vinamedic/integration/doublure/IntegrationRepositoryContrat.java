@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinamedic.integration.domaine.entite.MessageEntrant;
 import ca.vinaitsolution.vinamedic.integration.domaine.exception.CodeConnecteurDejaUtilise;
 import ca.vinaitsolution.vinamedic.integration.domaine.port.ConnecteurRepository;
 import ca.vinaitsolution.vinamedic.integration.domaine.port.MessageRepository;
+import ca.vinaitsolution.vinamedic.integration.domaine.port.QuarantaineRepository;
 import ca.vinaitsolution.vinamedic.integration.domaine.valeur.StatutMessage;
 import org.junit.jupiter.api.Test;
 
@@ -21,6 +22,70 @@ public interface IntegrationRepositoryContrat {
     ConnecteurRepository connecteurs();
 
     MessageRepository messages();
+
+    QuarantaineRepository quarantaine();
+
+    private MessageEntrant enException(String controle) {
+        Connecteur connecteur = connecteurAjoute("GESPHARX-" + controle);
+        MessageEntrant message = IntegrationFabrique.message(connecteur, controle, StatutMessage.EXCEPTION);
+        messages().enregistrer(message);
+        return message;
+    }
+
+    @Test
+    default void doitRelireUneTraceParSonIdentifiantDansSonTenantSeulement() {
+        // Arrange
+        MessageEntrant message = enException("Q-1");
+
+        // Act
+        Optional<MessageEntrant> relu = messages().parId(message.locataire(), message.id());
+
+        // Assert
+        assertThat(relu).contains(message);
+        assertThat(messages().parId(new LocataireId(UUID.randomUUID()), message.id())).isEmpty();
+    }
+
+    @Test
+    default void doitConserverLeContenuEnQuarantaineDansSonTenantSeulement() {
+        // Arrange
+        MessageEntrant message = enException("Q-2");
+        quarantaine().conserver(message.locataire(), message.id(), "MSH|^~\\&|GESPHARX\rPID|1||TREJ85041299^^^RAMQ^JHN");
+
+        // Act
+        Optional<String> contenu = quarantaine().contenu(message.locataire(), message.id());
+
+        // Assert
+        assertThat(contenu).contains("MSH|^~\\&|GESPHARX\rPID|1||TREJ85041299^^^RAMQ^JHN");
+        assertThat(quarantaine().contenu(new LocataireId(UUID.randomUUID()), message.id())).isEmpty();
+    }
+
+    @Test
+    default void doitRemplacerLeContenuConserveDuMemeMessage() {
+        // Arrange
+        MessageEntrant message = enException("Q-3");
+        quarantaine().conserver(message.locataire(), message.id(), "premier");
+        quarantaine().conserver(message.locataire(), message.id(), "second");
+
+        // Act
+        Optional<String> contenu = quarantaine().contenu(message.locataire(), message.id());
+
+        // Assert
+        assertThat(contenu).contains("second");
+    }
+
+    @Test
+    default void doitRetirerLeContenuConserveSansErreurSIlEstAbsent() {
+        // Arrange
+        MessageEntrant message = enException("Q-4");
+        quarantaine().conserver(message.locataire(), message.id(), "contenu");
+        quarantaine().retirer(message.locataire(), message.id());
+
+        // Act
+        quarantaine().retirer(message.locataire(), message.id());
+
+        // Assert
+        assertThat(quarantaine().contenu(message.locataire(), message.id())).isEmpty();
+    }
 
     @Test
     default void doitRelireUnConnecteurParIdentifiantDansSonTenantSeulement() {

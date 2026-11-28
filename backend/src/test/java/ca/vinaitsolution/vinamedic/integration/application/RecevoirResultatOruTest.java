@@ -9,6 +9,7 @@ import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementAdtGestionnaire;
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementMessageGestionnaire;
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementOruGestionnaire;
+import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementPharmacieGestionnaire;
 import ca.vinaitsolution.vinamedic.integration.application.port.UniteDeTravail;
 import ca.vinaitsolution.vinamedic.integration.application.vue.ReceptionVue;
 import ca.vinaitsolution.vinamedic.integration.domaine.entite.Connecteur;
@@ -48,9 +49,11 @@ class RecevoirResultatOruTest {
     private final Connecteur connecteur = IntegrationFabrique.connecteur(locataire, "SIL-HULL", installation);
     private final RapprochementPatientGestionnaire rapprochement = new RapprochementPatientGestionnaire(voisins);
     private final RecevoirMessageGestionnaire reception = new RecevoirMessageGestionnaire(memoire,
-            new JournalMessagesGestionnaire(memoire, UUID::randomUUID, horloge(), evenement -> { }),
+            new JournalMessagesGestionnaire(memoire, memoire,
+                    new JournalMessagesGestionnaire.Outils(UUID::randomUUID, horloge(), evenement -> { })),
             new TraitementMessageGestionnaire(new TraitementAdtGestionnaire(voisins, rapprochement, voisins),
-                    new TraitementOruGestionnaire(rapprochement, voisins, voisins)), new ParTransaction());
+                    new TraitementOruGestionnaire(rapprochement, voisins, voisins),
+                        new TraitementPharmacieGestionnaire(rapprochement, voisins, voisins)), new ParTransaction());
 
     @BeforeEach
     void configurer() {

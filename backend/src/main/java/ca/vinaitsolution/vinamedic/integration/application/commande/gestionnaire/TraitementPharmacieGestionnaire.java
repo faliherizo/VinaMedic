@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Applique un message de pharmacie (VM-04) : RAS^O17 → rapprochement de l'usager, séjour (PV1-19, à défaut celui en cours à
+ * Applique un message de pharmacie (VM-04) : RAS^O17 → rapprochement de l'usager (jamais inscrit : inconnu, le message est en quarantaine), séjour (PV1-19, à défaut celui en cours à
  * l'instant administré), puis remise de chaque dose à la pharmacie, qui la traduit et l'ajoute à l'historique ; RDE^O11 et
  * RDS^O13 sont acceptés sans effet. Un refus annule tout le message (unité de travail, ADR 0012).
  */
@@ -47,7 +47,7 @@ public class TraitementPharmacieGestionnaire {
 
     public StatutMessage appliquer(Connecteur connecteur, MessageAdministration message) {
         exigerEvenement("RAS", message.evenement());
-        String patient = rapprochement.rapprocher(connecteur, message.patient());
+        String patient = rapprochement.exigerConnu(connecteur, message.patient());
         Optional<String> visite = message.numeroVisite().map(numero -> sejour(connecteur, numero, patient));
         boolean estEnregistree = false;
         for (MessageAdministration.Dose dose : message.doses()) {

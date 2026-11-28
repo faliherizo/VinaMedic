@@ -14,6 +14,7 @@ import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementAdtGestionnaire;
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementMessageGestionnaire;
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementOruGestionnaire;
+import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementPharmacieGestionnaire;
 import ca.vinaitsolution.vinamedic.integration.application.port.UniteDeTravail;
 import ca.vinaitsolution.vinamedic.integration.application.vue.ReceptionVue;
 import ca.vinaitsolution.vinamedic.integration.domaine.entite.Connecteur;
@@ -57,10 +58,12 @@ class RecevoirMessageTest {
     private final Connecteur connecteur = IntegrationFabrique.connecteur(locataire, "CLINIBASE-HULL", installation);
     private int unitesDeTravail;
     private final RecevoirMessageGestionnaire reception = new RecevoirMessageGestionnaire(memoire,
-            new JournalMessagesGestionnaire(memoire, UUID::randomUUID, horloge(), evenement -> { }),
+            new JournalMessagesGestionnaire(memoire, memoire,
+                    new JournalMessagesGestionnaire.Outils(UUID::randomUUID, horloge(), evenement -> { })),
             new TraitementMessageGestionnaire(
                     new TraitementAdtGestionnaire(voisins, new RapprochementPatientGestionnaire(voisins), voisins),
-                    new TraitementOruGestionnaire(new RapprochementPatientGestionnaire(voisins), voisins, voisins)), new ParTransaction());
+                    new TraitementOruGestionnaire(new RapprochementPatientGestionnaire(voisins), voisins, voisins),
+                    new TraitementPharmacieGestionnaire(new RapprochementPatientGestionnaire(voisins), voisins, voisins)), new ParTransaction());
     private UUID urgence;
 
     @BeforeEach
@@ -87,7 +90,8 @@ class RecevoirMessageTest {
         assertThat(voisins.admissions()).containsExactly(new AdmissionVue(PortsVoisinsFixes.PATIENT_INSCRIT,
                 installation.toString(), "V-1001", urgence.toString(), MOMENT, new AdmissionVue.Profil(connecteur.parametres().systemeSource(),
                 Optional.of("F"), Optional.of(LocalDate.parse("1985-04-12")))));
-        assertThat(unitesDeTravail).isEqualTo(1);
+        // Une unité pour le traitement (tout ou rien), une pour la trace et la quarantaine (VM-04).
+        assertThat(unitesDeTravail).isEqualTo(2);
     }
 
     @Test

@@ -45,8 +45,14 @@ public final class AdministrationLigneMappeur {
 
     public static ConsommationJourVue consommation(ResultSet ligne) throws SQLException {
         return new ConsommationJourVue(ligne.getObject("jour", LocalDate.class), ligne.getString("antimicrobien_code"),
-                ligne.getString("voie"), ligne.getString("unite"), quantite(ligne.getBigDecimal("quantite_totale")),
+                ligne.getString("voie"), ligne.getString("unite"), total(ligne.getBigDecimal("quantite_totale")),
                 ligne.getInt("nombre"));
+    }
+
+    /** Une somme n'est pas bornée comme une dose : seulement débarrassée des zéros de fin, jamais en notation scientifique. */
+    static BigDecimal total(BigDecimal somme) {
+        BigDecimal reduite = somme.stripTrailingZeros();
+        return reduite.scale() < 0 ? reduite.setScale(0) : reduite;
     }
 
     /** Nature de la ligne qui clôt → état affiché ; {@code null} : rien ne la clôt. */

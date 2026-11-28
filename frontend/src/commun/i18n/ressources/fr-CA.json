@@ -335,6 +335,7 @@
       "pharmacie.administration.unite-sans-correspondance": "Unité de dose sans correspondance pour ce système source : ajoutez la correspondance au catalogue des unités désigné, puis rejouez le message.",
       "pharmacie.administration.quantite-invalide": "Quantité administrée invalide (nulle, négative ou hors bornes) : la source doit corriger et renvoyer le message.",
       "pharmacie.administration.originale-inconnue": "Correction d'une administration inconnue : faites d'abord recevoir l'administration d'origine, puis rejouez le message.",
+      "integration.patient.non-rapproche": "Aucun usager ne porte les identifiants transmis : admettez-le, puis rejouez le message.",
       "integration.pharmacie.statut-non-pris-en-charge": "Statut d'administration non pris en charge (CP, PA, RE ou NA attendu).",
       "integration.pharmacie.action-non-prise-en-charge": "Action de correction non prise en charge (A, U ou D attendu).",
       "integration.message.introuvable": "Ce message est introuvable.",

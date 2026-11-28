@@ -10,6 +10,7 @@ import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementAdtGestionnaire;
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementMessageGestionnaire;
 import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementOruGestionnaire;
+import ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire.TraitementPharmacieGestionnaire;
 import ca.vinaitsolution.vinamedic.integration.application.port.UniteDeTravail;
 import ca.vinaitsolution.vinamedic.integration.domaine.entite.Connecteur;
 import ca.vinaitsolution.vinamedic.integration.domaine.entite.MessageEntrant;
@@ -40,9 +41,11 @@ public final class ReceptionTransportBanc {
     public ReceptionTransportBanc() {
         RapprochementPatientGestionnaire rapprochement = new RapprochementPatientGestionnaire(voisins);
         RecevoirMessageGestionnaire recevoir = new RecevoirMessageGestionnaire(memoire,
-                new JournalMessagesGestionnaire(memoire, UUID::randomUUID, horloge(), evenement -> { }),
+                new JournalMessagesGestionnaire(memoire, memoire,
+                    new JournalMessagesGestionnaire.Outils(UUID::randomUUID, horloge(), evenement -> { })),
                 new TraitementMessageGestionnaire(new TraitementAdtGestionnaire(voisins, rapprochement, voisins),
-                        new TraitementOruGestionnaire(rapprochement, voisins, voisins)), unite());
+                        new TraitementOruGestionnaire(rapprochement, voisins, voisins),
+                        new TraitementPharmacieGestionnaire(rapprochement, voisins, voisins)), unite());
         reception = new ReceptionTransportGestionnaire(recevoir, new ReceptionTransportGestionnaire.Controles(registre(),
                 locataire -> sansIntegration.contains(locataire) ? Set.of(ReceptionTransportGestionnaire.MODULE) : Set.of()),
                 new ReceptionTransportGestionnaire.Outils(horloge(), () -> IDENTIFIANT_ACCUSE));
