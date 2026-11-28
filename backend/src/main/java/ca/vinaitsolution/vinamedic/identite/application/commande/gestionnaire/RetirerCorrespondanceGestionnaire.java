@@ -14,7 +14,7 @@ public class RetirerCorrespondanceGestionnaire {
         this.correspondances = correspondances;
     }
 
-    @ModificationConfiguration(domaine = "identite.annuaire.correspondance.retirer", objet = "id")
+    @ModificationConfiguration(domaine = "identite.correspondance-groupe.retirer", objet = "id")
     public void traiter(RetirerCorrespondanceCommande commande) {
         if (!correspondances.retirer(commande.locataire(), commande.id())) {
             throw new CorrespondanceIntrouvable();

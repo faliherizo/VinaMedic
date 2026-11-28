@@ -14,7 +14,7 @@ public class RetirerPlageGestionnaire {
         this.plages = plages;
     }
 
-    @ModificationConfiguration(domaine = "identite.reseau.plage.retirer", objet = "id")
+    @ModificationConfiguration(domaine = "identite.plage-interne.retirer", objet = "id")
     public void traiter(RetirerPlageCommande commande) {
         if (!plages.retirer(commande.locataire(), commande.id())) {
             throw new PlageIntrouvable();

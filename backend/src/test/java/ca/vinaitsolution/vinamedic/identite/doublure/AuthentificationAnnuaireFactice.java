@@ -40,6 +40,10 @@ public final class AuthentificationAnnuaireFactice implements AuthentificationAn
         estEnPanne = true;
     }
 
+    public void retablir() {
+        estEnPanne = false;
+    }
+
     public int liaisons() {
         return liaisons;
     }

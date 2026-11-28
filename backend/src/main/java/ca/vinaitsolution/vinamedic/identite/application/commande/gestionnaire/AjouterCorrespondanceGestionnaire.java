@@ -30,7 +30,7 @@ public class AjouterCorrespondanceGestionnaire {
         this.identifiants = identifiants;
     }
 
-    @ModificationConfiguration(domaine = "identite.annuaire.correspondance.ajouter")
+    @ModificationConfiguration(domaine = "identite.correspondance-groupe.ajouter")
     public CorrespondanceGroupeId traiter(AjouterCorrespondanceCommande commande) {
         NomDistinctif groupe = NomDistinctif.lire(CHAMP_GROUPE, commande.groupe());
         if (commande.roleId() == null) {

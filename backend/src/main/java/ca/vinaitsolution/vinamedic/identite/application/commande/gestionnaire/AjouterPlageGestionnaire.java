@@ -22,7 +22,7 @@ public class AjouterPlageGestionnaire {
         this.identifiants = identifiants;
     }
 
-    @ModificationConfiguration(domaine = "identite.reseau.plage.ajouter")
+    @ModificationConfiguration(domaine = "identite.plage-interne.ajouter")
     public PlageReseauId traiter(AjouterPlageCommande commande) {
         ErreursValidation erreurs = new ErreursValidation();
         Optional<PlageReseau> plage = erreurs.champ(() -> PlageReseau.lire(commande.plage()));
