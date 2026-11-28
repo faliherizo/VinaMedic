@@ -5,7 +5,7 @@ import ca.vinaitsolution.vinamedic.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinamedic.commun.application.port.ContexteLocataire;
 import ca.vinaitsolution.vinamedic.identite.api.dto.CorrespondanceGroupeReponse;
 import ca.vinaitsolution.vinamedic.identite.api.dto.IdentifiantCreeReponse;
-import ca.vinaitsolution.vinamedic.identite.api.dto.NouvelleCorrespondanceDemande;
+import ca.vinaitsolution.vinamedic.identite.api.dto.NouvelleCorrespondanceGroupeDemande;
 import ca.vinaitsolution.vinamedic.identite.api.mappeur.AnnuaireMappeur;
 import ca.vinaitsolution.vinamedic.identite.application.commande.AjouterCorrespondanceCommande;
 import ca.vinaitsolution.vinamedic.identite.application.commande.RetirerCorrespondanceCommande;
@@ -55,7 +55,7 @@ public class CorrespondanceGroupeController {
     }
 
     @PostMapping
-    public ResponseEntity<IdentifiantCreeReponse> ajouter(@RequestBody NouvelleCorrespondanceDemande demande) {
+    public ResponseEntity<IdentifiantCreeReponse> ajouter(@RequestBody NouvelleCorrespondanceGroupeDemande demande) {
         CorrespondanceGroupeId id = ajout.traiter(new AjouterCorrespondanceCommande(contexte.locataireId(), demande.groupe(),
                 demande.roleId()));
         return ResponseEntity.created(URI.create(CHEMIN + "/" + id.valeur())).body(new IdentifiantCreeReponse(id.valeur()));

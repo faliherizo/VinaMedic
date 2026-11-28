@@ -1,7 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { violations } from "../../../test/accessibilite";
 import { rendreRoute } from "../../../test/rendu";
 import { jetonDeTest } from "../../../test/ConnexionMemoire";
@@ -98,11 +97,11 @@ describe("PageSecondFacteur (VM-06, CA-10)", () => {
     expect(await violations(container)).toEqual([]);
   });
 
-  it("annonce une confirmation sans enrôlement en cours par l'alerte commune", async () => {
+  it("annonce une confirmation dont l'enrôlement en attente a expiré (404) par l'alerte commune", async () => {
     // Arrange
     const secondFacteur = new SecondFacteurMemoire();
-    secondFacteur.confirmerEnrolement = () => Promise.reject(new ErreurApi(404, "identite.second-facteur.enrolement-introuvable", []));
     const { champ, utilisateur } = await enrolementDemarre(secondFacteur);
+    secondFacteur.estEnrolementEnCours = false;
     await utilisateur.type(champ, CODE_JUSTE);
 
     // Act
@@ -129,15 +128,16 @@ describe("PageSecondFacteur (VM-06, CA-10)", () => {
     expect(await violations(container)).toEqual([]);
   });
 
-  it("annonce le refus de l'activation (409, déjà actif)", async () => {
+  it("annonce le refus de l'activation quand le second facteur a été activé entre-temps (409, déjà actif)", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const secondFacteur = new SecondFacteurMemoire();
-    secondFacteur.demarrerEnrolement = () => Promise.reject(new ErreurApi(409, "identite.second-facteur.deja-actif", []));
     rendreRoute(CHEMIN, { secondFacteur, session: sessionDeLaPlateforme() });
+    const activer = await screen.findByRole("button", { name: "Activer le second facteur" });
+    secondFacteur.estActif = true;
 
     // Act
-    await utilisateur.click(await screen.findByRole("button", { name: "Activer le second facteur" }));
+    await utilisateur.click(activer);
 
     // Assert
     expect(await screen.findByRole("alert")).toHaveTextContent("Le second facteur est déjà actif.");

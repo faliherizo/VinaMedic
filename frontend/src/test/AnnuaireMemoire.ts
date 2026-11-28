@@ -1,5 +1,5 @@
 import { decouper } from "../commun/domaine/regle/pagination";
-import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
+import { ErreurApi, type ErreurDeChamp } from "../commun/domaine/erreur/ErreursApi";
 import type { AnnuaireGateway } from "../identite/application/port/AnnuaireGateway";
 import type {
   CorrespondanceGroupe, NouvelleCorrespondance, NouvellePlage, PageListe, ParametresAnnuaire, PlageReseau, SaisieParametresAnnuaire,
@@ -14,9 +14,15 @@ function refus(champ: string, code: string): ErreurApi {
 }
 
 /** Règle de saisie de l'URL (VM-06 §4) : `ldaps://` seulement. */
-function erreurUrl(url: string): ErreurApi | null {
-  if (url.startsWith("ldap://")) return refus("url", "identite.annuaire.url-non-chiffree");
-  return /^ldaps:\/\/[a-z0-9.-]+(:\d+)?$/u.test(url) ? null : refus("url", "identite.annuaire.url-invalide");
+function erreurUrl(url: string): ErreurDeChamp | null {
+  if (url.startsWith("ldap://")) return { champ: "url", code: "identite.annuaire.url-non-chiffree" };
+  return /^ldaps:\/\/[a-z0-9.-]+(:\d+)?$/u.test(url) ? null : { champ: "url", code: "identite.annuaire.url-invalide" };
+}
+
+/** Certificat d'autorité : vide (aucun), ou au moins un bloc PEM. */
+function erreurCertificat(certificat: string): ErreurDeChamp | null {
+  return certificat === "" || certificat.startsWith("-----BEGIN CERTIFICATE-----") ? null
+    : { champ: "certificatAutorite", code: "identite.annuaire.certificat-invalide" };
 }
 
 function erreurPlage(plage: string): ErreurApi | null {
@@ -48,9 +54,8 @@ export class AnnuaireMemoire implements AnnuaireGateway {
       this.auteurConcurrent = null;
       return Promise.reject(new ErreurApi(409, "commun.conflit.modification-concurrente", [], conflit));
     }
-    if (version !== this.parametres.version) return Promise.reject(new ErreurApi(428, "commun.conflit.version-requise", []));
-    const erreur = erreurUrl(saisie.url);
-    if (erreur !== null) return Promise.reject(erreur);
+    const erreurs = [erreurUrl(saisie.url), erreurCertificat(saisie.certificatAutorite)].filter((erreur) => erreur !== null);
+    if (erreurs.length > 0) return Promise.reject(new ErreurApi(400, "commun.validation.invalide", erreurs));
     this.parametres = { ...saisie, secretServiceConfigure: this.parametres.secretServiceConfigure, version: version + 1 };
     return Promise.resolve();
   }

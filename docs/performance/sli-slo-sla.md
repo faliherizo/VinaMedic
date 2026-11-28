@@ -87,8 +87,19 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/connexion/modes` | L1 | 150 ms | à mesurer (plan `vm06`, fin de semaine) — VM-06, public ; deux lectures par tenant |
 | `POST /api/v1/connexion/annuaire/sessions` | E1 | 800 ms | à mesurer (plan `vm06`, fin de semaine) — VM-06, public ; trois liaisons LDAPS (service, personne, groupes) par le tunnel, délais 3 s / 5 s, liaisons bornées par instance ; refus : Argon2id factice |
 | `POST /api/v1/connexion/second-facteur` | E1 | 300 ms | à mesurer (plan `vm06`, fin de semaine) — VM-06, public ; défi et second facteur relus verrouillés, HMAC-SHA-1, AES-GCM |
-| `POST /api/v1/connexion/second-facteur/enrolement` (et `/confirmation`) | E1 | 300 ms | à mesurer (fin de semaine) — VM-06, session de la plateforme ; QR produit par l'API (version ≤ 10) |
-| `GET /api/v1/acces/annuaire`, `/annuaire/groupes`, `/reseaux-internes`, `/journal-acces` | L1 | 150 ms | à mesurer (plan `vm06`, fin de semaine) — VM-06, administration paginée |
+| `POST /api/v1/connexion/second-facteur/enrolement` | E1 | 300 ms | à mesurer (fin de semaine) — VM-06, session de la plateforme ; QR produit par l'API (version ≤ 10) |
+| `POST /api/v1/connexion/second-facteur/enrolement/confirmation` | E1 | 300 ms | à mesurer (fin de semaine) — VM-06, session de la plateforme ; 10 codes de secours hachés |
+| `GET /api/v1/connexion/second-facteur` | L1 | 150 ms | à mesurer (fin de semaine) — VM-06, session de la plateforme |
+| `GET /api/v1/acces/annuaire` | L1 | 150 ms | à mesurer (plan `vm06`, fin de semaine) — VM-06, `ETag` |
+| `PUT /api/v1/acces/annuaire` | E1 | 300 ms | à mesurer (fin de semaine) — VM-06, `If-Match`, journal de configuration |
+| `GET /api/v1/acces/annuaire/groupes` | L1 | 150 ms | à mesurer (plan `vm06`, fin de semaine) — VM-06, paginé |
+| `POST /api/v1/acces/annuaire/groupes` | E1 | 300 ms | à mesurer (fin de semaine) — VM-06, journal de configuration |
+| `DELETE /api/v1/acces/annuaire/groupes/{id}` | E1 | 300 ms | à mesurer (fin de semaine) — VM-06, journal de configuration |
+| `GET /api/v1/acces/reseaux-internes` | L1 | 150 ms | à mesurer (plan `vm06`, fin de semaine) — VM-06, paginé |
+| `POST /api/v1/acces/reseaux-internes` | E1 | 300 ms | à mesurer (fin de semaine) — VM-06, journal de configuration |
+| `DELETE /api/v1/acces/reseaux-internes/{id}` | E1 | 300 ms | à mesurer (fin de semaine) — VM-06, journal de configuration |
+| `DELETE /api/v1/acces/utilisateurs/{id}/second-facteur` | E1 | 300 ms | à mesurer (fin de semaine) — VM-06, journal des accès |
+| `GET /api/v1/acces/journal-acces` | L1 | 150 ms | à mesurer (plan `vm06`, fin de semaine) — VM-06, paginé, du plus récent au plus ancien |
 | `GET /api/v1/installations` | L2 | 300 ms | 1 util. : 18 ms ✔ · nominal : 41 ms ✔ |
 | `POST /api/v1/installations` | E1 | 500 ms | 1 util. : 20 ms ✔ · nominal : 45 ms ✔ |
 | `POST /api/v1/installations/{id}/fermeture` | E1 | 500 ms | 1 util. : 29 ms ✔ · nominal : 71 ms ✔ |

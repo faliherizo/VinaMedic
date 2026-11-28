@@ -5,7 +5,7 @@ import type {
 } from "../identite/domaine/modele/SecondFacteur";
 import { jetonDeTest } from "./ConnexionMemoire";
 
-/** Défi que la doublure émet et accepte ; tout autre est expiré, épuisé ou inconnu (401 `defi-invalide`). */
+/** Défi que la doublure émet ; `estDefiExpire` simule son expiration ou ses essais épuisés (401 `defi-invalide`). */
 export const DEFI_VALIDE = "defi-valide";
 /** Code TOTP juste de la doublure ; un code bien formé mais différent est refusé (401 / 422 `code-invalide`). */
 export const CODE_JUSTE = "123456";
@@ -45,11 +45,12 @@ export class SecondFacteurMemoire implements SecondFacteurGateway {
   /** Le défi a expiré ou épuisé ses essais entre son émission et la vérification. */
   estDefiExpire = false;
   readonly verifications: VerificationSecondFacteur[] = [];
-  private estEnrolementEnCours = false;
+  /** Enrôlement en attente de confirmation ; remis à faux, il simule une attente expirée ou remplacée (404). */
+  estEnrolementEnCours = false;
 
   verifier(verification: VerificationSecondFacteur): Promise<string> {
     this.verifications.push(verification);
-    if (this.estDefiExpire || verification.defi !== DEFI_VALIDE) {
+    if (this.estDefiExpire) {
       return Promise.reject(new ErreurApi(401, "identite.second-facteur.defi-invalide", []));
     }
     if (!/^[0-9a-z-]{6,}$/u.test(verification.code)) return Promise.reject(refusDeForme());

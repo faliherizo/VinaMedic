@@ -81,6 +81,25 @@ describe("PageAnnuaire : paramètres de l'annuaire (VM-06, CA-3, CA-13)", () => 
     expect(annuaire.parametres).toMatchObject({ estActif: true, url: "ldaps://ad.cisss.test", certificatAutorite: "-----BEGIN CERTIFICATE-----", version: 1 });
   });
 
+  it("dit sous chaque champ une adresse mal formée et un certificat qui n'est pas en PEM, liés et signalés", async () => {
+    // Arrange
+    const { utilisateur, container } = await ouvrir("Modifier les paramètres de l'annuaire");
+    const [url, certificat] = [within(modale()).getByLabelText("Adresse de l'annuaire"),
+      within(modale()).getByLabelText("Certificat de l'autorité de certification (PEM)")];
+    await utilisateur.type(url, "ad.cisss.test");
+    await utilisateur.type(certificat, "pas un certificat");
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les paramètres" }));
+
+    // Assert
+    expect(await within(modale()).findByText(/Collez un ou plusieurs certificats d'autorité X.509/u)).toBeInTheDocument();
+    expect(certificat).toHaveAttribute("aria-invalid", "true");
+    expect(certificat).toHaveAccessibleDescription(/BEGIN CERTIFICATE.*X\.509/u);
+    expect(url).toHaveAccessibleDescription(/ldaps:\/\/hôte ou ldaps:\/\/hôte:port/u);
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("nomme l'auteur d'une modification concurrente, recharge la version courante puis enregistre (ADR 0040)", async () => {
     // Arrange
     const annuaire = new AnnuaireMemoire();
@@ -168,6 +187,22 @@ describe("PageAnnuaire : groupes de l'annuaire → rôles (VM-06, CA-5)", () => 
     expect(await violations(container)).toEqual([]);
   });
 
+  it("annonce des rôles illisibles et ne propose alors aucun rôle", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const acces = new AccesMemoire([PHARMACIEN]);
+    acces.listerRoles = () => Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse", []));
+    rendreRoute(CHEMIN, { annuaire: new AnnuaireMemoire(), configuration: administrateur(), acces });
+
+    // Act
+    await utilisateur.click(await screen.findByRole("button", { name: "Ajouter une correspondance" }));
+
+    // Assert
+    expect(await within(modale()).findByRole("alert")).toBeInTheDocument();
+    expect(within(within(modale()).getByLabelText("Rôle")).getAllByRole("option").map((option) => option.textContent))
+      .toEqual(["Choisir un rôle"]);
+  });
+
   it("refuse une correspondance déjà déclarée (409)", async () => {
     // Arrange
     const annuaire = new AnnuaireMemoire();
@@ -200,12 +235,12 @@ describe("PageAnnuaire : groupes de l'annuaire → rôles (VM-06, CA-5)", () => 
     expect(annuaire.correspondances).toEqual([]);
   });
 
-  it("annonce un retrait refusé dans la modale de confirmation", async () => {
+  it("annonce dans la modale une correspondance déjà retirée par une autre personne (404)", async () => {
     // Arrange
     const annuaire = new AnnuaireMemoire();
     annuaire.correspondances = [{ id: "g-1", groupe: GROUPE, roleId: "r-1" }];
-    annuaire.retirerCorrespondance = () => Promise.reject(new ErreurApi(404, "identite.annuaire.correspondance-introuvable", []));
     const { utilisateur } = await ouvrir(`Retirer la correspondance ${GROUPE}`, annuaire);
+    annuaire.correspondances = [];
 
     // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Retirer la correspondance" }));

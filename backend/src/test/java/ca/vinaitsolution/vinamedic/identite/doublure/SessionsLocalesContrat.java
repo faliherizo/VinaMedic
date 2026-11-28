@@ -28,24 +28,39 @@ public interface SessionsLocalesContrat {
     /** Utilisateur de ce sujet, avec son compte local, dans ce tenant. */
     void preparer(LocataireId locataire, Compte compte);
 
-    @ParameterizedTest(name = "{0} : génération présentée {1}, utilisateur actif {2}, mode actif {3} → {4}")
-    @CsvSource({"locale, 2, true, true, true", "locale, 1, true, true, false", "locale, 2, false, true, false",
-            "locale, 2, true, false, false", "annuaire, 2, true, true, true", "annuaire, 1, true, true, false",
-            "annuaire, 2, false, true, false", "annuaire, 2, true, false, false"})
-    default void doitNAdmettreQueLaGenerationCouranteDUnCompteActif(String methode, int presentee, boolean estUtilisateurActif,
-                                                                    boolean estModeActif, boolean attendu) {
-        // Arrange
-        LocataireId locataire = new LocataireId(UUID.randomUUID());
-        String sujet = "s-" + UUID.randomUUID().toString().substring(0, 8);
-        preparer(locataire, new Compte(sujet, methode, 2, new Etats(estUtilisateurActif, estModeActif)));
-
+    @ParameterizedTest(name = "compte local : génération présentée {0}, utilisateur actif {1}, mode actif {2} → {3}")
+    @CsvSource({"2, true, true, true", "1, true, true, false", "2, false, true, false", "2, true, false, false"})
+    default void doitNAdmettreQueLaGenerationCouranteDUnCompteLocalActif(int presentee, boolean estUtilisateurActif,
+                                                                         boolean estModeActif, boolean attendu) {
         // Act
-        boolean enVigueur = sessions().estEnVigueur(locataire, sujet, methode, presentee);
+        boolean enVigueur = verifier("locale", presentee, new Etats(estUtilisateurActif, estModeActif));
 
         // Assert
         assertThat(enVigueur).isEqualTo(attendu);
+    }
+
+    @ParameterizedTest(name = "compte d'annuaire : génération présentée {0}, utilisateur actif {1}, annuaire actif {2} → {3}")
+    @CsvSource({"2, true, true, true", "1, true, true, false", "2, false, true, false", "2, true, false, false"})
+    default void doitNAdmettreQueLaGenerationCouranteDUnCompteDAnnuaireActif(int presentee, boolean estUtilisateurActif,
+                                                                              boolean estModeActif, boolean attendu) {
+        // Act
+        boolean enVigueur = verifier("annuaire", presentee, new Etats(estUtilisateurActif, estModeActif));
+
+        // Assert
+        assertThat(enVigueur).isEqualTo(attendu);
+    }
+
+    /**
+     * Prépare un compte de génération 2 pour cette méthode, puis vérifie la génération présentée ; une session d'un autre tenant, d'une
+     * autre méthode ou d'une méthode inconnue n'est jamais en vigueur.
+     */
+    private boolean verifier(String methode, int presentee, Etats etats) {
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        String sujet = "s-" + UUID.randomUUID().toString().substring(0, 8);
+        preparer(locataire, new Compte(sujet, methode, 2, etats));
         assertThat(sessions().estEnVigueur(new LocataireId(UUID.randomUUID()), sujet, methode, 2)).isFalse();
         assertThat(sessions().estEnVigueur(locataire, sujet, "locale".equals(methode) ? "annuaire" : "locale", 2)).isFalse();
         assertThat(sessions().estEnVigueur(locataire, sujet, "inconnue", 2)).isFalse();
+        return sessions().estEnVigueur(locataire, sujet, methode, presentee);
     }
 }
