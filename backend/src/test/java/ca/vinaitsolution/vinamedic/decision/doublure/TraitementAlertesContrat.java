@@ -95,6 +95,17 @@ public interface TraitementAlertesContrat {
         assertThat(alertes().parId(locataire, alerte.id()).orElseThrow().suivi().etat()).isEqualTo(EtatAlerte.NOUVELLE);
     }
 
+    /** Le refus précède toute lecture : sans la permission, l'existence d'une alerte n'est jamais révélée (403, pas 404). */
+    @Test
+    default void doitRefuserSansLaPermissionAvantDeChercherLAlerte() {
+        // Arrange
+        priverDeLaPermission();
+
+        // Act & Assert
+        assertThatThrownBy(() -> traiter(new LocataireId(UUID.randomUUID()), UUID.randomUUID().toString(),
+                UUID.randomUUID().toString(), VersionAgregat.INITIALE)).isInstanceOf(TraitementAlerteInterdit.class);
+    }
+
     @Test
     default void doitTenirPourIntrouvableLAlerteDUnAutreUsager() {
         // Arrange

@@ -53,7 +53,7 @@ de démonstration (contexte Liquibase `demo`) : les éprouver en démarrant l'AP
 
 ## Interventions (VM-12, 28 novembre 2026)
 
-Module `intervention` livré sur `feature/VM-12-interventions` (non fusionné) : [fiche](stories/VM-12.md), [ADR 0052](adr/0052-interventions-historique-en-ajout-seul-alerte-traitee-par-port-publie.md). Reste : notes et signature (VM-13), plan JMeter d'écriture, e2e `vm12-interventions.spec.ts` à jouer.
+Module `intervention` livré sur `feature/VM-12-interventions` (non fusionné) : [fiche](stories/VM-12.md), [ADR 0052](adr/0052-interventions-historique-en-ajout-seul-alerte-traitee-par-port-publie.md). Reste : notes et signature (VM-13) ; tir JMeter `vm12` (lecture et écriture, fin de semaine) et e2e `vm12-interventions.spec.ts` (fin de vague) à jouer.
 
 ## Dettes héritées du socle PCI (à solder avant ou avec les modules métier)
 
