@@ -1,4 +1,4 @@
-# ADR 0051 — Listes de travail composées à la lecture ; seules les décisions du pharmacien sont conservées
+# ADR 0052 — Listes de travail composées à la lecture ; seules les décisions du pharmacien sont conservées
 
 - **Statut :** Accepté · **Date :** 2026-11-28 · **Story :** [VM-09](../stories/VM-09.md) · **Précise :**
   [ADR 0049](0049-ligne-du-temps-composee-a-la-lecture.md), [ADR 0050](0050-lecture-composee-bornee.md), [ADR 0040](0040-edition-concurrente-verrou-optimiste.md)

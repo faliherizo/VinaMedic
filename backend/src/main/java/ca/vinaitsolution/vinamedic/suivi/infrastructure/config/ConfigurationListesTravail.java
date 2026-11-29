@@ -44,7 +44,7 @@ import java.util.List;
 
 /**
  * Composition des listes de travail et du suivi (VM-09) : composition à la lecture des ports publiés de parcours, decision,
- * organisation et identite (ADR 0051) ; écriture du suivi et journal dans une unité de travail.
+ * organisation et identite (ADR 0052) ; écriture du suivi et journal dans une unité de travail.
  */
 @Configuration
 public class ConfigurationListesTravail {

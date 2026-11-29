@@ -27,7 +27,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * Compose les usagers d'une liste (EF-09, EF-17, ADR 0051) : séjours en cours de la portée (au plus {@value #BORNE}, sinon refus),
+ * Compose les usagers d'une liste (EF-09, EF-17, ADR 0052) : séjours en cours de la portée (au plus {@value #BORNE}, sinon refus),
  * entrées de la liste, dernier séjour des usagers ajoutés, résumé des alertes ouvertes ; membres hors de la portée d'installation
  * de l'utilisateur écartés ; filtre « en alerte » puis tri. Aucune page : la page et l'export en découlent.
  */

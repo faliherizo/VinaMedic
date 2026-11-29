@@ -8,7 +8,7 @@ import ca.vinaitsolution.vinamedic.suivi.domaine.port.EntreeListeRepository;
 import java.util.Objects;
 
 /**
- * Sources composées par une liste de travail (ADR 0051) : séjours (parcours), entrées de la liste (suivi), alertes (decision), et les
+ * Sources composées par une liste de travail (ADR 0052) : séjours (parcours), entrées de la liste (suivi), alertes (decision), et les
  * modules désactivés du tenant (la famille d'un module désactivé n'est pas lue, comme la ligne du temps).
  */
 public record SourcesListe(SejoursEnCours sejours, EntreeListeRepository entrees, ResumesAlertes alertes, ModulesInactifs modules) {

@@ -65,7 +65,8 @@
     "annuaire": "Annuaire et second facteur",
     "antibiogrammeCumule": "Antibiogramme cumulé",
     "consommation": "Consommation des antimicrobiens",
-    "listesTravail": "Listes de travail"
+    "listesTravail": "Listes de travail",
+    "antibioprophylaxie": "Antibioprophylaxie chirurgicale"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -466,7 +467,16 @@
       "suivi.suivi-introuvable": "Personne ne suit encore cet usager : prenez-le en charge d'abord.",
       "suivi.suivi.deja-pris-en-charge": "Quelqu'un suit déjà cet usager : transférez le suivi plutôt.",
       "suivi.suivi.destinataire-non-habilite": "Cette personne ne peut pas recevoir le suivi : choisissez une personne habilitée.",
-      "suivi.suivi.destinataire-identique": "Cette personne suit déjà l'usager : choisissez quelqu'un d'autre."
+      "suivi.suivi.destinataire-identique": "Cette personne suit déjà l'usager : choisissez quelqu'un d'autre.",
+      "decision.chirurgie.introuvable": "Ce cas chirurgical est introuvable.",
+      "decision.chirurgie.deja-annulee": "Ce cas chirurgical est déjà annulé.",
+      "decision.chirurgie.type-inconnu": "Choisissez un type de chirurgie de la liste.",
+      "decision.chirurgie.incision-invalide": "Saisissez une heure d'incision des 60 derniers jours, jamais après aujourd'hui.",
+      "decision.chirurgie.fin-invalide": "Saisissez une heure de fin après l'incision, au plus 24 h plus tard, jamais après aujourd'hui.",
+      "decision.chirurgie.motif-invalide": "Indiquez un motif de 1 à 500 caractères.",
+      "decision.chirurgie.patient-introuvable": "Cet usager est introuvable.",
+      "decision.prophylaxie.periode-invalide": "Choisissez une période dont la fin suit le début, de 92 jours au plus.",
+      "decision.prophylaxie.volume-depasse": "La période compte plus de 500 chirurgies : réduisez-la."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -2357,6 +2367,20 @@
         "Le transfert du suivi est journalisé ; seule une personne habilitée peut le recevoir.",
         "Une modification faite entre-temps par une autre personne est signalée en la nommant."
       ]
+    },
+    "antibioprophylaxie": {
+      "titre": "Antibioprophylaxie chirurgicale",
+      "objet": "Surveiller la qualité de l'antibioprophylaxie chirurgicale : choix de l'antibiotique, moment avant l'incision, durée.",
+      "etapes": [
+        "Saisissez la chirurgie de l'usager depuis sa fiche : type, heure d'incision et heure de fin.",
+        "Les règles d'antibioprophylaxie en vigueur jugent la chirurgie ; une non-conformité produit une alerte.",
+        "Choisissez une période pour lire le taux de conformité de chaque règle."
+      ],
+      "notions": [
+        "Les heures sont celles de l'établissement, comme celles des administrations.",
+        "Une chirurgie saisie par erreur s'annule avec un motif ; elle n'est plus jugée.",
+        "Le taux de conformité porte sur les chirurgies jugées ; une chirurgie sans objet pour une règle n'y entre pas."
+      ]
     }
   },
   "vitrine": {
@@ -2623,14 +2647,22 @@
       "desescalade-possible": "{{molecule}} en cours ; l'antibiogramme montre {{alternative}} sensible.",
       "passage-iv-po": "{{molecule}} par voie {{voie}} depuis {{jours}} jours.",
       "molecule-surveillee": "Antibiotique sous surveillance administré : {{molecules}}.",
-      "prescription-hors-parametres": "{{molecule}} : dose de {{dose}} {{unite}} hors du paramètre {{parametre}} ({{seuil}} {{unite}})."
+      "prescription-hors-parametres": "{{molecule}} : dose de {{dose}} {{unite}} hors du paramètre {{parametre}} ({{seuil}} {{unite}}).",
+      "prophylaxie-choix": "{{typeChirurgie}} (incision {{incision}}) : {{molecule}} n'est pas un antibiotique recommandé.",
+      "prophylaxie-precoce": "{{typeChirurgie}} (incision {{incision}}) : {{molecule}} administré {{minutes}} min avant l'incision (au plus {{seuil}} min).",
+      "prophylaxie-tardive": "{{typeChirurgie}} (incision {{incision}}) : {{molecule}} administré {{minutes}} min après l'incision.",
+      "prophylaxie-absente": "{{typeChirurgie}} (incision {{incision}}) : aucune antibioprophylaxie administrée avant la fin de la chirurgie.",
+      "prophylaxie-prolongee": "{{typeChirurgie}} (incision {{incision}}) : {{molecule}} encore administré {{heures}} h après la chirurgie (au plus {{seuil}} h)."
     },
     "strategie": {
       "DUREE_DEPASSEE": "Durée de traitement dépassée",
       "DESESCALADE_POSSIBLE": "Désescalade possible au vu de l'antibiogramme",
       "PASSAGE_IV_PO": "Passage de la voie parentérale à la voie orale",
       "MOLECULE_SURVEILLEE": "Molécule sous surveillance prescrite",
-      "PRESCRIPTION_HORS_PARAMETRES": "Prescription hors paramètres (avertissement)"
+      "PRESCRIPTION_HORS_PARAMETRES": "Prescription hors paramètres (avertissement)",
+      "PROPHYLAXIE_CHOIX": "Antibioprophylaxie : choix de l'antibiotique",
+      "PROPHYLAXIE_MOMENT": "Antibioprophylaxie : moment avant l'incision",
+      "PROPHYLAXIE_PROLONGEE": "Antibioprophylaxie : durée après la chirurgie"
     },
     "parametre": {
       "molecules": "Molécules visées (codes séparés par des virgules)",
@@ -2644,7 +2676,11 @@
       "doseMax": "Dose maximale",
       "doseMin": "Dose minimale",
       "voie": "Voie (code, facultatif)",
-      "obligatoire": "{{libelle}} (obligatoire)"
+      "obligatoire": "{{libelle}} (obligatoire)",
+      "moleculesRecommandees": "Molécules recommandées (codes séparés par des virgules)",
+      "minutesAvantMax": "Minutes avant l'incision, au plus",
+      "dureeMaxHeures": "Durée après la chirurgie, au plus (heures)",
+      "typesChirurgie": "Types de chirurgie visés (codes séparés par des virgules ; tous si vide)"
     },
     "regles": {
       "titre": "Règles de dépistage",
@@ -2700,6 +2736,65 @@
       "motif": "Motif du refus",
       "approuver": "Approuver la version",
       "refuser": "Refuser la version"
+    },
+    "prophylaxie": {
+      "section": {
+        "titre": "Antibioprophylaxie chirurgicale",
+        "saisir": "Saisir une chirurgie"
+      },
+      "cas": {
+        "tableau": "Cas chirurgicaux",
+        "type": "Type de chirurgie",
+        "incision": "Incision",
+        "fin": "Fin",
+        "etat": "État",
+        "saisiePar": "Saisie par",
+        "actions": "Actions",
+        "aucun": "Aucun cas chirurgical.",
+        "saisi": "Saisi",
+        "annule": "Annulé — {{motif}}",
+        "auteurInconnu": "Une autre personne",
+        "annuler": "Annuler — {{type}} du {{incision}}",
+        "ouvrirUsager": "Ouvrir le dossier de l'usager — {{type}} du {{incision}}"
+      },
+      "saisie": {
+        "titre": "Saisir une chirurgie",
+        "explication": "Heures de l'établissement, relevées au protocole opératoire. L'antibioprophylaxie de l'usager est ensuite jugée par les règles en vigueur.",
+        "type": "Type de chirurgie",
+        "choisirType": "Choisir un type",
+        "incision": "Heure d'incision",
+        "fin": "Heure de fin de la chirurgie",
+        "enregistrer": "Enregistrer la chirurgie"
+      },
+      "annulation": {
+        "titre": "Annuler la chirurgie — {{type}} du {{incision}}",
+        "explication": "La chirurgie saisie par erreur n'est plus jugée ; elle reste consultable avec son motif.",
+        "motif": "Motif de l'annulation",
+        "confirmer": "Annuler la chirurgie"
+      },
+      "page": {
+        "titre": "Antibioprophylaxie chirurgicale",
+        "explication": "Surveillance qualitative : choix, moment avant l'incision et durée de l'antibioprophylaxie jugés par les règles de l'organisation.",
+        "periode": "Période d'incision",
+        "du": "Du",
+        "au": "Au",
+        "afficher": "Afficher la période",
+        "casPeriode": "Cas chirurgicaux de la période"
+      },
+      "conformite": {
+        "titre": "Conformité par règle",
+        "tableau": "Conformité de l'antibioprophylaxie par règle",
+        "chirurgies_one": "{{count}} chirurgie dans la période.",
+        "chirurgies_other": "{{count}} chirurgies dans la période.",
+        "aucuneRegle": "Aucune règle d'antibioprophylaxie n'a jugé de chirurgie dans la période.",
+        "regle": "Règle",
+        "strategie": "Critère",
+        "jugees": "Jugées",
+        "conformes": "Conformes",
+        "nonConformes": "Non conformes",
+        "sansObjet": "Sans objet",
+        "taux": "Taux de conformité"
+      }
     }
   },
   "compte": {

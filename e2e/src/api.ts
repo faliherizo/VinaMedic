@@ -352,6 +352,15 @@ export async function approuverPremiereVersion(api: APIRequestContext, tenant: s
   if (reponse.status() !== 204) throw new Error(`Approbation refusée : ${String(reponse.status())} ${await reponse.text()}`);
 }
 
+/** Cas chirurgical saisi par l'administratrice de démonstration (Arrange, VM-11) : heures locales AAAA-MM-JJTHH:MM ; rend son identifiant. */
+export async function saisirChirurgie(api: APIRequestContext, tenant: string, cas: { readonly patientId: string;
+  readonly typeChirurgie: string; readonly incisionLe: string; readonly finLe: string }): Promise<string> {
+  const reponse = await api.post(`${ADRESSE_API}/api/v1/decision/chirurgies`, { headers: { Authorization: `Bearer ${jeton(tenant)}` },
+    data: cas });
+  if (reponse.status() !== 201) throw new Error(`Saisie de la chirurgie refusée : ${String(reponse.status())} ${await reponse.text()}`);
+  return ((await reponse.json()) as { id: string }).id;
+}
+
 interface DimensionsConsommationLues {
   readonly installations: readonly { readonly code: string; readonly unites: readonly { readonly id: string; readonly code?: string }[] }[];
 }

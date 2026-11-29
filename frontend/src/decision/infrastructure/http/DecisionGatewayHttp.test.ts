@@ -122,4 +122,63 @@ describe("DecisionGatewayHttp (VM-10)", () => {
       { chemin: "/api/v1/decision/regles/r-9/versions/2/approbation", corps: {}, version: 2 },
       { chemin: "/api/v1/decision/regles/r-9/versions/3/refus", corps: { motif: "Seuil trop bas" }, version: 3 }]);
   });
+
+  it("lit les types de chirurgie, les cas d'un usager, d'une période et un cas (VM-11)", async () => {
+    // Arrange
+    const cas = { id: "c-1", patientId: "p-1", typeChirurgie: { code: "ORTHO-PTH", libelles: { "fr-CA": "Hanche" } },
+      incisionLe: "2026-11-20T08:30:00", finLe: "2026-11-20T10:00:00", source: "SAISIE", saisieLe: "2026-11-20T15:00:00Z",
+      estAnnulee: false, version: 0 };
+    const annule = { ...cas, id: "c-2", saisiePar: "Ève", estAnnulee: true, motifAnnulation: "Doublon", version: 1 };
+    const http = new ClientHttpFactice({
+      "/api/v1/decision/types-chirurgie": () => [{ code: "ORTHO-PTH", libelles: { "fr-CA": "Hanche" } }],
+      "/api/v1/decision/chirurgies?patientId=p-1&page=1&taille=10": () => ({ elements: [cas], page: 1, totalPages: 1, total: 1 }),
+      "/api/v1/decision/chirurgies?du=2026-11-01&au=2026-11-30&page=2&taille=10": () => ({ elements: [annule], page: 2, totalPages: 2,
+        total: 11 }),
+      "/api/v1/decision/chirurgies/c-2": () => annule,
+    });
+    const gateway = new DecisionGatewayHttp(http);
+
+    // Act
+    const page = await gateway.listerChirurgiesUsager("p-1", 1);
+
+    // Assert
+    expect(page.elements[0]).toEqual({ id: "c-1", patientId: "p-1", type: { code: "ORTHO-PTH", libelles: { "fr-CA": "Hanche" } },
+      incisionLe: "2026-11-20T08:30:00", finLe: "2026-11-20T10:00:00", saisiePar: null, estAnnulee: false, motifAnnulation: null,
+      version: 0 });
+    expect(await gateway.listerTypesChirurgie()).toEqual([{ code: "ORTHO-PTH", libelles: { "fr-CA": "Hanche" } }]);
+    expect((await gateway.listerChirurgiesPeriode({ du: "2026-11-01", au: "2026-11-30" }, 2)).total).toBe(11);
+    expect(await gateway.lireChirurgie("c-2")).toMatchObject({ saisiePar: "Ève", motifAnnulation: "Doublon", version: 1 });
+  });
+
+  it("saisit un cas (champ vide envoyé nul) et l'annule sur la version lue (VM-11)", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ "/api/v1/decision/chirurgies": () => ({ id: "c-9" }),
+      "/api/v1/decision/chirurgies/c-9/annulation": () => undefined });
+    const gateway = new DecisionGatewayHttp(http);
+    const id = await gateway.saisirChirurgie({ patientId: "p-1", typeChirurgie: " ", incisionLe: "2026-11-20T08:30", finLe: "" });
+
+    // Act
+    await gateway.annulerChirurgie(id, "Doublon", 2);
+
+    // Assert
+    expect(http.appels).toEqual([
+      { chemin: "/api/v1/decision/chirurgies", corps: { patientId: "p-1", typeChirurgie: null, incisionLe: "2026-11-20T08:30", finLe: null } },
+      { chemin: "/api/v1/decision/chirurgies/c-9/annulation", corps: { motif: "Doublon" }, version: 2 }]);
+  });
+
+  it("lit la conformité d'une période, taux absent rendu nul (VM-11)", async () => {
+    // Arrange
+    const ligne = { regle: { id: "r-1", code: "MOMENT", libelles: { "fr-CA": "Moment" } }, strategie: "PROPHYLAXIE_MOMENT", jugees: 4,
+      conformes: 3, nonConformes: 1, sansObjet: 0, tauxConformite: 75 };
+    const http = new ClientHttpFactice({ "/api/v1/decision/antibioprophylaxie/conformite?du=2026-11-01&au=2026-11-30": () => ({
+      du: "2026-11-01", au: "2026-11-30", chirurgies: 4, regles: [ligne, { ...ligne, regle: { ...ligne.regle, id: "r-2" },
+        jugees: 0, conformes: 0, nonConformes: 0, sansObjet: 4, tauxConformite: undefined }] }) });
+
+    // Act
+    const conformite = await new DecisionGatewayHttp(http).lireConformite({ du: "2026-11-01", au: "2026-11-30" });
+
+    // Assert
+    expect(conformite.chirurgies).toBe(4);
+    expect(conformite.regles.map((regle) => regle.tauxConformite)).toEqual([75, null]);
+  });
 });
