@@ -64,7 +64,8 @@
     "secondFacteur": "Second factor",
     "annuaire": "Directory and second factor",
     "antibiogrammeCumule": "Cumulative antibiogram",
-    "consommation": "Antimicrobial use"
+    "consommation": "Antimicrobial use",
+    "interventions": "Interventions"
   },
   "commun": {
     "chargement": "Loading…",
@@ -448,7 +449,19 @@
       "decision.alerte.introuvable": "This alert cannot be found.",
       "decision.alerte.etat-incompatible": "This action does not apply to the alert's current state.",
       "decision.alerte.report-invalide": "Choose a postponement date from tomorrow to one year ahead.",
-      "decision.alerte.motif-invalide": "Enter a reason of 1 to 500 characters."
+      "decision.alerte.motif-invalide": "Enter a reason of 1 to 500 characters.",
+      "intervention.introuvable": "This intervention cannot be found.",
+      "intervention.patient.inconnu": "This patient is unknown to your organization.",
+      "intervention.type.inconnu": "Choose an intervention type in effect.",
+      "intervention.resultat.inconnu": "Choose an outcome in effect.",
+      "intervention.parametres.catalogues-non-designes": "First designate the intervention type and outcome catalogues (roles intervention.types and intervention.resultats).",
+      "intervention.recommandation.invalide": "Enter a recommendation of 1 to 2,000 characters.",
+      "intervention.commentaire.invalide": "Enter a comment of 1 to 2,000 characters.",
+      "intervention.motif.invalide": "Enter a reason of 1 to 500 characters.",
+      "intervention.suivi.date-invalide": "Choose a date between the intervention day and today.",
+      "intervention.correction.sans-effet": "Correct at least one value: type, outcome or recommendation.",
+      "intervention.historique.complet": "This intervention has reached the maximum number of entries.",
+      "intervention.alerte.deja-traitee": "An intervention already answers this alert."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -1241,7 +1254,10 @@
         "DEMASQUAGE_IDENTIFIANT": "Identifier unmasked",
         "EXPORT_NOMINATIF": "Named export",
         "TRANSMISSION_EXTERNE": "External transmission",
-        "LIGNE_TEMPS": "Timeline consultation"
+        "LIGNE_TEMPS": "Timeline consultation",
+        "INTERVENTION_CONSIGNEE": "Intervention recorded",
+        "INTERVENTION_SUIVIE": "Intervention follow-up",
+        "INTERVENTION_CORRIGEE": "Intervention correction"
       }
     },
     "isolement": {
@@ -1362,7 +1378,8 @@
       "NOTIFICATIONS": "Sent or failed notifications",
       "CONSULTATIONS_SENSIBLES": "Sensitive access log",
       "JOURNAL_ACCES": "Access log (sign-ins, second factor)",
-      "SEJOURS_CLOS": "Closed stays (and their movements)"
+      "SEJOURS_CLOS": "Closed stays (and their movements)",
+      "INTERVENTIONS": "Interventions (and their history)"
     },
     "registre": {
       "titre": "Operations register",
@@ -2324,6 +2341,20 @@
         "Patient-days: days spent by patients in the population; the admission day counts, the discharge day does not.",
         "Indicator per 1,000 patient-days: numerator × 1,000 ÷ patient-days, rounded to the hundredth; absent when there are no patient-days."
       ]
+    },
+    "interventions": {
+      "titre": "Interventions",
+      "objet": "Document each intervention with the prescriber and keep a record of it.",
+      "etapes": [
+        "From an alert, choose \"Intervene\": the alert becomes \"handled\" with the intervention.",
+        "Choose the type, enter the recommendation and, if known, the outcome.",
+        "Add a dated follow-up when the prescriber answers; fix a mistake with a correction and its reason."
+      ],
+      "notions": [
+        "The history never changes: each follow-up and each correction is added to it, named and dated.",
+        "Types and outcomes come from your organization's catalogues.",
+        "Without an outcome, the intervention is \"awaiting response\"."
+      ]
     }
   },
   "vitrine": {
@@ -2548,7 +2579,8 @@
       "ouvrirUsager": "Open the patient record — {{regle}}",
       "marquerVue": "Mark as seen — {{regle}}",
       "reporter": "Postpone — {{regle}}",
-      "impertinente": "Declare not relevant — {{regle}}"
+      "impertinente": "Declare not relevant — {{regle}}",
+      "intervenir": "Intervene — {{regle}}"
     },
     "etat": {
       "NOUVELLE": "New",
@@ -2895,5 +2927,97 @@
       }
     },
     "noteAttribution": "The sum of the unit rows may differ from the total: a dose is attributed to the unit where the patient was at the time of administration, a patient-day to the unit where the patient was at midnight; DOT and LOT of a day split between two units count in each, once in the total."
+  },
+  "intervention": {
+    "autrePersonne": "another person",
+    "page": {
+      "titre": "Interventions",
+      "explication": "Interventions recorded with prescribers, most recent first, with their follow-up.",
+      "aucune": "No intervention matches the filters.",
+      "nombre_one": "{{count}} intervention matches the filters.",
+      "nombre_other": "{{count}} interventions match the filters.",
+      "tableau": "Interventions, most recent first",
+      "usagerFiltre": "Only one patient's interventions are shown.",
+      "tousUsagers": "Show interventions for all patients",
+      "nouvelle": "New intervention for this patient"
+    },
+    "colonnes": {
+      "du": "Date",
+      "type": "Type",
+      "recommandation": "Recommendation",
+      "resultat": "Outcome",
+      "dernierSuivi": "Last follow-up",
+      "par": "Recorded by",
+      "actions": "Actions"
+    },
+    "enAttente": "Awaiting response",
+    "aucunSuivi": "No follow-up",
+    "contexte": "{{type}} of {{date}}",
+    "actions": {
+      "historique": "History — {{contexte}}",
+      "suivre": "Add a follow-up — {{contexte}}",
+      "corriger": "Correct — {{contexte}}"
+    },
+    "filtres": {
+      "titre": "Filter interventions",
+      "type": "Type",
+      "tousTypes": "All types",
+      "resultat": "Outcome",
+      "tousResultats": "All outcomes",
+      "enAttente": "Awaiting response only",
+      "appliquer": "Apply filters"
+    },
+    "champs": {
+      "type": "Intervention type",
+      "choisirType": "Choose a type",
+      "recommandation": "Recommendation",
+      "resultat": "Outcome",
+      "resultatEnAttente": "Awaiting response",
+      "date": "Follow-up date",
+      "commentaire": "Comment",
+      "resultatSuivi": "Outcome obtained",
+      "aucunResultat": "No outcome at this follow-up",
+      "motif": "Reason for the correction",
+      "typeCorrige": "Corrected type",
+      "resultatCorrige": "Corrected outcome",
+      "inchange": "Unchanged",
+      "recommandationCorrigee": "Corrected recommendation",
+      "aideRecommandationCorrigee": "Leave empty to keep the current recommendation."
+    },
+    "consignation": {
+      "titre": "New intervention",
+      "titreAlerte": "Intervene on the alert — {{regle}}",
+      "explication": "The intervention is recorded under your name, dated today.",
+      "explicationAlerte": "The intervention is recorded under your name, dated today; the alert becomes \"handled\".",
+      "alerte": "Alert handled",
+      "confirmer": "Record the intervention"
+    },
+    "suivi": {
+      "titre": "Add a follow-up — {{contexte}}",
+      "explication": "The follow-up is added to the history; it replaces nothing.",
+      "confirmer": "Add the follow-up"
+    },
+    "correction": {
+      "titre": "Correct the intervention — {{contexte}}",
+      "explication": "The correction is added to the history with its reason; the corrected entry remains readable.",
+      "confirmer": "Save the correction"
+    },
+    "historique": {
+      "titre": "History — {{contexte}}",
+      "liste": "History entries, from first to last",
+      "entete": "{{nature}} — {{date}} — {{par}}",
+      "type": "Type: {{valeur}}",
+      "resultat": "Outcome: {{valeur}}",
+      "motif": "Reason: {{motif}}"
+    },
+    "nature": {
+      "CONSIGNATION": "Recording",
+      "SUIVI": "Follow-up",
+      "CORRECTION": "Correction"
+    },
+    "usager": {
+      "titre": "Interventions",
+      "lien": "Patient's interventions"
+    }
   }
 }

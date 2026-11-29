@@ -10,17 +10,22 @@ interface Proprietes {
   readonly alertes: readonly Alerte[];
   readonly priorites: readonly Priorite[];
   readonly peutTraiter: boolean;
+  /** `intervention.creer` : une alerte ouverte propose d'y répondre par une intervention (VM-12). */
+  readonly peutIntervenir: boolean;
   readonly onAction: (alerte: Alerte, action: ActionAlerte) => void;
 }
 
 /** Actions d'une ligne, chacune nommée par la règle (le même libellé ne se répète pas sans contexte, WCAG 2.4.6). */
-function Actions({ alerte, peutTraiter, onAction }: Omit<Proprietes, "alertes" | "priorites"> & { readonly alerte: Alerte }) {
+function Actions({ alerte, peutTraiter, peutIntervenir, onAction }: Omit<Proprietes, "alertes" | "priorites"> & { readonly alerte: Alerte }) {
   const { t, i18n } = useTranslation();
   const regle = libelleTraduit(alerte.regle.libelles, i18n.language, alerte.regle.code);
   const permises = actionsPermises(alerte);
   return (
     <div className="actions">
       <Link to={`/patients/${encodeURIComponent(alerte.patientId)}`}>{t("decision.alertes.ouvrirUsager", { regle })}</Link>
+      {peutIntervenir && permises.report && (
+        <Link to={`/antibiogouvernance/interventions?${new URLSearchParams({ patientId: alerte.patientId, alerteId: alerte.id }).toString()}`}>
+          {t("decision.alertes.intervenir", { regle })}</Link>)}
       {peutTraiter && permises.vue && (
         <button type="button" onClick={() => onAction(alerte, "vue")}>{t("decision.alertes.marquerVue", { regle })}</button>)}
       {peutTraiter && permises.report && (
@@ -46,7 +51,7 @@ function Etat({ alerte }: { readonly alerte: Alerte }) {
 }
 
 /** Alertes de la page (EF-11) : priorité (rang et libellé), règle et nature, motif traduit, suggestion, état, actions. */
-export function TableauAlertes({ alertes, priorites, peutTraiter, onAction }: Proprietes) {
+export function TableauAlertes({ alertes, priorites, peutTraiter, peutIntervenir, onAction }: Proprietes) {
   const { t, i18n } = useTranslation();
   return (
     <table>
@@ -69,7 +74,7 @@ export function TableauAlertes({ alertes, priorites, peutTraiter, onAction }: Pr
             <td>{t(alerte.motif.code, alerte.motif.arguments)}</td>
             <td>{libelleTraduit(alerte.suggestion, i18n.language, "")}</td>
             <td><Etat alerte={alerte} /></td>
-            <td><Actions alerte={alerte} peutTraiter={peutTraiter} onAction={onAction} /></td>
+            <td><Actions alerte={alerte} peutTraiter={peutTraiter} peutIntervenir={peutIntervenir} onAction={onAction} /></td>
           </tr>
         ))}
       </tbody>

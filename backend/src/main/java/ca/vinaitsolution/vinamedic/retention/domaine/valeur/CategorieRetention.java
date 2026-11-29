@@ -17,7 +17,9 @@ public enum CategorieRetention {
     NOTIFICATIONS(FamilleConservation.ADMINISTRATIVE, 30, 3650),
     CONSULTATIONS_SENSIBLES(FamilleConservation.AUDIT, 365, 3650),
     JOURNAL_ACCES(FamilleConservation.AUDIT, 365, 3650, 730),
-    SEJOURS_CLOS(FamilleConservation.CLINIQUE, 365, 36_500);
+    SEJOURS_CLOS(FamilleConservation.CLINIQUE, 365, 36_500),
+    /** Interventions et leur historique (VM-12, ADR 0051) : dossier clinique, échéance à la dernière activité. */
+    INTERVENTIONS(FamilleConservation.CLINIQUE, 365, 36_500);
 
     /** Bornes de la durée d'archivage, toutes catégories. */
     public static final int ARCHIVAGE_MINIMUM = 30;

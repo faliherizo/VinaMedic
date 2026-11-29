@@ -1,0 +1,20 @@
+{
+  "_description": "Interventions typées et leur suivi ; historique immuable (VM-12 : EF-13, DV-2.12 ; EF-03, EF-11, EF-34). Profils de la matrice des opérations par rôle ; types et résultats = catalogues désignés du tenant (DESESCALADE, ARRET ; ACCEPTEE, REFUSEE). Données fictives.",
+  "profils": {
+    "pharmacienne ATB": ["intervention.lire", "intervention.creer", "intervention.modifier", "decision.alertes.lire", "decision.alertes.traiter"],
+    "médecin infectiologue": ["intervention.lire", "intervention.creer", "intervention.modifier", "decision.alertes.lire", "decision.alertes.traiter"],
+    "conseillère PCI": ["intervention.lire", "decision.alertes.lire"]
+  },
+  "intervention": {
+    "type": "DESESCALADE",
+    "recommandation": "Passer de la pipéracilline-tazobactam à la ceftriaxone au vu de l'antibiogramme"
+  },
+  "suivi": {
+    "commentaire": "Prescripteur joint à l'unité ; recommandation retenue",
+    "resultat": "ACCEPTEE"
+  },
+  "correction": {
+    "motif": "Type mal choisi à la saisie",
+    "type": "ARRET"
+  }
+}

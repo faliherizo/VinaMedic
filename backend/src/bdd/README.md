@@ -59,3 +59,4 @@ Rapports : `target/bdd/rapport.html` (lisible) et `target/bdd/rapport.json`.
 | [06-interoperabilite](scenarios/06-interoperabilite.md) | HL7 v2, migration, SI-SPIN | A.3.2, A.6.1 ; B.6.10, B.7.x ; EF-010, EF-012, EF-013 ; EFT-007 |
 | [07-droits-securite](scenarios/07-droits-securite.md) | Droits, révocation, portée, journaux, conservation, portabilité | B.6.5 à B.6.7, B.8, B.9, B.10.13, B.10.14, B.12.1, B.14.1 ; EF-014, EF-017, EF-018 |
 | [08-configuration-multitenant](scenarios/08-configuration-multitenant.md) | Isolation, tenant résolu côté serveur, console, correspondances, vues par rôle, aide | EFT-001 à EFT-003, EFT-006, EFT-008 ; EF-016, EF-022 ; B.1.11, B.1.12, B.1.16, B.7.6 |
+| [09-interventions](scenarios/09-interventions.md) | Interventions typées, suivi daté, historique immuable, alerte traitée | EF-13 (DV-2.12) ; EF-03, EF-11, EF-34 |

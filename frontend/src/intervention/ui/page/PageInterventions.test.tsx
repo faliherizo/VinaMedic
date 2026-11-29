@@ -1,0 +1,364 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it } from "vitest";
+import { violations } from "../../../test/accessibilite";
+import { ConfigurationMemoire, TOUTES_PERMISSIONS } from "../../../test/ConfigurationMemoire";
+import { InterventionMemoire } from "../../../test/InterventionMemoire";
+import { rendreRoute } from "../../../test/rendu";
+import type { AlerteATraiter, EntreeHistorique, InterventionDetaillee } from "../../domaine/modele/Intervention";
+
+const CHEMIN = "/antibiogouvernance/interventions";
+const CONSIGNATION: EntreeHistorique = { rang: 1, nature: "CONSIGNATION", datee: "2026-11-27", le: "2026-11-27T10:00:00Z",
+  par: "Pharm. Léa Roy", type: { code: "DESESCALADE", libelles: { "fr-CA": "Désescalade" } }, resultat: null,
+  texte: "Passer à la ceftriaxone", motif: null };
+const DESESCALADE: InterventionDetaillee = {
+  id: "i-1", patientId: "p-1", alerteId: "a-1", du: "2026-11-27", type: { code: "DESESCALADE", libelles: { "fr-CA": "Désescalade", "en-CA": "De-escalation" } },
+  resultat: null, recommandation: "Passer à la ceftriaxone", consigneeLe: "2026-11-27T10:00:00Z", consigneePar: "Pharm. Léa Roy",
+  dernierSuiviDu: null, entrees: 1, version: 0, historique: [CONSIGNATION],
+};
+const ARRET: InterventionDetaillee = {
+  ...DESESCALADE, id: "i-2", patientId: "p-2", alerteId: null, du: "2026-11-20", type: { code: "ARRET", libelles: { "fr-CA": "Arrêt du traitement" } },
+  resultat: { code: "ACCEPTEE", libelles: { "fr-CA": "Acceptée" } }, dernierSuiviDu: "2026-11-21", entrees: 3, consigneePar: null,
+  historique: [
+    CONSIGNATION,
+    { rang: 2, nature: "SUIVI", datee: "2026-11-21", le: "2026-11-21T09:00:00Z", par: "Pharm. Léa Roy", type: null,
+      resultat: { code: "ACCEPTEE", libelles: { "fr-CA": "Acceptée" } }, texte: "Prescripteur joint", motif: null },
+    { rang: 3, nature: "CORRECTION", datee: "2026-11-21", le: "2026-11-21T10:00:00Z", par: null,
+      type: { code: "ARRET", libelles: { "fr-CA": "Arrêt du traitement" } }, resultat: null, texte: null, motif: "Type mal choisi" }],
+};
+const ALERTE: AlerteATraiter = { id: "a-9", patientId: "p-1", regle: { code: "DUREE", libelles: { "fr-CA": "Durée des carbapénèmes" } },
+  motif: { code: "decision.motif.duree-depassee", arguments: { molecule: "MERO", jours: "9", seuil: "7" } }, version: 2 };
+
+function pharmacien(permissions: readonly string[] = ["intervention.lire", "intervention.creer", "intervention.modifier"]): ConfigurationMemoire {
+  const configuration = new ConfigurationMemoire();
+  configuration.permissions = [...TOUTES_PERMISSIONS, ...permissions];
+  return configuration;
+}
+
+function memoire(): InterventionMemoire {
+  return new InterventionMemoire([DESESCALADE, ARRET], [ALERTE]);
+}
+
+function rendre(options: { readonly intervention?: InterventionMemoire; readonly chemin?: string; readonly langue?: string;
+  readonly permissions?: readonly string[] } = {}) {
+  const intervention = options.intervention ?? memoire();
+  return { intervention, ...rendreRoute(options.chemin ?? CHEMIN, { intervention, langue: options.langue ?? "fr-CA",
+    configuration: pharmacien(options.permissions) }) };
+}
+
+async function ouvrir(nom: string, intervention = memoire()) {
+  const utilisateur = userEvent.setup();
+  const rendu = rendre({ intervention });
+  await utilisateur.click(await screen.findByRole("button", { name: nom }));
+  return { utilisateur, ...rendu };
+}
+
+function modale(): HTMLElement {
+  return screen.getByRole("dialog");
+}
+
+function enPanne(): InterventionMemoire {
+  const intervention = memoire();
+  intervention.estEnPanne = true;
+  return intervention;
+}
+
+const DEPUIS_ALERTE = `${CHEMIN}?patientId=p-1&alerteId=a-9`;
+
+/** Chaque état de l'écran, atteint par l'utilisateur, pour un contrôle axe-core distinct. */
+const ETATS: readonly (readonly [string, () => Promise<{ container: HTMLElement }>])[] = [
+  ["liste", async () => { const rendu = rendre(); await screen.findByRole("table"); return rendu; }],
+  ["liste vide", async () => { const rendu = rendre({ intervention: new InterventionMemoire() }); await screen.findByText(/Aucune intervention/); return rendu; }],
+  ["lecture en échec", async () => { const rendu = rendre({ intervention: enPanne() }); await screen.findAllByRole("alert"); return rendu; }],
+  ["consignation depuis une alerte", async () => { const rendu = rendre({ chemin: DEPUIS_ALERTE }); await screen.findByText("Durée des carbapénèmes"); return rendu; }],
+  ["consignation refusée", async () => {
+    const utilisateur = userEvent.setup();
+    const rendu = rendre({ chemin: DEPUIS_ALERTE });
+    await screen.findByText("Durée des carbapénèmes");
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Consigner l'intervention" }));
+    await within(modale()).findByText("Choisissez un type d'intervention en vigueur.");
+    return rendu;
+  }],
+  ["modale de suivi", () => ouvrir("Ajouter un suivi — Désescalade du 27 novembre 2026")],
+  ["modale de correction", () => ouvrir("Corriger — Désescalade du 27 novembre 2026")],
+  ["historique", async () => {
+    const rendu = await ouvrir("Historique — Arrêt du traitement du 20 novembre 2026");
+    await within(modale()).findByRole("list");
+    return rendu;
+  }],
+  ["conflit de version", async () => {
+    const rendu = await ouvrir("Ajouter un suivi — Désescalade du 27 novembre 2026");
+    rendu.intervention.modifierParAutrui("i-1");
+    await rendu.utilisateur.type(within(modale()).getByLabelText("Commentaire"), "Appel");
+    await rendu.utilisateur.click(within(modale()).getByRole("button", { name: "Ajouter le suivi" }));
+    await within(modale()).findByRole("button", { name: "Recharger la version courante" });
+    return rendu;
+  }],
+];
+
+describe("écran des interventions (VM-12, EF-13)", () => {
+  it.each(ETATS)("n'a aucune violation axe-core : %s", async (_etat, atteindre) => {
+    // Arrange
+    const { container } = await atteindre();
+
+    // Act
+    const trouvees = await violations(container);
+
+    // Assert
+    expect(trouvees).toEqual([]);
+  });
+
+  it("écrit le type, la recommandation, le résultat en texte et le suivi, et annonce le nombre", async () => {
+    // Act
+    rendre();
+
+    // Assert
+    const tableau = await screen.findByRole("table");
+    expect(within(tableau).getByText("En attente de réponse")).toBeInTheDocument();
+    expect(within(tableau).getByText("Acceptée")).toBeInTheDocument();
+    expect(within(tableau).getByText("21 novembre 2026")).toBeInTheDocument();
+    expect(within(tableau).getByText("Aucun suivi")).toBeInTheDocument();
+    expect(screen.getByText("2 interventions correspondent aux filtres.")).toHaveAttribute("role", "status");
+  });
+
+  it("filtre par type, résultat et attente de réponse", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendre();
+    await screen.findByRole("table");
+    await utilisateur.selectOptions(screen.getByLabelText("Type"), "DESESCALADE");
+    await utilisateur.click(screen.getByLabelText("En attente de réponse seulement"));
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Appliquer les filtres" }));
+
+    // Assert
+    expect(await screen.findByText("1 intervention correspond aux filtres.")).toBeInTheDocument();
+    expect(within(screen.getByRole("table")).queryByText("Arrêt du traitement")).not.toBeInTheDocument();
+  });
+
+  it("annonce une liste vide après un filtre de résultat sans correspondance", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendre();
+    await screen.findByRole("table");
+    await utilisateur.selectOptions(screen.getByLabelText("Résultat"), "REFUSEE");
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Appliquer les filtres" }));
+
+    // Assert
+    expect(await screen.findByText("Aucune intervention ne correspond aux filtres.")).toBeInTheDocument();
+  });
+
+  it("consigne une intervention depuis une alerte avec la version lue de l'alerte", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { intervention } = rendre({ chemin: DEPUIS_ALERTE });
+    expect(await screen.findByText("MERO administré depuis 9 jours (seuil : 7 jours).")).toBeInTheDocument();
+    await utilisateur.selectOptions(within(modale()).getByLabelText("Type d'intervention"), "ARRET");
+    await utilisateur.type(within(modale()).getByLabelText("Recommandation"), "Cesser le méropénem");
+    await utilisateur.selectOptions(within(modale()).getByLabelText("Résultat"), "ACCEPTEE");
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Consigner l'intervention" }));
+
+    // Assert
+    await waitFor(() => { expect(screen.queryByRole("dialog")).not.toBeInTheDocument(); });
+    expect(intervention.interventions[0]).toMatchObject({ patientId: "p-1", alerteId: "a-9", type: { code: "ARRET" },
+      resultat: { code: "ACCEPTEE" }, recommandation: "Cesser le méropénem" });
+  });
+
+  it("nomme l'auteur d'une alerte modifiée entre-temps puis consigne sur la version relue", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { intervention } = rendre({ chemin: DEPUIS_ALERTE });
+    await screen.findByText("Durée des carbapénèmes");
+    intervention.modifierParAutrui("a-9");
+    await utilisateur.selectOptions(within(modale()).getByLabelText("Type d'intervention"), "ARRET");
+    await utilisateur.type(within(modale()).getByLabelText("Recommandation"), "Cesser");
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Consigner l'intervention" }));
+    await utilisateur.click(await within(modale()).findByRole("button", { name: "Recharger la version courante" }));
+    await waitFor(() => { expect(within(modale()).queryByRole("button", { name: "Recharger la version courante" })).not.toBeInTheDocument(); });
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Consigner l'intervention" }));
+
+    // Assert
+    await waitFor(() => { expect(intervention.interventions[0]?.alerteId).toBe("a-9"); });
+  });
+
+  it("annonce une alerte introuvable à la consignation", async () => {
+    // Act
+    rendre({ chemin: `${CHEMIN}?patientId=p-1&alerteId=a-404` });
+
+    // Assert
+    expect(await within(await screen.findByRole("dialog")).findByText("Cette alerte est introuvable.")).toBeInTheDocument();
+  });
+
+  it("n'ouvre pas la consignation sans la permission de consigner", async () => {
+    // Act
+    rendre({ chemin: DEPUIS_ALERTE, permissions: ["intervention.lire"] });
+
+    // Assert
+    await screen.findByRole("table");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Ajouter un suivi/ })).not.toBeInTheDocument();
+  });
+
+  it("consigne une intervention hors alerte pour l'usager filtré, puis affiche tous les usagers", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { intervention } = rendre({ chemin: `${CHEMIN}?patientId=p-2` });
+    expect(await screen.findByText("1 intervention correspond aux filtres.")).toBeInTheDocument();
+    await utilisateur.click(screen.getByRole("button", { name: "Nouvelle intervention pour cet usager" }));
+    await utilisateur.selectOptions(within(modale()).getByLabelText("Type d'intervention"), "DESESCALADE");
+    await utilisateur.type(within(modale()).getByLabelText("Recommandation"), "Réévaluer");
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Consigner l'intervention" }));
+    await waitFor(() => { expect(screen.queryByRole("dialog")).not.toBeInTheDocument(); });
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Afficher les interventions de tous les usagers" }));
+
+    // Assert
+    expect(intervention.interventions[0]).toMatchObject({ patientId: "p-2", alerteId: null, resultat: null });
+    expect(await screen.findByText("3 interventions correspondent aux filtres.")).toBeInTheDocument();
+  });
+
+  it("ajoute un suivi daté avec le résultat obtenu", async () => {
+    // Arrange
+    const { utilisateur, intervention } = await ouvrir("Ajouter un suivi — Désescalade du 27 novembre 2026");
+    const date = within(modale()).getByLabelText("Date du suivi");
+    await utilisateur.clear(date);
+    await utilisateur.type(date, "2026-11-28");
+    await utilisateur.type(within(modale()).getByLabelText("Commentaire"), "Prescripteur joint");
+    await utilisateur.selectOptions(within(modale()).getByLabelText("Résultat obtenu"), "REFUSEE");
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Ajouter le suivi" }));
+
+    // Assert
+    await waitFor(() => { expect(screen.queryByRole("dialog")).not.toBeInTheDocument(); });
+    expect(intervention.interventions.find((courante) => courante.id === "i-1")).toMatchObject({ dernierSuiviDu: "2026-11-28",
+      resultat: { code: "REFUSEE" }, entrees: 2 });
+  });
+
+  it("refuse un suivi sans commentaire en le disant sous le champ", async () => {
+    // Arrange
+    const { utilisateur } = await ouvrir("Ajouter un suivi — Désescalade du 27 novembre 2026");
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Ajouter le suivi" }));
+
+    // Assert
+    expect(await within(modale()).findByText("Saisissez un commentaire de 1 à 2 000 caractères.")).toBeInTheDocument();
+  });
+
+  it("nomme l'auteur d'une version dépassée puis ajoute le suivi sur la version relue, saisie conservée", async () => {
+    // Arrange
+    const { utilisateur, intervention } = await ouvrir("Ajouter un suivi — Désescalade du 27 novembre 2026");
+    intervention.modifierParAutrui("i-1");
+    await utilisateur.type(within(modale()).getByLabelText("Commentaire"), "Appel");
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Ajouter le suivi" }));
+    await utilisateur.click(await within(modale()).findByRole("button", { name: "Recharger la version courante" }));
+    expect(await within(modale()).findByText(/Version courante rechargée/)).toBeInTheDocument();
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Ajouter le suivi" }));
+
+    // Assert
+    await waitFor(() => { expect(intervention.interventions.find((courante) => courante.id === "i-1")?.entrees).toBe(2); });
+  });
+
+  it("annonce l'échec de la relecture d'une intervention disparue après un conflit", async () => {
+    // Arrange
+    const { utilisateur, intervention } = await ouvrir("Corriger — Désescalade du 27 novembre 2026");
+    intervention.modifierParAutrui("i-1");
+    await utilisateur.type(within(modale()).getByLabelText("Motif de la correction"), "Erreur");
+    await utilisateur.selectOptions(within(modale()).getByLabelText("Type corrigé"), "ARRET");
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer la correction" }));
+    const recharger = await within(modale()).findByRole("button", { name: "Recharger la version courante" });
+    intervention.interventions = [];
+
+    // Act
+    await utilisateur.click(recharger);
+
+    // Assert
+    expect(await within(modale()).findByText("Cette intervention est introuvable.")).toBeInTheDocument();
+  });
+
+  it("corrige le résultat avec un motif ; l'historique garde l'entrée corrigée", async () => {
+    // Arrange
+    const { utilisateur, intervention } = await ouvrir("Corriger — Désescalade du 27 novembre 2026");
+    await utilisateur.type(within(modale()).getByLabelText("Motif de la correction"), "Réponse mal notée");
+    await utilisateur.selectOptions(within(modale()).getByLabelText("Résultat corrigé"), "ACCEPTEE");
+    await utilisateur.type(within(modale()).getByLabelText("Recommandation corrigée"), "Passer à la céfazoline");
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer la correction" }));
+
+    // Assert
+    await waitFor(() => { expect(screen.queryByRole("dialog")).not.toBeInTheDocument(); });
+    const corrigee = intervention.interventions.find((courante) => courante.id === "i-1");
+    expect(corrigee).toMatchObject({ resultat: { code: "ACCEPTEE" }, recommandation: "Passer à la céfazoline", entrees: 2 });
+    expect(corrigee?.historique.map((entree) => entree.nature)).toEqual(["CONSIGNATION", "CORRECTION"]);
+  });
+
+  it("refuse une correction qui ne change rien", async () => {
+    // Arrange
+    const { utilisateur } = await ouvrir("Corriger — Désescalade du 27 novembre 2026");
+    await utilisateur.type(within(modale()).getByLabelText("Motif de la correction"), "Rien");
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer la correction" }));
+
+    // Assert
+    expect(await within(modale()).findByText("Corrigez au moins une valeur : type, résultat ou recommandation.")).toBeInTheDocument();
+  });
+
+  it("montre l'historique daté, nommé et typé, correction et motif compris", async () => {
+    // Act
+    await ouvrir("Historique — Arrêt du traitement du 20 novembre 2026");
+
+    // Assert
+    const entrees = within(await within(modale()).findByRole("list")).getAllByRole("listitem");
+    expect(entrees.map((entree) => within(entree).getByRole("heading").textContent)).toEqual([
+      "Consignation — 27 novembre 2026 — Pharm. Léa Roy", "Suivi — 21 novembre 2026 — Pharm. Léa Roy",
+      "Correction — 21 novembre 2026 — une autre personne"]);
+    expect(within(entrees[2] ?? modale()).getByText("Motif : Type mal choisi")).toBeInTheDocument();
+    expect(within(entrees[1] ?? modale()).getByText("Résultat : Acceptée")).toBeInTheDocument();
+  });
+
+  it("annonce l'échec de la lecture d'un historique", async () => {
+    // Arrange
+    const intervention = memoire();
+    const utilisateur = userEvent.setup();
+    rendre({ intervention });
+    const bouton = await screen.findByRole("button", { name: "Historique — Désescalade du 27 novembre 2026" });
+    intervention.interventions = intervention.interventions.filter((courante) => courante.id !== "i-1");
+
+    // Act
+    await utilisateur.click(bouton);
+
+    // Assert
+    expect(await within(modale()).findByText("Cette intervention est introuvable.")).toBeInTheDocument();
+  });
+
+  it("annonce l'échec de la lecture des catalogues comme de la liste", async () => {
+    // Act
+    rendre({ intervention: enPanne() });
+
+    // Assert
+    await waitFor(() => { expect(screen.getAllByRole("alert")).toHaveLength(2); });
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+
+  it("s'affiche en anglais canadien", async () => {
+    // Act
+    rendre({ langue: "en-CA" });
+
+    // Assert
+    expect(await screen.findByText("Awaiting response")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "History — De-escalation of November 27, 2026" })).toBeInTheDocument();
+  });
+});

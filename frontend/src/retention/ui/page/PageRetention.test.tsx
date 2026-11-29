@@ -148,7 +148,7 @@ describe("PageRetention", () => {
     const retention = memoire();
     const utilisateur = userEvent.setup();
     rendreRoute("/administration/retention", { retention });
-    await utilisateur.click(await screen.findByRole("button", { name: /Demander la disposition/ }, { timeout: 5000 }));
+    await utilisateur.click(await screen.findByRole("button", { name: /Demander la disposition — Séjours clos/ }, { timeout: 5000 }));
 
     // Act
     await utilisateur.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Annuler" }));

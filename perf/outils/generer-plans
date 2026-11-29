@@ -915,6 +915,23 @@ PARAMETRES_CUMUL = "/api/v1/microbiologie/parametres-cumul"
 # Un an complet du jeu « volume » (microbiologie volume-001 : 5 000 cultures prélevées du 2025-11-01 au 2026-10-31).
 ANNEE_VOLUME = "?du=2025-11-01&au=2026-10-31"
 
+INTERVENTIONS = "/api/v1/intervention/interventions"
+
+# VM-12 : lecture des interventions du jeu « volume » (intervention volume-vm12-001 : 10 000 interventions par tenant, deux entrées
+# chacune, un tiers en attente). Écritures (consignation, suivi, correction) : prouvées par les essais d'intégration ; leur tir
+# demandera des usagers du jeu par fil (reste à faire, sli-slo-sla §3).
+VM12 = plan("VM-12 — interventions : liste paginée et filtrée, fiche et historique, catalogues désignés", [
+    groupe("Pharmaciens (liste et fiche des interventions)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Pages consultées", "vm12-pages.csv")
+           + requete("GET /api/v1/intervention/catalogues", "/api/v1/intervention/catalogues", "200")
+           + requete("GET /api/v1/intervention/interventions", INTERVENTIONS + "?page=${page}&taille=20", "200",
+                     enfants=extraire("intervention", "$.elements[0].id"))
+           + requete("GET /api/v1/intervention/interventions", INTERVENTIONS + "?enAttente=true&type=DESESCALADE&page=1&taille=20",
+                     "200")
+           + requete("GET /api/v1/intervention/interventions/{id}", INTERVENTIONS + "/${intervention}", "200")),
+])
+
+
 # VM-14, ADR 0046 : antibiogramme cumulé calculé à la lecture (une requête agrégée), sur une année du jeu volume ; export CSV et XLSX
 # du même calcul ; paramètres lus (ETag) puis redéfinis sur la version lue (If-Match, un seul administrateur : 204).
 VM14 = plan("VM-14 — antibiogramme cumulé : calcul d'une année (premier isolat, seuil), options, export CSV / XLSX, paramètres", [
@@ -973,6 +990,7 @@ VM08 = plan("VM-08 — ligne du temps de l'usager : composition des quatre famil
 
 if __name__ == "__main__":
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")
+    (PLANS / "vm12.jmx").write_text(VM12, encoding="utf-8")
     (PLANS / "vm14.jmx").write_text(VM14, encoding="utf-8")
     (PLANS / "vm07.jmx").write_text(VM07, encoding="utf-8")
     (PLANS / "vm08.jmx").write_text(VM08, encoding="utf-8")

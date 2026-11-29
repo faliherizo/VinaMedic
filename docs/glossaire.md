@@ -62,7 +62,8 @@
 | Analyse suivie | Analyse de laboratoire que le tenant montre dans la ligne du temps (FSC, CRP, créatinine, dosages…) : valeur du catalogue désigné pour le rôle `laboratoire.analyses-suivies`, dont les correspondances datées traduisent les codes OBX-3 du SIL ; la valeur numérique est retenue dans la version du résultat | `Mesure`, `ResultatsPatient.ROLE_ANALYSES_SUIVIES` (`laboratoire`) |
 | Analyse de culture | Analyse demandée (OBR-4.1) que le tenant désigne comme culture : valeur du catalogue au rôle `laboratoire.analyses-culture` ; un résultat ainsi classé, sans résultat parent, est une culture de la ligne du temps (classement positif retenu à la réception) | `Classement`, `ResultatsPatient.ROLE_ANALYSES_CULTURE` (`laboratoire`) |
 | OBR enfant | Groupe OBR d'antibiogramme rattaché à la culture parente par OBR-29 ; reçu comme résultat du laboratoire, il garde l'identifiant de son parent et n'est jamais une culture à part entière | `Classement.identifiantParent` |
-| Intervention | Action de la pharmacienne ATB sur une alerte (recommandation, résultat : acceptée, refusée…) | module `intervention` |
+| Intervention | Action de la pharmacienne ATB pour un usager, le plus souvent en réponse à une alerte (qui passe alors à « traitée ») : type et résultat tirés des catalogues de l'organisme (acceptée, refusée, sans réponse…), recommandation, suivi daté ; historique en ajout seul | `Intervention` (`intervention`, VM-12) |
+| Entrée d'historique | Consignation, suivi daté ou correction motivée d'une intervention : ajoutée, jamais modifiée ni supprimée ; l'état courant de l'intervention en est la projection | `EntreeHistorique`, `NatureEntree` (`intervention`) |
 | Note évolutive | Note générée d'un modèle, éditable, signée, rendue en PDF et déposée au dossier de l'usager | module `intervention` |
 
 ## Socle (modules livrés)

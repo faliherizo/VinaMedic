@@ -1,0 +1,37 @@
+{
+  "libelles": {
+    "suite": "VM-12 — interventions typées et leur suivi",
+    "consignation": "une intervention consignée depuis une alerte la rend « traitée » et paraît en attente de réponse (CA-1, CA-2, CA-9)",
+    "suivi": "un suivi daté consigne le résultat ; l'historique le montre, daté et nommé (CA-3, CA-4, CA-9)"
+  },
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "intervention": {
+    "type": "DESESCALADE",
+    "libelleType": "Désescalade",
+    "gabaritRecommandation": "Recommandation E2E ######",
+    "gabaritCommentaire": "Prescripteur joint E2E ######",
+    "resultat": "ACCEPTEE",
+    "libelleResultat": "Acceptée"
+  },
+  "attendus": {
+    "ecranAlertes": "/antibiogouvernance/alertes",
+    "ecranInterventions": "/antibiogouvernance/interventions",
+    "titre": "Interventions",
+    "lienIntervenir": "Intervenir — {regle}",
+    "titreConsignation": "Intervenir sur l'alerte — {regle}",
+    "champType": "Type d'intervention",
+    "champRecommandation": "Recommandation",
+    "confirmerConsignation": "Consigner l'intervention",
+    "enAttente": "En attente de réponse",
+    "alerteTraitee": "Traitée",
+    "boutonSuivi": "Ajouter un suivi — {contexte}",
+    "titreSuivi": "Ajouter un suivi — {contexte}",
+    "champCommentaire": "Commentaire",
+    "champResultatSuivi": "Résultat obtenu",
+    "confirmerSuivi": "Ajouter le suivi",
+    "boutonHistorique": "Historique — {contexte}",
+    "titreHistorique": "Historique — {contexte}",
+    "contexte": "{type} du {date}",
+    "enteteSuivi": "Suivi — "
+  }
+}
