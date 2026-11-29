@@ -210,6 +210,17 @@ class EntreesListeTravailTest {
         assertThatThrownBy(() -> inscription.traiter(commande)).isInstanceOf(PatientInconnu.class);
     }
 
+    @Test
+    void doitTenirPourIntrouvableUnUsagerInconnuPourUnUtilisateurRestreint() {
+        // Arrange
+        atelier.depots.ajouter(liste);
+        atelier.restreindreA(atelier.structure.unite("Hôpital de Sept-Îles", "Médecine").installationId());
+        InscrireUsagerListeCommande commande = commande(UUID.randomUUID(), new SaisieEntree(false, Optional.empty()));
+
+        // Act & Assert
+        assertThatThrownBy(() -> inscription.traiter(commande)).isInstanceOf(PatientInconnu.class);
+    }
+
     private InscrireUsagerListeCommande commande(UUID usager, SaisieEntree saisie) {
         return new InscrireUsagerListeCommande(atelier.locataire, liste.id(), new UsagerRef(usager), saisie, PHARMACIENNE);
     }
