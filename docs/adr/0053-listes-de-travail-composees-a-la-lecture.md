@@ -1,4 +1,4 @@
-# ADR 0052 — Listes de travail composées à la lecture ; seules les décisions du pharmacien sont conservées
+# ADR 0053 — Listes de travail composées à la lecture ; seules les décisions du pharmacien sont conservées
 
 - **Statut :** Accepté · **Date :** 2026-11-28 · **Story :** [VM-09](../stories/VM-09.md) · **Précise :**
   [ADR 0049](0049-ligne-du-temps-composee-a-la-lecture.md), [ADR 0050](0050-lecture-composee-bornee.md), [ADR 0040](0040-edition-concurrente-verrou-optimiste.md)
@@ -40,6 +40,10 @@ La population d'une unité change à chaque admission, transfert et sortie.
 - La nature de la portée (`UNITE`, `SPECIALITE`, `PERSONNELLE`) est un type fermé du code : une manière de lire l'ADT, comme une
   stratégie (08_referentiels_dynamiques §1) ; l'unité et la spécialité visées restent des données du tenant.
 
+- **Bornes sûres en concurrence** : la borne de 500 entrées est vérifiée par le dépôt sous verrou de la ligne de la liste (`SELECT … FOR UPDATE`), celle de 200 listes sous verrou consultatif de transaction du tenant ; le comptage et l'insertion se suivent pour deux écritures simultanées (`BornesListesConcurrenceTest`). Le verrou optimiste du parent ne suffisait pas : un ajout d'entrée ne modifie pas la version de la liste.
+- **Portée d'installation sur les usagers** (CLAUDE.md règle 8) : un usager est dans la portée si son dernier séjour est dans une installation où la permission de la route vaut ; sans séjour, seulement pour un utilisateur sans restriction ; hors portée → 404 (liste, export, entrées, suivi, ligne du temps de VM-08) ; le destinataire d'un suivi doit avoir l'usager dans sa propre portée.
+  Écart voulu avec `parcours`, qui filtre séjour par séjour : un usager passé par A puis sorti de B est visible en partie dans la
+  fiche de parcours d'un utilisateur limité à A, mais introuvable dans `suivi` (le suivi porte sur la prise en charge actuelle).
 - **Écarts assumés à l'ADR 0003** (précédents : `configuration`, `identite`) : les requêtes de la liste relisent les agrégats du module (`ListeTravail` pour la portée, `EntreeListe`, `SuiviUsager`) par leurs dépôts plutôt que par des ports `…Lecture` dédiés, parce que la décision de visibilité (portée d'installation) et la composition portent sur ces mêmes objets et qu'une projection en double n'apporterait rien tant que les volumes restent bornés ; deux commandes (création d'une liste, inscription d'un usager) rendent la vue de l'objet créé pour fournir son `ETag` sans relecture. Un port de lecture sera introduit si une projection matérialisée devient nécessaire (option 1).
 
 ## Conséquences

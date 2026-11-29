@@ -13,9 +13,9 @@ import java.util.Set;
 @Component
 public class ReglesAccesSuivi implements ReglesAcces {
 
-    public static final String LIRE_LIGNE_TEMPS = "suivi.ligne-temps.lire";
+    public static final String LIRE_LIGNE_TEMPS = PorteeListes.LIRE_LIGNE_TEMPS;
     public static final String GERER_LISTES = PorteeListes.GERER;
-    public static final String TRANSFERER_SUIVI = "suivi.suivis.transferer";
+    public static final String TRANSFERER_SUIVI = PorteeListes.TRANSFERER;
     static final String LISTES = "/api/v1/listes-travail";
     static final String SUIVI = "/api/v1/patients/*/suivi";
 

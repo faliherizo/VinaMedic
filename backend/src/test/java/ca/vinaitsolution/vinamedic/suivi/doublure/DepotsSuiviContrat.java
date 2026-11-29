@@ -189,6 +189,32 @@ public interface DepotsSuiviContrat {
     }
 
     @Test
+    default void doitRefuserUneCinqCentUniemeEntree() {
+        // Arrange
+        ListeTravail liste = liste(new LocataireId(UUID.randomUUID()), "Pleine", PorteeListe.personnelle());
+        listes().ajouter(liste);
+        java.util.stream.IntStream.range(0, EntreeListe.MAXIMUM_PAR_LISTE)
+                .forEach(rang -> entrees().ajouter(entree(liste, UUID.randomUUID(), true, null)));
+        EntreeListe deTrop = entree(liste, UUID.randomUUID(), false, null);
+
+        // Act & Assert
+        assertThatThrownBy(() -> entrees().ajouter(deTrop)).isInstanceOf(ca.vinaitsolution.vinamedic.suivi.domaine.exception.ListePleine.class);
+    }
+
+    @Test
+    default void doitRefuserUneDeuxCentUniemeListe() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        java.util.stream.IntStream.range(0, ListeTravail.MAXIMUM_PAR_TENANT)
+                .forEach(rang -> listes().ajouter(liste(locataire, "L" + rang, PorteeListe.personnelle())));
+        ListeTravail deTrop = liste(locataire, "De trop", PorteeListe.personnelle());
+
+        // Act & Assert
+        assertThatThrownBy(() -> listes().ajouter(deTrop))
+                .isInstanceOf(ca.vinaitsolution.vinamedic.suivi.domaine.exception.ListesTropNombreuses.class);
+    }
+
+    @Test
     default void doitRefuserUneModificationDEntreeSurUneVersionDepassee() {
         // Arrange
         ListeTravail liste = liste(new LocataireId(UUID.randomUUID()), "Concurrence", PorteeListe.personnelle());

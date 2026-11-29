@@ -8,6 +8,7 @@ import ca.vinaitsolution.vinamedic.commun.infrastructure.locataire.PorteeLocatai
 import ca.vinaitsolution.vinamedic.commun.infrastructure.persistance.ViolationUnicite;
 import ca.vinaitsolution.vinamedic.suivi.domaine.entite.EntreeListe;
 import ca.vinaitsolution.vinamedic.suivi.domaine.exception.EntreeIntrouvable;
+import ca.vinaitsolution.vinamedic.suivi.domaine.exception.ListePleine;
 import ca.vinaitsolution.vinamedic.suivi.domaine.exception.UsagerDejaInscrit;
 import ca.vinaitsolution.vinamedic.suivi.domaine.port.EntreeListeRepository;
 import ca.vinaitsolution.vinamedic.suivi.domaine.valeur.Annotation;
@@ -51,6 +52,11 @@ public class EntreeListeRepositoryAdaptateur implements EntreeListeRepository {
     @Transactional
     public void ajouter(EntreeListe entree) {
         portee.appliquer(entree.locataire());
+        jdbc.sql(SuiviEcritureSql.VERROU_LISTE).param("locataire", entree.locataire().valeur())
+                .param("id", entree.cle().liste().valeur()).query().listOfRows();
+        if (depot.countByLocataireIdAndListeId(entree.locataire().valeur(), entree.cle().liste().valeur()) >= EntreeListe.MAXIMUM_PAR_LISTE) {
+            throw new ListePleine();
+        }
         try {
             entites.persist(new EntreeListeJpa(SuiviPersistanceMappeur.ligne(entree)));
             entites.flush();

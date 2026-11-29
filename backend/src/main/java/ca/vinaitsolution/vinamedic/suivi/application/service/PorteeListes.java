@@ -24,6 +24,10 @@ public record PorteeListes(ListeTravailRepository listes, RepertoireInstallation
 
     /** Permission de gestion des listes ; aussi celle qu'un destinataire du suivi doit détenir. */
     public static final String GERER = "suivi.listes-travail.gerer";
+    /** Permission de prise en charge et de transfert du suivi d'un usager. */
+    public static final String TRANSFERER = "suivi.suivis.transferer";
+    /** Permission de consultation de la ligne du temps d'un usager (VM-08). */
+    public static final String LIRE_LIGNE_TEMPS = "suivi.ligne-temps.lire";
 
     public PorteeListes {
         Objects.requireNonNull(listes, "listes");
@@ -56,6 +60,11 @@ public record PorteeListes(ListeTravailRepository listes, RepertoireInstallation
     /** Unité du tenant de cet identifiant, si elle est dans la portée de l'utilisateur. */
     public Optional<UniteVue> uniteAutorisee(LocataireId locataire, UUID unite) {
         return unitesAutorisees(locataire).stream().filter(candidate -> candidate.id().equals(unite)).findFirst();
+    }
+
+    /** La permission de gérer les listes est-elle restreinte à certaines installations ? */
+    public boolean estRestreinte() {
+        return utilisateur.installationsAutorisees(GERER).isPresent();
     }
 
     public boolean autorise(UUID installation) {

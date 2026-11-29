@@ -8,14 +8,13 @@ import ca.vinaitsolution.vinamedic.suivi.application.mappeur.ListesTravailMappeu
 import ca.vinaitsolution.vinamedic.suivi.application.service.PorteeListes;
 import ca.vinaitsolution.vinamedic.suivi.application.vue.ListeTravailVue;
 import ca.vinaitsolution.vinamedic.suivi.domaine.entite.ListeTravail;
-import ca.vinaitsolution.vinamedic.suivi.domaine.exception.ListesTropNombreuses;
 import ca.vinaitsolution.vinamedic.suivi.domaine.valeur.ActionDatee;
 import ca.vinaitsolution.vinamedic.suivi.domaine.valeur.ListeTravailId;
 
 /**
  * Crée une liste de travail (EF-09, CA-1) : l'unité d'une portée d'unité doit être une unité du tenant dans la portée de
  * l'utilisateur (sinon 400 sur {@code uniteId}, sans dire si elle existe ailleurs) ; au plus {@value ListeTravail#MAXIMUM_PAR_TENANT}
- * listes par tenant.
+ * listes par tenant, borne tenue par le dépôt sous verrou du tenant.
  */
 public class CreerListeTravailGestionnaire {
 
@@ -35,9 +34,6 @@ public class CreerListeTravailGestionnaire {
         commande.portee().unite().filter(unite -> portee.uniteAutorisee(commande.locataire(), unite).isEmpty()).ifPresent(unite -> {
             throw ValidationEchouee.surLeChamp("uniteId", UNITE_INCONNUE);
         });
-        if (portee.listes().nombre(commande.locataire()) >= ListeTravail.MAXIMUM_PAR_TENANT) {
-            throw new ListesTropNombreuses();
-        }
         ListeTravail liste = ListeTravail.creer(new ListeTravail.Identite(new ListeTravailId(identifiants.nouveau()), commande.locataire()),
                 commande.nom(), commande.portee(), new ActionDatee(commande.auteur(), horloge.maintenant()));
         portee.listes().ajouter(liste);

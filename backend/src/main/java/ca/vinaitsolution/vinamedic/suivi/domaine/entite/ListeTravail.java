@@ -12,12 +12,12 @@ import java.util.Objects;
 
 /**
  * Liste de travail du tenant (VM-09, EF-09) : un nom et une portée fixée à la création (unité, spécialité ou personnelle). Ses
- * membres ne sont pas copiés : ils se composent à la lecture (ADR 0052). Immuable ; chaque modification rend la révision suivante
+ * membres ne sont pas copiés : ils se composent à la lecture (ADR 0053). Immuable ; chaque modification rend la révision suivante
  * (ADR 0040).
  */
 public record ListeTravail(ListeTravailId id, LocataireId locataire, NomListe nom, PorteeListe portee, Revision revision) {
 
-    /** Plafond de listes par tenant : borne la liste des listes (ADR 0052). */
+    /** Plafond de listes par tenant : borne la liste des listes (ADR 0053). */
     public static final int MAXIMUM_PAR_TENANT = 200;
 
     public ListeTravail {

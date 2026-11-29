@@ -122,6 +122,20 @@ public class EtapesListesTravail {
         api.lire(jeton(profil), "/api/v1/patients/${" + usager + "}/suivi");
     }
 
+    @Quand("{texte} limitée à {texte} consulte la liste {texte}")
+    public void consulterLimitee(String profil, String installation, String liste) {
+        api.lire(jetonLimite(profil, installation), LISTES + "/${liste " + liste + "}/usagers");
+    }
+
+    @Quand("{texte} limitée à {texte} prend en charge le suivi de {texte}")
+    public void prendreEnChargeLimitee(String profil, String installation, String usager) {
+        api.envoyer(jetonLimite(profil, installation), "/api/v1/patients/${" + usager + "}/suivi", "{}");
+    }
+
+    private String jetonLimite(String profil, String installation) {
+        return Jetons.porteurLimite(monde.locataire(), UUID.fromString(monde.identifiant(installation)), permissions(profil));
+    }
+
     @Quand("{texte} d'un autre tenant consulte la liste {texte}")
     public void consulterDAilleurs(String profil, String liste) {
         api.lire(Jetons.porteur(UUID.randomUUID(), permissions(profil)), LISTES + "/${liste " + liste + "}/usagers");

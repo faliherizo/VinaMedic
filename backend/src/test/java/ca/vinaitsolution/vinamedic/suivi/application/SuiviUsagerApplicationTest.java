@@ -43,11 +43,11 @@ class SuiviUsagerApplicationTest {
     private final AtelierListes atelier = new AtelierListes();
     private final PersonnesHabiliteesMemoire.Compte collegue = PersonnesHabiliteesMemoire.actif(atelier.locataire, "collegue",
             "Dre Collègue", Set.of(PorteeListes.GERER));
-    private final PrendreEnChargeSuiviGestionnaire priseEnCharge = new PrendreEnChargeSuiviGestionnaire(atelier.repertoire,
+    private final PrendreEnChargeSuiviGestionnaire priseEnCharge = new PrendreEnChargeSuiviGestionnaire(atelier.usagers,
             atelier.personnes, atelier.ecriture, atelier.horloge);
     private final TransfererSuiviGestionnaire transfert = new TransfererSuiviGestionnaire(atelier.personnes, atelier.ecriture,
-            atelier.horloge);
-    private final LireSuiviUsagerGestionnaire lecture = new LireSuiviUsagerGestionnaire(atelier.repertoire, atelier.depots,
+            atelier.horloge, atelier.usagers);
+    private final LireSuiviUsagerGestionnaire lecture = new LireSuiviUsagerGestionnaire(atelier.usagers, atelier.depots,
             atelier.annuaire);
 
     @Test
@@ -201,6 +201,101 @@ class SuiviUsagerApplicationTest {
         assertThat(suivi).contains(SuiviUsagerVue.AUCUN);
         assertThat(lecture.traiter(new LireSuiviUsagerRequete(atelier.locataire, new UsagerRef(UUID.randomUUID()), PHARMACIENNE)))
                 .isEmpty();
+    }
+
+    @Test
+    void doitTenirPourIntrouvableLaPriseEnChargeDUnUsagerHorsDeLaPortee() {
+        // Arrange
+        UUID ailleurs = usagerAilleurs();
+        PrendreEnChargeSuiviCommande commande = new PrendreEnChargeSuiviCommande(atelier.locataire, new UsagerRef(ailleurs),
+                Optional.empty(), PHARMACIENNE);
+
+        // Act & Assert
+        assertThatThrownBy(() -> priseEnCharge.traiter(commande)).isInstanceOf(PatientInconnu.class);
+    }
+
+    @Test
+    void doitTenirPourIntrouvableLeTransfertDUnUsagerHorsDeLaPortee() {
+        // Arrange
+        atelier.personnes.inscrire(collegue);
+        UUID ailleurs = usagerAilleurs();
+        atelier.depots.ajouter(suivi(atelier.locataire, ailleurs, PHARMACIENNE));
+        TransfererSuiviCommande commande = new TransfererSuiviCommande(atelier.locataire, new UsagerRef(ailleurs),
+                collegue.personne().id().toString(), VersionAgregat.INITIALE, PHARMACIENNE);
+
+        // Act & Assert
+        assertThatThrownBy(() -> transfert.traiter(commande)).isInstanceOf(SuiviIntrouvable.class);
+    }
+
+    @Test
+    void doitTaireLeSuiviDUnUsagerHorsDeLaPorteeMaisRendreCeluiDUnUsagerDansLaPortee() {
+        // Arrange
+        UUID ailleurs = usagerAilleurs();
+        var medecine = atelier.structure.unites(atelier.locataire).stream().filter(unite -> unite.nom().equals("Médecine")).findFirst()
+                .orElseThrow();
+        UUID ici = atelier.admettre(medecine.id(), medecine.installationId(), "2026-11-10T09:00", AtelierListes.Clinique.AUCUNE);
+
+        // Act
+        Optional<SuiviUsagerVue> horsPortee = lecture.traiter(new LireSuiviUsagerRequete(atelier.locataire, new UsagerRef(ailleurs),
+                PHARMACIENNE));
+
+        // Assert
+        assertThat(horsPortee).isEmpty();
+        assertThat(lecture.traiter(new LireSuiviUsagerRequete(atelier.locataire, new UsagerRef(ici), PHARMACIENNE))).contains(
+                SuiviUsagerVue.AUCUN);
+    }
+
+    @Test
+    void doitRefuserDeTransfererAUnDestinataireDontLaPorteeNeCouvrePasLUsager() {
+        // Arrange
+        atelier.personnes.inscrire(collegue);
+        atelier.permissionsDes.put("collegue", new ca.vinaitsolution.vinamedic.commun.application.vue.PermissionsEffectivesVue(Set.of(),
+                java.util.Map.of(PorteeListes.GERER, Set.of(UUID.randomUUID()))));
+        UUID usager = atelier.usagerSansSejour();
+        atelier.depots.ajouter(suivi(atelier.locataire, usager, PHARMACIENNE));
+        TransfererSuiviCommande commande = new TransfererSuiviCommande(atelier.locataire, new UsagerRef(usager),
+                collegue.personne().id().toString(), VersionAgregat.INITIALE, PHARMACIENNE);
+
+        // Act & Assert
+        assertThatThrownBy(() -> transfert.traiter(commande)).isInstanceOf(DestinataireNonHabilite.class);
+    }
+
+    @Test
+    void doitRefuserDeConfierLaPriseEnChargeAUnDestinataireDontLaPorteeNeCouvrePasLUsager() {
+        // Arrange
+        atelier.personnes.inscrire(collegue);
+        atelier.permissionsDes.put("collegue", new ca.vinaitsolution.vinamedic.commun.application.vue.PermissionsEffectivesVue(Set.of(),
+                java.util.Map.of(PorteeListes.GERER, Set.of(UUID.randomUUID()))));
+        PrendreEnChargeSuiviCommande commande = new PrendreEnChargeSuiviCommande(atelier.locataire,
+                new UsagerRef(atelier.usagerSansSejour()), Optional.of(collegue.personne().id().toString()), PHARMACIENNE);
+
+        // Act & Assert
+        assertThatThrownBy(() -> priseEnCharge.traiter(commande)).isInstanceOf(DestinataireNonHabilite.class);
+    }
+
+    @Test
+    void doitConfierLeSuiviAUnDestinataireLimiteAUneInstallationOuSejourneLUsager() {
+        // Arrange
+        atelier.personnes.inscrire(collegue);
+        var medecine = atelier.structure.unite("Hôpital de Sept-Îles", "Médecine");
+        UUID usager = atelier.admettre(medecine.id(), medecine.installationId(), "2026-11-10T09:00", AtelierListes.Clinique.AUCUNE);
+        atelier.permissionsDes.put("collegue", new ca.vinaitsolution.vinamedic.commun.application.vue.PermissionsEffectivesVue(Set.of(),
+                java.util.Map.of(PorteeListes.GERER, Set.of(medecine.installationId()))));
+
+        // Act
+        priseEnCharge.traiter(new PrendreEnChargeSuiviCommande(atelier.locataire, new UsagerRef(usager),
+                Optional.of(collegue.personne().id().toString()), PHARMACIENNE));
+
+        // Assert
+        assertThat(atelier.depots.parUsager(atelier.locataire, new UsagerRef(usager)).orElseThrow().responsable()).isEqualTo(COLLEGUE);
+    }
+
+    /** Usager admis à Baie-Comeau, l'utilisateur n'ayant ses permissions qu'à Sept-Îles. */
+    private UUID usagerAilleurs() {
+        var medecine = atelier.structure.unite("Hôpital de Sept-Îles", "Médecine");
+        var chirurgie = atelier.structure.unite("Hôpital de Baie-Comeau", "Chirurgie");
+        atelier.restreindreA(medecine.installationId());
+        return atelier.admettre(chirurgie.id(), chirurgie.installationId(), "2026-11-10T09:00", AtelierListes.Clinique.AUCUNE);
     }
 
     @Test

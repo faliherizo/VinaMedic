@@ -23,6 +23,11 @@ public final class SuiviEcritureSql {
     public static final String REVISION_SUIVI = "SELECT version, modifie_par, modifie_le FROM suivi.suivi_usager "
             + "WHERE locataire_id = :locataire AND patient_id = :patient";
 
+    /** Verrou consultatif de transaction des créations de listes d'un tenant (borne de 200 listes sûre en concurrence). */
+    public static final String VERROU_LISTES_DU_TENANT = "SELECT pg_advisory_xact_lock(hashtext(:cle))";
+    /** Verrou de la ligne de la liste pendant un ajout d'entrée (borne de 500 entrées sûre en concurrence). */
+    public static final String VERROU_LISTE = "SELECT id FROM suivi.liste_travail WHERE locataire_id = :locataire AND id = :id FOR UPDATE";
+
     private SuiviEcritureSql() {
     }
 }

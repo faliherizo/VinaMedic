@@ -76,6 +76,11 @@ public final class AtelierListes {
     public final List<EvenementDomaine> publies = new ArrayList<>();
     public final HorlogeReglable horloge = new HorlogeReglable(MAINTENANT);
     private Optional<Set<UUID>> autorisees = Optional.empty();
+    /** Permissions des destinataires de suivi, par sujet ; par défaut, la gestion des listes sur tout le tenant. */
+    public final java.util.Map<String, ca.vinaitsolution.vinamedic.commun.application.vue.PermissionsEffectivesVue> permissionsDes =
+            new java.util.HashMap<>();
+    private static final ca.vinaitsolution.vinamedic.commun.application.vue.PermissionsEffectivesVue TOUT_LE_TENANT =
+            new ca.vinaitsolution.vinamedic.commun.application.vue.PermissionsEffectivesVue(Set.of("suivi.listes-travail.gerer"), Map.of());
 
     public final PorteeUtilisateur utilisateur = permission -> autorisees;
     public final ModulesInactifs modules = locataire -> Set.copyOf(inactifs);
@@ -91,6 +96,9 @@ public final class AtelierListes {
     public final ResponsablesSuivi responsables = new ResponsablesSuivi(depots, annuaire);
     public final EcritureSuivi ecriture = new EcritureSuivi(depots, unite, publies::add);
     public final PatientsConnus repertoire = new PatientsConnus(patients);
+    public final ca.vinaitsolution.vinamedic.suivi.application.service.PorteeUsagers usagers =
+            new ca.vinaitsolution.vinamedic.suivi.application.service.PorteeUsagers(repertoire, utilisateur, new SejoursEnCoursMemoire(sejours),
+                    (locataire, sujet) -> permissionsDes.getOrDefault(sujet, TOUT_LE_TENANT));
 
     /** L'utilisateur n'a la permission de gérer les listes que dans ces installations. */
     public void restreindreA(UUID... installations) {

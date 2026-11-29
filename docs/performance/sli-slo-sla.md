@@ -144,7 +144,7 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/patients/{id}/suivi` | L1 | 150 ms | à mesurer (fin de semaine) — responsable du suivi et son ETag (VM-09) |
 | `POST /api/v1/patients/{id}/suivi` | E1 | 500 ms | à mesurer (fin de semaine) — prise en charge et entrée du journal chaîné dans la même transaction (VM-09) |
 | `GET /api/v1/suivi/destinataires` | L2 | 300 ms | à mesurer (fin de semaine) — comptes actifs habilités, paginés en base (VM-09) |
-| `GET /api/v1/listes-travail/{id}/usagers` | L3 | 1 s | à mesurer (plan `vm09`, fin de semaine) — ENF-24 : usagers composés à la lecture (séjours en cours de la portée ≤ 500, entrées ≤ 500, résumé groupé des alertes, suivis de la page), tri puis page (VM-09, ADR 0052) |
+| `GET /api/v1/listes-travail/{id}/usagers` | L3 | 1 s | à mesurer (plan `vm09`, fin de semaine) — ENF-24 : usagers composés à la lecture (séjours en cours de la portée ≤ 500, entrées ≤ 500, résumé groupé des alertes, suivis de la page), tri puis page (VM-09, ADR 0053) |
 | `GET /api/v1/listes-travail/{id}/export` | L3 | 1 s | à mesurer (plan `vm09`, fin de semaine) — même composition, toutes les pages, classeur XLSX (VM-09) |
 | `POST /api/v1/listes-travail/{id}/usagers` | E1 | 500 ms | à mesurer (fin de semaine) — ajout, retrait ou réinscription d'un usager (VM-09) |
 | `PUT /api/v1/listes-travail/{id}/usagers/{patientId}` | E1 | 500 ms | à mesurer (fin de semaine) — annotation ou retrait, écriture conditionnelle (ADR 0040) |

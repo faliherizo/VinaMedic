@@ -2,7 +2,7 @@
 
 --changeset vinamedic:suivi:001-listes-de-travail
 -- Listes de travail, entrées (ajouts, retraits, annotations) et suivis d'usager (VM-09, EF-09, EF-17 ; MCD §2 : LISTE_TRAVAIL,
--- ENTREE_LISTE, SUIVI_USAGER). Les membres d'une liste ne sont pas copiés : ils se composent à la lecture (ADR 0052). Références
+-- ENTREE_LISTE, SUIVI_USAGER). Les membres d'une liste ne sont pas copiés : ils se composent à la lecture (ADR 0053). Références
 -- logiques à l'unité, à l'usager et au sujet (aucune clé étrangère vers un autre module) ; révision commune (ADR 0040).
 CREATE SCHEMA IF NOT EXISTS suivi;
 CREATE TABLE suivi.liste_travail (

@@ -155,13 +155,14 @@ class ConsulterListeTravailTest {
     }
 
     @Test
-    void doitEcarterLesMembresDontLeSejourEstHorsDeLaPorteeDeLUtilisateur() {
+    void doitEcarterLesMembresDontLeSejourEstHorsDeLaPorteeOuInconnuPourUnUtilisateurRestreint() {
         // Arrange
         ListeTravail liste = enregistrer(PorteeListe.personnelle());
         UUID visible = admettreEnMedecine("2026-11-10T09:00", AtelierListes.Clinique.AUCUNE);
         UUID cache = atelier.admettre(chirurgie.id(), chirurgie.installationId(), "2026-11-10T09:00", AtelierListes.Clinique.AUCUNE);
         atelier.depots.ajouter(entree(liste, visible, false, null));
         atelier.depots.ajouter(entree(liste, cache, false, null));
+        atelier.depots.ajouter(entree(liste, atelier.usagerSansSejour(), false, null));
         atelier.restreindreA(medecine.installationId());
 
         // Act

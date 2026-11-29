@@ -15,7 +15,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Membres d'une liste de travail (EF-09, ADR 0052) : les usagers de la portée, plus les usagers ajoutés, moins les usagers retirés.
+ * Membres d'une liste de travail (EF-09, ADR 0053) : les usagers de la portée, plus les usagers ajoutés, moins les usagers retirés.
  * Un usager de la portée garde son entrée (annotation) ; un usager ajouté qui est aussi dans la portée n'y figure qu'une fois, au titre
  * de la portée. Ordre : la portée dans l'ordre reçu, puis les ajouts dans l'ordre des entrées.
  */

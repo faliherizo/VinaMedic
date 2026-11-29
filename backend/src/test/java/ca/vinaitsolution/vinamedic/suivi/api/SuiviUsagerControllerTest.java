@@ -200,6 +200,102 @@ class SuiviUsagerControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.elements[*].nom", contains("Utilisateur de test", "Utilisateur de test")));
     }
 
+    @Test
+    void doitTenirPourIntrouvableLeSuiviDUnUsagerHorsDeLaPorteeDInstallation() throws Exception {
+        // Arrange
+        admettreA(UUID.randomUUID());
+        String ailleurs = Jetons.porteurLimite(locataire, UUID.randomUUID(), GERER, TRANSFERER);
+
+        // Act
+        ResultActions reponse = mvc.perform(get(suivi()).header(HttpHeaders.AUTHORIZATION, ailleurs));
+
+        // Assert
+        reponse.andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("suivi.patient-introuvable"));
+    }
+
+    @Test
+    void doitRefuserLaPriseEnChargeDUnUsagerHorsDeLaPorteeDInstallationSansRienJournaliser() throws Exception {
+        // Arrange
+        admettreA(UUID.randomUUID());
+        String ailleurs = Jetons.porteurLimite(locataire, UUID.randomUUID(), GERER, TRANSFERER);
+
+        // Act
+        ResultActions reponse = ecrire(post(suivi()), ailleurs, null, "");
+
+        // Assert
+        reponse.andExpect(status().isNotFound());
+        assertThat(journal()).isEmpty();
+    }
+
+    @Test
+    void doitRefuserLeTransfertDUnUsagerHorsDeLaPorteeDInstallation() throws Exception {
+        // Arrange
+        admettreA(UUID.randomUUID());
+        ecrire(post(suivi()), pharmacienne, null, "").andExpect(status().isCreated());
+        String ailleurs = Jetons.porteurLimite(locataire, UUID.randomUUID(), GERER, TRANSFERER);
+
+        // Act
+        ResultActions reponse = ecrire(put(suivi()), ailleurs, "\"0\"", "{\"destinataireId\":\"" + utilisateur(GERER) + "\"}");
+
+        // Assert
+        reponse.andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("suivi.suivi-introuvable"));
+    }
+
+    @Test
+    void doitPrendreEnChargeUnUsagerDansLaPorteeDInstallation() throws Exception {
+        // Arrange
+        UUID installation = UUID.randomUUID();
+        admettreA(installation);
+        String ici = Jetons.porteurLimite(locataire, installation, GERER, TRANSFERER);
+
+        // Act
+        ResultActions reponse = ecrire(post(suivi()), ici, null, "");
+
+        // Assert
+        reponse.andExpect(status().isCreated());
+    }
+
+    @Test
+    void doitTenirPourIntrouvableLaLigneDuTempsDUnUsagerHorsDeLaPorteeSansRienConsigner() throws Exception {
+        // Arrange
+        admettreA(UUID.randomUUID());
+        String ailleurs = Jetons.porteurLimite(locataire, UUID.randomUUID(), "suivi.ligne-temps.lire");
+
+        // Act
+        ResultActions reponse = mvc.perform(get("/api/v1/patients/" + patient + "/ligne-temps").header(HttpHeaders.AUTHORIZATION,
+                ailleurs));
+
+        // Assert
+        reponse.andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("suivi.patient-introuvable"));
+        assertThat(proprietaire().sql("SELECT count(*) FROM audit.consultation_sensible WHERE locataire_id = ?").params(locataire)
+                .query(Long.class).single()).isZero();
+    }
+
+    @Test
+    void doitRefuserDeTransfererAUnDestinataireDontLaPorteeNeCouvrePasLUsager() throws Exception {
+        // Arrange
+        admettreA(UUID.randomUUID());
+        ecrire(post(suivi()), pharmacienne, null, "").andExpect(status().isCreated());
+        UUID autreInstallation = UUID.randomUUID();
+        Jetons.porteurLimite(locataire, autreInstallation, GERER);
+        UUID limite = proprietaire().sql("SELECT a.utilisateur_id FROM identite.attribution a WHERE a.locataire_id = ? "
+                + "AND a.installation_id = ?").params(locataire, autreInstallation).query(UUID.class).single();
+
+        // Act
+        ResultActions reponse = ecrire(put(suivi()), pharmacienne, "\"0\"", "{\"destinataireId\":\"" + limite + "\"}");
+
+        // Assert
+        reponse.andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.code").value("suivi.suivi.destinataire-non-habilite"));
+    }
+
+    /** Séjour en cours de l'usager dans cette installation. */
+    private void admettreA(UUID installation) {
+        proprietaire().sql("INSERT INTO parcours.sejour (locataire_id, id, patient_id, installation_id, numero_visite, admis_le) "
+                + "VALUES (?, ?, ?, ?, 'V-PORTEE', TIMESTAMP '2026-11-10 09:00')").params(locataire, UUID.randomUUID(), patient, installation)
+                .update();
+    }
+
     private String suivi() {
         return "/api/v1/patients/" + patient + "/suivi";
     }

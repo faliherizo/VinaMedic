@@ -264,6 +264,23 @@ class ListesTravailControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitRefuserDAjouterUnUsagerHorsDeLaPorteeDInstallationEtLeTaireDansLaListe() throws Exception {
+        // Arrange
+        String liste = creer("{\"nom\":\"Portée\",\"nature\":\"PERSONNELLE\"}");
+        UUID usager = admettre(unite, "2026-11-10T09:00", "F", 70);
+        ecrire(post(LISTES + "/" + liste + "/usagers"), null, "{\"patientId\":\"" + usager + "\"}").andExpect(status().isCreated());
+        String ailleurs = Jetons.porteurLimite(locataire, autreInstallation, GERER);
+
+        // Act
+        ResultActions reponse = mvc.perform(post(LISTES + "/" + liste + "/usagers").header(HttpHeaders.AUTHORIZATION, ailleurs)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"patientId\":\"" + usager + "\"}"));
+
+        // Assert
+        reponse.andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("suivi.patient-introuvable"));
+        lire(ailleurs, LISTES + "/" + liste + "/usagers").andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
+    }
+
+    @Test
     void doitTenirPourIntrouvableLaListeDUnAutreTenant() throws Exception {
         // Arrange
         String liste = creer("{\"nom\":\"Étanche\",\"nature\":\"PERSONNELLE\"}");

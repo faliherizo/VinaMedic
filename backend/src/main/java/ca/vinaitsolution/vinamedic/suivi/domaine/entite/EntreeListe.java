@@ -20,7 +20,7 @@ import java.util.Optional;
  */
 public record EntreeListe(Cle cle, boolean estRetiree, Optional<Annotation> annotation, Revision revision) {
 
-    /** Plafond d'entrées par liste : borne la composition (ADR 0052). */
+    /** Plafond d'entrées par liste : borne la composition (ADR 0053). */
     public static final int MAXIMUM_PAR_LISTE = 500;
 
     public EntreeListe {

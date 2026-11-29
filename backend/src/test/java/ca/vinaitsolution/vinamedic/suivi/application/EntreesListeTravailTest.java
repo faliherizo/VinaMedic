@@ -37,9 +37,9 @@ class EntreesListeTravailTest {
     private final AtelierListes atelier = new AtelierListes();
     private final ListeTravail liste = liste(atelier.locataire, "Personnelle", PorteeListe.personnelle());
     private final InscrireUsagerListeGestionnaire inscription = new InscrireUsagerListeGestionnaire(atelier.portee, atelier.depots,
-            atelier.repertoire, atelier.horloge);
+            atelier.usagers, atelier.horloge);
     private final ModifierUsagerListeGestionnaire modification = new ModifierUsagerListeGestionnaire(atelier.portee, atelier.depots,
-            atelier.horloge);
+            atelier.horloge, atelier.usagers);
 
     @Test
     void doitAjouterUnUsagerDuTenantAvecSonAnnotation() {
@@ -146,10 +146,68 @@ class EntreesListeTravailTest {
         // Arrange
         atelier.depots.ajouter(liste);
         ModifierUsagerListeCommande commande = new ModifierUsagerListeCommande(atelier.locataire, liste.id(),
-                new UsagerRef(UUID.randomUUID()), new SaisieEntree(true, Optional.empty()), VersionAgregat.INITIALE, COLLEGUE);
+                new UsagerRef(atelier.usagerSansSejour()), new SaisieEntree(true, Optional.empty()), VersionAgregat.INITIALE, COLLEGUE);
 
         // Act & Assert
         assertThatThrownBy(() -> modification.traiter(commande)).isInstanceOf(EntreeIntrouvable.class);
+    }
+
+    @Test
+    void doitTenirPourIntrouvableLAjoutDUnUsagerHorsDeLaPorteeDInstallation() {
+        // Arrange
+        atelier.depots.ajouter(liste);
+        var medecine = atelier.structure.unite("Hôpital de Sept-Îles", "Médecine");
+        var chirurgie = atelier.structure.unite("Hôpital de Baie-Comeau", "Chirurgie");
+        UUID ailleurs = atelier.admettre(chirurgie.id(), chirurgie.installationId(), "2026-11-10T09:00", AtelierListes.Clinique.AUCUNE);
+        atelier.restreindreA(medecine.installationId());
+        InscrireUsagerListeCommande commande = commande(ailleurs, new SaisieEntree(false, Optional.empty()));
+
+        // Act & Assert
+        assertThatThrownBy(() -> inscription.traiter(commande)).isInstanceOf(PatientInconnu.class);
+    }
+
+    @Test
+    void doitTenirPourIntrouvableLaModificationDUnUsagerHorsDeLaPorteeDInstallation() {
+        // Arrange
+        atelier.depots.ajouter(liste);
+        var medecine = atelier.structure.unite("Hôpital de Sept-Îles", "Médecine");
+        var chirurgie = atelier.structure.unite("Hôpital de Baie-Comeau", "Chirurgie");
+        UUID ailleurs = atelier.admettre(chirurgie.id(), chirurgie.installationId(), "2026-11-10T09:00", AtelierListes.Clinique.AUCUNE);
+        atelier.depots.ajouter(entree(liste, ailleurs, false, null));
+        atelier.restreindreA(medecine.installationId());
+        ModifierUsagerListeCommande commande = new ModifierUsagerListeCommande(atelier.locataire, liste.id(), new UsagerRef(ailleurs),
+                new SaisieEntree(true, Optional.empty()), VersionAgregat.INITIALE, COLLEGUE);
+
+        // Act & Assert
+        assertThatThrownBy(() -> modification.traiter(commande)).isInstanceOf(PatientInconnu.class);
+    }
+
+    @Test
+    void doitAjouterUnUsagerDontLeDernierSejourEstDansLaPortee() {
+        // Arrange
+        atelier.depots.ajouter(liste);
+        var medecine = atelier.structure.unite("Hôpital de Sept-Îles", "Médecine");
+        UUID present = atelier.admettre(medecine.id(), medecine.installationId(), "2026-11-10T09:00", AtelierListes.Clinique.AUCUNE);
+        atelier.restreindreA(medecine.installationId());
+
+        // Act
+        EntreeListeVue entree = inscription.traiter(commande(present, new SaisieEntree(false, Optional.empty())));
+
+        // Assert
+        assertThat(entree.patientId()).isEqualTo(present);
+    }
+
+    @Test
+    void doitTenirPourIntrouvableUnUsagerSansSejourPourUnUtilisateurRestreint() {
+        // Arrange
+        atelier.depots.ajouter(liste);
+        var medecine = atelier.structure.unite("Hôpital de Sept-Îles", "Médecine");
+        UUID sansSejour = atelier.usagerSansSejour();
+        atelier.restreindreA(medecine.installationId());
+        InscrireUsagerListeCommande commande = commande(sansSejour, new SaisieEntree(false, Optional.empty()));
+
+        // Act & Assert
+        assertThatThrownBy(() -> inscription.traiter(commande)).isInstanceOf(PatientInconnu.class);
     }
 
     private InscrireUsagerListeCommande commande(UUID usager, SaisieEntree saisie) {

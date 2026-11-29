@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
 import ca.vinaitsolution.vinamedic.commun.application.port.ModulesInactifs;
 import ca.vinaitsolution.vinamedic.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.vinamedic.commun.application.port.PublicateurEvenements;
+import ca.vinaitsolution.vinamedic.commun.application.port.ResolutionPermissions;
 import ca.vinaitsolution.vinamedic.decision.application.port.ResumesAlertes;
 import ca.vinaitsolution.vinamedic.commun.application.port.PersonnesHabilitees;
 import ca.vinaitsolution.vinamedic.organisation.application.port.RepertoireInstallations;
@@ -30,6 +31,7 @@ import ca.vinaitsolution.vinamedic.suivi.application.requete.gestionnaire.Lister
 import ca.vinaitsolution.vinamedic.suivi.application.service.CompositionUsagersListe;
 import ca.vinaitsolution.vinamedic.suivi.application.service.EcritureSuivi;
 import ca.vinaitsolution.vinamedic.suivi.application.service.PorteeListes;
+import ca.vinaitsolution.vinamedic.suivi.application.service.PorteeUsagers;
 import ca.vinaitsolution.vinamedic.suivi.application.service.ResponsablesSuivi;
 import ca.vinaitsolution.vinamedic.suivi.application.service.SourcesListe;
 import ca.vinaitsolution.vinamedic.suivi.domaine.port.EntreeListeRepository;
@@ -44,7 +46,7 @@ import java.util.List;
 
 /**
  * Composition des listes de travail et du suivi (VM-09) : composition à la lecture des ports publiés de parcours, decision,
- * organisation et identite (ADR 0052) ; écriture du suivi et journal dans une unité de travail.
+ * organisation et identite (ADR 0053) ; écriture du suivi et journal dans une unité de travail.
  */
 @Configuration
 public class ConfigurationListesTravail {
@@ -52,6 +54,12 @@ public class ConfigurationListesTravail {
     @Bean
     PorteeListes porteeListes(ListeTravailRepository listes, RepertoireInstallations structure, PorteeUtilisateur utilisateur) {
         return new PorteeListes(listes, structure, utilisateur);
+    }
+
+    @Bean
+    PorteeUsagers porteeUsagers(RepertoirePatients patients, PorteeUtilisateur utilisateur, SejoursEnCours sejours,
+                                ResolutionPermissions resolution) {
+        return new PorteeUsagers(patients, utilisateur, sejours, resolution);
     }
 
     @Bean
@@ -86,24 +94,26 @@ public class ConfigurationListesTravail {
 
     @Bean
     InscrireUsagerListeGestionnaire inscrireUsagerListeGestionnaire(PorteeListes portee, EntreeListeRepository entrees,
-                                                                    RepertoirePatients patients, Horloge horloge) {
-        return new InscrireUsagerListeGestionnaire(portee, entrees, patients, horloge);
+                                                                    PorteeUsagers usagers, Horloge horloge) {
+        return new InscrireUsagerListeGestionnaire(portee, entrees, usagers, horloge);
     }
 
     @Bean
-    ModifierUsagerListeGestionnaire modifierUsagerListeGestionnaire(PorteeListes portee, EntreeListeRepository entrees, Horloge horloge) {
-        return new ModifierUsagerListeGestionnaire(portee, entrees, horloge);
+    ModifierUsagerListeGestionnaire modifierUsagerListeGestionnaire(PorteeListes portee, EntreeListeRepository entrees, Horloge horloge,
+                                                                    PorteeUsagers usagers) {
+        return new ModifierUsagerListeGestionnaire(portee, entrees, horloge, usagers);
     }
 
     @Bean
-    PrendreEnChargeSuiviGestionnaire prendreEnChargeSuiviGestionnaire(RepertoirePatients patients, PersonnesHabilitees personnes,
+    PrendreEnChargeSuiviGestionnaire prendreEnChargeSuiviGestionnaire(PorteeUsagers usagers, PersonnesHabilitees personnes,
                                                                       EcritureSuivi ecriture, Horloge horloge) {
-        return new PrendreEnChargeSuiviGestionnaire(patients, personnes, ecriture, horloge);
+        return new PrendreEnChargeSuiviGestionnaire(usagers, personnes, ecriture, horloge);
     }
 
     @Bean
-    TransfererSuiviGestionnaire transfererSuiviGestionnaire(PersonnesHabilitees personnes, EcritureSuivi ecriture, Horloge horloge) {
-        return new TransfererSuiviGestionnaire(personnes, ecriture, horloge);
+    TransfererSuiviGestionnaire transfererSuiviGestionnaire(PersonnesHabilitees personnes, EcritureSuivi ecriture, Horloge horloge,
+                                                            PorteeUsagers usagers) {
+        return new TransfererSuiviGestionnaire(personnes, ecriture, horloge, usagers);
     }
 
     @Bean
@@ -134,9 +144,9 @@ public class ConfigurationListesTravail {
     }
 
     @Bean
-    LireSuiviUsagerGestionnaire lireSuiviUsagerGestionnaire(RepertoirePatients patients, SuiviUsagerRepository suivis,
+    LireSuiviUsagerGestionnaire lireSuiviUsagerGestionnaire(PorteeUsagers usagers, SuiviUsagerRepository suivis,
                                                             AnnuaireAuteurs annuaire) {
-        return new LireSuiviUsagerGestionnaire(patients, suivis, annuaire);
+        return new LireSuiviUsagerGestionnaire(usagers, suivis, annuaire);
     }
 
     @Bean

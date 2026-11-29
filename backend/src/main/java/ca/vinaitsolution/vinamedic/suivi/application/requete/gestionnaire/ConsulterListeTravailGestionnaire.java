@@ -12,7 +12,7 @@ import ca.vinaitsolution.vinamedic.suivi.domaine.entite.ListeTravail;
 import java.util.List;
 
 /**
- * Usagers d'une liste visible (séquence S2, EF-09, EF-17) : composés à la lecture (ADR 0052), triés, puis paginés ; le responsable
+ * Usagers d'une liste visible (séquence S2, EF-09, EF-17) : composés à la lecture (ADR 0053), triés, puis paginés ; le responsable
  * du suivi n'est lu que pour la page rendue.
  */
 public class ConsulterListeTravailGestionnaire {

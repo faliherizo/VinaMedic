@@ -45,6 +45,9 @@ public final class ListesTravailMemoire implements ListeTravailRepository, Liste
 
     @Override
     public void ajouter(ListeTravail liste) {
+        if (nombre(liste.locataire()) >= ListeTravail.MAXIMUM_PAR_TENANT) {
+            throw new ca.vinaitsolution.vinamedic.suivi.domaine.exception.ListesTropNombreuses();
+        }
         exigerNomLibre(liste);
         listes.put(List.of(liste.locataire(), liste.id()), liste);
     }
@@ -83,6 +86,9 @@ public final class ListesTravailMemoire implements ListeTravailRepository, Liste
     public void ajouter(EntreeListe entree) {
         if (entrees.containsKey(entree.cle())) {
             throw new UsagerDejaInscrit();
+        }
+        if (nombre(entree.locataire(), entree.cle().liste()) >= EntreeListe.MAXIMUM_PAR_LISTE) {
+            throw new ca.vinaitsolution.vinamedic.suivi.domaine.exception.ListePleine();
         }
         entrees.put(entree.cle(), entree);
     }

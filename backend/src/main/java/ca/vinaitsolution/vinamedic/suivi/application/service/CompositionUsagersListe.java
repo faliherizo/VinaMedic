@@ -27,7 +27,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * Compose les usagers d'une liste (EF-09, EF-17, ADR 0052) : séjours en cours de la portée (au plus {@value #BORNE}, sinon refus),
+ * Compose les usagers d'une liste (EF-09, EF-17, ADR 0053) : séjours en cours de la portée (au plus {@value #BORNE}, sinon refus),
  * entrées de la liste, dernier séjour des usagers ajoutés, résumé des alertes ouvertes ; membres hors de la portée d'installation
  * de l'utilisateur écartés ; filtre « en alerte » puis tri. Aucune page : la page et l'export en découlent.
  */
@@ -71,10 +71,14 @@ public class CompositionUsagersListe {
                 .sorted(TriUsagersListe.comparateur(criteres.tri(), criteres.estDescendant())).toList();
     }
 
-    /** Membres dont le séjour est dans la portée d'installation de l'utilisateur ; un membre sans séjour reste visible. */
+    /**
+     * Membres dont le séjour est dans la portée d'installation de l'utilisateur (CLAUDE.md règle 8) ; un membre sans séjour n'est
+     * visible que d'un utilisateur dont la permission vaut pour tout le tenant.
+     */
     private List<CompositionListe.Membre> visibles(List<CompositionListe.Membre> membres, Map<UUID, SejourEnCoursVue> sejours) {
+        boolean sansRestriction = !portee.estRestreinte();
         return membres.stream().filter(membre -> Optional.ofNullable(sejours.get(membre.usager().valeur()))
-                .map(sejour -> portee.autorise(sejour.installationId())).orElse(true)).toList();
+                .map(sejour -> portee.autorise(sejour.installationId())).orElse(sansRestriction)).toList();
     }
 
     private Map<UUID, ResumeAlertesVue> alertes(LocataireId locataire, List<CompositionListe.Membre> membres) {

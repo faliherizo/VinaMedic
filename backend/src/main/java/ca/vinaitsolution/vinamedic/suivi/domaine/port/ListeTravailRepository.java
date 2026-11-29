@@ -10,7 +10,13 @@ import java.util.Optional;
 /** Listes de travail du tenant (VM-09). L'écriture d'une liste existante est conditionnelle à la version lue (ADR 0040). */
 public interface ListeTravailRepository {
 
-    /** @throws ca.vinaitsolution.vinamedic.suivi.domaine.exception.NomListeDejaUtilise si le nom est pris dans le tenant */
+    /**
+     * Ajoute la liste sous verrou du tenant : le comptage et l'insertion se suivent pour deux créations simultanées.
+     *
+     * @throws ca.vinaitsolution.vinamedic.suivi.domaine.exception.NomListeDejaUtilise  si le nom est pris dans le tenant
+     * @throws ca.vinaitsolution.vinamedic.suivi.domaine.exception.ListesTropNombreuses si le tenant compte déjà
+     *                                                                                {@value ListeTravail#MAXIMUM_PAR_TENANT} listes
+     */
     void ajouter(ListeTravail liste);
 
     /**

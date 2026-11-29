@@ -8,6 +8,7 @@ import ca.vinaitsolution.vinamedic.commun.infrastructure.locataire.PorteeLocatai
 import ca.vinaitsolution.vinamedic.commun.infrastructure.persistance.ViolationUnicite;
 import ca.vinaitsolution.vinamedic.suivi.domaine.entite.ListeTravail;
 import ca.vinaitsolution.vinamedic.suivi.domaine.exception.ListeTravailIntrouvable;
+import ca.vinaitsolution.vinamedic.suivi.domaine.exception.ListesTropNombreuses;
 import ca.vinaitsolution.vinamedic.suivi.domaine.exception.NomListeDejaUtilise;
 import ca.vinaitsolution.vinamedic.suivi.domaine.port.ListeTravailRepository;
 import ca.vinaitsolution.vinamedic.suivi.domaine.valeur.ListeTravailId;
@@ -50,6 +51,10 @@ public class ListeTravailRepositoryAdaptateur implements ListeTravailRepository 
     @Transactional
     public void ajouter(ListeTravail liste) {
         portee.appliquer(liste.locataire());
+        jdbc.sql(SuiviEcritureSql.VERROU_LISTES_DU_TENANT).param("cle", "suivi.listes:" + liste.locataire().valeur()).query().singleRow();
+        if (depot.countByLocataireId(liste.locataire().valeur()) >= ListeTravail.MAXIMUM_PAR_TENANT) {
+            throw new ListesTropNombreuses();
+        }
         try {
             entites.persist(new ListeTravailJpa(SuiviPersistanceMappeur.ligne(liste)));
             entites.flush();

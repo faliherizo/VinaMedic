@@ -122,6 +122,18 @@ Fonctionnalité: Listes de travail, annotation et transfert du suivi
     Quand « collègue de garde » prend en charge le suivi de « Usager A »
     Alors la réponse a le statut 403
 
+  Scénario: Hors de sa portée d'installation, un usager n'est pas montré dans la liste (MT-07)
+    Étant donné « pharmacienne d'unité » crée la liste « personnelle » du jeu
+    Et « pharmacienne d'unité » ajoute « Usager A » à la liste « personnelle » avec l'annotation « réévaluation » du jeu
+    Et « pharmacienne d'unité » ajoute « Usager hors unité » à la liste « personnelle » avec l'annotation « réévaluation » du jeu
+    Quand « pharmacienne d'unité » limitée à « installation HULL » consulte la liste « personnelle »
+    Alors la liste présente, dans l'ordre, « Usager A »
+
+  Scénario: Hors de sa portée d'installation, le suivi d'un usager ne se prend pas en charge (MT-07)
+    Quand « pharmacienne d'unité » limitée à « installation HULL » prend en charge le suivi de « Usager hors unité »
+    Alors la réponse a le statut 404
+    Et la réponse est refusée avec le code « suivi.patient-introuvable »
+
   Scénario: La liste d'un tenant est introuvable depuis un autre tenant
     Étant donné « pharmacienne d'unité » crée la liste « unité » du jeu
     Quand « pharmacienne d'unité » d'un autre tenant consulte la liste « unité »
