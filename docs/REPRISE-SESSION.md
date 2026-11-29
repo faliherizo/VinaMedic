@@ -69,6 +69,7 @@ de démonstration (contexte Liquibase `demo`) : les éprouver en démarrant l'AP
 | VM-08 : résultats reçus avant la désignation des analyses de culture ou suivies non reclassés ; résultats qualitatifs non retenus | `laboratoire` | Aucun contenu de message conservé (ENF-021) ; reprise par renvoi des messages par le SIL si l'établissement l'exige |
 | VM-08 : démonstration sans séjour ni antibiogramme pour l'usager de la ligne du temps | `db/changelog/*/demo-vm08-*` | Ajouter un séjour (connecteur et unité de démonstration) et un antibiogramme rattaché à l'hémoculture |
 | `limit_req_zone $binary_remote_addr` compte l'adresse du nœud ALB (aucun `real_ip_header` / `set_real_ip_from`) : tout le trafic partage un compteur | `frontend/docker/nginx/vinamedic.conf.template:10` | Relevé par la contre-revue de VM-02 ; ticket séparé (configurer `real_ip_header X-Forwarded-For` limité au réseau du répartiteur) |
+| `ConcurrenceDecisionTest#doitPartagerLaBoiteEntreDeuxReservationsSimultaneesSansDoublon` intermittent (18 usagers réservés sur 20, `SKIP LOCKED`) | `decision` (VM-10), relevé par VM-11 | Course possible entre deux réservations de la boîte d'envoi : à examiner (réservation vs. essai), jamais masquer par `rerunFailingTestsCount` |
 
 ## Portes à passer avant de dire « fini »
 
