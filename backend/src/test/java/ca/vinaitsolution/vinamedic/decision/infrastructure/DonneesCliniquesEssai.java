@@ -7,6 +7,7 @@ import org.springframework.jdbc.datasource.SingleConnectionDataSource;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -80,6 +81,43 @@ public final class DonneesCliniquesEssai {
                     + "DATE '2020-01-01')").param("t", locataire).param("c", catalogue).update();
             jdbc.sql("INSERT INTO referentiel.designation_catalogue (locataire_id, role, catalogue_id) "
                     + "VALUES (:t, 'decision.priorites', :c)").param("t", locataire).param("c", catalogue).update();
+        });
+    }
+
+    /** Une administration de l'antimicrobien à l'heure locale donnée (VM-11 : moment et durée de l'antibioprophylaxie). */
+    public void administration(UUID patient, Molecule molecule, LocalDateTime le) {
+        enPorteePlateforme(jdbc -> jdbc.sql("INSERT INTO pharmacie.administration "
+                        + "(locataire_id, id, patient_id, connecteur, systeme_source, identifiant_source, controle, action, "
+                        + "antimicrobien_id, antimicrobien_code, quantite, unite, voie, administree_le, jour, recue_le) VALUES "
+                        + "(:t, gen_random_uuid(), :patient, 'ESSAI', 'ESSAI', :source, 'C', 'AJOUT', :atb, :code, 1, 'G', 'IV', "
+                        + ":instant, :jour, now())").param("t", locataire).param("patient", patient)
+                .param("source", UUID.randomUUID().toString()).param("atb", molecule.id()).param("code", molecule.code())
+                .param("instant", le).param("jour", le.toLocalDate()).update());
+    }
+
+    /** Usager du tenant (VM-11 : la saisie d'un cas chirurgical exige un usager existant). */
+    public UUID patient() {
+        UUID id = UUID.randomUUID();
+        enPorteePlateforme(jdbc -> jdbc.sql("INSERT INTO patient.patient (locataire_id, id, nom, prenom, nom_normalise, "
+                + "date_naissance, etat_identite) VALUES (:t, :id, 'Essai', 'Usager', 'ESSAI', DATE '1950-01-01', 'PROVISOIRE')")
+                .param("t", locataire).param("id", id).update());
+        return id;
+    }
+
+    /** Types de chirurgie désignés (rôle decision.types-chirurgie), dans l'ordre donné ; libellé fr-CA = code. */
+    public void typesChirurgie(String... codes) {
+        UUID catalogue = UUID.randomUUID();
+        enPorteePlateforme(jdbc -> {
+            jdbc.sql("INSERT INTO referentiel.catalogue (locataire_id, id, code, libelles) VALUES (:t, :c, 'types-chirurgie', "
+                    + "'{\"fr-CA\": \"Types de chirurgie\"}'::jsonb)").param("t", locataire).param("c", catalogue).update();
+            for (int rang = 0; rang < codes.length; rang++) {
+                jdbc.sql("INSERT INTO referentiel.valeur_catalogue (locataire_id, id, catalogue_id, code, libelles, ordre, effet_du) "
+                        + "VALUES (:t, gen_random_uuid(), :c, :code, jsonb_build_object('fr-CA', CAST(:code AS text)), :ordre, "
+                        + "DATE '2020-01-01')").param("t", locataire).param("c", catalogue).param("code", codes[rang])
+                        .param("ordre", rang + 1).update();
+            }
+            jdbc.sql("INSERT INTO referentiel.designation_catalogue (locataire_id, role, catalogue_id) "
+                    + "VALUES (:t, 'decision.types-chirurgie', :c)").param("t", locataire).param("c", catalogue).update();
         });
     }
 }

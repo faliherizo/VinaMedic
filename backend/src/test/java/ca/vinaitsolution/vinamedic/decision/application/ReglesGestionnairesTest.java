@@ -243,7 +243,7 @@ class ReglesGestionnairesTest {
         List<StrategieVue> strategies = new ListerStrategiesGestionnaire(politiques).traiter();
 
         // Assert
-        assertThat(strategies).hasSize(5).first().satisfies(strategie -> {
+        assertThat(strategies).hasSize(8).first().satisfies(strategie -> {
             assertThat(strategie.code()).isEqualTo("DUREE_DEPASSEE");
             assertThat(strategie.parametres()).extracting(StrategieVue.ParametreVue::nom)
                     .containsExactly("molecules", "classesAtc", "dureeMaxJours");

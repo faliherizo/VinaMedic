@@ -27,7 +27,7 @@ import java.time.Instant;
 import java.util.Optional;
 
 /**
- * Interventions en Spring Data JPA / Hibernate (ADR 0009), dans la portée du tenant. Entrées en ajout seul (ADR 0051) ; écrire une
+ * Interventions en Spring Data JPA / Hibernate (ADR 0009), dans la portée du tenant. Entrées en ajout seul (ADR 0052) ; écrire une
  * intervention existante, c'est d'abord réécrire sa projection et sa révision sur la version chargée (ADR 0040), ce qui verrouille
  * la ligne jusqu'à la fin de la transaction — 0 ligne ⇒ la révision courante nomme son auteur —, puis insérer ses entrées nouvelles.
  */

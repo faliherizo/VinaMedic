@@ -16,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Historique des interventions en ajout seul, vérifié dans le catalogue PostgreSQL (ADR 0041, ADR 0051) : droits du rôle applicatif
+ * Historique des interventions en ajout seul, vérifié dans le catalogue PostgreSQL (ADR 0041, ADR 0052) : droits du rôle applicatif
  * limités ; hors portée plateforme et hors archivage, même le propriétaire ne réécrit ni ne supprime une entrée ou une intervention.
  */
 class HistoriqueInterventionAjoutSeulTest extends IntegrationPostgres {

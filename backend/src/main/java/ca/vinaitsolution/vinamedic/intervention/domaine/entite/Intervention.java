@@ -27,7 +27,7 @@ import java.util.function.Function;
 
 /**
  * Intervention d'antibiogouvernance (EF-13) : typée, rattachée à un usager et, le cas échéant, à l'alerte à laquelle elle
- * répond ; son historique est en ajout seul (ADR 0051). Consignation, suivis datés et corrections motivées sont des entrées
+ * répond ; son historique est en ajout seul (ADR 0052). Consignation, suivis datés et corrections motivées sont des entrées
  * ajoutées ; l'état courant (type, résultat, recommandation) n'en est que la projection : la dernière entrée qui pose une valeur
  * l'emporte. Chaque écriture fait succéder la révision sur la version lue (ADR 0040).
  */

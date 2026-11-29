@@ -32,6 +32,8 @@ import { PageLaboratoire } from "../../laboratoire/ui/page/PageLaboratoire";
 import { PageAntimicrobiens } from "../../pharmacie/ui/page/PageAntimicrobiens";
 import { PageAlertes } from "../../decision/ui/page/PageAlertes";
 import { PageReglesDepistage } from "../../decision/ui/page/PageReglesDepistage";
+import { PageAntibioprophylaxie } from "../../decision/ui/page/PageAntibioprophylaxie";
+import { PageChirurgiesUsager } from "../../decision/ui/page/PageChirurgiesUsager";
 import { PageInterventions } from "../../intervention/ui/page/PageInterventions";
 import { LienInterventionsUsager } from "../../intervention/ui/composant/LienInterventionsUsager";
 import { SectionAdministrations } from "../../pharmacie/ui/composant/SectionAdministrations";
@@ -74,6 +76,7 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/parcours/sejours", libelle: "sejours", permission: "parcours.lire" },
     { chemin: "/parcours/readmissions", libelle: "readmissions", permission: "parcours.lire" }] },
   { cle: "antibiogouvernance", liens: [{ chemin: "/antibiogouvernance/alertes", libelle: "alertes", permission: "decision.alertes.lire" },
+    { chemin: "/antibiogouvernance/antibioprophylaxie", libelle: "antibioprophylaxie", permission: "decision.prophylaxie.lire" },
     { chemin: "/antibiogouvernance/interventions", libelle: "interventions", permission: "intervention.lire" },
     { chemin: "/consommation", libelle: "consommation", permission: "consommation.lire" },
     { chemin: "/microbiologie/antibiogramme-cumule", libelle: "antibiogrammeCumule", permission: "microbiologie.cumul.lire" }] },
@@ -201,7 +204,8 @@ function AntibiotiquesInfection({ estAvecPrelevements }: { readonly estAvecPrele
 /**
  * Sections de la fiche usager composées ici (un module n'en importe jamais un autre) : parcours, antibiotiques
  * administrés avec `pharmacie.administration.lire` (VM-04), antibiogrammes avec `microbiologie.lire` (VM-05), ligne du temps
- * avec `suivi.ligne-temps.lire` (VM-08), antibiotiques avant et pendant l'infection avec `consommation.usager.lire` (VM-07).
+ * avec `suivi.ligne-temps.lire` (VM-08), antibiotiques avant et pendant l'infection avec `consommation.usager.lire` (VM-07),
+ * antibioprophylaxie chirurgicale avec `decision.prophylaxie.lire` (VM-11 ; saisie avec `decision.prophylaxie.saisir`).
  */
 function ComplementsFichePatient() {
   const permissions = usePermissions();
@@ -215,9 +219,16 @@ function ComplementsFichePatient() {
       {permissions?.has("suivi.ligne-temps.lire") === true && <SectionLigneTemps />}
       {avecAntibiogrammes && <SectionAntibiogrammes />}
       {avecAntibiotiquesInfection && <AntibiotiquesInfection estAvecPrelevements={avecAntibiogrammes} />}
+      <ProphylaxieUsager permissions={permissions} />
       <InterventionsDeLUsager />
     </>
   );
+}
+
+/** Antibioprophylaxie chirurgicale de l'usager (VM-11) : lecture avec `decision.prophylaxie.lire`, saisie avec `.saisir`. */
+function ProphylaxieUsager({ permissions }: { readonly permissions: ReturnType<typeof usePermissions> }) {
+  if (permissions?.has("decision.prophylaxie.lire") !== true) return null;
+  return <PageChirurgiesUsager peutSaisir={permissions.has("decision.prophylaxie.saisir")} />;
 }
 
 /** Lien vers les interventions de l'usager (VM-12), avec « intervention.lire ». */
@@ -322,6 +333,8 @@ export const routes: RouteObject[] = [
       { path: "/administration/antimicrobiens", element: <Antimicrobiens />, handle: reperes("configuration", "antimicrobiens") },
       { path: "/administration/regles-depistage", element: <ReglesDepistage />, handle: reperes("configuration", "reglesDepistage") },
       { path: "/antibiogouvernance/alertes", element: <Alertes />, handle: reperes("antibiogouvernance", "alertes") },
+      { path: "/antibiogouvernance/antibioprophylaxie", element: <PageAntibioprophylaxie />,
+        handle: reperes("antibiogouvernance", "antibioprophylaxie") },
       { path: "/antibiogouvernance/interventions", element: <Interventions />, handle: reperes("antibiogouvernance", "interventions") },
       { path: "/administration/acces", element: <PageAcces />, handle: reperes("administration", "acces") },
       { path: "/administration/annuaire", element: <Annuaire />, handle: reperes("administration", "annuaire") },

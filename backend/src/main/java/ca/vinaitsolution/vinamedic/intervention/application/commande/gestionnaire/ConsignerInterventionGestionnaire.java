@@ -19,7 +19,7 @@ import java.time.Instant;
 /**
  * Consigne une intervention (EF-13). En réponse à une alerte, l'alerte de cet usager est close « traitée » sur la version lue
  * (port publié de decision) dans la même unité de travail que l'ajout de l'intervention et sa piste d'audit : un refus de l'alerte
- * (introuvable, close, modifiée entre-temps) annule tout (ADR 0051).
+ * (introuvable, close, modifiée entre-temps) annule tout (ADR 0052).
  */
 public class ConsignerInterventionGestionnaire {
 

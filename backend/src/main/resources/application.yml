@@ -144,7 +144,7 @@ vinamedic:
   # 0047) calcule DDD, DOT et LOT à partir des administrations et des DDD (pharmacie) et des présences (parcours) ; active par défaut.
   # suivi (VM-08) lit les ports publiés sans en dépendre pour son activation : chaque famille montre ce que son module a reçu (ADR 0049).
   # decision (VM-10) dépend de la pharmacie (administrations, référentiel) ; active par défaut.
-  # intervention (VM-12, ADR 0051) n'a pas de dépendance déclarée : une intervention peut ne répondre à aucune alerte ; active par défaut.
+  # intervention (VM-12, ADR 0052) n'a pas de dépendance déclarée : une intervention peut ne répondre à aucune alerte ; active par défaut.
   modules:
     socle: [identite, patient, referentiel, organisation, audit, configuration, portabilite, retention, incident]
     dependances:

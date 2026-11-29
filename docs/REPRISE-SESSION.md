@@ -31,6 +31,10 @@ critères bloquants (DV-1.2, DV-4.1) décident de la soumission.
    **Q-09 à porter au client (proposée par VM-07, non encore inscrite au dossier d'analyse)** : définition attendue de
    l'« épisode infectieux » d'EF-26 (date du prélèvement positif ? jugement clinique ?) et durées par défaut des fenêtres « avant »
    et « pendant » ; VinaMedic laisse aujourd'hui l'utilisateur choisir la date et les durées ([VM-07 §1](stories/VM-07.md)).
+   **Q-10 à porter au client (proposée par VM-11, non encore inscrite au dossier d'analyse)** : un système de bloc opératoire
+   (ou l'ADT, segment PR1) transmet-il le type d'intervention et les heures d'incision et de fin ? Par quel message (SIU^S12,
+   ADT^A08) ? Sans lui, le cas chirurgical de l'antibioprophylaxie est saisi par le pharmacien ([VM-11 §1](stories/VM-11.md),
+   [ADR 0051](adr/0051-antibioprophylaxie-cas-chirurgical-saisi-conformite-a-la-lecture.md)).
 2. **Modules métier** à bâtir sur le squelette (`domaine` / `application` / `infrastructure`, ArchUnit les surveille) :
    `pharmacie`, `microbiologie`, `consommation` (DDD/DOT/LOT), `decision` (règles de dépistage), `suivi` (listes de travail,
    ligne du temps), `intervention` (notes, signature), `rapport`. Ordre et lots : [feuille de route](SQCN-SRI-2026-5126-01_Dossier_Analyse/04_roadmap/01_roadmap.md).
@@ -49,7 +53,7 @@ de démonstration (contexte Liquibase `demo`) : les éprouver en démarrant l'AP
 
 ## Interventions (VM-12, 28 novembre 2026)
 
-Module `intervention` livré sur `feature/VM-12-interventions` (non fusionné) : [fiche](stories/VM-12.md), [ADR 0051](adr/0051-interventions-historique-en-ajout-seul-alerte-traitee-par-port-publie.md). Reste : notes et signature (VM-13), plan JMeter d'écriture, e2e `vm12-interventions.spec.ts` à jouer.
+Module `intervention` livré sur `feature/VM-12-interventions` (non fusionné) : [fiche](stories/VM-12.md), [ADR 0052](adr/0052-interventions-historique-en-ajout-seul-alerte-traitee-par-port-publie.md). Reste : notes et signature (VM-13), plan JMeter d'écriture, e2e `vm12-interventions.spec.ts` à jouer.
 
 ## Dettes héritées du socle PCI (à solder avant ou avec les modules métier)
 
@@ -69,6 +73,7 @@ Module `intervention` livré sur `feature/VM-12-interventions` (non fusionné) :
 | VM-08 : résultats reçus avant la désignation des analyses de culture ou suivies non reclassés ; résultats qualitatifs non retenus | `laboratoire` | Aucun contenu de message conservé (ENF-021) ; reprise par renvoi des messages par le SIL si l'établissement l'exige |
 | VM-08 : démonstration sans séjour ni antibiogramme pour l'usager de la ligne du temps | `db/changelog/*/demo-vm08-*` | Ajouter un séjour (connecteur et unité de démonstration) et un antibiogramme rattaché à l'hémoculture |
 | `limit_req_zone $binary_remote_addr` compte l'adresse du nœud ALB (aucun `real_ip_header` / `set_real_ip_from`) : tout le trafic partage un compteur | `frontend/docker/nginx/vinamedic.conf.template:10` | Relevé par la contre-revue de VM-02 ; ticket séparé (configurer `real_ip_header X-Forwarded-For` limité au réseau du répartiteur) |
+| `ConcurrenceDecisionTest#doitPartagerLaBoiteEntreDeuxReservationsSimultaneesSansDoublon` intermittent (18 usagers réservés sur 20, `SKIP LOCKED`) | `decision` (VM-10), relevé par VM-11 | Course possible entre deux réservations de la boîte d'envoi : à examiner (réservation vs. essai), jamais masquer par `rerunFailingTestsCount` |
 
 ## Portes à passer avant de dire « fini »
 

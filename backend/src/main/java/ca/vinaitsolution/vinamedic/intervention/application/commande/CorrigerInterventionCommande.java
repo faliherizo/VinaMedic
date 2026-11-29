@@ -7,7 +7,7 @@ import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.InterventionId;
 
 import java.util.Optional;
 
-/** Corriger l'intervention par une entrée motivée (ADR 0051), sur la version lue (ADR 0040). Saisie brute, validée ensuite. */
+/** Corriger l'intervention par une entrée motivée (ADR 0052), sur la version lue (ADR 0040). Saisie brute, validée ensuite. */
 public record CorrigerInterventionCommande(LocataireId locataire, InterventionId id, Demande demande, VersionAgregat versionLue,
                                            Acteur auteur) {
 

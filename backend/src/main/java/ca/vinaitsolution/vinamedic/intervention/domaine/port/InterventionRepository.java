@@ -7,7 +7,7 @@ import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.InterventionId;
 import java.util.Optional;
 
 /**
- * Interventions du tenant et leur historique en ajout seul (ADR 0051). L'écriture d'une intervention existante est conditionnelle à
+ * Interventions du tenant et leur historique en ajout seul (ADR 0052). L'écriture d'une intervention existante est conditionnelle à
  * la version chargée (ADR 0040) ; ses entrées nouvelles s'ajoutent dans la même transaction.
  */
 public interface InterventionRepository {

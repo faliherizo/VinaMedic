@@ -65,6 +65,7 @@
     "annuaire": "Directory and second factor",
     "antibiogrammeCumule": "Cumulative antibiogram",
     "consommation": "Antimicrobial use",
+    "antibioprophylaxie": "Surgical prophylaxis",
     "interventions": "Interventions"
   },
   "commun": {
@@ -450,6 +451,15 @@
       "decision.alerte.etat-incompatible": "This action does not apply to the alert's current state.",
       "decision.alerte.report-invalide": "Choose a postponement date from tomorrow to one year ahead.",
       "decision.alerte.motif-invalide": "Enter a reason of 1 to 500 characters.",
+      "decision.chirurgie.introuvable": "This surgical case cannot be found.",
+      "decision.chirurgie.deja-annulee": "This surgical case is already cancelled.",
+      "decision.chirurgie.type-inconnu": "Choose a surgery type from the list.",
+      "decision.chirurgie.incision-invalide": "Enter an incision time within the last 60 days, never after today.",
+      "decision.chirurgie.fin-invalide": "Enter an end time after the incision, at most 24 h later, never after today.",
+      "decision.chirurgie.motif-invalide": "Enter a reason of 1 to 500 characters.",
+      "decision.chirurgie.patient-introuvable": "This patient cannot be found.",
+      "decision.prophylaxie.periode-invalide": "Choose a period whose end follows its start, 92 days at most.",
+      "decision.prophylaxie.volume-depasse": "The period has more than 500 surgeries: shorten it.",
       "intervention.introuvable": "This intervention cannot be found.",
       "intervention.patient.inconnu": "This patient is unknown to your organization.",
       "intervention.type.inconnu": "Choose an intervention type in effect.",
@@ -2343,6 +2353,20 @@
         "Indicator per 1,000 patient-days: numerator × 1,000 ÷ patient-days, rounded to the hundredth; absent when there are no patient-days."
       ]
     },
+    "antibioprophylaxie": {
+      "titre": "Surgical antimicrobial prophylaxis",
+      "objet": "Monitor the quality of surgical antimicrobial prophylaxis: antibiotic choice, timing before incision, duration.",
+      "etapes": [
+        "Enter the patient's surgery from their record: type, incision time and end time.",
+        "The prophylaxis rules in effect judge the surgery; a non-compliance raises an alert.",
+        "Choose a period to read each rule's compliance rate."
+      ],
+      "notions": [
+        "Times are the facility's local times, like administration times.",
+        "A surgery entered in error is cancelled with a reason; it is no longer judged.",
+        "The compliance rate covers judged surgeries; a surgery not applicable to a rule is left out."
+      ]
+    },
     "interventions": {
       "titre": "Interventions",
       "objet": "Document each intervention with the prescriber and keep a record of it.",
@@ -2623,14 +2647,22 @@
       "desescalade-possible": "{{molecule}} ongoing; the susceptibility test shows {{alternative}} susceptible.",
       "passage-iv-po": "{{molecule}} by the {{voie}} route for {{jours}} days.",
       "molecule-surveillee": "Monitored antibiotic given: {{molecules}}.",
-      "prescription-hors-parametres": "{{molecule}}: dose of {{dose}} {{unite}} outside parameter {{parametre}} ({{seuil}} {{unite}})."
+      "prescription-hors-parametres": "{{molecule}}: dose of {{dose}} {{unite}} outside parameter {{parametre}} ({{seuil}} {{unite}}).",
+      "prophylaxie-choix": "{{typeChirurgie}} (incision {{incision}}): {{molecule}} is not a recommended antibiotic.",
+      "prophylaxie-precoce": "{{typeChirurgie}} (incision {{incision}}): {{molecule}} given {{minutes}} min before incision (at most {{seuil}} min).",
+      "prophylaxie-tardive": "{{typeChirurgie}} (incision {{incision}}): {{molecule}} given {{minutes}} min after incision.",
+      "prophylaxie-absente": "{{typeChirurgie}} (incision {{incision}}): no prophylaxis given before the end of surgery.",
+      "prophylaxie-prolongee": "{{typeChirurgie}} (incision {{incision}}): {{molecule}} still given {{heures}} h after surgery (at most {{seuil}} h)."
     },
     "strategie": {
       "DUREE_DEPASSEE": "Treatment duration exceeded",
       "DESESCALADE_POSSIBLE": "De-escalation possible given the susceptibility test",
       "PASSAGE_IV_PO": "Switch from parenteral to oral route",
       "MOLECULE_SURVEILLEE": "Monitored molecule prescribed",
-      "PRESCRIPTION_HORS_PARAMETRES": "Prescription out of parameters (warning)"
+      "PRESCRIPTION_HORS_PARAMETRES": "Prescription out of parameters (warning)",
+      "PROPHYLAXIE_CHOIX": "Surgical prophylaxis: antibiotic choice",
+      "PROPHYLAXIE_MOMENT": "Surgical prophylaxis: timing before incision",
+      "PROPHYLAXIE_PROLONGEE": "Surgical prophylaxis: duration after surgery"
     },
     "parametre": {
       "molecules": "Targeted molecules (comma-separated codes)",
@@ -2644,7 +2676,11 @@
       "doseMax": "Maximum dose",
       "doseMin": "Minimum dose",
       "voie": "Route (code, optional)",
-      "obligatoire": "{{libelle}} (required)"
+      "obligatoire": "{{libelle}} (required)",
+      "moleculesRecommandees": "Recommended molecules (comma-separated codes)",
+      "minutesAvantMax": "Minutes before incision, at most",
+      "dureeMaxHeures": "Duration after surgery, at most (hours)",
+      "typesChirurgie": "Targeted surgery types (comma-separated codes; all if empty)"
     },
     "regles": {
       "titre": "Screening rules",
@@ -2700,6 +2736,65 @@
       "motif": "Rejection reason",
       "approuver": "Approve the version",
       "refuser": "Reject the version"
+    },
+    "prophylaxie": {
+      "section": {
+        "titre": "Surgical antimicrobial prophylaxis",
+        "saisir": "Enter a surgery"
+      },
+      "cas": {
+        "tableau": "Surgical cases",
+        "type": "Surgery type",
+        "incision": "Incision",
+        "fin": "End",
+        "etat": "Status",
+        "saisiePar": "Entered by",
+        "actions": "Actions",
+        "aucun": "No surgical case.",
+        "saisi": "Entered",
+        "annule": "Cancelled — {{motif}}",
+        "auteurInconnu": "Someone else",
+        "annuler": "Cancel — {{type}} on {{incision}}",
+        "ouvrirUsager": "Open the patient's record — {{type}} on {{incision}}"
+      },
+      "saisie": {
+        "titre": "Enter a surgery",
+        "explication": "Facility times, taken from the operative record. The patient's prophylaxis is then judged by the rules in effect.",
+        "type": "Surgery type",
+        "choisirType": "Choose a type",
+        "incision": "Incision time",
+        "fin": "Surgery end time",
+        "enregistrer": "Save the surgery"
+      },
+      "annulation": {
+        "titre": "Cancel the surgery — {{type}} on {{incision}}",
+        "explication": "The surgery entered in error is no longer judged; it remains viewable with its reason.",
+        "motif": "Cancellation reason",
+        "confirmer": "Cancel the surgery"
+      },
+      "page": {
+        "titre": "Surgical antimicrobial prophylaxis",
+        "explication": "Quality monitoring: choice, timing before incision and duration of prophylaxis, judged by the organization's rules.",
+        "periode": "Incision period",
+        "du": "From",
+        "au": "To",
+        "afficher": "Show the period",
+        "casPeriode": "Surgical cases of the period"
+      },
+      "conformite": {
+        "titre": "Compliance by rule",
+        "tableau": "Prophylaxis compliance by rule",
+        "chirurgies_one": "{{count}} surgery in the period.",
+        "chirurgies_other": "{{count}} surgeries in the period.",
+        "aucuneRegle": "No prophylaxis rule judged any surgery in the period.",
+        "regle": "Rule",
+        "strategie": "Criterion",
+        "jugees": "Judged",
+        "conformes": "Compliant",
+        "nonConformes": "Non-compliant",
+        "sansObjet": "Not applicable",
+        "taux": "Compliance rate"
+      }
     }
   },
   "compte": {

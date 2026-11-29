@@ -9,7 +9,10 @@ public enum TypeCritere {
     DESESCALADE_POSSIBLE(NatureAlerte.ALERTE),
     PASSAGE_IV_PO(NatureAlerte.ALERTE),
     MOLECULE_SURVEILLEE(NatureAlerte.ALERTE),
-    PRESCRIPTION_HORS_PARAMETRES(NatureAlerte.AVERTISSEMENT);
+    PRESCRIPTION_HORS_PARAMETRES(NatureAlerte.AVERTISSEMENT),
+    PROPHYLAXIE_CHOIX(NatureAlerte.ALERTE),
+    PROPHYLAXIE_MOMENT(NatureAlerte.ALERTE),
+    PROPHYLAXIE_PROLONGEE(NatureAlerte.ALERTE);
 
     private final NatureAlerte nature;
 

@@ -79,7 +79,7 @@ class PolitiqueDureeDepasseeTest {
     void doitNeViserQueLaClasseAtcDesParametres() {
         // Arrange
         List<Prise> autreClasse = AUJOURDHUI.minusDays(9).datesUntil(AUJOURDHUI.plusDays(1))
-                .map(jour -> new Prise("CEFTRI", "J01DD04", "IV", jour, BigDecimal.ONE, "G")).toList();
+                .map(jour -> new Prise("CEFTRI", "J01DD04", "IV", jour.atTime(8, 0), BigDecimal.ONE, "G")).toList();
         Parametres carbapenemes = new Parametres(Map.of("dureeMaxJours", "7", "classesAtc", "J01DH"));
 
         // Act

@@ -12,7 +12,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/** Ligne de {@code intervention.entree} : insérée une fois, jamais modifiée (ajout seul, ADR 0051). */
+/** Ligne de {@code intervention.entree} : insérée une fois, jamais modifiée (ajout seul, ADR 0052). */
 @Entity
 @Immutable
 @Table(schema = "intervention", name = "entree")

@@ -36,7 +36,7 @@ import static ca.vinaitsolution.vinamedic.intervention.doublure.InterventionFabr
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** EF-13 : intervention typée, résultat, suivi daté, historique en ajout seul dont l'état courant est la projection (ADR 0051). */
+/** EF-13 : intervention typée, résultat, suivi daté, historique en ajout seul dont l'état courant est la projection (ADR 0052). */
 class InterventionTest {
 
     private static final LocataireId LOCATAIRE = new LocataireId(UUID.randomUUID());

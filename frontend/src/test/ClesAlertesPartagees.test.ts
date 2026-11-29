@@ -4,7 +4,7 @@ import { clesIntervention } from "../intervention/application/cle/clesInterventi
 
 /**
  * intervention invalide le cache des alertes de decision sans importer ce module (frontières) : les deux préfixes doivent rester
- * identiques, sinon une alerte close par une intervention resterait affichée « nouvelle » (VM-12, ADR 0051).
+ * identiques, sinon une alerte close par une intervention resterait affichée « nouvelle » (VM-12, ADR 0052).
  */
 describe("clé partagée des alertes", () => {
   it("invalide exactement le préfixe des alertes tenu par decision", () => {

@@ -9,7 +9,7 @@ import ca.vinaitsolution.vinamedic.intervention.domaine.entite.Intervention;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.Correction;
 
 /**
- * Corrige l'intervention par une entrée motivée (ADR 0051) : l'entrée corrigée reste dans l'historique ; écriture sur la version
+ * Corrige l'intervention par une entrée motivée (ADR 0052) : l'entrée corrigée reste dans l'historique ; écriture sur la version
  * lue (ADR 0040), consignée à la piste d'audit.
  */
 public class CorrigerInterventionGestionnaire {

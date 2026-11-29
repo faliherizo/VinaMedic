@@ -1,7 +1,7 @@
 --liquibase formatted sql
 
 --changeset vinamedic:intervention:001-interventions
--- VM-12 : interventions et leur historique en ajout seul (EF-13 ; ADR 0051). Aucun type ni résultat versionné ici (ADR 0005) :
+-- VM-12 : interventions et leur historique en ajout seul (EF-13 ; ADR 0052). Aucun type ni résultat versionné ici (ADR 0005) :
 -- ce sont des valeurs des catalogues que le tenant désigne. L'historique (entree) fait foi ; les colonnes d'état de
 -- l'intervention n'en sont que la projection, réécrite par l'écriture conditionnelle qui ajoute une entrée (ADR 0040).
 CREATE SCHEMA IF NOT EXISTS intervention;
@@ -77,7 +77,7 @@ GRANT SELECT, INSERT ON intervention.entree TO ${role_application};
 --rollback REVOKE USAGE ON SCHEMA intervention FROM ${role_application};
 
 --changeset vinamedic:intervention:003-ajout-seul splitStatements:false
--- Défense en profondeur (ADR 0041, ADR 0051). Hors portée « plateforme » (amorçage, destruction d'un tenant, ADR 0017) et hors
+-- Défense en profondeur (ADR 0041, ADR 0052). Hors portée « plateforme » (amorçage, destruction d'un tenant, ADR 0017) et hors
 -- archivage de rétention (variable de transaction app.archivage posée par retention.archiver, propriétaire) : une entrée ne se
 -- modifie ni ne se supprime, une intervention ne se supprime pas, rien ne se tronque — protection contre l'accident, pas contre
 -- le propriétaire, qui peut poser ces variables ou désactiver un déclencheur (ADR 0041, portée) ; une entrée datée

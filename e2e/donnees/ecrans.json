@@ -51,6 +51,11 @@
       "titre": "Alertes"
     },
     {
+      "nom": "Antibioprophylaxie chirurgicale",
+      "chemin": "/antibiogouvernance/antibioprophylaxie",
+      "titre": "Antibioprophylaxie chirurgicale"
+    },
+    {
       "nom": "Interventions",
       "chemin": "/antibiogouvernance/interventions",
       "titre": "Interventions"

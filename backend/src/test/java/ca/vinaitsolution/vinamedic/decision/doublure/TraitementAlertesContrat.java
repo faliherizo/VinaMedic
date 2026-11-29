@@ -28,7 +28,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
 /**
- * Contrat du port publié {@code TraitementAlertes} (VM-12, ADR 0051), exécuté contre les doublures en mémoire de decision et contre
+ * Contrat du port publié {@code TraitementAlertes} (VM-12, ADR 0052), exécuté contre les doublures en mémoire de decision et contre
  * l'adaptateur réel sur PostgreSQL (LSP) : l'alerte ouverte de l'usager passe à « traitée » ; autre usager, autre tenant, identifiant
  * illisible → introuvable ; alerte close → état incompatible ; version dépassée → conflit nommant l'auteur.
  */

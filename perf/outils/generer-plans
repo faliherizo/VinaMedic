@@ -1001,9 +1001,32 @@ VM08 = plan("VM-08 — ligne du temps de l'usager : composition des quatre famil
            + requete("GET /api/v1/patients/{id}/ligne-temps", PATIENTS + "/${usager}/ligne-temps", "200")),
 ])
 
+# VM-11 : antibioprophylaxie chirurgicale sur le jeu « volume » (decision volume-vm11-001 : 400 cas sur les 30 derniers jours).
+# La conformité d'un mois juge ≈ 400 chirurgies à la lecture (ADR 0051, borne 500) ; un fil saisit puis annule un cas sur la
+# version lue (ETag → If-Match), l'usager étant celui du premier cas de la liste.
+VM11 = plan("VM-11 — antibioprophylaxie : cas chirurgicaux, conformité d'une période, saisie et annulation", [
+    groupe("Pharmaciennes ATB (cas de la période, conformité du mois)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/decision/types-chirurgie", DECISION + "/types-chirurgie", "200")
+           + requete("GET /api/v1/decision/chirurgies", DECISION + "/chirurgies?du=${__timeShift(yyyy-MM-dd,,-P30D,,)}"
+                     + "&au=${__time(yyyy-MM-dd,)}&page=1&taille=20", "200", enfants=extraire("cas", "$.elements[0].id"))
+           + requete("GET /api/v1/decision/chirurgies/{id}", DECISION + "/chirurgies/${cas}", "200")
+           + requete("GET /api/v1/decision/antibioprophylaxie/conformite", DECISION + "/antibioprophylaxie/conformite?du="
+                     + "${__timeShift(yyyy-MM-dd,,-P30D,,)}&au=${__time(yyyy-MM-dd,)}", "200")),
+    groupe("Pharmacienne ATB (saisie puis annulation d'un cas)", "1", "${__P(duree,120)}",
+           attente("2000")
+           + requete("GET /api/v1/decision/chirurgies", DECISION + "/chirurgies?page=1&taille=1", "200",
+                     enfants=extraire("usagerOpere", "$.elements[0].patientId"))
+           + requete("POST /api/v1/decision/chirurgies", DECISION + "/chirurgies", "201",
+                     '{"patientId": "${usagerOpere}", "typeChirurgie": "TYPE-A", "incisionLe": "${__time(yyyy-MM-dd,)}T00:05", '
+                     '"finLe": "${__time(yyyy-MM-dd,)}T00:35"}', extraire("saisi", "$.id"))
+           + requete("POST /api/v1/decision/chirurgies/{id}/annulation", DECISION + "/chirurgies/${saisi}/annulation", "204",
+                     '{"motif": "Annulation de mesure"}', entete("If-Match", '"0"'))),
+])
+
 
 if __name__ == "__main__":
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")
+    (PLANS / "vm11.jmx").write_text(VM11, encoding="utf-8")
     (PLANS / "vm12.jmx").write_text(VM12, encoding="utf-8")
     (PLANS / "vm14.jmx").write_text(VM14, encoding="utf-8")
     (PLANS / "vm07.jmx").write_text(VM07, encoding="utf-8")

@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Câblage du port publié {@code TraitementAlertes} (VM-12, ADR 0051), à part de {@code ConfigurationDecision} : l'alerte traitée
+ * Câblage du port publié {@code TraitementAlertes} (VM-12, ADR 0052), à part de {@code ConfigurationDecision} : l'alerte traitée
  * par une intervention s'ajoute au module sans en réorganiser le câblage.
  */
 @Configuration

@@ -27,7 +27,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Suivi daté et correction motivée d'une intervention (EF-13, ADR 0051), sous le verrou optimiste commun (ADR 0040) :
+ * Suivi daté et correction motivée d'une intervention (EF-13, ADR 0052), sous le verrou optimiste commun (ADR 0040) :
  * {@code If-Match} exigé (428 sans), 409 nommant l'auteur de la version courante, nouvelle {@code ETag} rendue.
  */
 @RestController

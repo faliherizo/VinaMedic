@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Consigne au journal de preuve chaque entrée ajoutée à l'historique d'une intervention (VM-12, EF-34, ADR 0051), de façon
+ * Consigne au journal de preuve chaque entrée ajoutée à l'historique d'une intervention (VM-12, EF-34, ADR 0052), de façon
  * synchrone, dans la transaction de l'écriture : un échec ici annule l'écriture. Aucun texte clinique (ni recommandation, ni
  * commentaire, ni motif) : la nature de l'entrée, l'usager et l'intervention seulement.
  */

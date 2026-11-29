@@ -52,6 +52,7 @@ import vm12 from "../donnees/vm12-interventions.json" with { type: "json" };
 import vm14 from "../donnees/vm14-antibiogramme-cumule.json" with { type: "json" };
 import vm07 from "../donnees/vm07-consommation.json" with { type: "json" };
 import vm08 from "../donnees/vm08-ligne-du-temps.json" with { type: "json" };
+import vm11 from "../donnees/vm11-antibioprophylaxie.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
 /** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
@@ -823,6 +824,31 @@ export const VM08 = {
   tenant: texte(vm08.tenant, "tenant"),
   attendus: Object.fromEntries(Object.entries(vm08.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
     Readonly<Record<keyof typeof vm08.attendus, string>>,
+};
+
+valeursAuGabarit(vm11.antimicrobien.gabaritCode);
+valeursAuGabarit(vm11.regle.gabaritCode);
+vm11.patient.identifiants.forEach((identifiant) => { valeursAuGabarit(identifiant.gabaritValeur); });
+exiger(vm11.tenant === vm10.tenant && vm11.approbateur === vm10.approbateur,
+  "VM-11 : tenant et approbateur identiques à VM-10 (règle approuvée par une autre personne que sa rédactrice)");
+exiger(/^[A-Z][0-9]{2}[A-Z]{2}[0-9]{2}$/.test(vm11.antimicrobien.codeAtc), "VM-11 : antimicrobien.codeAtc conforme (7 caractères ATC)");
+exiger(vm11.regle.strategie === "PROPHYLAXIE_MOMENT", "VM-11 : la règle du tir juge le moment (alerte « absente » sans dose)");
+exiger(/^\d{2}:\d{2}$/.test(vm11.chirurgie.incision) && /^\d{2}:\d{2}$/.test(vm11.chirurgie.fin)
+  && vm11.chirurgie.incision < vm11.chirurgie.fin, "VM-11 : heures HH:MM de la chirurgie, l'incision avant la fin, le même jour");
+exiger(ECRANS.some((ecran) => ecran.chemin === vm11.attendus.ecranAntibioprophylaxie),
+  "VM-11 : l'écran de l'antibioprophylaxie figure dans ecrans.json");
+
+/**
+ * VM-11 — antibioprophylaxie chirurgicale : molécule de prophylaxie placée sous surveillance et règle « moment » propres au tir,
+ * approuvée par une autre personne ; usager créé par l'API ; type de chirurgie du catalogue de démonstration.
+ */
+export const VM11 = {
+  ...vm11,
+  tenant: texte(vm11.tenant, "tenant"),
+  approbateur: texte(vm11.approbateur, "approbateur"),
+  patient: vm11.patient as PatientGabarit,
+  attendus: Object.fromEntries(Object.entries(vm11.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
+    Readonly<Record<keyof typeof vm11.attendus, string>>,
 };
 
 /** VM-12 — interventions : même tenant que VM-10 (alerte émise par le même chemin), type et résultat des catalogues de démonstration. */

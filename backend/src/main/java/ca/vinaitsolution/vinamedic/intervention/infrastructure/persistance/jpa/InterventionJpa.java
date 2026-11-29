@@ -12,7 +12,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 /**
- * Entité JPA de {@code intervention.intervention} : identité, projection de l'historique et révision (ADR 0040, ADR 0051). La
+ * Entité JPA de {@code intervention.intervention} : identité, projection de l'historique et révision (ADR 0040, ADR 0052). La
  * projection et la révision se mettent à jour par une écriture conditionnelle de l'adaptateur : l'entité n'est qu'insérée et lue.
  */
 @Entity

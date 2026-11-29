@@ -2072,6 +2072,196 @@
         "tags" : [ "traitement-alerte-controller" ]
       }
     },
+    "/api/v1/decision/antibioprophylaxie/conformite" : {
+      "get" : {
+        "operationId" : "lireConformiteProphylaxie",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "du",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "au",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConformiteProphylaxieReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Conformité de l'antibioprophylaxie des chirurgies d'une période, par règle (≤ 92 jours, ≤ 500 chirurgies)",
+        "tags" : [ "prophylaxie-controller" ]
+      }
+    },
+    "/api/v1/decision/chirurgies" : {
+      "get" : {
+        "operationId" : "listerChirurgies",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "patientId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "du",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "au",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseChirurgieReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cas chirurgicaux, incision la plus récente d'abord",
+        "tags" : [ "chirurgies-controller" ]
+      },
+      "post" : {
+        "operationId" : "saisirChirurgie",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaisieChirurgieDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ChirurgieSaisieReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Saisie d'un cas chirurgical ; l'usager est réinscrit au dépistage",
+        "tags" : [ "saisie-chirurgie-controller" ]
+      }
+    },
+    "/api/v1/decision/chirurgies/{id}" : {
+      "get" : {
+        "operationId" : "lireChirurgie",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ChirurgieReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Un cas chirurgical et sa version courante (ETag)",
+        "tags" : [ "chirurgies-controller" ]
+      }
+    },
+    "/api/v1/decision/chirurgies/{id}/annulation" : {
+      "post" : {
+        "operationId" : "annulerChirurgie",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AnnulationChirurgieDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Le cas chirurgical saisi par erreur est annulé, avec son motif (If-Match)",
+        "tags" : [ "annulation-chirurgie-controller" ]
+      }
+    },
     "/api/v1/decision/priorites" : {
       "get" : {
         "operationId" : "listerPrioritesAlerte",
@@ -2337,6 +2527,28 @@
         },
         "summary" : "Stratégies de dépistage livrées et leurs paramètres",
         "tags" : [ "referentiel-depistage-controller" ]
+      }
+    },
+    "/api/v1/decision/types-chirurgie" : {
+      "get" : {
+        "operationId" : "listerTypesChirurgie",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TypeChirurgieReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Types de chirurgie en vigueur du tenant",
+        "tags" : [ "prophylaxie-controller" ]
       }
     },
     "/api/v1/developpement/profils" : {
@@ -6383,6 +6595,14 @@
           }
         }
       },
+      "AnnulationChirurgieDemande" : {
+        "type" : "object",
+        "properties" : {
+          "motif" : {
+            "type" : "string"
+          }
+        }
+      },
       "AntibiogrammeCumuleReponse" : {
         "type" : "object",
         "properties" : {
@@ -6968,6 +7188,63 @@
           }
         }
       },
+      "ChirurgieReponse" : {
+        "type" : "object",
+        "properties" : {
+          "annuleeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "estAnnulee" : {
+            "type" : "boolean"
+          },
+          "finLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "incisionLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "motifAnnulation" : {
+            "type" : "string"
+          },
+          "patientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "saisieLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "saisiePar" : {
+            "type" : "string"
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "typeChirurgie" : {
+            "$ref" : "#/components/schemas/TypeChirurgieReponse"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "ChirurgieSaisieReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "CliniqueReponse" : {
         "type" : "object",
         "properties" : {
@@ -7065,6 +7342,59 @@
           },
           "motDePasse" : {
             "type" : "string"
+          }
+        }
+      },
+      "ConformiteProphylaxieReponse" : {
+        "type" : "object",
+        "properties" : {
+          "au" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "chirurgies" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "du" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "regles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ConformiteRegleReponse"
+            }
+          }
+        }
+      },
+      "ConformiteRegleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "conformes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "jugees" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "nonConformes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "regle" : {
+            "$ref" : "#/components/schemas/RegleAlerteReponse"
+          },
+          "sansObjet" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "strategie" : {
+            "type" : "string"
+          },
+          "tauxConformite" : {
+            "type" : "number"
           }
         }
       },
@@ -9691,6 +10021,33 @@
           }
         }
       },
+      "PageReponseChirurgieReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ChirurgieReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseConsultationReponse" : {
         "type" : "object",
         "properties" : {
@@ -11257,6 +11614,26 @@
           }
         }
       },
+      "SaisieChirurgieDemande" : {
+        "type" : "object",
+        "properties" : {
+          "finLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "incisionLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "patientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "typeChirurgie" : {
+            "type" : "string"
+          }
+        }
+      },
       "SecondFacteurDemande" : {
         "type" : "object",
         "properties" : {
@@ -11679,6 +12056,20 @@
           },
           "taux" : {
             "type" : "number"
+          }
+        }
+      },
+      "TypeChirurgieReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
           }
         }
       },

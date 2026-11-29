@@ -4,7 +4,7 @@ import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Modification;
 
 /**
- * Port publié à {@code intervention} (VM-12, ADR 0051) : clore « traitée » l'alerte ouverte d'un usager à laquelle répond une
+ * Port publié à {@code intervention} (VM-12, ADR 0052) : clore « traitée » l'alerte ouverte d'un usager à laquelle répond une
  * intervention, dans la transaction de l'appelant. Entrées en types neutres ; refus métier propagés (codes stables) : alerte
  * absente, d'un autre tenant ou d'un autre usager (404 {@code decision.alerte.introuvable}), personne sans
  * {@code decision.alertes.traiter} (403 {@code decision.alerte.traitement-interdit}), close (409

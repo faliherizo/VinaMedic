@@ -18,7 +18,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * CA-8 : catégorie de rétention {@code INTERVENTIONS} (famille clinique, ADR 0051) sur PostgreSQL réel — l'intervention échue et
+ * CA-8 : catégorie de rétention {@code INTERVENTIONS} (famille clinique, ADR 0052) sur PostgreSQL réel — l'intervention échue et
  * tout son historique sont copiés dans l'archive puis retirés, malgré l'ajout seul ; une intervention récente reste ; l'archive se
  * dispose ensuite.
  */

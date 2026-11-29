@@ -11,11 +11,13 @@ d'acceptation y fait foi. Une story ne démarre que lorsque ses dépendances son
 2. Conception avant le code : séquence, modèle (MCD), contrat d'API, grille OWASP — dans `docs/stories/VM-xx.md`.
 3. Code dans les paquets imposés (CLAUDE.md § Architecture), référentiels en tables du tenant (jamais d'enum figé pour une donnée
    métier), Liquibase par **nouveau** changeset, Spring Data JPA pour les nouveaux adaptateurs.
-4. Portes vertes : `mvn verify` (ArchUnit, JaCoCo ≥ 96 % par classe), `npm run verifier`, e2e **ciblés** (spécifications touchées,
-   `ecrans.spec.ts` pour un écran neuf), OpenAPI régénéré, ligne SLO, matrice d'accès du pentest, matrice de traçabilité.
+4. Portes vertes : `mvn verify` (ArchUnit, JaCoCo ≥ 96 % par classe, **scénarios BDD de la story** dans `backend/src/bdd/scenarios/`,
+   un par critère d'acceptation, joués sur l'API réelle), `npm run verifier`, spec e2e écrite et compilée, OpenAPI régénéré, ligne SLO,
+   matrice d'accès du pentest, matrice de traçabilité.
 5. Revue par le sous-agent `gardien-architecture`, puis commit, poussée de la branche et fusion dans `develop`.
 
-Suite e2e complète, mutation et JMeter : en fin de semaine ou la nuit (non exécutés dans la story, signalés au bilan).
+E2E Playwright : joués **à la fin d'une vague**, sur `develop` fusionné (specs de la vague + `ecrans.spec.ts`, 4 largeurs), jamais à
+chaque story. Suite e2e complète, mutation et JMeter : en fin de semaine ou la nuit (signalés au bilan).
 
 ## Vagues
 
@@ -37,13 +39,14 @@ parallèle.
 | VM-08 | Ligne du temps de l'usager : antibiotiques, cultures, FSC, CRP, créatinine, dosages | EF-12 | `suivi` (nouveau), `laboratoire` (mesures suivies), `parcours`, frontend | VM-04, VM-05 | C | Fusionnée dans develop — [conception](VM-08.md), [ADR 0049](../adr/0049-ligne-du-temps-composee-a-la-lecture.md) |
 | VM-09 | Listes de travail par unité, clinique, spécialité ; annotation ; transfert du suivi | EF-09, EF-17 | `suivi` | VM-08 | D | À faire |
 | VM-10 | Règles de dépistage versionnées et paramétrables ; alertes priorisées (nouvelles, doublons, report) ; avertissements de prescription | EF-10, EF-11, EF-23, EF-29 | `decision` (nouveau) | VM-04, VM-05 | C | Fusionnée dans develop — [conception](VM-10.md), [ADR 0048](../adr/0048-depistage-apres-validation-passage-quotidien-cle-usager-regle.md) |
-| VM-11 | Antibioprophylaxie chirurgicale : choix, moment, durée jugés par règles | EF-28 | `decision` | VM-10 | D | À faire |
-| VM-12 | Interventions typées et leur suivi ; historique immuable | EF-13 | `intervention` (nouveau) | VM-10 | D | Livrée sur `feature/VM-12-interventions` (non fusionnée) — [conception](VM-12.md), [ADR 0051](../adr/0051-interventions-historique-en-ajout-seul-alerte-traitee-par-port-publie.md) |
+| VM-11 | Antibioprophylaxie chirurgicale : choix, moment, durée jugés par règles | EF-28 | `decision` | VM-10 | D | Fusionnée dans develop (e2e en fin de vague) — [conception](VM-11.md), [ADR 0051](../adr/0051-antibioprophylaxie-cas-chirurgical-saisi-conformite-a-la-lecture.md) |
+| VM-12 | Interventions typées et leur suivi ; historique immuable | EF-13 | `intervention` (nouveau) | VM-10 | D | Livrée sur `feature/VM-12-interventions` (non fusionnée) — [conception](VM-12.md), [ADR 0052](../adr/0052-interventions-historique-en-ajout-seul-alerte-traitee-par-port-publie.md) |
 | VM-13 | Notes évolutives par modèles, PDF/A, codes à barres, contenu minimal ; signature électronique | EF-14, EF-15, EF-16 | `intervention` | VM-12 | E | À faire |
 | VM-14 | Antibiogrammes cumulés (premier isolat, seuil minimal), export | EF-18 | `microbiologie` | VM-05 | C | Fusionnée dans develop — [fiche](VM-14.md), [ADR 0046](../adr/0046-antibiogramme-cumule-calcule-a-la-lecture.md) ; suite : VM-14b |
 | VM-14b | Suites de l'antibiogramme cumulé : plan d'exécution prouvé sur le jeu `volume` (boucle imbriquée), branche « filtre d'unité » mesurée, contrats `PresencesUnites` et `RepertoireInstallations`, export portant périmètre et version des paramètres, OpenAPI des réponses, export commun factorisé (`commun.infrastructure.export`), filtre de recherche dans les listes de cases (installations, unités) | EF-18, EF-04, EF-06 | `microbiologie`, `parcours`, `commun` | VM-14 | D | À faire |
 | VM-15 | Rapports préconfigurés et ad hoc, filtres combinés, graphiques, exports PDF / Excel / CSV | EF-04 à EF-07 | `rapport` (nouveau) | VM-07, VM-12 | E | À faire |
 | VM-16 | Corrélations résistance ↔ consommation ↔ *C. difficile* par niveau | EF-27 | `rapport` | VM-07, VM-14 | F | À faire |
 | VM-01-R | Reprise du référentiel des antimicrobiens : annulation journalisée et motivée d'une DDD ou d'un retrait de surveillance saisis par erreur **qui n'ont pas encore pris effet** ; correction motivée d'une saisie passée ([ADR 0041](../adr/0041-referentiel-des-antimicrobiens-historique-en-ajout-seul.md), conséquences) | EF-19, EF-24, EF-34 | `pharmacie` | VM-01 | B | À faire |
+| VM-BDD | Scénarios BDD d'acceptation (API réelle, `backend/src/bdd`) des stories fusionnées sans eux : VM-01, 02, 02b, 03, 04, 04b, 05, 06, 07, 08, 10, 14 ; README de `src/bdd` à recaler sur l'AO VinaMedic | EF de ces stories | `backend/src/bdd` | — | D | À faire |
 
 EF-01 (français), EF-20 (programme complet) et EF-34 (journal immuable, déjà servi par `audit`) se vérifient à chaque story.

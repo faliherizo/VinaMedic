@@ -1,4 +1,4 @@
-# ADR 0051 — Interventions : historique en ajout seul projeté, catalogues désignés, alerte « traitée » par un port publié de `decision`
+# ADR 0052 — Interventions : historique en ajout seul projeté, catalogues désignés, alerte « traitée » par un port publié de `decision`
 
 - **Statut :** Accepté (28 novembre 2026) · **Sert :** EF-13 (DV-2.12) ; EF-03, EF-11, EF-34 · **Story :** [VM-12](../stories/VM-12.md)
 - **Applique sans dérogation :** [ADR 0005](0005-configuration-dynamique-par-catalogues.md), [ADR 0009](0009-spring-data-jpa-pour-les-nouveaux-adaptateurs.md),

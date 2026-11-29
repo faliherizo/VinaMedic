@@ -1,0 +1,60 @@
+{
+  "libelles": {
+    "suite": "VM-11 — antibioprophylaxie chirurgicale",
+    "absente": "une chirurgie d'hier saisie sans antibioprophylaxie émet l'alerte de la règle « moment » approuvée (CA-3, CA-6)",
+    "modale": "la modale de saisie d'une chirurgie s'ouvre depuis la fiche de l'usager, écran conforme (CA-9)",
+    "saisie": "une chirurgie se saisit en modale depuis la fiche de l'usager, écran conforme (CA-6, CA-9)",
+    "conformite": "la conformité de la période s'affiche, taux écrit, écran conforme (CA-8, CA-9)"
+  },
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "approbateur": "approbateur-surveillance",
+  "antimicrobien": {
+    "gabaritCode": "E2E-PX-######",
+    "libelle": "Prophylaxie E2E",
+    "codeAtc": "J01DB04"
+  },
+  "patient": {
+    "cas": "usager opéré dont l'antibioprophylaxie est jugée",
+    "gabaritNom": "Opere",
+    "prenom": "Rose",
+    "dateNaissance": "1955-05-05",
+    "identifiants": [
+      {
+        "codeType": "DOSSIER",
+        "libelle": "Numéro de dossier de l'installation",
+        "gabaritValeur": "PXD######",
+        "installationId": "6b2e0d7c-0000-4000-8000-0000000000b1",
+        "visibles": 3
+      }
+    ]
+  },
+  "regle": {
+    "gabaritCode": "E2E-PROPH-######",
+    "libelle": "Moment de la prophylaxie E2E",
+    "strategie": "PROPHYLAXIE_MOMENT",
+    "minutesAvantMax": "60",
+    "fenetreJours": "7",
+    "priorite": "URGENTE",
+    "suggestion": "Administrer l'antibioprophylaxie dans l'heure qui précède l'incision."
+  },
+  "chirurgie": {
+    "type": "ORTHO-PTH",
+    "libelleType": "Prothèse totale de hanche",
+    "incision": "00:30",
+    "fin": "01:30"
+  },
+  "attendus": {
+    "ecranAlertes": "/antibiogouvernance/alertes",
+    "ecranAntibioprophylaxie": "/antibiogouvernance/antibioprophylaxie",
+    "motifAbsente": "aucune antibioprophylaxie administrée avant la fin de la chirurgie",
+    "section": "Antibioprophylaxie chirurgicale",
+    "boutonSaisir": "Saisir une chirurgie",
+    "titreSaisie": "Saisir une chirurgie",
+    "champType": "Type de chirurgie",
+    "champIncision": "Heure d'incision",
+    "champFin": "Heure de fin de la chirurgie",
+    "enregistrer": "Enregistrer la chirurgie",
+    "boutonAfficher": "Afficher la période",
+    "statutConformite": "dans la période"
+  }
+}

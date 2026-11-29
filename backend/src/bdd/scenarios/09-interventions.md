@@ -2,7 +2,7 @@
 
 | Exigences couvertes | Jeu de données | Étapes |
 |---|---|---|
-| EF-13 (DV-2.12) ; EF-03 (DV-2.2), EF-11 (DV-2.10), EF-34 — story [VM-12](../../../docs/stories/VM-12.md), [ADR 0051](../../../docs/adr/0051-interventions-historique-en-ajout-seul-alerte-traitee-par-port-publie.md) | [`interventions.json`](../resources/donnees/interventions.json) | `EtapesInterventions`, `EtapesCommunes` |
+| EF-13 (DV-2.12) ; EF-03 (DV-2.2), EF-11 (DV-2.10), EF-34 — story [VM-12](../../../docs/stories/VM-12.md), [ADR 0052](../../../docs/adr/0052-interventions-historique-en-ajout-seul-alerte-traitee-par-port-publie.md) | [`interventions.json`](../resources/donnees/interventions.json) | `EtapesInterventions`, `EtapesCommunes` |
 
 **Ce que le client attend.** Chaque intervention de la pharmacienne ATB est documentée : son **type** et son **résultat**
 (acceptée, refusée, sans réponse) viennent des catalogues de l'organisme, jamais du code ; elle répond le plus souvent à une

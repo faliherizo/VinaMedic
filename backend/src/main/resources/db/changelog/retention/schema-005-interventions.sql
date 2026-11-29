@@ -1,7 +1,7 @@
 --liquibase formatted sql
 
 --changeset vinamedic:retention:008-interventions splitStatements:false
--- VM-12 (EF-13, ADR 0051) : catégorie INTERVENTIONS, famille clinique (protégée : archivée, disposée sur approbation, jamais
+-- VM-12 (EF-13, ADR 0052) : catégorie INTERVENTIONS, famille clinique (protégée : archivée, disposée sur approbation, jamais
 -- détruite directement). L'intervention et ses entrées quittent ensemble les données actives à l'échéance de leur dernière
 -- activité (modifie_le). Les fonctions archiver et disposer sont reprises en entier depuis retention:007-journal-acces ; seule la
 -- branche de la catégorie s'ajoute, et disposer l'admet. purger est inchangée (aucune purge directe d'une famille clinique).
@@ -70,7 +70,7 @@ BEGIN
             SELECT p_locataire, 'AUDIT', p_categorie, id, horodatage, now(), contenu FROM cibles RETURNING source_id)
         DELETE FROM identite.journal_acces j USING copie WHERE j.locataire_id = p_locataire AND j.id = copie.source_id;
     ELSIF p_categorie = 'INTERVENTIONS' THEN
-        -- Intervention et tout son historique (ajout seul, ADR 0051) archivés ensemble à l'échéance de leur dernière activité ; les
+        -- Intervention et tout son historique (ajout seul, ADR 0052) archivés ensemble à l'échéance de leur dernière activité ; les
         -- déclencheurs d'intervention n'admettent la suppression que sous app.archivage = 'INTERVENTIONS', posé ici pour la
         -- transaction de la fonction propriétaire, puis levé.
         PERFORM set_config('app.archivage', 'INTERVENTIONS', true);
