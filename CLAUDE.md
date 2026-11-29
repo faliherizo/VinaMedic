@@ -148,9 +148,11 @@ python3 scripts/construire_matrice_tracabilite.py               # régénère la
 | Contrat de port | suite partagée exécutée contre chaque implémentation (doublure **et** adaptateur réel) |
 
 **Cadence des tests lourds (poste partagé : ne pas saturer la machine).**
-- **E2E ciblés à chaque changement** : ne lancer que les spécifications touchées par la modification, ex.
-  `cd e2e && npx playwright test tests/mt04-catalogues.spec.ts tests/ecrans.spec.ts --project=largeur-1280`, puis les 4
-  largeurs de ces seules spécifications si l'interface a changé. Un écran nouveau ou modifié implique `ecrans.spec.ts`.
+- **BDD côté API à chaque changement** (consigne du 28 nov. 2026) : chaque story ajoute ses scénarios d'acceptation dans
+  `backend/src/bdd/scenarios/` (un scénario par critère EF, refus compris) ; ils tournent dans `mvn verify` (`ScenariosBddTest`)
+  et leur nombre figure au bilan.
+- **E2E à la fin seulement** : la spec e2e d'une story est écrite et compilée (`tsc`, `lint`) avec elle, mais Playwright n'est
+  joué qu'à la fin d'une vague de stories, sur `develop` fusionné (specs des stories de la vague + `ecrans.spec.ts`, 4 largeurs).
 - **Suite E2E complète** (`npm test`, toutes spécifications × 4 largeurs) : **seulement en fin de semaine ou de nuit**, jamais
   à chaque changement ; la signaler comme non exécutée dans le bilan d'une story.
 - **Mutation (PIT, Stryker)** et tirs JMeter : même règle — en fin de semaine ou de nuit, ou sur demande explicite.
