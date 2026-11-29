@@ -8,8 +8,9 @@ import ca.vinaitsolution.vinamedic.decision.application.vue.AlertePublieeVue;
 import java.util.Optional;
 
 /**
- * Port publié aux autres modules (VM-10) : alertes ouvertes d'un usager pour les listes de travail ({@code suivi}, VM-09), une
- * alerte par identifiant pour les interventions ({@code intervention}, VM-12). Entrées en types neutres ; un identifiant mal
+ * Port publié aux autres modules (VM-10) : alertes ouvertes d'un usager, paginées, et une alerte par identifiant pour les
+ * interventions ({@code intervention}, VM-12). Les listes de travail ({@code suivi}, VM-09) lisent plutôt le résumé groupé de
+ * {@link ResumesAlertes} (une lecture pour tous les membres d'une liste). Entrées en types neutres ; un identifiant mal
  * formé vaut « aucune » : le port ne renvoie jamais d'erreur de saisie au module appelant.
  */
 public interface AlertesUsagers {

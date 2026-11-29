@@ -4,13 +4,15 @@ import ca.vinaitsolution.vinamedic.commun.application.annotation.LectureComposee
 import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
 import ca.vinaitsolution.vinamedic.commun.application.port.PublicateurEvenements;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
-import ca.vinaitsolution.vinamedic.patient.application.port.RepertoirePatients;
 import ca.vinaitsolution.vinamedic.suivi.application.requete.ConsulterLigneTempsRequete;
+import ca.vinaitsolution.vinamedic.suivi.application.service.PorteeListes;
+import ca.vinaitsolution.vinamedic.suivi.application.service.PorteeUsagers;
 import ca.vinaitsolution.vinamedic.suivi.application.service.SourcesLigneTemps;
 import ca.vinaitsolution.vinamedic.suivi.application.vue.LigneTempsVue;
 import ca.vinaitsolution.vinamedic.suivi.domaine.evenement.LigneTempsConsultee;
 import ca.vinaitsolution.vinamedic.suivi.domaine.exception.PatientInconnu;
 import ca.vinaitsolution.vinamedic.suivi.domaine.valeur.FenetreJours;
+import ca.vinaitsolution.vinamedic.suivi.domaine.valeur.UsagerRef;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -19,7 +21,7 @@ import java.util.UUID;
 
 /**
  * Ligne du temps d'un usager (VM-08, séquence S2) composée à la lecture des ports publiés (ADR 0049). Ordre voulu : fenêtre
- * validée, usager vérifié dans le tenant (sinon 404, rien de consigné), consultation consignée de façon synchrone (EF-34 ; un échec
+ * validée, usager vérifié dans le tenant et dans la portée d'installation de l'utilisateur (sinon 404, rien de consigné), consultation consignée de façon synchrone (EF-34 ; un échec
  * interrompt tout), puis seulement les lectures cliniques. Une famille dont le module est désactivé pour le tenant n'est pas lue.
  */
 public class ConsulterLigneTempsGestionnaire {
@@ -29,14 +31,14 @@ public class ConsulterLigneTempsGestionnaire {
     static final String LABORATOIRE = "laboratoire";
     static final String MICROBIOLOGIE = "microbiologie";
 
-    private final RepertoirePatients patients;
+    private final PorteeUsagers usagers;
     private final SourcesLigneTemps sources;
     private final Horloge horloge;
     private final PublicateurEvenements publicateur;
 
-    public ConsulterLigneTempsGestionnaire(RepertoirePatients patients, SourcesLigneTemps sources, Horloge horloge,
+    public ConsulterLigneTempsGestionnaire(PorteeUsagers usagers, SourcesLigneTemps sources, Horloge horloge,
                                            PublicateurEvenements publicateur) {
-        this.patients = patients;
+        this.usagers = usagers;
         this.sources = sources;
         this.horloge = horloge;
         this.publicateur = publicateur;
@@ -48,7 +50,7 @@ public class ConsulterLigneTempsGestionnaire {
         FenetreJours fenetre = FenetreJours.demandee(requete.du(), requete.au(), horloge.aujourdhui());
         LocataireId locataire = requete.locataire();
         UUID patient = requete.patient();
-        if (!patients.existe(locataire, patient.toString())) {
+        if (!usagers.estVisible(locataire, new UsagerRef(patient), PorteeListes.LIRE_LIGNE_TEMPS)) {
             throw new PatientInconnu();
         }
         publicateur.publier(new LigneTempsConsultee(locataire, requete.acteur(), patient, fenetre.du(), fenetre.au()));

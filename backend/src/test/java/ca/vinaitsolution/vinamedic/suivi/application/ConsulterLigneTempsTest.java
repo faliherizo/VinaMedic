@@ -380,7 +380,10 @@ class ConsulterLigneTempsTest {
                 new FuseauPlateforme(ZoneId.of("America/Toronto")));
         CompositionAntibiotiques antibiotiques = new CompositionAntibiotiques(sourceAdministrations,
                 new ContinuiteAdministrations(new EcartTolere(1)), libelles);
-        return new ConsulterLigneTempsGestionnaire(new PatientsConnus(Set.of(patient.toString())),
+        return new ConsulterLigneTempsGestionnaire(new ca.vinaitsolution.vinamedic.suivi.application.service.PorteeUsagers(
+                new PatientsConnus(Set.of(patient.toString())), permission -> java.util.Optional.empty(),
+                new ca.vinaitsolution.vinamedic.parcours.doublure.SejoursEnCoursMemoire(sejours),
+                (tenant, sujet) -> ca.vinaitsolution.vinamedic.commun.application.vue.PermissionsEffectivesVue.aucune()),
                 new SourcesLigneTemps(sejours, antibiotiques, resultats, tenant -> Set.copyOf(inactifs)), horloge(), publicateur);
     }
 

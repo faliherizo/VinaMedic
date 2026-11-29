@@ -376,3 +376,41 @@ export async function uniteDeConsommation(api: APIRequestContext, tenant: string
   if (unite === undefined) throw new Error(`Unité ${lieu.unite} absente des dimensions de la consommation`);
   return unite.id;
 }
+
+const LISTES_TRAVAIL = "/api/v1/listes-travail";
+
+/** Crée une liste de travail personnelle propre au tir (VM-09) ; rend son identifiant. */
+export async function creerListePersonnelle(api: APIRequestContext, tenant: string, nom: string): Promise<string> {
+  const reponse = await api.post(`${ADRESSE_API}${LISTES_TRAVAIL}`, { headers: { Authorization: `Bearer ${jeton(tenant)}` },
+    data: { nom, nature: "PERSONNELLE" } });
+  if (reponse.status() !== 201) throw new Error(`Création de la liste refusée : ${String(reponse.status())} ${await reponse.text()}`);
+  return ((await reponse.json()) as { id: string }).id;
+}
+
+/** Ajoute un usager à une liste de travail (VM-09), avec son annotation. */
+export async function inscrireUsagerListe(api: APIRequestContext, tenant: string, liste: string,
+  entree: { readonly patientId: string; readonly annotation: string }): Promise<void> {
+  const reponse = await api.post(`${ADRESSE_API}${LISTES_TRAVAIL}/${liste}/usagers`, {
+    headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: { ...entree, estRetire: false } });
+  if (reponse.status() !== 201) throw new Error(`Ajout de l'usager refusé : ${String(reponse.status())} ${await reponse.text()}`);
+}
+
+interface SuiviLu { readonly estSuivi: boolean; readonly responsable?: string | null }
+interface DestinatairesLus { readonly elements: readonly { readonly id: string; readonly nom: string }[] }
+
+/**
+ * Prépare le transfert du suivi (VM-09) : l'usager est pris en charge s'il ne l'est pas (le tenant de démonstration garde l'état
+ * des tirs précédents), puis rend le nom d'une personne habilitée autre que le responsable courant, ou `null` s'il n'y en a aucune.
+ */
+export async function destinataireDuTransfert(api: APIRequestContext, tenant: string, patient: string): Promise<string | null> {
+  const autorisation = { Authorization: `Bearer ${jeton(tenant)}` };
+  const chemin = `${ADRESSE_API}/api/v1/patients/${patient}/suivi`;
+  if (!((await (await api.get(chemin, { headers: autorisation })).json()) as SuiviLu).estSuivi) {
+    const prise = await api.post(chemin, { headers: autorisation, data: {} });
+    if (prise.status() !== 201) throw new Error(`Prise en charge refusée : ${String(prise.status())} ${await prise.text()}`);
+  }
+  const courant = ((await (await api.get(chemin, { headers: autorisation })).json()) as SuiviLu).responsable;
+  const reponse = await api.get(`${ADRESSE_API}/api/v1/suivi/destinataires?page=1&taille=100`, { headers: autorisation });
+  if (reponse.status() !== 200) throw new Error(`Lecture des destinataires refusée : ${String(reponse.status())}`);
+  return ((await reponse.json()) as DestinatairesLus).elements.find((personne) => personne.nom !== courant)?.nom ?? null;
+}

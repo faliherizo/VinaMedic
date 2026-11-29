@@ -17,3 +17,6 @@ databaseChangeLog:
   - include:
       file: defis-echus.sql
       relativeToChangelogFile: true
+  - include:
+      file: listes-de-travail-vm09.sql
+      relativeToChangelogFile: true

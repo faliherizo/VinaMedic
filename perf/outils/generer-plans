@@ -1024,7 +1024,22 @@ VM11 = plan("VM-11 — antibioprophylaxie : cas chirurgicaux, conformité d'une 
 ])
 
 
+LISTES_TRAVAIL = "/api/v1/listes-travail"
+
+VM09 = plan("VM-09 — listes de travail : usagers composés (ADT, alertes, suivi), tri, export Excel", [
+    groupe("Pharmaciennes d'unité (revue de la liste de l'unité)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/listes-travail", LISTES_TRAVAIL + "?page=1&taille=1", "200",
+                   enfants=extraire("liste", "$.elements[0].id"))
+           + requete("GET /api/v1/listes-travail/{id}/usagers", LISTES_TRAVAIL + "/${liste}/usagers?tri=PRIORITE&page=1&taille=20",
+                     "200", enfants=contenu_attendu('"elements"'))
+           + requete("GET /api/v1/listes-travail/{id}/usagers", LISTES_TRAVAIL + "/${liste}/usagers?tri=AGE&ordre=desc&page=2&taille=20",
+                     "200")
+           + requete("GET /api/v1/listes-travail/{id}/export", LISTES_TRAVAIL + "/${liste}/export?format=xlsx", "200")),
+])
+
+
 if __name__ == "__main__":
+    (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")
     (PLANS / "vm11.jmx").write_text(VM11, encoding="utf-8")
     (PLANS / "vm12.jmx").write_text(VM12, encoding="utf-8")
