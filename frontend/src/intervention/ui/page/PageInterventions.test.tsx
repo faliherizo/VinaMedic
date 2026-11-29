@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { violations } from "../../../test/accessibilite";
 import { ConfigurationMemoire, TOUTES_PERMISSIONS } from "../../../test/ConfigurationMemoire";
 import { InterventionMemoire } from "../../../test/InterventionMemoire";
@@ -97,6 +97,11 @@ const ETATS: readonly (readonly [string, () => Promise<{ container: HTMLElement 
 ];
 
 describe("écran des interventions (VM-12, EF-13)", () => {
+  // Le suivi part d'aujourd'hui (ModaleSuivi) et la doublure date son « maintenant » au 28 novembre 2026 : la date est figée
+  // pour que l'essai ne dépende pas du jour où il est joué.
+  beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date(2026, 10, 28, 9, 0)); });
+  afterEach(() => { vi.useRealTimers(); });
+
   it.each(ETATS)("n'a aucune violation axe-core : %s", async (_etat, atteindre) => {
     // Arrange
     const { container } = await atteindre();
