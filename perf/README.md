@@ -77,6 +77,7 @@ renvoient à aucun récit de l'appel d'offres SQCN-SRI-2026-5126-01. Les plans d
 | `vm08` | `suivi`, `pharmacie`, `laboratoire`, `microbiologie`, `parcours`, `audit` | Ligne du temps d'usagers du jeu « volume » : composition à la lecture, consultation consignée (VM-08) |
 | `vm10` | `decision`, `integration`, `pharmacie` | Dépistage (RAS^O17 d'une molécule sous surveillance → délai jusqu'à l'alerte, boîte d'envoi), liste de travail (pages en base 1, filtres, fiche), vue / report / impertinence sur la version lue, règle rédigée puis approuvée ou refusée par une autre personne (`jetonApprobateur`, identite volume-031) (VM-10) |
 | `vm11` | `decision`, `referentiel`, `patient` | Antibioprophylaxie : types de chirurgie, cas d'une période (pages, fiche), conformité d'un mois calculée à la lecture (≈ 400 chirurgies), saisie puis annulation d'un cas sur la version lue (VM-11, ADR 0051) |
+| `vm12` | `intervention`, `referentiel`, `identite`, `patient` | Interventions du jeu « volume » : liste paginée et filtrée (en attente, type), fiche et historique, catalogues désignés ; écriture par fil d'une intervention neuve pour un usager du jeu (recherche), suivi puis correction sur les versions qu'il vient d'écrire (VM-12) |
 
 Vérification sans API (à faire après toute modification du catalogue) : `outils/generer-donnees && outils/generer-plans`, puis
 s'assurer que chaque échantillon des plans a sa ligne au §3 de `docs/performance/sli-slo-sla.md` (sinon `verifier-slo` rend

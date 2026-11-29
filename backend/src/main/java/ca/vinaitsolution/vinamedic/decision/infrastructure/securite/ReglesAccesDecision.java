@@ -1,6 +1,7 @@
 package ca.vinaitsolution.vinamedic.decision.infrastructure.securite;
 
 import ca.vinaitsolution.vinamedic.commun.infrastructure.securite.ReglesAcces;
+import ca.vinaitsolution.vinamedic.decision.application.port.PermissionsPersonne;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
@@ -16,7 +17,7 @@ import java.util.Set;
 public class ReglesAccesDecision implements ReglesAcces {
 
     public static final String LIRE_ALERTES = "decision.alertes.lire";
-    public static final String TRAITER_ALERTES = "decision.alertes.traiter";
+    public static final String TRAITER_ALERTES = PermissionsPersonne.TRAITER_ALERTES;
     public static final String ADMINISTRER_REGLES = "decision.regles.administrer";
     public static final String APPROUVER_REGLES = "decision.regles.approuver";
     static final String ALERTES = "/api/v1/decision/alertes";

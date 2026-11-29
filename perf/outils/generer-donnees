@@ -109,6 +109,9 @@ def main():
     ecrire("vm10-pages.csv", ["page"], [(str(1 + hasard_vm10.randrange(1000)),) for _ in range(200)])
     ecrire("vm10-depistage.csv", ["medicament", "quantite"],
            [(f"GX-ATB-{4 * (1 + hasard_vm10.randrange(ANTIMICROBIENS_VOLUME // 4)):03d}", "1") for _ in range(200)])
+    # VM-12 : pages consultées de la liste des interventions (jeu intervention volume-vm12-001 : 10 000 par tenant, pages de 20).
+    hasard_vm12 = random.Random(20261128)
+    ecrire("vm12-pages.csv", ["page"], [(str(1 + hasard_vm12.randrange(500)),) for _ in range(200)])
 
 
 def installation_volume(rang):

@@ -65,7 +65,8 @@
     "annuaire": "Annuaire et second facteur",
     "antibiogrammeCumule": "Antibiogramme cumulé",
     "consommation": "Consommation des antimicrobiens",
-    "antibioprophylaxie": "Antibioprophylaxie chirurgicale"
+    "antibioprophylaxie": "Antibioprophylaxie chirurgicale",
+    "interventions": "Interventions"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -458,7 +459,20 @@
       "decision.chirurgie.motif-invalide": "Indiquez un motif de 1 à 500 caractères.",
       "decision.chirurgie.patient-introuvable": "Cet usager est introuvable.",
       "decision.prophylaxie.periode-invalide": "Choisissez une période dont la fin suit le début, de 92 jours au plus.",
-      "decision.prophylaxie.volume-depasse": "La période compte plus de 500 chirurgies : réduisez-la."
+      "decision.prophylaxie.volume-depasse": "La période compte plus de 500 chirurgies : réduisez-la.",
+      "intervention.introuvable": "Cette intervention est introuvable.",
+      "intervention.patient.inconnu": "Cet usager est inconnu de votre organisation.",
+      "intervention.type.inconnu": "Choisissez un type d'intervention en vigueur.",
+      "intervention.resultat.inconnu": "Choisissez un résultat en vigueur.",
+      "intervention.parametres.catalogues-non-designes": "Désignez d'abord les catalogues des types et des résultats d'intervention (rôles intervention.types et intervention.resultats).",
+      "intervention.recommandation.invalide": "Saisissez une recommandation de 1 à 2 000 caractères.",
+      "intervention.commentaire.invalide": "Saisissez un commentaire de 1 à 2 000 caractères.",
+      "intervention.motif.invalide": "Indiquez un motif de 1 à 500 caractères.",
+      "intervention.suivi.date-invalide": "Choisissez une date entre le jour de l'intervention et aujourd'hui.",
+      "intervention.correction.sans-effet": "Corrigez au moins une valeur : type, résultat ou recommandation.",
+      "intervention.historique.complet": "Cette intervention a atteint le nombre maximal d'entrées.",
+      "decision.alerte.traitement-interdit": "Clore une alerte par une intervention exige aussi la permission de traiter les alertes.",
+      "intervention.alerte.deja-traitee": "Une intervention répond déjà à cette alerte."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -1251,7 +1265,10 @@
         "DEMASQUAGE_IDENTIFIANT": "Démasquage d'un identifiant",
         "EXPORT_NOMINATIF": "Export nominatif",
         "TRANSMISSION_EXTERNE": "Transmission externe",
-        "LIGNE_TEMPS": "Consultation d'une ligne du temps"
+        "LIGNE_TEMPS": "Consultation d'une ligne du temps",
+        "INTERVENTION_CONSIGNEE": "Intervention consignée",
+        "INTERVENTION_SUIVIE": "Suivi d'une intervention",
+        "INTERVENTION_CORRIGEE": "Correction d'une intervention"
       }
     },
     "isolement": {
@@ -1372,7 +1389,8 @@
       "NOTIFICATIONS": "Notifications envoyées ou en échec",
       "CONSULTATIONS_SENSIBLES": "Journal des consultations sensibles",
       "JOURNAL_ACCES": "Journal des accès (connexions, second facteur)",
-      "SEJOURS_CLOS": "Séjours clos (et leurs mouvements)"
+      "SEJOURS_CLOS": "Séjours clos (et leurs mouvements)",
+      "INTERVENTIONS": "Interventions (et leur historique)"
     },
     "registre": {
       "titre": "Registre des opérations",
@@ -2348,6 +2366,20 @@
         "Une chirurgie saisie par erreur s'annule avec un motif ; elle n'est plus jugée.",
         "Le taux de conformité porte sur les chirurgies jugées ; une chirurgie sans objet pour une règle n'y entre pas."
       ]
+    },
+    "interventions": {
+      "titre": "Interventions",
+      "objet": "Documenter chaque intervention auprès du prescripteur et en garder la trace.",
+      "etapes": [
+        "Depuis une alerte, choisissez « Intervenir » : l'alerte passe à « traitée » avec l'intervention.",
+        "Choisissez le type, saisissez la recommandation et, s'il est connu, le résultat.",
+        "Ajoutez un suivi daté quand le prescripteur répond ; corrigez une erreur par une correction motivée."
+      ],
+      "notions": [
+        "L'historique ne se modifie jamais : chaque suivi et chaque correction s'y ajoutent, nommés et datés.",
+        "Les types et les résultats viennent des catalogues de votre organisation.",
+        "Sans résultat, l'intervention est « en attente de réponse »."
+      ]
     }
   },
   "vitrine": {
@@ -2572,7 +2604,8 @@
       "ouvrirUsager": "Ouvrir le dossier de l'usager — {{regle}}",
       "marquerVue": "Marquer vue — {{regle}}",
       "reporter": "Reporter — {{regle}}",
-      "impertinente": "Déclarer impertinente — {{regle}}"
+      "impertinente": "Déclarer impertinente — {{regle}}",
+      "intervenir": "Intervenir — {{regle}}"
     },
     "etat": {
       "NOUVELLE": "Nouvelle",
@@ -2990,5 +3023,97 @@
       }
     },
     "noteAttribution": "La somme des lignes par unité peut différer du total : une dose est attribuée à l'unité où se trouvait l'usager à l'instant de l'administration, un jour-présence à l'unité où il se trouvait à minuit ; DOT et LOT d'une journée partagée entre deux unités comptent dans chacune, une seule fois au total."
+  },
+  "intervention": {
+    "autrePersonne": "une autre personne",
+    "page": {
+      "titre": "Interventions",
+      "explication": "Interventions consignées auprès des prescripteurs, de la plus récente à la plus ancienne, avec leur suivi.",
+      "aucune": "Aucune intervention ne correspond aux filtres.",
+      "nombre_one": "{{count}} intervention correspond aux filtres.",
+      "nombre_other": "{{count}} interventions correspondent aux filtres.",
+      "tableau": "Interventions, de la plus récente à la plus ancienne",
+      "usagerFiltre": "Seules les interventions d'un usager sont affichées.",
+      "tousUsagers": "Afficher les interventions de tous les usagers",
+      "nouvelle": "Nouvelle intervention pour cet usager"
+    },
+    "colonnes": {
+      "du": "Date",
+      "type": "Type",
+      "recommandation": "Recommandation",
+      "resultat": "Résultat",
+      "dernierSuivi": "Dernier suivi",
+      "par": "Consignée par",
+      "actions": "Actions"
+    },
+    "enAttente": "En attente de réponse",
+    "aucunSuivi": "Aucun suivi",
+    "contexte": "{{type}} du {{date}}",
+    "actions": {
+      "historique": "Historique — {{contexte}}",
+      "suivre": "Ajouter un suivi — {{contexte}}",
+      "corriger": "Corriger — {{contexte}}"
+    },
+    "filtres": {
+      "titre": "Filtrer les interventions",
+      "type": "Type",
+      "tousTypes": "Tous les types",
+      "resultat": "Résultat",
+      "tousResultats": "Tous les résultats",
+      "enAttente": "En attente de réponse seulement",
+      "appliquer": "Appliquer les filtres"
+    },
+    "champs": {
+      "type": "Type d'intervention",
+      "choisirType": "Choisissez un type",
+      "recommandation": "Recommandation",
+      "resultat": "Résultat",
+      "resultatEnAttente": "En attente de réponse",
+      "date": "Date du suivi",
+      "commentaire": "Commentaire",
+      "resultatSuivi": "Résultat obtenu",
+      "aucunResultat": "Aucun résultat à ce suivi",
+      "motif": "Motif de la correction",
+      "typeCorrige": "Type corrigé",
+      "resultatCorrige": "Résultat corrigé",
+      "inchange": "Inchangé",
+      "recommandationCorrigee": "Recommandation corrigée",
+      "aideRecommandationCorrigee": "Laissez vide pour garder la recommandation actuelle."
+    },
+    "consignation": {
+      "titre": "Nouvelle intervention",
+      "titreAlerte": "Intervenir sur l'alerte — {{regle}}",
+      "explication": "L'intervention est consignée à votre nom, datée d'aujourd'hui.",
+      "explicationAlerte": "L'intervention est consignée à votre nom, datée d'aujourd'hui ; l'alerte passe à « traitée ».",
+      "alerte": "Alerte traitée",
+      "confirmer": "Consigner l'intervention"
+    },
+    "suivi": {
+      "titre": "Ajouter un suivi — {{contexte}}",
+      "explication": "Le suivi s'ajoute à l'historique ; il ne remplace rien.",
+      "confirmer": "Ajouter le suivi"
+    },
+    "correction": {
+      "titre": "Corriger l'intervention — {{contexte}}",
+      "explication": "La correction s'ajoute à l'historique avec son motif ; l'entrée corrigée reste lisible.",
+      "confirmer": "Enregistrer la correction"
+    },
+    "historique": {
+      "titre": "Historique — {{contexte}}",
+      "liste": "Entrées de l'historique, de la première à la dernière",
+      "entete": "{{nature}} — {{date}} — {{par}}",
+      "type": "Type : {{valeur}}",
+      "resultat": "Résultat : {{valeur}}",
+      "motif": "Motif : {{motif}}"
+    },
+    "nature": {
+      "CONSIGNATION": "Consignation",
+      "SUIVI": "Suivi",
+      "CORRECTION": "Correction"
+    },
+    "usager": {
+      "titre": "Interventions",
+      "lien": "Interventions de l'usager"
+    }
   }
 }

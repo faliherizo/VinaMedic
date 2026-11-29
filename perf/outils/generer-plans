@@ -915,6 +915,37 @@ PARAMETRES_CUMUL = "/api/v1/microbiologie/parametres-cumul"
 # Un an complet du jeu « volume » (microbiologie volume-001 : 5 000 cultures prélevées du 2025-11-01 au 2026-10-31).
 ANNEE_VOLUME = "?du=2025-11-01&au=2026-10-31"
 
+INTERVENTIONS = "/api/v1/intervention/interventions"
+
+# VM-12 : lecture des interventions du jeu « volume » (intervention volume-vm12-001 : 10 000 interventions par tenant, deux entrées
+# chacune, un tiers en attente). Écritures : chaque itération consigne une intervention neuve pour un usager du jeu (recherche
+# st13), puis la suit et la corrige sur les versions qu'elle vient d'écrire (0 puis 1) : aucun fil n'écrit l'intervention d'un
+# autre, un 409 signale donc une anomalie et non une collision du tir.
+VM12 = plan("VM-12 — interventions : liste paginée et filtrée, fiche et historique, catalogues désignés", [
+    groupe("Pharmaciens (liste et fiche des interventions)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Pages consultées", "vm12-pages.csv")
+           + requete("GET /api/v1/intervention/catalogues", "/api/v1/intervention/catalogues", "200")
+           + requete("GET /api/v1/intervention/interventions", INTERVENTIONS + "?page=${page}&taille=20", "200",
+                     enfants=extraire("intervention", "$.elements[0].id"))
+           + requete("GET /api/v1/intervention/interventions", INTERVENTIONS + "?enAttente=true&type=DESESCALADE&page=1&taille=20",
+                     "200")
+           + requete("GET /api/v1/intervention/interventions/{id}", INTERVENTIONS + "/${intervention}", "200")),
+    groupe("Pharmaciens ATB (consignation, suivi daté, correction)", "${__P(fils_ecriture,4)}", "${__P(duree,120)}",
+           csv("Recherches", "st13-recherches.csv")
+           + requete("POST /api/v1/patients/recherches", PATIENTS + "/recherches", "200",
+                     '{"nom": "${prefixe}", "taille": 1, "tri": "nom"}', extraire("usager", "$.elements[0].id"))
+           + requete("POST /api/v1/intervention/interventions", INTERVENTIONS, "201",
+                     '{"patientId": "${usager}", "type": "DESESCALADE", '
+                     '"recommandation": "Passer à la ceftriaxone au vu de l\'antibiogramme (tir ${__P(tir)})"}',
+                     extraire("consignee", "$.id"))
+           + requete("POST /api/v1/intervention/interventions/{id}/suivis", INTERVENTIONS + "/${consignee}/suivis", "204",
+                     '{"date": "${__time(yyyy-MM-dd)}", "commentaire": "Prescripteur joint à l\'unité", "resultat": "ACCEPTEE"}',
+                     entete("If-Match", '"0"'))
+           + requete("POST /api/v1/intervention/interventions/{id}/corrections", INTERVENTIONS + "/${consignee}/corrections", "204",
+                     '{"motif": "Type mal choisi à la saisie", "type": "ARRET"}', entete("If-Match", '"1"'))),
+])
+
+
 # VM-14, ADR 0046 : antibiogramme cumulé calculé à la lecture (une requête agrégée), sur une année du jeu volume ; export CSV et XLSX
 # du même calcul ; paramètres lus (ETag) puis redéfinis sur la version lue (If-Match, un seul administrateur : 204).
 VM14 = plan("VM-14 — antibiogramme cumulé : calcul d'une année (premier isolat, seuil), options, export CSV / XLSX, paramètres", [
@@ -996,6 +1027,7 @@ VM11 = plan("VM-11 — antibioprophylaxie : cas chirurgicaux, conformité d'une 
 if __name__ == "__main__":
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")
     (PLANS / "vm11.jmx").write_text(VM11, encoding="utf-8")
+    (PLANS / "vm12.jmx").write_text(VM12, encoding="utf-8")
     (PLANS / "vm14.jmx").write_text(VM14, encoding="utf-8")
     (PLANS / "vm07.jmx").write_text(VM07, encoding="utf-8")
     (PLANS / "vm08.jmx").write_text(VM08, encoding="utf-8")

@@ -203,6 +203,20 @@ describe("écran des alertes (VM-10, EF-11)", () => {
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
 
+  it("propose d'intervenir sur une alerte ouverte avec la permission de consigner (VM-12)", async () => {
+    // Arrange
+    const configuration = pharmacien();
+    configuration.permissions = [...configuration.permissions, "intervention.creer"];
+
+    // Act
+    rendreRoute(CHEMIN, { decision: new DecisionMemoire([DUREE, { ...DOSE, etat: "TRAITEE" }]), configuration });
+
+    // Assert
+    expect(await screen.findByRole("link", { name: "Intervenir — Durée des carbapénèmes" }))
+      .toHaveAttribute("href", "/antibiogouvernance/interventions?patientId=p-1&alerteId=a-1");
+    expect(screen.queryByRole("link", { name: "Intervenir — Dose de méropénem" })).not.toBeInTheDocument();
+  });
+
   it("ne propose aucune action sans la permission de traiter", async () => {
     // Act
     rendre(new DecisionMemoire([DUREE]), "fr-CA", false);

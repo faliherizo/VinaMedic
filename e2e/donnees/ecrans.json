@@ -56,6 +56,11 @@
       "titre": "Antibioprophylaxie chirurgicale"
     },
     {
+      "nom": "Interventions",
+      "chemin": "/antibiogouvernance/interventions",
+      "titre": "Interventions"
+    },
+    {
       "nom": "Antibiogramme cumulé",
       "chemin": "/microbiologie/antibiogramme-cumule",
       "titre": "Antibiogramme cumulé"

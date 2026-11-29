@@ -96,7 +96,8 @@ class CommandesRetentionTest {
                     new CategorieVue("NOTIFICATIONS", "ADMINISTRATIVE", false, new CategorieVue.Bornes(30, 3650)),
                     new CategorieVue("CONSULTATIONS_SENSIBLES", "AUDIT", false, new CategorieVue.Bornes(365, 3650)),
                     new CategorieVue("JOURNAL_ACCES", "AUDIT", false, new CategorieVue.Bornes(365, 3650)),
-                    new CategorieVue("SEJOURS_CLOS", "CLINIQUE", true, new CategorieVue.Bornes(365, 36_500)));
+                    new CategorieVue("SEJOURS_CLOS", "CLINIQUE", true, new CategorieVue.Bornes(365, 36_500)),
+                    new CategorieVue("INTERVENTIONS", "CLINIQUE", true, new CategorieVue.Bornes(365, 36_500)));
             assertThat(politique.archivage()).isEqualTo(new CategorieVue.Bornes(30, 36_500));
         });
     }

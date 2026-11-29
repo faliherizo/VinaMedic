@@ -34,6 +34,8 @@ import { PageAlertes } from "../../decision/ui/page/PageAlertes";
 import { PageReglesDepistage } from "../../decision/ui/page/PageReglesDepistage";
 import { PageAntibioprophylaxie } from "../../decision/ui/page/PageAntibioprophylaxie";
 import { PageChirurgiesUsager } from "../../decision/ui/page/PageChirurgiesUsager";
+import { PageInterventions } from "../../intervention/ui/page/PageInterventions";
+import { LienInterventionsUsager } from "../../intervention/ui/composant/LienInterventionsUsager";
 import { SectionAdministrations } from "../../pharmacie/ui/composant/SectionAdministrations";
 import { SectionAntibiogrammes } from "../../microbiologie/ui/composant/SectionAntibiogrammes";
 import { DatesPrelevementUsager } from "../../microbiologie/ui/composant/DatesPrelevementUsager";
@@ -75,6 +77,7 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/parcours/readmissions", libelle: "readmissions", permission: "parcours.lire" }] },
   { cle: "antibiogouvernance", liens: [{ chemin: "/antibiogouvernance/alertes", libelle: "alertes", permission: "decision.alertes.lire" },
     { chemin: "/antibiogouvernance/antibioprophylaxie", libelle: "antibioprophylaxie", permission: "decision.prophylaxie.lire" },
+    { chemin: "/antibiogouvernance/interventions", libelle: "interventions", permission: "intervention.lire" },
     { chemin: "/consommation", libelle: "consommation", permission: "consommation.lire" },
     { chemin: "/microbiologie/antibiogramme-cumule", libelle: "antibiogrammeCumule", permission: "microbiologie.cumul.lire" }] },
   { cle: "interoperabilite", liens: [{ chemin: "/administration/integration", libelle: "integration", permission: "integration.lire" },
@@ -158,7 +161,15 @@ function Antimicrobiens() {
 /** Alertes (VM-10) : actions proposées seulement avec `decision.alertes.traiter` (le serveur refuse de toute façon). */
 function Alertes() {
   const permissions = usePermissions();
-  return <PageAlertes peutTraiter={permissions?.has("decision.alertes.traiter") === true} />;
+  return <PageAlertes peutTraiter={permissions?.has("decision.alertes.traiter") === true}
+    peutIntervenir={permissions?.has("intervention.creer") === true && permissions.has("decision.alertes.traiter")} />;
+}
+
+/** Interventions (VM-12) : consignation avec `intervention.creer`, suivi et correction avec `intervention.modifier`. */
+function Interventions() {
+  const permissions = usePermissions();
+  return <PageInterventions peutConsigner={permissions?.has("intervention.creer") === true}
+    peutModifier={permissions?.has("intervention.modifier") === true} />;
 }
 
 /** Règles de dépistage (VM-10) : rédaction avec `decision.regles.administrer`, décision avec `decision.regles.approuver`. */
@@ -209,6 +220,7 @@ function ComplementsFichePatient() {
       {avecAntibiogrammes && <SectionAntibiogrammes />}
       {avecAntibiotiquesInfection && <AntibiotiquesInfection estAvecPrelevements={avecAntibiogrammes} />}
       <ProphylaxieUsager permissions={permissions} />
+      <InterventionsDeLUsager />
     </>
   );
 }
@@ -217,6 +229,12 @@ function ComplementsFichePatient() {
 function ProphylaxieUsager({ permissions }: { readonly permissions: ReturnType<typeof usePermissions> }) {
   if (permissions?.has("decision.prophylaxie.lire") !== true) return null;
   return <PageChirurgiesUsager peutSaisir={permissions.has("decision.prophylaxie.saisir")} />;
+}
+
+/** Lien vers les interventions de l'usager (VM-12), avec « intervention.lire ». */
+function InterventionsDeLUsager() {
+  const permissions = usePermissions();
+  return permissions?.has("intervention.lire") === true ? <LienInterventionsUsager /> : null;
 }
 
 /** Intégration : le rejeu d'un message en exception est proposé seulement avec `integration.administrer` (VM-04). */
@@ -317,6 +335,7 @@ export const routes: RouteObject[] = [
       { path: "/antibiogouvernance/alertes", element: <Alertes />, handle: reperes("antibiogouvernance", "alertes") },
       { path: "/antibiogouvernance/antibioprophylaxie", element: <PageAntibioprophylaxie />,
         handle: reperes("antibiogouvernance", "antibioprophylaxie") },
+      { path: "/antibiogouvernance/interventions", element: <Interventions />, handle: reperes("antibiogouvernance", "interventions") },
       { path: "/administration/acces", element: <PageAcces />, handle: reperes("administration", "acces") },
       { path: "/administration/annuaire", element: <Annuaire />, handle: reperes("administration", "annuaire") },
       { path: "/compte/second-facteur", element: <PageSecondFacteur />, handle: reperes("compte", "secondFacteur") },
