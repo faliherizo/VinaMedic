@@ -10,15 +10,23 @@ function nommant(gabarit: string, valeurs: Readonly<Record<string, string>>): st
   return Object.entries(valeurs).reduce((texte, [cle, valeur]) => texte.replace(`{${cle}}`, valeur), gabarit);
 }
 
+/** Indicateur de chargement (`role="status"`), comme dans `src/listes.ts`. */
+const CHARGEMENT = /^(Chargement…|…)$/;
+
 /**
- * Parcourt une liste paginée jusqu'à l'élément cherché : le tenant de démonstration accumule les listes des tirs précédents, qui
- * peuvent repousser celle du tir au-delà de la première page.
+ * Parcourt une liste paginée (écran ou modale) jusqu'à l'élément cherché : le tenant de
+ * démonstration accumule les listes des tirs précédents. Chaque clic attend le changement de page, sinon l'élément est cherché
+ * dans la page précédente et un dernier clic vise un bouton désactivé.
  */
 async function allerJusquA(zone: Locator, cible: Locator): Promise<void> {
   const suivante = zone.getByRole("button", { name: ATTENDUS.pageSuivante });
+  const position = zone.getByText(/^Page \d+ sur \d+$/);
   await expect(cible.or(suivante).first()).toBeVisible();
+  await expect(zone.getByRole("status").filter({ hasText: CHARGEMENT })).toHaveCount(0);
   while (await cible.count() === 0 && await suivante.isEnabled()) {
+    const avant = await position.textContent();
     await suivante.click();
+    await expect(position).not.toHaveText(avant ?? "");
   }
   await expect(cible).toBeVisible();
 }
