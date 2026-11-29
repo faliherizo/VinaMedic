@@ -6,7 +6,6 @@ import ca.vinaitsolution.vinamedic.intervention.application.commande.CorrigerInt
 import ca.vinaitsolution.vinamedic.intervention.application.service.Ecritures;
 import ca.vinaitsolution.vinamedic.intervention.application.validator.SaisieInterventionValidator;
 import ca.vinaitsolution.vinamedic.intervention.domaine.entite.Intervention;
-import ca.vinaitsolution.vinamedic.intervention.domaine.exception.InterventionIntrouvable;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.Correction;
 
 /**
@@ -24,11 +23,10 @@ public class CorrigerInterventionGestionnaire {
     }
 
     public VersionAgregat traiter(CorrigerInterventionCommande commande) {
-        Intervention intervention = ecritures.interventions().parId(commande.locataire(), commande.id())
-                .orElseThrow(InterventionIntrouvable::new);
+        Intervention intervention = ecritures.charger(commande.locataire(), commande.id());
         Correction correction = validateur.correction(commande.locataire(), commande.demande());
-        intervention.corriger(correction, ecritures.horloge().aujourdhui(), new Modification(commande.versionLue(), commande.auteur(),
-                ecritures.horloge().maintenant()));
+        intervention.corriger(correction, ecritures.aujourdhui(), new Modification(commande.versionLue(), commande.auteur(),
+                ecritures.maintenant()));
         ecritures.enregistrer(intervention);
         return intervention.revision().version();
     }

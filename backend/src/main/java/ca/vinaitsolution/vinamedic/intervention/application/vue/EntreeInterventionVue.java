@@ -9,7 +9,7 @@ import java.util.Optional;
  * Entrée de l'historique telle que lue : rang, nature ({@code CONSIGNATION|SUIVI|CORRECTION}), jour, instant, auteur (sujet lu,
  * nom affiché habillé), valeurs posées et motif d'une correction.
  */
-public record EntreeInterventionVue(int rang, String nature, LocalDate datee, Instant le, String par,
+public record EntreeInterventionVue(int rang, String nature, LocalDate datee, Instant le, AuteurVue par,
                                     Optional<ValeurInterventionVue> type, Optional<ValeurInterventionVue> resultat,
                                     Optional<String> texte, Optional<String> motif) {
 
@@ -25,7 +25,7 @@ public record EntreeInterventionVue(int rang, String nature, LocalDate datee, In
     }
 
     public EntreeInterventionVue habiller(Optional<ValeurInterventionVue> typeHabille, Optional<ValeurInterventionVue> resultatHabille,
-                                          String auteur) {
+                                          AuteurVue auteur) {
         return new EntreeInterventionVue(rang, nature, datee, le, auteur, typeHabille, resultatHabille, texte, motif);
     }
 }

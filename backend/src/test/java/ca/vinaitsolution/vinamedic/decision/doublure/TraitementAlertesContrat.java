@@ -36,8 +36,8 @@ public interface TraitementAlertesContrat {
 
     TraitementAlertes traitement();
 
-    /** Le même port, pour une personne qui ne porte pas {@code decision.alertes.traiter}. */
-    TraitementAlertes sansPermission();
+    /** La personne de la requête cesse de porter {@code decision.alertes.traiter}. */
+    void priverDeLaPermission();
 
     RegleRepository regles();
 
@@ -84,10 +84,11 @@ public interface TraitementAlertesContrat {
         LocataireId locataire = new LocataireId(UUID.randomUUID());
         PatientRef patient = new PatientRef(UUID.randomUUID());
         Alerte alerte = ouverte(locataire, patient);
+        priverDeLaPermission();
 
         // Act
-        Throwable refus = catchThrowable(() -> sansPermission().traiter(locataire, alerte.id().valeur().toString(),
-                patient.valeur().toString(), new Modification(VersionAgregat.INITIALE, REDACTEUR, MAINTENANT)));
+        Throwable refus = catchThrowable(() -> traiter(locataire, alerte.id().valeur().toString(), patient.valeur().toString(),
+                VersionAgregat.INITIALE));
 
         // Assert
         assertThat(refus).isInstanceOf(TraitementAlerteInterdit.class);

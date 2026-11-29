@@ -42,17 +42,13 @@ public class ConsignerInterventionGestionnaire {
             throw new VersionRequise();
         }
         Saisie saisie = validateur.consignation(commande.locataire(), demande);
-        Instant maintenant = ecritures.horloge().maintenant();
+        Instant maintenant = ecritures.maintenant();
         Intervention intervention = Intervention.consigner(new Intervention.Identite(new InterventionId(generateur.nouveau()),
                 commande.locataire(), new PatientRef(demande.patientId()), demande.alerteId().map(AlerteRef::new)), saisie,
-                new EntreeHistorique.Ecriture(maintenant, commande.auteur()), ecritures.horloge().aujourdhui());
-        return ecritures.unite().executer(() -> {
-            demande.alerteId().ifPresent(alerte -> alertes.traiter(commande.locataire(), alerte.toString(),
-                    demande.patientId().toString(), new Modification(commande.versionAlerte().orElseThrow(), commande.auteur(),
-                            maintenant)));
-            ecritures.interventions().ajouter(intervention);
-            ecritures.journaliser(intervention);
-            return intervention.id();
-        });
+                new EntreeHistorique.Ecriture(maintenant, commande.auteur()), ecritures.aujourdhui());
+        ecritures.ajouter(intervention, () -> demande.alerteId().ifPresent(alerte -> alertes.traiter(commande.locataire(),
+                alerte.toString(), demande.patientId().toString(), new Modification(commande.versionAlerte().orElseThrow(),
+                        commande.auteur(), maintenant))));
+        return intervention.id();
     }
 }

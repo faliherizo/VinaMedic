@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinamedic.intervention.infrastructure.persistance.mappeur;
 
+import ca.vinaitsolution.vinamedic.intervention.application.vue.AuteurVue;
 import ca.vinaitsolution.vinamedic.intervention.application.vue.EntreeInterventionVue;
 import ca.vinaitsolution.vinamedic.intervention.application.vue.InterventionResumeVue;
 import ca.vinaitsolution.vinamedic.intervention.application.vue.ValeurInterventionVue;
@@ -21,14 +22,14 @@ public class InterventionLigneMappeur {
                 new InterventionResumeVue.Etat(ValeurInterventionVue.inconnue(ligne.getString("type_code")),
                         Optional.ofNullable(ligne.getString("resultat_code")).map(ValeurInterventionVue::inconnue),
                         ligne.getString("recommandation")),
-                new InterventionResumeVue.Consignation(ligne.getTimestamp("consignee_le").toInstant(), ligne.getString("consignee_par")),
+                new InterventionResumeVue.Consignation(ligne.getTimestamp("consignee_le").toInstant(), AuteurVue.lu(ligne.getString("consignee_par"))),
                 Optional.ofNullable(ligne.getDate("dernier_suivi_du")).map(Date::toLocalDate), ligne.getInt("entrees"),
                 ligne.getLong("version"));
     }
 
     public EntreeInterventionVue entree(ResultSet ligne) throws SQLException {
         return new EntreeInterventionVue(ligne.getInt("rang"), ligne.getString("nature"), ligne.getDate("datee").toLocalDate(),
-                ligne.getTimestamp("le").toInstant(), ligne.getString("par"),
+                ligne.getTimestamp("le").toInstant(), AuteurVue.lu(ligne.getString("par")),
                 Optional.ofNullable(ligne.getString("type_code")).map(ValeurInterventionVue::inconnue),
                 Optional.ofNullable(ligne.getString("resultat_code")).map(ValeurInterventionVue::inconnue),
                 Optional.ofNullable(ligne.getString("texte")), Optional.ofNullable(ligne.getString("motif")));

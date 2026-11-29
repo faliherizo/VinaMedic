@@ -28,7 +28,7 @@ public final class InterventionMappeur {
         InterventionResumeVue.Etat etat = vue.etat();
         return new InterventionResumeReponse(vue.id(), vue.patientId(), vue.alerteId().orElse(null), vue.du(), valeur(etat.type()),
                 etat.resultat().map(InterventionMappeur::valeur).orElse(null), etat.recommandation(), vue.consignation().le(),
-                nom(vue.consignation().par()), vue.dernierSuiviDu().orElse(null), vue.entrees(), vue.version());
+                vue.consignation().par().nomAffiche().orElse(null), vue.dernierSuiviDu().orElse(null), vue.entrees(), vue.version());
     }
 
     public static InterventionReponse intervention(InterventionVue vue) {
@@ -44,14 +44,9 @@ public final class InterventionMappeur {
     }
 
     private static EntreeInterventionReponse entree(EntreeInterventionVue vue) {
-        return new EntreeInterventionReponse(vue.rang(), vue.nature(), vue.datee(), vue.le(), nom(vue.par()),
+        return new EntreeInterventionReponse(vue.rang(), vue.nature(), vue.datee(), vue.le(), vue.par().nomAffiche().orElse(null),
                 vue.type().map(InterventionMappeur::valeur).orElse(null), vue.resultat().map(InterventionMappeur::valeur).orElse(null),
                 vue.texte().orElse(null), vue.motif().orElse(null));
-    }
-
-    /** Nom affiché, ou {@code null} si aucun compte ne porte le sujet (le client écrit « une autre personne »). */
-    private static String nom(String nomAffiche) {
-        return nomAffiche.isEmpty() ? null : nomAffiche;
     }
 
     private static ValeurInterventionReponse valeur(ValeurInterventionVue vue) {

@@ -3,7 +3,8 @@
   "profils": {
     "pharmacienne ATB": ["intervention.lire", "intervention.creer", "intervention.modifier", "decision.alertes.lire", "decision.alertes.traiter"],
     "médecin infectiologue": ["intervention.lire", "intervention.creer", "intervention.modifier", "decision.alertes.lire", "decision.alertes.traiter"],
-    "conseillère PCI": ["intervention.lire", "decision.alertes.lire"]
+    "conseillère PCI": ["intervention.lire", "decision.alertes.lire"],
+    "pharmacienne en formation": ["intervention.lire", "intervention.creer", "intervention.modifier", "decision.alertes.lire"]
   },
   "intervention": {
     "type": "DESESCALADE",

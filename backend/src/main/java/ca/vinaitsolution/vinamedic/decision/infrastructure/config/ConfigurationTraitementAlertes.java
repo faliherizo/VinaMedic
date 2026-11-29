@@ -2,10 +2,11 @@ package ca.vinaitsolution.vinamedic.decision.infrastructure.config;
 
 import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
 import ca.vinaitsolution.vinamedic.decision.application.commande.gestionnaire.TraiterAlerteGestionnaire;
+import ca.vinaitsolution.vinamedic.decision.application.port.PermissionsPersonne;
 import ca.vinaitsolution.vinamedic.decision.application.port.TraitementAlertes;
 import ca.vinaitsolution.vinamedic.decision.domaine.port.AlerteRepository;
 import ca.vinaitsolution.vinamedic.decision.infrastructure.publication.adaptateur.TraitementAlertesAdaptateur;
-import ca.vinaitsolution.vinamedic.decision.infrastructure.securite.PermissionTraiterAlertes;
+import ca.vinaitsolution.vinamedic.decision.infrastructure.session.adaptateur.PermissionsPersonneAdaptateur;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -17,12 +18,17 @@ import org.springframework.context.annotation.Configuration;
 public class ConfigurationTraitementAlertes {
 
     @Bean
-    TraiterAlerteGestionnaire traiterAlerteGestionnaire(AlerteRepository alertes, Horloge horloge) {
-        return new TraiterAlerteGestionnaire(alertes, horloge);
+    PermissionsPersonne permissionsPersonneDecision() {
+        return new PermissionsPersonneAdaptateur();
+    }
+
+    @Bean
+    TraiterAlerteGestionnaire traiterAlerteGestionnaire(AlerteRepository alertes, Horloge horloge, PermissionsPersonne personne) {
+        return new TraiterAlerteGestionnaire(alertes, horloge, personne);
     }
 
     @Bean
     TraitementAlertes traitementAlertes(TraiterAlerteGestionnaire traitement) {
-        return new TraitementAlertesAdaptateur(traitement, new PermissionTraiterAlertes());
+        return new TraitementAlertesAdaptateur(traitement);
     }
 }

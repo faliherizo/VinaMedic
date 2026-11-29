@@ -274,7 +274,7 @@ class InterventionGestionnairesTest {
         // Assert
         InterventionResumeVue resume = page.elements().getFirst();
         assertThat(resume.etat().type().libelles()).containsEntry("fr-CA", "Désescalade");
-        assertThat(resume.consignation().par()).isEqualTo("Léa Roy");
+        assertThat(resume.consignation().par().nomAffiche()).contains("Léa Roy");
         assertThat(resume.etat().resultat()).isEmpty();
     }
 
@@ -289,7 +289,7 @@ class InterventionGestionnairesTest {
         InterventionVue vue = lecture.traiter(new LireInterventionRequete(locataire, id)).orElseThrow();
 
         // Assert
-        assertThat(vue.historique()).extracting(entree -> entree.par()).containsExactly("", "");
+        assertThat(vue.historique()).extracting(entree -> entree.par().nomAffiche()).containsExactly(Optional.empty(), Optional.empty());
         assertThat(vue.historique().getLast().resultat()).map(valeur -> valeur.libelles().get("fr-CA")).contains("Refusée");
         assertThat(vue.resume().etat().resultat()).map(valeur -> valeur.code()).contains("REFUSEE");
     }

@@ -159,7 +159,7 @@ public interface InterventionContrat {
         // Assert
         assertThat(vue.resume().version()).isEqualTo(1);
         assertThat(vue.resume().entrees()).isEqualTo(2);
-        assertThat(vue.resume().consignation().par()).isEqualTo(PHARMACIENNE.sujet());
+        assertThat(vue.resume().consignation().par().sujet()).isEqualTo(PHARMACIENNE.sujet());
         assertThat(vue.historique()).extracting(entree -> entree.nature()).containsExactly("CONSIGNATION", "CORRECTION");
         assertThat(vue.historique().getLast().motif()).contains("Erreur");
         assertThat(vue.historique().getFirst().texte()).contains(RECOMMANDATION.valeur());

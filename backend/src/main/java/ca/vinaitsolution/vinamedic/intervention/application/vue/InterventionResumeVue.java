@@ -25,7 +25,7 @@ public record InterventionResumeVue(UUID id, UUID patientId, Optional<UUID> aler
     }
 
     /** Instant et auteur de la consignation. */
-    public record Consignation(Instant le, String par) {
+    public record Consignation(Instant le, AuteurVue par) {
 
         public Consignation {
             Objects.requireNonNull(le, "le");
@@ -43,7 +43,7 @@ public record InterventionResumeVue(UUID id, UUID patientId, Optional<UUID> aler
         Objects.requireNonNull(dernierSuiviDu, "dernierSuiviDu");
     }
 
-    public InterventionResumeVue habiller(Etat habille, String auteur) {
+    public InterventionResumeVue habiller(Etat habille, AuteurVue auteur) {
         return new InterventionResumeVue(id, patientId, alerteId, du, habille, new Consignation(consignation.le(), auteur),
                 dernierSuiviDu, entrees, version);
     }

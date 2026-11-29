@@ -54,10 +54,11 @@ decision`, contrat explicite et doublé en test, refus métier propagés (codes 
   implémenté par `TraitementAlertesAdaptateur` qui délègue à `TraiterAlerteGestionnaire` (`Alerte.traiter`, déjà au domaine) :
   alerte d'un autre usager → `AlerteIntrouvable` (404, indistinct d'une alerte absente), alerte close → `EtatAlerteIncompatible`
   (409), version dépassée → `ModificationConcurrente` (409 nommant l'auteur). **Autorisation** : clore une alerte reste une
-  décision de `decision` — l'adaptateur exige `decision.alertes.traiter` de la personne de la requête (permissions résolues côté
-  serveur, ADR 0007), sinon `TraitementAlerteInterdit` (403) : la permission `intervention.creer` seule ne change jamais l'état
-  d'une alerte. Fichiers **nouveaux** seulement dans `decision`
-  (port, commande, gestionnaire, adaptateur, configuration). `intervention` déclare son `UniteDeTravail` (ADR 0012) : alerte
+  décision de `decision`, prise par `TraiterAlerteGestionnaire` (couche application) : il exige `decision.alertes.traiter` des
+  permissions de la personne de la requête, lues par le port `decision.application.port.PermissionsPersonne` (adaptateur
+  `infrastructure/session/adaptateur/PermissionsPersonneAdaptateur`, permissions résolues côté serveur, ADR 0007), sinon
+  `TraitementAlerteInterdit` (403) avant toute lecture : la permission `intervention.creer` seule ne change jamais l'état d'une
+  alerte. Fichiers **nouveaux** seulement dans `decision` (ports, commande, gestionnaire, adaptateurs, configuration). `intervention` déclare son `UniteDeTravail` (ADR 0012) : alerte
   close, intervention ajoutée et piste d'audit forment un tout ; toute exception annule l'ensemble. Second rideau : index unique
   partiel « une intervention par alerte ».
 - **(B)** — `InterventionJournalisee(locataire, acteur, intervention, patient, nature)` est consigné par `audit`

@@ -918,8 +918,9 @@ ANNEE_VOLUME = "?du=2025-11-01&au=2026-10-31"
 INTERVENTIONS = "/api/v1/intervention/interventions"
 
 # VM-12 : lecture des interventions du jeu « volume » (intervention volume-vm12-001 : 10 000 interventions par tenant, deux entrées
-# chacune, un tiers en attente). Écritures (consignation, suivi, correction) : prouvées par les essais d'intégration ; leur tir
-# demandera des usagers du jeu par fil (reste à faire, sli-slo-sla §3).
+# chacune, un tiers en attente). Écritures : chaque itération consigne une intervention neuve pour un usager du jeu (recherche
+# st13), puis la suit et la corrige sur les versions qu'elle vient d'écrire (0 puis 1) : aucun fil n'écrit l'intervention d'un
+# autre, un 409 signale donc une anomalie et non une collision du tir.
 VM12 = plan("VM-12 — interventions : liste paginée et filtrée, fiche et historique, catalogues désignés", [
     groupe("Pharmaciens (liste et fiche des interventions)", "${__P(fils,10)}", "${__P(duree,120)}",
            csv("Pages consultées", "vm12-pages.csv")
@@ -929,6 +930,19 @@ VM12 = plan("VM-12 — interventions : liste paginée et filtrée, fiche et hist
            + requete("GET /api/v1/intervention/interventions", INTERVENTIONS + "?enAttente=true&type=DESESCALADE&page=1&taille=20",
                      "200")
            + requete("GET /api/v1/intervention/interventions/{id}", INTERVENTIONS + "/${intervention}", "200")),
+    groupe("Pharmaciens ATB (consignation, suivi daté, correction)", "${__P(fils_ecriture,4)}", "${__P(duree,120)}",
+           csv("Recherches", "st13-recherches.csv")
+           + requete("POST /api/v1/patients/recherches", PATIENTS + "/recherches", "200",
+                     '{"nom": "${prefixe}", "taille": 1, "tri": "nom"}', extraire("usager", "$.elements[0].id"))
+           + requete("POST /api/v1/intervention/interventions", INTERVENTIONS, "201",
+                     '{"patientId": "${usager}", "type": "DESESCALADE", '
+                     '"recommandation": "Passer à la ceftriaxone au vu de l\'antibiogramme (tir ${__P(tir)})"}',
+                     extraire("consignee", "$.id"))
+           + requete("POST /api/v1/intervention/interventions/{id}/suivis", INTERVENTIONS + "/${consignee}/suivis", "204",
+                     '{"date": "${__time(yyyy-MM-dd)}", "commentaire": "Prescripteur joint à l\'unité", "resultat": "ACCEPTEE"}',
+                     entete("If-Match", '"0"'))
+           + requete("POST /api/v1/intervention/interventions/{id}/corrections", INTERVENTIONS + "/${consignee}/corrections", "204",
+                     '{"motif": "Type mal choisi à la saisie", "type": "ARRET"}', entete("If-Match", '"1"'))),
 ])
 
 

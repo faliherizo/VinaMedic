@@ -29,13 +29,16 @@ function valeur(code: string, valeurs: readonly ValeurIntervention[]): ValeurInt
 
 /**
  * Doublure en mémoire des interventions (VM-12) : mêmes refus que l'API pour les cas exercés par les écrans — code absent du
- * catalogue, texte vide, version dépassée de l'intervention ou de l'alerte (409 nommant l'auteur), correction sans effet.
+ * catalogue, texte vide, version dépassée de l'intervention ou de l'alerte (409 nommant l'auteur), correction sans effet ; en
+ * réponse à une alerte, personne sans permission de traiter les alertes (403, vérifiée en premier) puis alerte inconnue (404).
  */
 export class InterventionMemoire implements InterventionGateway {
   interventions: InterventionDetaillee[];
   alertes: AlerteATraiter[];
   /** Serveur en erreur : les lectures échouent et les écrans l'annoncent. */
   estEnPanne = false;
+  /** La personne porte {@code decision.alertes.traiter} : sans elle, répondre à une alerte est refusé (403). */
+  peutTraiterLesAlertes = true;
 
   constructor(interventions: readonly InterventionDetaillee[] = [], alertes: readonly AlerteATraiter[] = []) {
     this.interventions = [...interventions];
@@ -76,9 +79,8 @@ export class InterventionMemoire implements InterventionGateway {
     if (type === null) return refus("type", "intervention.type.inconnu");
     if (nouvelle.recommandation.trim() === "") return refus("recommandation", "intervention.recommandation.invalide");
     const alerte = nouvelle.alerte;
-    if (alerte !== null && this.alertes.find((candidate) => candidate.id === alerte.id)?.version !== alerte.version) {
-      return Promise.reject(new ErreurApi(409, "commun.conflit.modification-concurrente", [], AUTRUI));
-    }
+    const refusAlerte = alerte === null ? null : this.refusAlerte(alerte.id, alerte.version);
+    if (refusAlerte !== null) return Promise.reject(refusAlerte);
     const id = `i-${String(this.interventions.length + 1)}`;
     const resultat = valeur(nouvelle.resultat, CATALOGUES.resultats);
     this.interventions.unshift({ id, patientId: nouvelle.patientId, alerteId: alerte?.id ?? null, du: AUJOURDHUI, type, resultat,
@@ -115,6 +117,13 @@ export class InterventionMemoire implements InterventionGateway {
       version: version + 1, historique: [...courante.historique, ajoutee] };
     this.interventions = this.interventions.map((candidate) => (candidate.id === id ? suivante : candidate));
     return Promise.resolve();
+  }
+
+  private refusAlerte(id: string, version: number): ErreurApi | null {
+    if (!this.peutTraiterLesAlertes) return new ErreurApi(403, "decision.alerte.traitement-interdit");
+    const lue = this.alertes.find((candidate) => candidate.id === id);
+    if (lue === undefined) return new ErreurApi(404, "decision.alerte.introuvable");
+    return lue.version === version ? null : new ErreurApi(409, "commun.conflit.modification-concurrente", [], AUTRUI);
   }
 
   private static panne(): Promise<never> {

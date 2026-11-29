@@ -18,8 +18,6 @@ public class ListerInterventionsGestionnaire {
     }
 
     public Page<InterventionResumeVue> traiter(ListerInterventionsRequete requete) {
-        Page<InterventionResumeVue> page = lecture.lister(requete.locataire(), requete.criteres(), requete.pagination());
-        Habillage.Contexte contexte = habillage.contexte(requete.locataire());
-        return page.convertir(resume -> habillage.resume(contexte, resume));
+        return habillage.page(requete.locataire(), lecture.lister(requete.locataire(), requete.criteres(), requete.pagination()));
     }
 }

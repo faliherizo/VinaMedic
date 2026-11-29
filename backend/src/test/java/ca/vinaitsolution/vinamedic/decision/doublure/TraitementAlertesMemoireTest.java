@@ -14,9 +14,9 @@ class TraitementAlertesMemoireTest implements TraitementAlertesContrat {
 
     private final ReglesMemoire regles = new ReglesMemoire();
     private final AlertesMemoire alertes = new AlertesMemoire(regles);
-    private final TraiterAlerteGestionnaire gestionnaire = new TraiterAlerteGestionnaire(alertes,
-            new HorlogeReglable(DecisionFabrique.MAINTENANT));
-    private final TraitementAlertes traitement = new TraitementAlertesAdaptateur(gestionnaire, () -> true);
+    private final PermissionsPersonneReglables personne = new PermissionsPersonneReglables();
+    private final TraitementAlertes traitement = new TraitementAlertesAdaptateur(new TraiterAlerteGestionnaire(alertes,
+            new HorlogeReglable(DecisionFabrique.MAINTENANT), personne));
 
     @Override
     public TraitementAlertes traitement() {
@@ -24,8 +24,8 @@ class TraitementAlertesMemoireTest implements TraitementAlertesContrat {
     }
 
     @Override
-    public TraitementAlertes sansPermission() {
-        return new TraitementAlertesAdaptateur(gestionnaire, () -> false);
+    public void priverDeLaPermission() {
+        personne.retirer();
     }
 
     @Override

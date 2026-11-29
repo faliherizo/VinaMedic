@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
+import type { AlerteATraiter } from "../intervention/domaine/modele/Intervention";
 import { AUCUN_FILTRE } from "../intervention/domaine/regle/interventions";
 import { InterventionMemoire } from "./InterventionMemoire";
 
 const NOUVELLE = { patientId: "p-1", alerte: null, type: "ARRET", recommandation: "Cesser", resultat: "" };
+const ALERTE: AlerteATraiter = { id: "a-1", patientId: "p-1", regle: { code: "R1", libelles: { "fr-CA": "Règle" } },
+  motif: { code: "decision.motif.duree", arguments: {} }, version: 0 };
 
 /** La doublure répond comme l'API aux cas que les écrans n'atteignent pas ; un comportement par essai. */
 describe("InterventionMemoire", () => {
@@ -53,7 +56,18 @@ describe("InterventionMemoire", () => {
     const memoire = new InterventionMemoire();
 
     // Act & Assert
-    await expect(memoire.consigner({ ...NOUVELLE, alerte: { id: "a-9", version: 0 } })).rejects.toMatchObject({ statut: 409 });
+    await expect(memoire.consigner({ ...NOUVELLE, alerte: { id: "a-9", version: 0 } }))
+      .rejects.toMatchObject({ statut: 404, code: "decision.alerte.introuvable" });
+  });
+
+  it("refuse de répondre à une alerte sans la permission de la traiter", async () => {
+    // Arrange
+    const memoire = new InterventionMemoire([], [ALERTE]);
+    memoire.peutTraiterLesAlertes = false;
+
+    // Act & Assert
+    await expect(memoire.consigner({ ...NOUVELLE, alerte: { id: "a-1", version: 0 } }))
+      .rejects.toMatchObject({ statut: 403, code: "decision.alerte.traitement-interdit" });
   });
 
   it("corrige le type seul et avance la version", async () => {

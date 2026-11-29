@@ -20,6 +20,6 @@ public class LireInterventionGestionnaire {
 
     public Optional<InterventionVue> traiter(LireInterventionRequete requete) {
         return lecture.parId(requete.locataire(), requete.id())
-                .map(lue -> habillage.detail(habillage.contexte(requete.locataire()), lue));
+                .map(lue -> habillage.detail(requete.locataire(), lue));
     }
 }

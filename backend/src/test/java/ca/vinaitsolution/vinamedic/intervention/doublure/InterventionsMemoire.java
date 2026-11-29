@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinamedic.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.intervention.application.critere.CriteresInterventions;
 import ca.vinaitsolution.vinamedic.intervention.application.port.InterventionLecture;
+import ca.vinaitsolution.vinamedic.intervention.application.vue.AuteurVue;
 import ca.vinaitsolution.vinamedic.intervention.application.vue.EntreeInterventionVue;
 import ca.vinaitsolution.vinamedic.intervention.application.vue.InterventionResumeVue;
 import ca.vinaitsolution.vinamedic.intervention.application.vue.InterventionVue;
@@ -104,13 +105,13 @@ public final class InterventionsMemoire implements InterventionRepository {
                 intervention.identite().alerte().map(AlerteRef::valeur), intervention.du(), new InterventionResumeVue.Etat(
                 ValeurInterventionVue.inconnue(intervention.type().code()),
                 intervention.resultat().map(code -> ValeurInterventionVue.inconnue(code.code())), intervention.recommandation().valeur()),
-                new InterventionResumeVue.Consignation(consignation.ecriture().le(), consignation.ecriture().par().sujet()),
+                new InterventionResumeVue.Consignation(consignation.ecriture().le(), AuteurVue.lu(consignation.ecriture().par().sujet())),
                 intervention.dernierSuiviDu(), intervention.historique().size(), intervention.revision().version().numero());
     }
 
     private static EntreeInterventionVue entree(EntreeHistorique entree) {
         return new EntreeInterventionVue(entree.rang(), entree.nature().name(), entree.datee(), entree.ecriture().le(),
-                entree.ecriture().par().sujet(), entree.valeurs().type().map(code -> ValeurInterventionVue.inconnue(code.code())),
+                AuteurVue.lu(entree.ecriture().par().sujet()), entree.valeurs().type().map(code -> ValeurInterventionVue.inconnue(code.code())),
                 entree.valeurs().resultat().map(code -> ValeurInterventionVue.inconnue(code.code())),
                 entree.valeurs().texte().map(Texte::valeur), entree.motif().map(Texte::valeur));
     }
