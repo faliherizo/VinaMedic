@@ -59,4 +59,27 @@ describe("DecisionMemoire", () => {
     // Assert
     expect(page).toEqual({ elements: [], page: 1, totalPages: 1, total: 0 });
   });
+
+  it("refuse, comme l'API, un cas chirurgical sans incision et l'annulation d'un cas inconnu (VM-11)", async () => {
+    // Arrange
+    const decision = new DecisionMemoire();
+
+    // Act
+    const refus = await Promise.allSettled([
+      decision.saisirChirurgie({ patientId: "p-1", typeChirurgie: "ORTHO-PTH", incisionLe: "", finLe: "2026-11-20T10:00" }),
+      decision.annulerChirurgie("c-9", "Doublon", 0), decision.lireChirurgie("c-9")]);
+
+    // Assert
+    expect(refus.map((issue) => issue.status)).toEqual(["rejected", "rejected", "rejected"]);
+  });
+
+  it("annonce une panne à la lecture des types de chirurgie et de la conformité (VM-11)", async () => {
+    // Arrange
+    const decision = new DecisionMemoire();
+    decision.estEnPanne = true;
+
+    // Act & Assert
+    await expect(Promise.any([decision.listerTypesChirurgie(), decision.lireConformite({ du: "2026-11-01", au: "2026-11-30" }),
+      decision.listerChirurgiesPeriode({ du: "2026-11-01", au: "2026-11-30" }, 1)])).rejects.toBeInstanceOf(AggregateError);
+  });
 });

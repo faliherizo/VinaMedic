@@ -33,10 +33,11 @@ public final class PolitiquesDepistage {
         });
     }
 
-    /** Les stratégies livrées avec le produit (VM-10). */
+    /** Les stratégies livrées avec le produit : dépistage (VM-10) et antibioprophylaxie chirurgicale (VM-11). */
     public static PolitiquesDepistage livrees() {
-        return new PolitiquesDepistage(List.of(new PolitiqueDureeDepassee(), new PolitiqueDesescalade(), new PolitiquePassageIvPo(),
-                new PolitiqueMoleculeSurveillee(), new PolitiquePrescriptionHorsParametres()));
+        return new PolitiquesDepistage(Stream.<PolitiqueDepistage>concat(Stream.of(new PolitiqueDureeDepassee(), new PolitiqueDesescalade(),
+                        new PolitiquePassageIvPo(), new PolitiqueMoleculeSurveillee(), new PolitiquePrescriptionHorsParametres()),
+                PolitiquesProphylaxie.livrees().toutes().stream()).toList());
     }
 
     /** Stratégies enregistrées, dans l'ordre de leur type. */

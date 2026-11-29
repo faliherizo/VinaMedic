@@ -8,3 +8,12 @@ databaseChangeLog:
   - include:
       file: volume.sql
       relativeToChangelogFile: true
+  - include:
+      file: schema-vm11-antibioprophylaxie.sql
+      relativeToChangelogFile: true
+  - include:
+      file: demo-vm11-antibioprophylaxie.sql
+      relativeToChangelogFile: true
+  - include:
+      file: volume-vm11-antibioprophylaxie.sql
+      relativeToChangelogFile: true

@@ -4,6 +4,9 @@ import type { DecisionGateway } from "../../application/port/DecisionGateway";
 import type {
   Alerte, ContenuSaisi, FiltresAlertes, NouvelleRegle, PageDe, Priorite, RegleDepistage, Strategie,
 } from "../../domaine/modele/Decision";
+import type { Chirurgie, ConformiteProphylaxie, Periode, SaisieChirurgie, TypeChirurgie } from "../../domaine/modele/Prophylaxie";
+import type { ChirurgieDto, ChirurgieSaisieDto, ConformiteProphylaxieDto, TypeChirurgieDto } from "../dto/ProphylaxieDto";
+import { versChirurgie, versConformite, versDemandeSaisie, versRequeteChirurgies } from "../mappeur/mappeurProphylaxie";
 import type { AlerteDto, PageDto, PrioriteDto, RegleCreeeDto, RegleDto, StrategieDto } from "../dto/DecisionDto";
 import {
   versAlerte, versDemandeVersion, versPage, versPriorite, versRegle, versRequeteAlertes, versStrategie, versTextes,
@@ -12,6 +15,7 @@ import {
 const BASE = "/api/v1/decision";
 const ALERTES = `${BASE}/alertes`;
 const REGLES = `${BASE}/regles`;
+const CHIRURGIES = `${BASE}/chirurgies`;
 
 function alerte(id: string, action: string): string {
   return `${ALERTES}/${encodeURIComponent(id)}/${action}`;
@@ -76,5 +80,37 @@ export class DecisionGatewayHttp implements DecisionGateway {
 
   async refuserVersion(regle: string, numero: number, motif: string, version: number): Promise<void> {
     await this.http.envoyer<unknown>(versionDe(regle, numero, "refus"), { motif }, version);
+  }
+
+  async listerTypesChirurgie(): Promise<readonly TypeChirurgie[]> {
+    return (await this.http.lire<readonly TypeChirurgieDto[]>(`${BASE}/types-chirurgie`)).map((type) => ({ code: type.code,
+      libelles: type.libelles }));
+  }
+
+  async listerChirurgiesUsager(patient: string, page: number): Promise<PageDe<Chirurgie>> {
+    return versPage(await this.http.lire<PageDto<ChirurgieDto>>(`${CHIRURGIES}?${versRequeteChirurgies({ patientId: patient }, page,
+      TAILLE_PAGE)}`), versChirurgie);
+  }
+
+  async listerChirurgiesPeriode(periode: Periode, page: number): Promise<PageDe<Chirurgie>> {
+    return versPage(await this.http.lire<PageDto<ChirurgieDto>>(`${CHIRURGIES}?${versRequeteChirurgies(periode, page, TAILLE_PAGE)}`),
+      versChirurgie);
+  }
+
+  async lireChirurgie(id: string): Promise<Chirurgie> {
+    return versChirurgie(await this.http.lire<ChirurgieDto>(`${CHIRURGIES}/${encodeURIComponent(id)}`));
+  }
+
+  async saisirChirurgie(saisie: SaisieChirurgie): Promise<string> {
+    return (await this.http.envoyer<ChirurgieSaisieDto>(CHIRURGIES, versDemandeSaisie(saisie))).id;
+  }
+
+  async annulerChirurgie(id: string, motif: string, version: number): Promise<void> {
+    await this.http.envoyer<unknown>(`${CHIRURGIES}/${encodeURIComponent(id)}/annulation`, { motif }, version);
+  }
+
+  async lireConformite(periode: Periode): Promise<ConformiteProphylaxie> {
+    const requete = new URLSearchParams({ du: periode.du, au: periode.au }).toString();
+    return versConformite(await this.http.lire<ConformiteProphylaxieDto>(`${BASE}/antibioprophylaxie/conformite?${requete}`));
   }
 }

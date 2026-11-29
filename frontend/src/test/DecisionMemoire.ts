@@ -4,6 +4,14 @@ import type { DecisionGateway } from "../decision/application/port/DecisionGatew
 import type {
   Alerte, ContenuSaisi, EtatAlerte, FiltresAlertes, NouvelleRegle, PageDe, Priorite, RegleDepistage, Strategie, VersionRegle,
 } from "../decision/domaine/modele/Decision";
+import type {
+  Chirurgie, ConformiteProphylaxie, Periode, SaisieChirurgie, TypeChirurgie,
+} from "../decision/domaine/modele/Prophylaxie";
+
+/** Types de chirurgie du tenant de test (catalogue désigné). */
+export const TYPES_CHIRURGIE: readonly TypeChirurgie[] = [
+  { code: "ORTHO-PTH", libelles: { "fr-CA": "Prothèse totale de hanche", "en-CA": "Total hip replacement" } },
+  { code: "CESARIENNE", libelles: { "fr-CA": "Césarienne" } }];
 
 export const PRIORITES: readonly Priorite[] = [{ code: "URGENTE", rang: 1, libelles: { "fr-CA": "Urgente", "en-CA": "Urgent" } },
   { code: "FAIBLE", rang: 2, libelles: { "fr-CA": "Faible", "en-CA": "Low" } }];
@@ -37,6 +45,10 @@ export class DecisionMemoire implements DecisionGateway {
   estAuteurDesBrouillons = false;
   /** Serveur en erreur : les lectures des listes échouent et les écrans l'annoncent. */
   estEnPanne = false;
+  /** Cas chirurgicaux (VM-11), tous tenants confondus du point de vue de l'écran (un seul tenant de test). */
+  chirurgies: Chirurgie[] = [];
+  /** Conformité rendue pour toute période (la période demandée y est reportée). */
+  conformite: ConformiteProphylaxie = { du: "", au: "", chirurgies: 0, regles: [] };
 
   constructor(alertes: readonly Alerte[] = [], regles: readonly RegleDepistage[] = []) {
     this.alertes = [...alertes];
@@ -144,6 +156,57 @@ export class DecisionMemoire implements DecisionGateway {
     const duree = contenu.parametres["dureeMaxJours"];
     if (duree !== undefined && Number(duree) > 90) return refus("parametres.dureeMaxJours", "decision.parametre.hors-bornes");
     return null;
+  }
+
+  listerTypesChirurgie(): Promise<readonly TypeChirurgie[]> {
+    return this.estEnPanne ? DecisionMemoire.panne() : Promise.resolve(TYPES_CHIRURGIE);
+  }
+
+  listerChirurgiesUsager(patient: string, numero: number): Promise<PageDe<Chirurgie>> {
+    if (this.estEnPanne) return DecisionMemoire.panne();
+    return Promise.resolve(page(this.chirurgies.filter((chirurgie) => chirurgie.patientId === patient), numero));
+  }
+
+  listerChirurgiesPeriode(periode: Periode, numero: number): Promise<PageDe<Chirurgie>> {
+    if (this.estEnPanne) return DecisionMemoire.panne();
+    return Promise.resolve(page(this.chirurgies.filter((chirurgie) => chirurgie.incisionLe.slice(0, 10) >= periode.du
+      && chirurgie.incisionLe.slice(0, 10) <= periode.au), numero));
+  }
+
+  lireChirurgie(id: string): Promise<Chirurgie> {
+    const chirurgie = this.chirurgies.find((candidate) => candidate.id === id);
+    return chirurgie === undefined ? Promise.reject(new ErreurApi(404, "decision.chirurgie.introuvable")) : Promise.resolve(chirurgie);
+  }
+
+  /** Mêmes refus que le serveur pour les cas exercés : type hors liste, fin qui ne suit pas l'incision. */
+  saisirChirurgie(saisie: SaisieChirurgie): Promise<string> {
+    const type = TYPES_CHIRURGIE.find((candidat) => candidat.code === saisie.typeChirurgie);
+    if (type === undefined) return refus("typeChirurgie", "decision.chirurgie.type-inconnu");
+    if (saisie.incisionLe === "" || saisie.finLe <= saisie.incisionLe) return refus("finLe", "decision.chirurgie.fin-invalide");
+    const id = `c-${String(this.chirurgies.length + 1)}`;
+    this.chirurgies.push({ id, patientId: saisie.patientId, type, incisionLe: saisie.incisionLe, finLe: saisie.finLe,
+      saisiePar: "Pharm. Ève Côté", estAnnulee: false, motifAnnulation: null, version: 0 });
+    return Promise.resolve(id);
+  }
+
+  annulerChirurgie(id: string, motif: string, version: number): Promise<void> {
+    if (motif.trim() === "") return refus("motif", "decision.chirurgie.motif-invalide");
+    const chirurgie = this.chirurgies.find((candidate) => candidate.id === id);
+    if (chirurgie === undefined) return Promise.reject(new ErreurApi(404, "decision.chirurgie.introuvable"));
+    if (chirurgie.version !== version) return Promise.reject(new ErreurApi(409, "commun.conflit.modification-concurrente", [], AUTRUI));
+    this.chirurgies = this.chirurgies.map((candidate) => (candidate.id === id
+      ? { ...candidate, estAnnulee: true, motifAnnulation: motif, version: version + 1 } : candidate));
+    return Promise.resolve();
+  }
+
+  /** Une autre session écrit le cas : la version lue par l'écran devient dépassée. */
+  modifierChirurgieParAutrui(id: string): void {
+    this.chirurgies = this.chirurgies.map((chirurgie) => (chirurgie.id === id ? { ...chirurgie, version: chirurgie.version + 1 } : chirurgie));
+  }
+
+  lireConformite(periode: Periode): Promise<ConformiteProphylaxie> {
+    if (this.estEnPanne) return DecisionMemoire.panne();
+    return Promise.resolve({ ...this.conformite, du: periode.du, au: periode.au });
   }
 
   private static panne(): Promise<never> {

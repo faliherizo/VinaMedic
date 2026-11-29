@@ -3,7 +3,10 @@ package ca.vinaitsolution.vinamedic.decision.infrastructure;
 import ca.vinaitsolution.vinamedic.commun.application.pagination.Page;
 import ca.vinaitsolution.vinamedic.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.decision.domaine.entite.Chirurgie;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.ContexteUsager;
+import ca.vinaitsolution.vinamedic.decision.doublure.ChirurgiesMemoire;
+import ca.vinaitsolution.vinamedic.decision.doublure.ProphylaxieFabrique;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.PatientRef;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.Prise;
 import ca.vinaitsolution.vinamedic.decision.doublure.VoisinsDecision;
@@ -59,6 +62,8 @@ class ContexteCliniqueAdaptateurTest {
         }
     };
 
+    private final ChirurgiesMemoire actes = new ChirurgiesMemoire();
+
     private final HistoriqueAntibiogrammes historique = new HistoriqueAntibiogrammes() {
         @Override
         public List<AntibiogrammePublieVue> duPatient(LocataireId tenant, String patientId, PeriodePrelevementVue periode, int limite) {
@@ -78,7 +83,10 @@ class ContexteCliniqueAdaptateurTest {
     @Test
     void doitRetenirLesDernieresPagesEtLesSeulesMoleculesSurveillees() {
         // Arrange
-        ContexteCliniqueAdaptateur adaptateur = new ContexteCliniqueAdaptateur(administrations, new VoisinsDecision(), historique);
+        Chirurgie opere = ProphylaxieFabrique.chirurgie(locataire, patient);
+        actes.ajouter(opere);
+        ContexteCliniqueAdaptateur adaptateur = new ContexteCliniqueAdaptateur(administrations, new VoisinsDecision(), historique,
+                actes);
 
         // Act
         ContexteUsager contexte = adaptateur.contexte(locataire, patient, AUJOURDHUI);
@@ -87,6 +95,7 @@ class ContexteCliniqueAdaptateurTest {
         assertThat(pagesLues).first().isEqualTo(1);
         assertThat(pagesLues.subList(1, pagesLues.size())).containsExactlyElementsOf(java.util.stream.IntStream
                 .rangeClosed(PAGES - 19, PAGES).boxed().toList());
+        assertThat(contexte.actes()).containsExactly(opere.acte());
         assertThat(contexte.prises()).hasSize(19).allSatisfy(prise -> {
             assertThat(prise.molecule()).isEqualTo("MERO");
             assertThat(prise.codeAtc()).isEqualTo("J01DH02");
@@ -119,7 +128,7 @@ class ContexteCliniqueAdaptateurTest {
         };
 
         // Act
-        ContexteUsager contexte = new ContexteCliniqueAdaptateur(unePage, new VoisinsDecision(), historique)
+        ContexteUsager contexte = new ContexteCliniqueAdaptateur(unePage, new VoisinsDecision(), historique, actes)
                 .contexte(locataire, patient, AUJOURDHUI);
 
         // Assert
