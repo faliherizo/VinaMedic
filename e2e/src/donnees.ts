@@ -51,6 +51,7 @@ import vm10 from "../donnees/vm10-alertes.json" with { type: "json" };
 import vm14 from "../donnees/vm14-antibiogramme-cumule.json" with { type: "json" };
 import vm07 from "../donnees/vm07-consommation.json" with { type: "json" };
 import vm08 from "../donnees/vm08-ligne-du-temps.json" with { type: "json" };
+import vm09 from "../donnees/vm09-listes-de-travail.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
 /** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
@@ -822,4 +823,24 @@ export const VM08 = {
   tenant: texte(vm08.tenant, "tenant"),
   attendus: Object.fromEntries(Object.entries(vm08.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
     Readonly<Record<keyof typeof vm08.attendus, string>>,
+};
+
+/**
+ * VM-09 — listes de travail sur le tenant de démonstration : liste d'unité « Médecine 4e est » et séjour en cours de l'usager de
+ * VM-08 (contexte `demo`, `suivi:demo-vm09-listes`, `parcours:demo-vm09-sejour`) ; les listes personnelles sont propres au tir.
+ */
+exiger([vm09.usagerDemonstration, vm09.listeUnite.id, vm09.listeUnite.uniteId].every((id) => /^[0-9a-f-]{36}$/.test(id)),
+  "VM-09 : usager, liste et unité de démonstration désignés par UUID");
+exiger(vm09.usagerDemonstration === vm08.usagerDemonstration, "VM-09 : même usager de démonstration que VM-08");
+exiger(vm09.gabaritNomListe.trim().length > 0 && vm09.gabaritNomListe.length <= 100, "VM-09 : gabarit de nom de liste ≤ 100 caractères");
+exiger(vm09.annotation.length > 0 && vm09.annotation.length <= 1000, "VM-09 : annotation de 1 à 1 000 caractères");
+exiger(ECRANS.some((ecran) => ecran.chemin === vm09.attendus.ecran && ecran.titre === vm09.attendus.titre),
+  "VM-09 : l'écran figure dans ecrans.json avec le même titre");
+export const VM09 = {
+  ...vm09,
+  tenant: texte(vm09.tenant, "tenant"),
+  /** Identifiant court de l'usager affiché par la liste (8 premiers caractères de l'identifiant interne). */
+  usagerCourt: vm09.usagerDemonstration.slice(0, 8),
+  attendus: Object.fromEntries(Object.entries(vm09.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
+    Readonly<Record<keyof typeof vm09.attendus, string>>,
 };

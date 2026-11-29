@@ -1,0 +1,29 @@
+{
+  "_description": "VM-09 — listes de travail et suivi des usagers (EF-09, EF-17) : profils du scénario, usagers fictifs en cours dans l'unité HULL MED, annotations et corps des demandes. Aucune donnée réelle.",
+  "profils": {
+    "pharmacienne d'unité": ["suivi.listes-travail.gerer", "suivi.suivis.transferer"],
+    "collègue de garde": ["suivi.listes-travail.gerer"],
+    "gestionnaire des rapports": ["consommation.lire"]
+  },
+  "usagers": {
+    "Usager A": {"admission": "2026-11-10T09:00", "sexe": "F", "age": 82, "specialite": "MED", "motif": "PNEU", "unite": "unité HULL MED"},
+    "Usager B": {"admission": "2026-11-12T09:00", "sexe": "M", "age": 47, "specialite": "MED", "motif": "IU", "unite": "unité HULL MED"},
+    "Usager C": {"admission": "2026-11-18T09:00", "sexe": "F", "age": 63, "specialite": "CARD", "motif": "IC", "unite": "unité HULL MED"},
+    "Usager hors unité": {"admission": "2026-11-05T09:00", "sexe": "M", "age": 70, "specialite": "CHIR", "motif": "FRAC", "unite": "unité GATINEAU CHIR"}
+  },
+  "listes": {
+    "unité": {"nom": "Médecine — Hull", "nature": "UNITE", "uniteId": "${unité HULL MED}"},
+    "spécialité": {"nom": "Médecine interne", "nature": "SPECIALITE", "specialiteCode": "MED"},
+    "personnelle": {"nom": "Mes usagers", "nature": "PERSONNELLE"}
+  },
+  "annotations": {
+    "réévaluation": "Réévaluer la pipéracilline-tazobactam à 72 h",
+    "concurrente": "Relais oral proposé"
+  },
+  "tris": {
+    "AGE": {"ordre": "desc", "premier": "Usager A"},
+    "DUREE": {"ordre": "desc", "premier": "Usager A"},
+    "SEXE": {"ordre": "desc", "premier": "Usager B"},
+    "SPECIALITE": {"ordre": "asc", "premier": "Usager C"}
+  }
+}

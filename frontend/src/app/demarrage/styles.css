@@ -341,3 +341,13 @@ main section.avertissement { border-inline-start: 6px solid var(--erreur); }
 .vitrine-preuves { display: grid; gap: 0.5rem; padding-inline-start: 1.25rem; line-height: 1.5; }
 .vitrine-pied { background: var(--entete); color: var(--sur-entete); padding: var(--espace); margin-top: auto; }
 .vitrine-pied p { margin: 0; max-width: 72rem; margin-inline: auto; }
+
+/* VM-09 : listes de travail — tableau large défilant dans sa région, en-têtes de tri en boutons pleine cellule (cible 44 px). */
+.defilement-horizontal table.tableau-liste-travail { min-width: 84rem; }
+th button.bouton-tri { width: 100%; padding: 0 0.25rem; text-align: start; font-weight: 700; }
+.choix-listes { list-style: none; padding: 0; margin: 0 0 var(--espace); display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.choix-listes button[aria-pressed="true"] { background: var(--primaire); color: var(--sur-primaire); }
+dialog.modale fieldset { border: 1px solid var(--bordure); border-radius: 6px; padding: var(--espace); display: grid; gap: 0.5rem; }
+dialog.modale textarea { min-height: 6rem; }
+th[aria-sort="ascending"] .bouton-tri::after { content: " \25B2"; }
+th[aria-sort="descending"] .bouton-tri::after { content: " \25BC"; }

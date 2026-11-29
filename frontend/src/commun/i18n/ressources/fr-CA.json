@@ -64,7 +64,8 @@
     "secondFacteur": "Second facteur",
     "annuaire": "Annuaire et second facteur",
     "antibiogrammeCumule": "Antibiogramme cumulé",
-    "consommation": "Consommation des antimicrobiens"
+    "consommation": "Consommation des antimicrobiens",
+    "listesTravail": "Listes de travail"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -448,7 +449,24 @@
       "decision.alerte.introuvable": "Cette alerte est introuvable.",
       "decision.alerte.etat-incompatible": "Cette action ne s'applique pas à l'état actuel de l'alerte.",
       "decision.alerte.report-invalide": "Choisissez une date de report de demain à dans un an.",
-      "decision.alerte.motif-invalide": "Indiquez un motif de 1 à 500 caractères."
+      "decision.alerte.motif-invalide": "Indiquez un motif de 1 à 500 caractères.",
+      "suivi.liste-travail-introuvable": "Cette liste de travail est introuvable.",
+      "suivi.liste-travail.nom-deja-utilise": "Une liste porte déjà ce nom : choisissez-en un autre.",
+      "suivi.liste-travail.nom-invalide": "Indiquez un nom de 1 à 120 caractères.",
+      "suivi.liste-travail.portee-invalide": "Choisissez l'unité ou la spécialité qui définit la liste.",
+      "suivi.liste-travail.unite-inconnue": "Cette unité n'existe pas dans votre organisation : choisissez-en une de la liste.",
+      "suivi.liste-travail.specialite-invalide": "Indiquez un code de spécialité de 1 à 20 lettres, chiffres, points, tirets ou soulignés.",
+      "suivi.liste-travail.trop-nombreuses": "Votre organisation a atteint le nombre maximal de listes de travail (200).",
+      "suivi.liste-travail.trop-volumineuse": "Cette liste compte plus de 500 usagers : restreignez sa portée.",
+      "suivi.liste-travail.pleine": "Cette liste compte déjà 500 usagers ajoutés ou retirés.",
+      "suivi.liste-travail.usager-deja-inscrit": "Cet usager figure déjà dans cette liste.",
+      "suivi.liste-travail.entree-introuvable": "Cet usager ne figure plus dans la liste : rechargez-la.",
+      "suivi.liste-travail.annotation-trop-longue": "L'annotation dépasse 1 000 caractères : raccourcissez-la.",
+      "suivi.liste-travail.tri-invalide": "Ce tri n'est pas proposé.",
+      "suivi.suivi-introuvable": "Personne ne suit encore cet usager : prenez-le en charge d'abord.",
+      "suivi.suivi.deja-pris-en-charge": "Quelqu'un suit déjà cet usager : transférez le suivi plutôt.",
+      "suivi.suivi.destinataire-non-habilite": "Cette personne ne peut pas recevoir le suivi : choisissez une personne habilitée.",
+      "suivi.suivi.destinataire-identique": "Cette personne suit déjà l'usager : choisissez quelqu'un d'autre."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -2324,6 +2342,21 @@
         "Jours-présence : jours passés par les usagers dans la population ; le jour d'admission compte, le jour de sortie non.",
         "Indicateur pour 1 000 jours-présence : numérateur × 1 000 ÷ jours-présence, arrondi au centième ; absent si aucun jour-présence."
       ]
+    },
+    "listesTravail": {
+      "titre": "Listes de travail",
+      "objet": "Suivre les usagers d'une unité, d'une clinique ambulatoire, d'une spécialité ou d'une liste personnelle, et ceux qui sont en alerte.",
+      "etapes": [
+        "Ouvrez une liste, ou créez-en une en choisissant sa portée.",
+        "Triez par priorité d'alerte, âge, sexe, spécialité, motif ou durée ; cochez « en alerte seulement » au besoin.",
+        "Annotez ou retirez un usager ; ajoutez-en un depuis sa fiche.",
+        "Exportez la liste vers Excel ; transférez le suivi d'un usager depuis sa fiche."
+      ],
+      "notions": [
+        "Une liste d'unité ou de spécialité se compose des séjours en cours reçus de l'ADT, plus les usagers ajoutés, moins ceux retirés.",
+        "Le transfert du suivi est journalisé ; seule une personne habilitée peut le recevoir.",
+        "Une modification faite entre-temps par une autre personne est signalée en la nommant."
+      ]
     }
   },
   "vitrine": {
@@ -2895,5 +2928,118 @@
       }
     },
     "noteAttribution": "La somme des lignes par unité peut différer du total : une dose est attribuée à l'unité où se trouvait l'usager à l'instant de l'administration, un jour-présence à l'unité où il se trouvait à minuit ; DOT et LOT d'une journée partagée entre deux unités comptent dans chacune, une seule fois au total."
+  },
+  "listesTravail": {
+    "titre": "Listes de travail",
+    "explication": "Usagers de vos unités, cliniques et spécialités, localisés depuis l'ADT, avec leurs alertes et leur responsable du suivi.",
+    "choix": "Listes de travail",
+    "ouvrir": "Ouvrir la liste {{nom}}",
+    "aucuneListe": "Aucune liste de travail n'est encore définie dans votre portée.",
+    "aucunUsager": "Aucun usager ne figure dans cette liste.",
+    "nombre_one": "{{count}} usager dans cette liste.",
+    "nombre_other": "{{count}} usagers dans cette liste.",
+    "tableau": "Usagers de la liste",
+    "enAlerte": "Usagers en alerte seulement",
+    "exporter": "Exporter vers Excel",
+    "rien": "—",
+    "ajoute": "Ajouté à la liste",
+    "ouvrirFiche": "Fiche de l'usager {{usager}}",
+    "sansSejour": "Aucun séjour reçu",
+    "sortiLe": "Sorti le {{date}}",
+    "uniteInconnue": "Unité non précisée",
+    "unite": "{{unite}} ({{installation}})",
+    "depuis": "depuis le {{date}}",
+    "duree_one": "{{count}} jour",
+    "duree_other": "{{count}} jours",
+    "age_one": "{{count}} an",
+    "age_other": "{{count}} ans",
+    "sansSuivi": "Aucun responsable",
+    "suiviPar": "{{responsable}}, depuis le {{date}}",
+    "annoter": "Annoter l'usager {{usager}}",
+    "retirer": "Retirer l'usager {{usager}}",
+    "annoterTitre": "Annoter l'usager {{usager}}",
+    "annoterExplication": "L'annotation n'est visible que des personnes qui gèrent cette liste ; elle n'entre dans aucun journal.",
+    "annoterConfirmer": "Enregistrer l'annotation",
+    "retirerTitre": "Retirer l'usager {{usager}}",
+    "retirerExplication": "L'usager ne paraîtra plus dans cette liste tant qu'il n'y est pas ajouté de nouveau depuis sa fiche.",
+    "retirerConfirmer": "Retirer de la liste",
+    "colonnes": {
+      "usager": "Usager",
+      "lieu": "Lieu",
+      "duree": "Durée",
+      "service": "Service",
+      "medecin": "Médecin",
+      "motif": "Motif",
+      "sexe": "Sexe",
+      "age": "Âge",
+      "alertes": "Alertes",
+      "annotation": "Annotation",
+      "suivi": "Suivi",
+      "actions": "Actions"
+    },
+    "tri": {
+      "trier": "(trier en ordre croissant)",
+      "inverser": "(trier en ordre décroissant)"
+    },
+    "alertes": {
+      "aucune": "Aucune",
+      "ouvertes_one": "{{count}} alerte ouverte",
+      "ouvertes_other": "{{count}} alertes ouvertes",
+      "priorite": "Priorité de rang {{rang}} ({{code}})",
+      "nouvelles_one": "dont {{count}} nouvelle aujourd'hui",
+      "nouvelles_other": "dont {{count}} nouvelles aujourd'hui"
+    },
+    "portee": {
+      "UNITE": "Portée : unité ou clinique {{cible}}.",
+      "SPECIALITE": "Portée : spécialité {{cible}}.",
+      "PERSONNELLE": "Liste personnelle : usagers ajoutés un à un."
+    },
+    "nature": {
+      "UNITE": "Unité ou clinique ambulatoire",
+      "SPECIALITE": "Spécialité médicale",
+      "PERSONNELLE": "Personnelle (usagers ajoutés)"
+    },
+    "creation": {
+      "ouvrir": "Créer une liste de travail",
+      "titre": "Nouvelle liste de travail",
+      "nom": "Nom de la liste",
+      "nature": "Portée",
+      "unite": "Unité ou clinique ambulatoire",
+      "specialite": "Spécialité médicale",
+      "specialiteCode": "Code de la spécialité (ADT)",
+      "specialiteAide": "Aucune spécialité n'est en cours : saisissez le code reçu du système d'admission.",
+      "personnelleAide": "Vous ajouterez les usagers un à un depuis leur fiche.",
+      "choisir": "Choisir…",
+      "confirmer": "Créer la liste"
+    },
+    "renommer": {
+      "ouvrir": "Renommer la liste {{nom}}",
+      "titre": "Renommer la liste {{nom}}",
+      "confirmer": "Renommer"
+    },
+    "annotation": {
+      "libelle": "Annotation",
+      "aide": "Facultative, au plus {{maximum}} caractères."
+    },
+    "ajout": {
+      "ouvrir": "Ajouter à une liste de travail",
+      "titre": "Ajouter l'usager à une liste de travail",
+      "liste": "Liste de travail",
+      "confirmer": "Ajouter à la liste",
+      "reussi": "L'usager a été ajouté à la liste."
+    },
+    "suivi": {
+      "titre": "Suivi de l'usager",
+      "personne": "Personne ne suit cet usager.",
+      "par": "Suivi par {{responsable}} depuis le {{date}}.",
+      "parMoi": "Vous suivez cet usager depuis le {{date}}.",
+      "prendre": "Prendre en charge le suivi",
+      "confier": "Confier le suivi à une personne",
+      "transferer": "Transférer le suivi",
+      "transfertTitre": "Transférer le suivi de l'usager",
+      "transfertExplication": "Choisissez une personne habilitée ; le transfert est journalisé.",
+      "destinataire": "Personne qui recevra le suivi",
+      "transfertConfirmer": "Confirmer le transfert"
+    }
   }
 }

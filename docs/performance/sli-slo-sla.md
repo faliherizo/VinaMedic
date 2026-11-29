@@ -136,6 +136,19 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/patients/{id}/resultats` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/patients/{id}/antibiogrammes` | L2 | 300 ms | à mesurer (plan `vm05`, fin de semaine) — antibiogrammes de l'usager paginés par culture, toutes versions, libellés en vigueur (VM-05) |
 | `GET /api/v1/patients/{id}/ligne-temps` | L3 | 1 s | à mesurer (plan `vm08`, fin de semaine) — ENF-24 (ligne du temps ≤ 1 s) : composition à la lecture de ports bornés et consignation de la consultation dans la même requête (VM-08, ADR 0049, ADR 0050) |
+| `GET /api/v1/listes-travail` | L1 | 150 ms | à mesurer (plan `vm09`, fin de semaine) — listes visibles du tenant paginées en base, listes d'unité restreintes à la portée d'installation (VM-09) |
+| `POST /api/v1/listes-travail` | E1 | 500 ms | à mesurer (fin de semaine) — création d'une liste : unité vérifiée dans la portée, nom unique (VM-09) |
+| `GET /api/v1/listes-travail/options` | L1 | 150 ms | à mesurer (fin de semaine) — unités de la portée et spécialités des séjours en cours, deux référentiels bornés (VM-09) |
+| `GET /api/v1/listes-travail/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — une liste et son ETag (VM-09) |
+| `PUT /api/v1/listes-travail/{id}` | E1 | 500 ms | à mesurer (fin de semaine) — renommage, écriture conditionnelle (ADR 0040) |
+| `GET /api/v1/patients/{id}/suivi` | L1 | 150 ms | à mesurer (fin de semaine) — responsable du suivi et son ETag (VM-09) |
+| `POST /api/v1/patients/{id}/suivi` | E1 | 500 ms | à mesurer (fin de semaine) — prise en charge et entrée du journal chaîné dans la même transaction (VM-09) |
+| `GET /api/v1/suivi/destinataires` | L2 | 300 ms | à mesurer (fin de semaine) — comptes actifs habilités, paginés en base (VM-09) |
+| `GET /api/v1/listes-travail/{id}/usagers` | L3 | 1 s | à mesurer (plan `vm09`, fin de semaine) — ENF-24 : usagers composés à la lecture (séjours en cours de la portée ≤ 500, entrées ≤ 500, résumé groupé des alertes, suivis de la page), tri puis page (VM-09, ADR 0051) |
+| `GET /api/v1/listes-travail/{id}/export` | L3 | 1 s | à mesurer (plan `vm09`, fin de semaine) — même composition, toutes les pages, classeur XLSX (VM-09) |
+| `POST /api/v1/listes-travail/{id}/usagers` | E1 | 500 ms | à mesurer (fin de semaine) — ajout, retrait ou réinscription d'un usager (VM-09) |
+| `PUT /api/v1/listes-travail/{id}/usagers/{patientId}` | E1 | 500 ms | à mesurer (fin de semaine) — annotation ou retrait, écriture conditionnelle (ADR 0040) |
+| `PUT /api/v1/patients/{id}/suivi` | E1 | 500 ms | à mesurer (fin de semaine) — transfert du suivi et entrée du journal chaîné dans la même transaction (VM-09) |
 | `ORU^R01 avec antibiogramme → accusé` | E1 | 500 ms | à mesurer (plan `vm05`, issue `TRAITE` ⇔ ACK AA vérifiée) — résultat, isolats et sensibilités traduits et versionnés dans l'unité de travail du message (VM-05) |
 | `GET /api/v1/decision/alertes` | L2 | 300 ms | à mesurer (plan `vm10`, fin de semaine) — alertes paginées par rang de priorité puis dernier constat, filtres état, priorité, nouvelles du jour, usager (VM-10) |
 | `GET /api/v1/decision/alertes/{id}` | L1 | 150 ms | à mesurer (plan `vm10`, fin de semaine) — une alerte et son ETag |
@@ -277,6 +290,7 @@ Les administrations d'un usager se lisent en deux requêtes par page (total, pag
 | Antibiogrammes cumulés (VM-14) | même jeu `microbiologie volume-001` lu sur une année (2025-11-01 → 2026-10-31) : ≈ 5 000 premiers isolats (3 organismes × usager), 20 molécules ; paramètres du tenant en ajout seul, aucune donnée supplémentaire | antibiogramme annuel d'un CISSS : ≈ 15 000 cultures positives, 30 à 60 molécules testées | `vm14` |
 | Consommation (VM-07) | aucune table de volume propre (indicateurs calculés à la lecture, ADR 0047) : les 60 000 administrations de VM-04 et 2 000 séjours (jeu Liquibase `parcours volume-001` : admission le 2026-09-28 dans une unité des 22 installations de mesure, un sur trois transféré le 2026-10-05, un sur deux sorti le 2026-10-20) ; 3 conversions d'unités (`consommation volume-001`) | 3 sites, ≈ 300 lits : ≈ 9 000 jours-présence et 30 000 à 60 000 doses par mois | `vm07` |
 | Ligne du temps (VM-08) | aucune donnée propre (composition à la lecture, ADR 0049) : administrations de `pharmacie volume-002` (2 000 usagers, 10 jours), cultures de `microbiologie volume-001` ; mesures suivies : aucun jeu `volume` (reste à faire : les résultats du jeu n'ont pas de mesures) | par usager hospitalisé : 1 à 3 antibiotiques, 2 à 6 cultures et 20 à 60 mesures sur 14 jours ; fenêtre ≤ 92 jours | `vm08` |
+| Listes de travail (VM-09) | jeu Liquibase `suivi volume-vm09-listes` : une liste de l'unité U-01 de l'installation de mesure 1 par tenant de mesure ; ses membres sont les séjours en cours du jeu `parcours volume-001` dans cette unité, les alertes celles de `decision volume-001` | une unité de 20 à 60 lits ; 5 à 50 usagers ajoutés ou retirés par liste ; une page de 20 usagers | `vm09` |
 
 La liste paginée des antimicrobiens lit quatre requêtes par page quel que soit le volume (total, page, DDD et périodes de la page,
 plans dans la [fiche VM-01](../stories/VM-01.md#7-plans-dexécution-explain)) ; le port publié répond par une requête indexée.

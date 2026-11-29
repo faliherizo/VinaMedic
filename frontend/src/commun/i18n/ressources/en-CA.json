@@ -64,7 +64,8 @@
     "secondFacteur": "Second factor",
     "annuaire": "Directory and second factor",
     "antibiogrammeCumule": "Cumulative antibiogram",
-    "consommation": "Antimicrobial use"
+    "consommation": "Antimicrobial use",
+    "listesTravail": "Work lists"
   },
   "commun": {
     "chargement": "Loading…",
@@ -448,7 +449,24 @@
       "decision.alerte.introuvable": "This alert cannot be found.",
       "decision.alerte.etat-incompatible": "This action does not apply to the alert's current state.",
       "decision.alerte.report-invalide": "Choose a postponement date from tomorrow to one year ahead.",
-      "decision.alerte.motif-invalide": "Enter a reason of 1 to 500 characters."
+      "decision.alerte.motif-invalide": "Enter a reason of 1 to 500 characters.",
+      "suivi.liste-travail-introuvable": "This work list cannot be found.",
+      "suivi.liste-travail.nom-deja-utilise": "A list already has this name: choose another one.",
+      "suivi.liste-travail.nom-invalide": "Enter a name of 1 to 120 characters.",
+      "suivi.liste-travail.portee-invalide": "Choose the unit or specialty that defines the list.",
+      "suivi.liste-travail.unite-inconnue": "This unit does not exist in your organization: choose one from the list.",
+      "suivi.liste-travail.specialite-invalide": "Enter a specialty code of 1 to 20 letters, digits, dots, hyphens or underscores.",
+      "suivi.liste-travail.trop-nombreuses": "Your organization has reached the maximum number of work lists (200).",
+      "suivi.liste-travail.trop-volumineuse": "This list has more than 500 patients: narrow its scope.",
+      "suivi.liste-travail.pleine": "This list already has 500 added or removed patients.",
+      "suivi.liste-travail.usager-deja-inscrit": "This patient is already on this list.",
+      "suivi.liste-travail.entree-introuvable": "This patient is no longer on the list: reload it.",
+      "suivi.liste-travail.annotation-trop-longue": "The note exceeds 1,000 characters: shorten it.",
+      "suivi.liste-travail.tri-invalide": "This sort order is not offered.",
+      "suivi.suivi-introuvable": "Nobody follows this patient yet: take charge first.",
+      "suivi.suivi.deja-pris-en-charge": "Someone already follows this patient: transfer the follow-up instead.",
+      "suivi.suivi.destinataire-non-habilite": "This person cannot receive the follow-up: choose an authorized person.",
+      "suivi.suivi.destinataire-identique": "This person already follows the patient: choose someone else."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -2324,6 +2342,21 @@
         "Patient-days: days spent by patients in the population; the admission day counts, the discharge day does not.",
         "Indicator per 1,000 patient-days: numerator × 1,000 ÷ patient-days, rounded to the hundredth; absent when there are no patient-days."
       ]
+    },
+    "listesTravail": {
+      "titre": "Work lists",
+      "objet": "Follow the patients of a unit, an outpatient clinic, a specialty or a personal list, and those with alerts.",
+      "etapes": [
+        "Open a list, or create one by choosing its scope.",
+        "Sort by alert priority, age, sex, specialty, reason or length of stay; check “alerts only” if needed.",
+        "Annotate or remove a patient; add one from their record.",
+        "Export the list to Excel; transfer a patient's follow-up from their record."
+      ],
+      "notions": [
+        "A unit or specialty list is made of the current stays received from the ADT, plus added patients, minus removed ones.",
+        "Follow-up transfers are logged; only an authorized person can receive one.",
+        "A change made meanwhile by another person is reported with their name."
+      ]
     }
   },
   "vitrine": {
@@ -2895,5 +2928,118 @@
       }
     },
     "noteAttribution": "The sum of the unit rows may differ from the total: a dose is attributed to the unit where the patient was at the time of administration, a patient-day to the unit where the patient was at midnight; DOT and LOT of a day split between two units count in each, once in the total."
+  },
+  "listesTravail": {
+    "titre": "Work lists",
+    "explication": "Patients of your units, clinics and specialties, located from the ADT, with their alerts and follow-up owner.",
+    "choix": "Work lists",
+    "ouvrir": "Open the {{nom}} list",
+    "aucuneListe": "No work list is defined in your scope yet.",
+    "aucunUsager": "No patient is on this list.",
+    "nombre_one": "{{count}} patient on this list.",
+    "nombre_other": "{{count}} patients on this list.",
+    "tableau": "Patients on the list",
+    "enAlerte": "Patients with alerts only",
+    "exporter": "Export to Excel",
+    "rien": "—",
+    "ajoute": "Added to the list",
+    "ouvrirFiche": "Record of patient {{usager}}",
+    "sansSejour": "No stay received",
+    "sortiLe": "Discharged on {{date}}",
+    "uniteInconnue": "Unit not specified",
+    "unite": "{{unite}} ({{installation}})",
+    "depuis": "since {{date}}",
+    "duree_one": "{{count}} day",
+    "duree_other": "{{count}} days",
+    "age_one": "{{count}} year",
+    "age_other": "{{count}} years",
+    "sansSuivi": "No owner",
+    "suiviPar": "{{responsable}}, since {{date}}",
+    "annoter": "Annotate patient {{usager}}",
+    "retirer": "Remove patient {{usager}}",
+    "annoterTitre": "Annotate patient {{usager}}",
+    "annoterExplication": "The note is only visible to people who manage this list; it is never logged.",
+    "annoterConfirmer": "Save the note",
+    "retirerTitre": "Remove patient {{usager}}",
+    "retirerExplication": "The patient will no longer appear on this list until added again from their record.",
+    "retirerConfirmer": "Remove from the list",
+    "colonnes": {
+      "usager": "Patient",
+      "lieu": "Location",
+      "duree": "Length of stay",
+      "service": "Service",
+      "medecin": "Physician",
+      "motif": "Reason",
+      "sexe": "Sex",
+      "age": "Age",
+      "alertes": "Alerts",
+      "annotation": "Note",
+      "suivi": "Follow-up",
+      "actions": "Actions"
+    },
+    "tri": {
+      "trier": "(sort ascending)",
+      "inverser": "(sort descending)"
+    },
+    "alertes": {
+      "aucune": "None",
+      "ouvertes_one": "{{count}} open alert",
+      "ouvertes_other": "{{count}} open alerts",
+      "priorite": "Priority rank {{rang}} ({{code}})",
+      "nouvelles_one": "including {{count}} new today",
+      "nouvelles_other": "including {{count}} new today"
+    },
+    "portee": {
+      "UNITE": "Scope: unit or clinic {{cible}}.",
+      "SPECIALITE": "Scope: specialty {{cible}}.",
+      "PERSONNELLE": "Personal list: patients added one by one."
+    },
+    "nature": {
+      "UNITE": "Unit or outpatient clinic",
+      "SPECIALITE": "Medical specialty",
+      "PERSONNELLE": "Personal (added patients)"
+    },
+    "creation": {
+      "ouvrir": "Create a work list",
+      "titre": "New work list",
+      "nom": "List name",
+      "nature": "Scope",
+      "unite": "Unit or outpatient clinic",
+      "specialite": "Medical specialty",
+      "specialiteCode": "Specialty code (ADT)",
+      "specialiteAide": "No specialty is in progress: enter the code received from the admission system.",
+      "personnelleAide": "You will add patients one by one from their record.",
+      "choisir": "Choose…",
+      "confirmer": "Create the list"
+    },
+    "renommer": {
+      "ouvrir": "Rename the {{nom}} list",
+      "titre": "Rename the {{nom}} list",
+      "confirmer": "Rename"
+    },
+    "annotation": {
+      "libelle": "Note",
+      "aide": "Optional, at most {{maximum}} characters."
+    },
+    "ajout": {
+      "ouvrir": "Add to a work list",
+      "titre": "Add the patient to a work list",
+      "liste": "Work list",
+      "confirmer": "Add to the list",
+      "reussi": "The patient was added to the list."
+    },
+    "suivi": {
+      "titre": "Patient follow-up",
+      "personne": "Nobody follows this patient.",
+      "par": "Followed by {{responsable}} since {{date}}.",
+      "parMoi": "You have followed this patient since {{date}}.",
+      "prendre": "Take charge of the follow-up",
+      "confier": "Assign the follow-up to a person",
+      "transferer": "Transfer the follow-up",
+      "transfertTitre": "Transfer the patient's follow-up",
+      "transfertExplication": "Choose an authorized person; the transfer is logged.",
+      "destinataire": "Person who will receive the follow-up",
+      "transfertConfirmer": "Confirm the transfer"
+    }
   }
 }

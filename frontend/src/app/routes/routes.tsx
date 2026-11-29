@@ -39,6 +39,8 @@ import { PageConsommation } from "../../consommation/ui/page/PageConsommation";
 import { SectionAntibiotiquesInfection } from "../../consommation/ui/composant/SectionAntibiotiquesInfection";
 import { PageAntibiogrammeCumule } from "../../microbiologie/ui/page/PageAntibiogrammeCumule";
 import { SectionLigneTemps } from "../../suivi/ui/composant/SectionLigneTemps";
+import { SectionSuiviUsager } from "../../suivi/ui/composant/SectionSuiviUsager";
+import { PageListesTravail } from "../../suivi/ui/page/PageListesTravail";
 import { SectionParcours } from "../../parcours/ui/composant/SectionParcours";
 import { PageInstallations } from "../../organisation/ui/page/PageInstallations";
 import { PageFichePatient } from "../../patient/ui/page/PageFichePatient";
@@ -72,6 +74,7 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/parcours/sejours", libelle: "sejours", permission: "parcours.lire" },
     { chemin: "/parcours/readmissions", libelle: "readmissions", permission: "parcours.lire" }] },
   { cle: "antibiogouvernance", liens: [{ chemin: "/antibiogouvernance/alertes", libelle: "alertes", permission: "decision.alertes.lire" },
+    { chemin: "/listes-travail", libelle: "listesTravail", permission: "suivi.listes-travail.gerer" },
     { chemin: "/consommation", libelle: "consommation", permission: "consommation.lire" },
     { chemin: "/microbiologie/antibiogramme-cumule", libelle: "antibiogrammeCumule", permission: "microbiologie.cumul.lire" }] },
   { cle: "interoperabilite", liens: [{ chemin: "/administration/integration", libelle: "integration", permission: "integration.lire" },
@@ -190,7 +193,8 @@ function AntibiotiquesInfection({ estAvecPrelevements }: { readonly estAvecPrele
 /**
  * Sections de la fiche usager composées ici (un module n'en importe jamais un autre) : parcours, antibiotiques
  * administrés avec `pharmacie.administration.lire` (VM-04), antibiogrammes avec `microbiologie.lire` (VM-05), ligne du temps
- * avec `suivi.ligne-temps.lire` (VM-08), antibiotiques avant et pendant l'infection avec `consommation.usager.lire` (VM-07).
+ * avec `suivi.ligne-temps.lire` (VM-08), antibiotiques avant et pendant l'infection avec `consommation.usager.lire` (VM-07), suivi
+ * de l'usager avec `suivi.listes-travail.gerer` ou `suivi.suivis.transferer` (VM-09).
  */
 function ComplementsFichePatient() {
   const permissions = usePermissions();
@@ -202,10 +206,19 @@ function ComplementsFichePatient() {
       <SectionParcours />
       {avecAdministrations && <SectionAdministrations />}
       {permissions?.has("suivi.ligne-temps.lire") === true && <SectionLigneTemps />}
+      <SuiviFichePatient />
       {avecAntibiogrammes && <SectionAntibiogrammes />}
       {avecAntibiotiquesInfection && <AntibiotiquesInfection estAvecPrelevements={avecAntibiogrammes} />}
     </>
   );
+}
+
+/** Suivi de l'usager (VM-09) : ajout à une liste avec `suivi.listes-travail.gerer`, prise en charge et transfert avec `suivi.suivis.transferer`. */
+function SuiviFichePatient() {
+  const permissions = usePermissions();
+  const peutGerer = permissions?.has("suivi.listes-travail.gerer") === true;
+  const peutTransferer = permissions?.has("suivi.suivis.transferer") === true;
+  return peutGerer || peutTransferer ? <SectionSuiviUsager peutGerer={peutGerer} peutTransferer={peutTransferer} /> : null;
 }
 
 /** Intégration : le rejeu d'un message en exception est proposé seulement avec `integration.administrer` (VM-04). */
@@ -304,6 +317,7 @@ export const routes: RouteObject[] = [
       { path: "/administration/antimicrobiens", element: <Antimicrobiens />, handle: reperes("configuration", "antimicrobiens") },
       { path: "/administration/regles-depistage", element: <ReglesDepistage />, handle: reperes("configuration", "reglesDepistage") },
       { path: "/antibiogouvernance/alertes", element: <Alertes />, handle: reperes("antibiogouvernance", "alertes") },
+      { path: "/listes-travail", element: <PageListesTravail />, handle: reperes("antibiogouvernance", "listesTravail") },
       { path: "/administration/acces", element: <PageAcces />, handle: reperes("administration", "acces") },
       { path: "/administration/annuaire", element: <Annuaire />, handle: reperes("administration", "annuaire") },
       { path: "/compte/second-facteur", element: <PageSecondFacteur />, handle: reperes("compte", "secondFacteur") },
