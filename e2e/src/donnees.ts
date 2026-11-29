@@ -48,6 +48,7 @@ import vm06 from "../donnees/vm06-ldaps-mfa.json" with { type: "json" };
 import vm04 from "../donnees/vm04-administrations.json" with { type: "json" };
 import vm05 from "../donnees/vm05-antibiogrammes.json" with { type: "json" };
 import vm10 from "../donnees/vm10-alertes.json" with { type: "json" };
+import vm12 from "../donnees/vm12-interventions.json" with { type: "json" };
 import vm14 from "../donnees/vm14-antibiogramme-cumule.json" with { type: "json" };
 import vm07 from "../donnees/vm07-consommation.json" with { type: "json" };
 import vm08 from "../donnees/vm08-ligne-du-temps.json" with { type: "json" };
@@ -869,4 +870,23 @@ export const VM11 = {
   patient: vm11.patient as PatientGabarit,
   attendus: Object.fromEntries(Object.entries(vm11.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
     Readonly<Record<keyof typeof vm11.attendus, string>>,
+};
+
+/** VM-12 — interventions : même tenant que VM-10 (alerte émise par le même chemin), type et résultat des catalogues de démonstration. */
+valeursAuGabarit(vm12.intervention.gabaritRecommandation);
+valeursAuGabarit(vm12.intervention.gabaritCommentaire);
+exiger(vm12.tenant === vm10.tenant, "VM-12 : tenant identique à VM-10 (l'alerte vient de son dépistage)");
+exiger(/^[A-Z0-9][A-Z0-9_.-]{0,39}$/.test(vm12.intervention.type) && /^[A-Z0-9][A-Z0-9_.-]{0,39}$/.test(vm12.intervention.resultat),
+  "VM-12 : codes de type et de résultat conformes au référentiel");
+exiger(["lienIntervenir", "titreConsignation"].every((cle) => vm12.attendus[cle as keyof typeof vm12.attendus].includes("{regle}")),
+  "VM-12 : les libellés liés à l'alerte nomment la règle ({regle})");
+exiger(["boutonSuivi", "titreSuivi", "boutonHistorique", "titreHistorique", "boutonCorrection", "titreCorrection"]
+  .every((cle) => vm12.attendus[cle as keyof typeof vm12.attendus].includes("{contexte}")), "VM-12 : les libellés d'une intervention la nomment ({contexte})");
+exiger(ECRANS.some((ecran) => ecran.chemin === vm12.attendus.ecranInterventions && ecran.titre === vm12.attendus.titre),
+  "VM-12 : l'écran figure dans ecrans.json avec le même titre");
+export const VM12 = {
+  ...vm12,
+  tenant: texte(vm12.tenant, "tenant"),
+  attendus: Object.fromEntries(Object.entries(vm12.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
+    Readonly<Record<keyof typeof vm12.attendus, string>>,
 };

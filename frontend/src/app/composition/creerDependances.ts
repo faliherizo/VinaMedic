@@ -45,6 +45,8 @@ import type { ListesTravailGateway } from "../../suivi/application/port/ListesTr
 import { ListesTravailGatewayHttp } from "../../suivi/infrastructure/http/ListesTravailGatewayHttp";
 import type { DecisionGateway } from "../../decision/application/port/DecisionGateway";
 import { DecisionGatewayHttp } from "../../decision/infrastructure/http/DecisionGatewayHttp";
+import type { InterventionGateway } from "../../intervention/application/port/InterventionGateway";
+import { InterventionGatewayHttp } from "../../intervention/infrastructure/http/InterventionGatewayHttp";
 import type { ParcoursGateway } from "../../parcours/application/port/ParcoursGateway";
 import { ParcoursGatewayHttp } from "../../parcours/infrastructure/http/ParcoursGatewayHttp";
 import type { OrganisationGateway } from "../../organisation/application/port/OrganisationGateway";
@@ -88,6 +90,8 @@ export interface Dependances {
   readonly listesTravail: ListesTravailGateway;
   /** Règles de dépistage et alertes (VM-10). */
   readonly decision: DecisionGateway;
+  /** Interventions et leur suivi (VM-12). */
+  readonly intervention: InterventionGateway;
   readonly audit: AuditGateway;
   readonly configuration: ConfigurationGateway;
   readonly notification: NotificationGateway;
@@ -121,6 +125,7 @@ export function creerDependances(session: Session, langue: () => string, transpo
     suivi: new SuiviGatewayHttp(http),
     listesTravail: new ListesTravailGatewayHttp(http),
     decision: new DecisionGatewayHttp(http),
+    intervention: new InterventionGatewayHttp(http),
     audit: new AuditGatewayHttp(http),
     configuration: new ConfigurationGatewayHttp(http),
     notification: new NotificationGatewayHttp(http),

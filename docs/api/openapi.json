@@ -3081,6 +3081,232 @@
         "tags" : [ "lot-migration-controller" ]
       }
     },
+    "/api/v1/intervention/catalogues" : {
+      "get" : {
+        "operationId" : "listerCataloguesIntervention",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CataloguesInterventionReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Types et résultats d'intervention du tenant",
+        "tags" : [ "interventions-controller" ]
+      }
+    },
+    "/api/v1/intervention/interventions" : {
+      "get" : {
+        "operationId" : "listerInterventions",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "patientId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "type",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "resultat",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "enAttente",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseInterventionResumeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Interventions, de la plus récente à la plus ancienne",
+        "tags" : [ "interventions-controller" ]
+      },
+      "post" : {
+        "operationId" : "consignerIntervention",
+        "parameters" : [ {
+          "description" : "Version lue de l'alerte (ETag de GET /api/v1/decision/alertes/{id}), exigée avec alerteId : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NouvelleInterventionDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InterventionConsigneeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Consigner une intervention (If-Match : version de l'alerte)",
+        "tags" : [ "consignation-intervention-controller" ]
+      }
+    },
+    "/api/v1/intervention/interventions/{id}" : {
+      "get" : {
+        "operationId" : "lireIntervention",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InterventionReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Une intervention, son historique et sa version courante (ETag)",
+        "tags" : [ "interventions-controller" ]
+      }
+    },
+    "/api/v1/intervention/interventions/{id}/corrections" : {
+      "post" : {
+        "operationId" : "corrigerIntervention",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CorrectionInterventionDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Corriger par une entrée motivée (If-Match)",
+        "tags" : [ "suivi-intervention-controller" ]
+      }
+    },
+    "/api/v1/intervention/interventions/{id}/suivis" : {
+      "post" : {
+        "operationId" : "suivreIntervention",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SuiviInterventionDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ajouter un suivi daté (If-Match)",
+        "tags" : [ "suivi-intervention-controller" ]
+      }
+    },
     "/api/v1/laboratoire/parametres" : {
       "get" : {
         "operationId" : "lire_7",
@@ -3116,381 +3342,6 @@
           }
         },
         "tags" : [ "parametres-laboratoire-controller" ]
-      }
-    },
-    "/api/v1/listes-travail" : {
-      "get" : {
-        "operationId" : "listerListesTravail",
-        "parameters" : [ {
-          "in" : "query",
-          "name" : "page",
-          "required" : false,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int32"
-          }
-        }, {
-          "in" : "query",
-          "name" : "taille",
-          "required" : false,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int32"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/PageReponseListeTravailReponse"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "Listes de travail visibles, par nom",
-        "tags" : [ "listes-travail-controller" ]
-      },
-      "post" : {
-        "operationId" : "creerListeTravail",
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/NouvelleListeTravailDemande"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ListeTravailReponse"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "Nouvelle liste de travail (unité, spécialité ou personnelle)",
-        "tags" : [ "edition-liste-travail-controller" ]
-      }
-    },
-    "/api/v1/listes-travail/options" : {
-      "get" : {
-        "operationId" : "lireOptionsListesTravail",
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/OptionsListesTravailReponse"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "Unités et spécialités proposées à la création d'une liste",
-        "tags" : [ "listes-travail-controller" ]
-      }
-    },
-    "/api/v1/listes-travail/{id}" : {
-      "get" : {
-        "operationId" : "lireListeTravail",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ListeTravailReponse"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "Une liste de travail et sa version courante (ETag)",
-        "tags" : [ "listes-travail-controller" ]
-      },
-      "put" : {
-        "operationId" : "renommerListeTravail",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }, {
-          "description" : "Version lue (ETag), étiquette forte : \"3\"",
-          "in" : "header",
-          "name" : "If-Match",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/RenommageListeTravailDemande"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK"
-          }
-        },
-        "summary" : "Nouveau nom de la liste (If-Match)",
-        "tags" : [ "edition-liste-travail-controller" ]
-      }
-    },
-    "/api/v1/listes-travail/{id}/export" : {
-      "get" : {
-        "operationId" : "exporterListeTravail",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }, {
-          "in" : "query",
-          "name" : "page",
-          "required" : false,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int32"
-          }
-        }, {
-          "in" : "query",
-          "name" : "taille",
-          "required" : false,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int32"
-          }
-        }, {
-          "in" : "query",
-          "name" : "tri",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "in" : "query",
-          "name" : "ordre",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "in" : "query",
-          "name" : "enAlerte",
-          "required" : false,
-          "schema" : {
-            "type" : "boolean"
-          }
-        }, {
-          "in" : "query",
-          "name" : "format",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "type" : "string",
-                  "format" : "byte"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "Mêmes usagers, toutes les pages, en classeur Excel (format=xlsx)",
-        "tags" : [ "usagers-liste-travail-controller" ]
-      }
-    },
-    "/api/v1/listes-travail/{id}/usagers" : {
-      "get" : {
-        "operationId" : "consulterListeTravail",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }, {
-          "in" : "query",
-          "name" : "page",
-          "required" : false,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int32"
-          }
-        }, {
-          "in" : "query",
-          "name" : "taille",
-          "required" : false,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int32"
-          }
-        }, {
-          "in" : "query",
-          "name" : "tri",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "in" : "query",
-          "name" : "ordre",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "in" : "query",
-          "name" : "enAlerte",
-          "required" : false,
-          "schema" : {
-            "type" : "boolean"
-          }
-        }, {
-          "in" : "query",
-          "name" : "format",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/PageReponseUsagerListeReponse"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "Usagers de la liste : localisation, parcours, alertes, suivi",
-        "tags" : [ "usagers-liste-travail-controller" ]
-      },
-      "post" : {
-        "operationId" : "inscrireUsagerListeTravail",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/InscriptionUsagerListeDemande"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/EntreeListeReponse"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "Ajoute (ou réinscrit) un usager, ou consigne une première décision",
-        "tags" : [ "entrees-liste-travail-controller" ]
-      }
-    },
-    "/api/v1/listes-travail/{id}/usagers/{patientId}" : {
-      "put" : {
-        "operationId" : "modifierUsagerListeTravail",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }, {
-          "in" : "path",
-          "name" : "patientId",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }, {
-          "description" : "Version lue (ETag), étiquette forte : \"3\"",
-          "in" : "header",
-          "name" : "If-Match",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/ModificationUsagerListeDemande"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK"
-          }
-        },
-        "summary" : "Annotation et retrait d'un usager de la liste (If-Match)",
-        "tags" : [ "entrees-liste-travail-controller" ]
       }
     },
     "/api/v1/microbiologie/antibiogrammes-cumules" : {
@@ -4411,99 +4262,6 @@
           }
         },
         "tags" : [ "sejour-controller" ]
-      }
-    },
-    "/api/v1/patients/{id}/suivi" : {
-      "get" : {
-        "operationId" : "lireSuiviUsager",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/SuiviUsagerReponse"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "Responsable du suivi de l'usager et sa version (ETag)",
-        "tags" : [ "suivi-usager-controller" ]
-      },
-      "post" : {
-        "operationId" : "prendreEnChargeSuiviUsager",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/DestinataireSuiviDemande"
-              }
-            }
-          }
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK"
-          }
-        },
-        "summary" : "Prise en charge du suivi (soi-même, ou une personne habilitée)",
-        "tags" : [ "transfert-suivi-controller" ]
-      },
-      "put" : {
-        "operationId" : "transfererSuiviUsager",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }, {
-          "description" : "Version lue (ETag), étiquette forte : \"3\"",
-          "in" : "header",
-          "name" : "If-Match",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/DestinataireSuiviDemande"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK"
-          }
-        },
-        "summary" : "Transfert du suivi à une autre personne habilitée (If-Match)",
-        "tags" : [ "transfert-suivi-controller" ]
       }
     },
     "/api/v1/pharmacie/antimicrobiens" : {
@@ -6644,42 +6402,6 @@
         },
         "tags" : [ "seuils-detection-controller" ]
       }
-    },
-    "/api/v1/suivi/destinataires" : {
-      "get" : {
-        "operationId" : "listerDestinatairesSuivi",
-        "parameters" : [ {
-          "in" : "query",
-          "name" : "page",
-          "required" : false,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int32"
-          }
-        }, {
-          "in" : "query",
-          "name" : "taille",
-          "required" : false,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int32"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/PageReponseDestinataireSuiviReponse"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "Personnes habilitées à qui confier le suivi d'un usager",
-        "tags" : [ "suivi-usager-controller" ]
-      }
     }
   },
   "components" : {
@@ -6854,26 +6576,6 @@
             "format" : "int64"
           },
           "versionRegle" : {
-            "type" : "integer",
-            "format" : "int32"
-          }
-        }
-      },
-      "AlertesUsagerListeReponse" : {
-        "type" : "object",
-        "properties" : {
-          "nouvellesDuJour" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "ouvertes" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "prioriteCode" : {
-            "type" : "string"
-          },
-          "prioriteRang" : {
             "type" : "integer",
             "format" : "int32"
           }
@@ -7361,6 +7063,23 @@
           }
         }
       },
+      "CataloguesInterventionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "resultats" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurInterventionReponse"
+            }
+          },
+          "types" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurInterventionReponse"
+            }
+          }
+        }
+      },
       "CategorieReponse" : {
         "type" : "object",
         "properties" : {
@@ -7544,20 +7263,6 @@
         }
       },
       "Code" : {
-        "type" : "object",
-        "properties" : {
-          "code" : {
-            "type" : "string"
-          },
-          "libelles" : {
-            "type" : "object",
-            "additionalProperties" : {
-              "type" : "string"
-            }
-          }
-        }
-      },
-      "CodeListeTravailReponse" : {
         "type" : "object",
         "properties" : {
           "code" : {
@@ -7841,6 +7546,23 @@
           }
         }
       },
+      "CorrectionInterventionDemande" : {
+        "type" : "object",
+        "properties" : {
+          "motif" : {
+            "type" : "string"
+          },
+          "recommandation" : {
+            "type" : "string"
+          },
+          "resultat" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
       "CorrespondanceGroupeReponse" : {
         "type" : "object",
         "properties" : {
@@ -8039,27 +7761,6 @@
           "catalogueVoiesId" : {
             "type" : "string",
             "format" : "uuid"
-          }
-        }
-      },
-      "DestinataireSuiviDemande" : {
-        "type" : "object",
-        "properties" : {
-          "destinataireId" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }
-      },
-      "DestinataireSuiviReponse" : {
-        "type" : "object",
-        "properties" : {
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "nom" : {
-            "type" : "string"
           }
         }
       },
@@ -8365,6 +8066,41 @@
           }
         }
       },
+      "EntreeInterventionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "datee" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "le" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "motif" : {
+            "type" : "string"
+          },
+          "nature" : {
+            "type" : "string"
+          },
+          "par" : {
+            "type" : "string"
+          },
+          "rang" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "resultat" : {
+            "$ref" : "#/components/schemas/ValeurInterventionReponse"
+          },
+          "texte" : {
+            "type" : "string"
+          },
+          "type" : {
+            "$ref" : "#/components/schemas/ValeurInterventionReponse"
+          }
+        }
+      },
       "EntreeJournalAccesReponse" : {
         "type" : "object",
         "properties" : {
@@ -8424,41 +8160,6 @@
           "version" : {
             "type" : "integer",
             "format" : "int32"
-          }
-        }
-      },
-      "EntreeListeReponse" : {
-        "type" : "object",
-        "properties" : {
-          "annotation" : {
-            "type" : "string"
-          },
-          "estRetire" : {
-            "type" : "boolean"
-          },
-          "patientId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "version" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        }
-      },
-      "EntreeUsagerListeReponse" : {
-        "type" : "object",
-        "properties" : {
-          "annotation" : {
-            "type" : "string"
-          },
-          "modifieeLe" : {
-            "type" : "string",
-            "format" : "date-time"
-          },
-          "version" : {
-            "type" : "integer",
-            "format" : "int64"
           }
         }
       },
@@ -8830,21 +8531,6 @@
           }
         }
       },
-      "InscriptionUsagerListeDemande" : {
-        "type" : "object",
-        "properties" : {
-          "annotation" : {
-            "type" : "string"
-          },
-          "estRetire" : {
-            "type" : "boolean"
-          },
-          "patientId" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }
-      },
       "InstallationDimensionReponse" : {
         "type" : "object",
         "properties" : {
@@ -8905,6 +8591,119 @@
           "typeId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "InterventionConsigneeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "InterventionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "alerteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "consigneeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "consigneePar" : {
+            "type" : "string"
+          },
+          "dernierSuiviDu" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "du" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "entrees" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "historique" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EntreeInterventionReponse"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "patientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "recommandation" : {
+            "type" : "string"
+          },
+          "resultat" : {
+            "$ref" : "#/components/schemas/ValeurInterventionReponse"
+          },
+          "type" : {
+            "$ref" : "#/components/schemas/ValeurInterventionReponse"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "InterventionResumeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "alerteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "consigneeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "consigneePar" : {
+            "type" : "string"
+          },
+          "dernierSuiviDu" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "du" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "entrees" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "patientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "recommandation" : {
+            "type" : "string"
+          },
+          "resultat" : {
+            "$ref" : "#/components/schemas/ValeurInterventionReponse"
+          },
+          "type" : {
+            "$ref" : "#/components/schemas/ValeurInterventionReponse"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },
@@ -9142,32 +8941,6 @@
           }
         }
       },
-      "ListeTravailReponse" : {
-        "type" : "object",
-        "properties" : {
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "nature" : {
-            "type" : "string"
-          },
-          "nom" : {
-            "type" : "string"
-          },
-          "specialiteCode" : {
-            "type" : "string"
-          },
-          "uniteId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "version" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        }
-      },
       "LocataireCreeReponse" : {
         "type" : "object",
         "properties" : {
@@ -9264,17 +9037,6 @@
         }
       },
       "Medecin" : {
-        "type" : "object",
-        "properties" : {
-          "code" : {
-            "type" : "string"
-          },
-          "nom" : {
-            "type" : "string"
-          }
-        }
-      },
-      "MedecinListeTravailReponse" : {
         "type" : "object",
         "properties" : {
           "code" : {
@@ -9382,17 +9144,6 @@
             "additionalProperties" : {
               "type" : "string"
             }
-          }
-        }
-      },
-      "ModificationUsagerListeDemande" : {
-        "type" : "object",
-        "properties" : {
-          "annotation" : {
-            "type" : "string"
-          },
-          "estRetire" : {
-            "type" : "boolean"
           }
         }
       },
@@ -9863,21 +9614,25 @@
           }
         }
       },
-      "NouvelleListeTravailDemande" : {
+      "NouvelleInterventionDemande" : {
         "type" : "object",
         "properties" : {
-          "nature" : {
-            "type" : "string"
-          },
-          "nom" : {
-            "type" : "string"
-          },
-          "specialiteCode" : {
-            "type" : "string"
-          },
-          "uniteId" : {
+          "alerteId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "patientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "recommandation" : {
+            "type" : "string"
+          },
+          "resultat" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
           }
         }
       },
@@ -10083,23 +9838,6 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/UniteOptionCumulReponse"
-            }
-          }
-        }
-      },
-      "OptionsListesTravailReponse" : {
-        "type" : "object",
-        "properties" : {
-          "specialites" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/CodeListeTravailReponse"
-            }
-          },
-          "unites" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/UniteListeTravailReponse"
             }
           }
         }
@@ -10418,33 +10156,6 @@
           }
         }
       },
-      "PageReponseDestinataireSuiviReponse" : {
-        "type" : "object",
-        "properties" : {
-          "elements" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/DestinataireSuiviReponse"
-            }
-          },
-          "page" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "taille" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "total" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "totalPages" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        }
-      },
       "PageReponseDispositionReponse" : {
         "type" : "object",
         "properties" : {
@@ -10607,13 +10318,13 @@
           }
         }
       },
-      "PageReponseLigneConsommationReponse" : {
+      "PageReponseInterventionResumeReponse" : {
         "type" : "object",
         "properties" : {
           "elements" : {
             "type" : "array",
             "items" : {
-              "$ref" : "#/components/schemas/LigneConsommationReponse"
+              "$ref" : "#/components/schemas/InterventionResumeReponse"
             }
           },
           "page" : {
@@ -10634,13 +10345,13 @@
           }
         }
       },
-      "PageReponseListeTravailReponse" : {
+      "PageReponseLigneConsommationReponse" : {
         "type" : "object",
         "properties" : {
           "elements" : {
             "type" : "array",
             "items" : {
-              "$ref" : "#/components/schemas/ListeTravailReponse"
+              "$ref" : "#/components/schemas/LigneConsommationReponse"
             }
           },
           "page" : {
@@ -10911,33 +10622,6 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/SejourListeReponse"
-            }
-          },
-          "page" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "taille" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "total" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "totalPages" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        }
-      },
-      "PageReponseUsagerListeReponse" : {
-        "type" : "object",
-        "properties" : {
-          "elements" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/UsagerListeReponse"
             }
           },
           "page" : {
@@ -11825,14 +11509,6 @@
           }
         }
       },
-      "RenommageListeTravailDemande" : {
-        "type" : "object",
-        "properties" : {
-          "nom" : {
-            "type" : "string"
-          }
-        }
-      },
       "ReportAlerteDemande" : {
         "type" : "object",
         "properties" : {
@@ -12068,55 +11744,6 @@
           }
         }
       },
-      "SejourUsagerListeReponse" : {
-        "type" : "object",
-        "properties" : {
-          "admisLe" : {
-            "type" : "string",
-            "format" : "date-time"
-          },
-          "age" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "dansLUniteDepuis" : {
-            "type" : "string",
-            "format" : "date-time"
-          },
-          "dureeJours" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "installationId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "medecin" : {
-            "$ref" : "#/components/schemas/MedecinListeTravailReponse"
-          },
-          "motif" : {
-            "$ref" : "#/components/schemas/CodeListeTravailReponse"
-          },
-          "sexe" : {
-            "type" : "string"
-          },
-          "sortiLe" : {
-            "type" : "string",
-            "format" : "date-time"
-          },
-          "specialite" : {
-            "$ref" : "#/components/schemas/CodeListeTravailReponse"
-          },
-          "uniteId" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }
-      },
       "SensibiliteLigneTempsReponse" : {
         "type" : "object",
         "properties" : {
@@ -12261,37 +11888,18 @@
         }
       },
       "StreamingResponseBody" : { },
-      "SuiviUsagerListeReponse" : {
+      "SuiviInterventionDemande" : {
         "type" : "object",
         "properties" : {
-          "depuis" : {
-            "type" : "string",
-            "format" : "date-time"
-          },
-          "responsable" : {
-            "type" : "string"
-          }
-        }
-      },
-      "SuiviUsagerReponse" : {
-        "type" : "object",
-        "properties" : {
-          "depuis" : {
-            "type" : "string",
-            "format" : "date-time"
-          },
-          "estMoi" : {
-            "type" : "boolean"
-          },
-          "estSuivi" : {
-            "type" : "boolean"
-          },
-          "responsable" : {
+          "commentaire" : {
             "type" : "string"
           },
-          "version" : {
-            "type" : "integer",
-            "format" : "int64"
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "resultat" : {
+            "type" : "string"
           }
         }
       },
@@ -12541,25 +12149,6 @@
           }
         }
       },
-      "UniteListeTravailReponse" : {
-        "type" : "object",
-        "properties" : {
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "installationId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "installationNom" : {
-            "type" : "string"
-          },
-          "nom" : {
-            "type" : "string"
-          }
-        }
-      },
       "UniteOptionCumulReponse" : {
         "type" : "object",
         "properties" : {
@@ -12592,30 +12181,6 @@
           },
           "nom" : {
             "type" : "string"
-          }
-        }
-      },
-      "UsagerListeReponse" : {
-        "type" : "object",
-        "properties" : {
-          "alertes" : {
-            "$ref" : "#/components/schemas/AlertesUsagerListeReponse"
-          },
-          "entree" : {
-            "$ref" : "#/components/schemas/EntreeUsagerListeReponse"
-          },
-          "origine" : {
-            "type" : "string"
-          },
-          "patientId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "sejour" : {
-            "$ref" : "#/components/schemas/SejourUsagerListeReponse"
-          },
-          "suivi" : {
-            "$ref" : "#/components/schemas/SuiviUsagerListeReponse"
           }
         }
       },
@@ -12715,6 +12280,23 @@
         "properties" : {
           "code" : {
             "type" : "string"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "ValeurInterventionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "estEnVigueur" : {
+            "type" : "boolean"
           },
           "libelles" : {
             "type" : "object",

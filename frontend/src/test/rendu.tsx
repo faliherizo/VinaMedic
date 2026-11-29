@@ -40,6 +40,8 @@ import type { ListesTravailGateway } from "../suivi/application/port/ListesTrava
 import { ListesTravailMemoire } from "./ListesTravailMemoire";
 import type { DecisionGateway } from "../decision/application/port/DecisionGateway";
 import { DecisionMemoire } from "./DecisionMemoire";
+import type { InterventionGateway } from "../intervention/application/port/InterventionGateway";
+import { InterventionMemoire } from "./InterventionMemoire";
 import type { ParcoursGateway } from "../parcours/application/port/ParcoursGateway";
 import { ParcoursMemoire } from "./ParcoursMemoire";
 import type { ConfigurationGateway } from "../configuration/application/port/ConfigurationGateway";
@@ -96,6 +98,7 @@ interface Options {
   readonly suivi?: SuiviGateway;
   readonly listesTravail?: ListesTravailGateway;
   readonly decision?: DecisionGateway;
+  readonly intervention?: InterventionGateway;
   readonly audit?: AuditGateway;
   readonly configuration?: ConfigurationGateway;
   readonly notification?: NotificationGateway;
@@ -118,6 +121,7 @@ function defauts() {
     suivi: new SuiviMemoire(),
     listesTravail: new ListesTravailMemoire(),
     decision: new DecisionMemoire(),
+    intervention: new InterventionMemoire(),
     audit: new AuditMemoire(),
     configuration: new ConfigurationMemoire(),
     notification: new NotificationMemoire(),

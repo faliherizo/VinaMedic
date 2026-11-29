@@ -8,5 +8,11 @@ public enum NatureConsultation {
     /** Données du patient remises à une destination externe (ST-07 c, A-15) ; l'élément est la transmission. */
     TRANSMISSION_EXTERNE,
     /** Ligne du temps de l'usager ouverte (VM-08, EF-34, matrice des opérations) ; l'élément est l'usager. */
-    LIGNE_TEMPS
+    LIGNE_TEMPS,
+    /** Intervention consignée (VM-12, EF-34) ; l'élément est l'intervention. */
+    INTERVENTION_CONSIGNEE,
+    /** Suivi daté ajouté à une intervention (VM-12) ; l'élément est l'intervention. */
+    INTERVENTION_SUIVIE,
+    /** Correction motivée d'une intervention (VM-12) ; l'élément est l'intervention. */
+    INTERVENTION_CORRIGEE
 }

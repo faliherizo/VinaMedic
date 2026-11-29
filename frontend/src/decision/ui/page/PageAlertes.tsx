@@ -12,6 +12,8 @@ import { ModaleActionAlerte } from "../modale/ModaleActionAlerte";
 interface Proprietes {
   /** `decision.alertes.traiter` : sans elle, la liste est en lecture seule (le serveur refuse de toute façon). */
   readonly peutTraiter: boolean;
+  /** `intervention.creer` : lien « Intervenir » sur une alerte ouverte (VM-12). */
+  readonly peutIntervenir: boolean;
 }
 
 interface ProprietesListe extends Proprietes {
@@ -35,7 +37,7 @@ function statutDeLaListe(alertes: ReturnType<typeof useAlertes>, t: ReturnType<t
  * (WCAG 4.1.3), présente dans tous les états et jamais remplacée : un lecteur d'écran annonce chaque changement (chargement, nombre
  * de nouvelles du jour) sans que le focus bouge.
  */
-function ListeAlertes({ filtres, page, onPage, priorites, peutTraiter, onAction }: ProprietesListe) {
+function ListeAlertes({ filtres, page, onPage, priorites, peutTraiter, peutIntervenir, onAction }: ProprietesListe) {
   const { t } = useTranslation();
   const alertes = useAlertes(filtres, page);
   return (
@@ -44,7 +46,8 @@ function ListeAlertes({ filtres, page, onPage, priorites, peutTraiter, onAction 
       {alertes.isError && <AlerteErreur erreur={alertes.error} />}
       {alertes.isSuccess && alertes.data.elements.length > 0 && (
         <>
-          <TableauAlertes alertes={alertes.data.elements} priorites={priorites} peutTraiter={peutTraiter} onAction={onAction} />
+          <TableauAlertes alertes={alertes.data.elements} priorites={priorites} peutTraiter={peutTraiter} peutIntervenir={peutIntervenir}
+            onAction={onAction} />
           <Pagination page={alertes.data.page} totalPages={alertes.data.totalPages} onChanger={onPage} />
         </>
       )}
@@ -53,7 +56,7 @@ function ListeAlertes({ filtres, page, onPage, priorites, peutTraiter, onAction 
 }
 
 /** Alertes du tenant (VM-10, EF-11) : priorité lisible sans la couleur, nouvelles du jour écrites et annoncées, actions en modale. */
-export function PageAlertes({ peutTraiter }: Proprietes) {
+export function PageAlertes({ peutTraiter, peutIntervenir }: Proprietes) {
   const { t } = useTranslation();
   const [filtres, setFiltres] = useState<FiltresAlertes>(AUCUN_FILTRE);
   const [page, setPage] = useState(1);
@@ -66,7 +69,7 @@ export function PageAlertes({ peutTraiter }: Proprietes) {
       {priorites.isError && <AlerteErreur erreur={priorites.error} />}
       <FiltresDesAlertes filtres={filtres} priorites={priorites.data ?? []}
         onAppliquer={(nouveaux) => { setFiltres(nouveaux); setPage(1); }} />
-      <ListeAlertes filtres={filtres} page={page} onPage={setPage} priorites={priorites.data ?? []} peutTraiter={peutTraiter}
+      <ListeAlertes filtres={filtres} page={page} onPage={setPage} priorites={priorites.data ?? []} peutTraiter={peutTraiter} peutIntervenir={peutIntervenir}
         onAction={(alerte, nature) => setAction({ alerte, action: nature })} />
       {action !== null && <ModaleActionAlerte alerte={action.alerte} action={action.action} onFermer={() => setAction(null)} />}
     </main>
