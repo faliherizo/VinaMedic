@@ -55,6 +55,7 @@ le faut, ce que la décision devient ici. Les nouvelles décisions de VinaMedic 
 | [0048](0048-depistage-apres-validation-passage-quotidien-cle-usager-regle.md) | Dépistage (module `decision`) par boîte d'envoi transactionnelle (inscription dans la transaction de la réception, un usager par transaction à la consommation) plus un passage quotidien ; idempotence par verrou consultatif sur la clé usager × règle ; aucune rétroactivité des versions de règle | Accepté |
 | [0049](0049-ligne-du-temps-composee-a-la-lecture.md) | Ligne du temps de l'usager composée à la lecture des ports publiés (aucune donnée copiée), mesures des analyses suivies retenues au laboratoire par catalogue désigné, consultation consignée avant la divulgation | Accepté |
 | [0050](0050-lecture-composee-bornee.md) | Lecture composée bornée : annotation `@LectureComposeeBornee` qui énonce la borne réelle, admise par la règle de pagination ; composants hors des gestionnaires de requête | Accepté |
+| [0051](0051-antibioprophylaxie-cas-chirurgical-saisi-conformite-a-la-lecture.md) | Antibioprophylaxie chirurgicale : cas chirurgical saisi dans `decision` faute d'interface (port `ActesChirurgicaux`), trois stratégies du registre du dépistage, conformité d'une période calculée à la lecture et bornée | Accepté |
 
 **Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
 aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à

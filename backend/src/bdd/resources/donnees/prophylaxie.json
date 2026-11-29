@@ -1,0 +1,35 @@
+{
+  "_description": "VM-11 — antibioprophylaxie chirurgicale (EF-28, DV-2.27). Molécules fictives sous surveillance, types de chirurgie du catalogue désigné, règles de prophylaxie (paramètres du tenant) et chirurgie de référence : incision il y a deux jours à 08:00, fin deux heures plus tard.",
+  "molecules": [
+    { "code": "CEFAZ", "codeAtc": "J01DB04" },
+    { "code": "VANCO", "codeAtc": "J01XA01" }
+  ],
+  "typesChirurgie": ["ORTHO-PTH", "COLORECTALE"],
+  "chirurgie": {
+    "type": "ORTHO-PTH",
+    "joursAvantAujourdhui": 2,
+    "heureIncision": "08:00",
+    "dureeHeures": 2
+  },
+  "regles": {
+    "MOMENT": {
+      "strategie": "PROPHYLAXIE_MOMENT",
+      "parametres": { "fenetreJours": "7", "minutesAvantMax": "60", "typesChirurgie": "ORTHO-PTH" }
+    },
+    "CHOIX": {
+      "strategie": "PROPHYLAXIE_CHOIX",
+      "parametres": { "fenetreJours": "7", "moleculesRecommandees": "CEFAZ" }
+    },
+    "DUREE": {
+      "strategie": "PROPHYLAXIE_PROLONGEE",
+      "parametres": { "fenetreJours": "7", "dureeMaxHeures": "24" }
+    },
+    "MOMENT-INCOMPLETE": {
+      "strategie": "PROPHYLAXIE_MOMENT",
+      "parametres": { "fenetreJours": "7" }
+    }
+  },
+  "priorite": "URGENTE",
+  "suggestion": "Revoir l'antibioprophylaxie de la chirurgie.",
+  "motifAnnulation": "Cas saisi sur le mauvais usager"
+}

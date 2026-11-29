@@ -31,6 +31,10 @@ critères bloquants (DV-1.2, DV-4.1) décident de la soumission.
    **Q-09 à porter au client (proposée par VM-07, non encore inscrite au dossier d'analyse)** : définition attendue de
    l'« épisode infectieux » d'EF-26 (date du prélèvement positif ? jugement clinique ?) et durées par défaut des fenêtres « avant »
    et « pendant » ; VinaMedic laisse aujourd'hui l'utilisateur choisir la date et les durées ([VM-07 §1](stories/VM-07.md)).
+   **Q-10 à porter au client (proposée par VM-11, non encore inscrite au dossier d'analyse)** : un système de bloc opératoire
+   (ou l'ADT, segment PR1) transmet-il le type d'intervention et les heures d'incision et de fin ? Par quel message (SIU^S12,
+   ADT^A08) ? Sans lui, le cas chirurgical de l'antibioprophylaxie est saisi par le pharmacien ([VM-11 §1](stories/VM-11.md),
+   [ADR 0051](adr/0051-antibioprophylaxie-cas-chirurgical-saisi-conformite-a-la-lecture.md)).
 2. **Modules métier** à bâtir sur le squelette (`domaine` / `application` / `infrastructure`, ArchUnit les surveille) :
    `pharmacie`, `microbiologie`, `consommation` (DDD/DOT/LOT), `decision` (règles de dépistage), `suivi` (listes de travail,
    ligne du temps), `intervention` (notes, signature), `rapport`. Ordre et lots : [feuille de route](SQCN-SRI-2026-5126-01_Dossier_Analyse/04_roadmap/01_roadmap.md).

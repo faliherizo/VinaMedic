@@ -83,11 +83,11 @@ public final class DecisionFabrique {
     }
 
     public static Prise prise(String molecule, LocalDate jour) {
-        return new Prise(molecule, "J01DH02", "IV", jour, new BigDecimal("1"), "G");
+        return new Prise(molecule, "J01DH02", "IV", jour.atTime(8, 0), new BigDecimal("1"), "G");
     }
 
     public static Prise prise(String molecule, String voie, LocalDate jour, String quantite) {
-        return new Prise(molecule, "J01DH02", voie, jour, new BigDecimal(quantite), "G");
+        return new Prise(molecule, "J01DH02", voie, jour.atTime(8, 0), new BigDecimal(quantite), "G");
     }
 
     /** Prises quotidiennes d'une molécule, du jour {@code debut} au jour {@code fin} inclus. */

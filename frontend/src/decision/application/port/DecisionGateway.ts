@@ -1,12 +1,14 @@
 import type {
   Alerte, ContenuSaisi, FiltresAlertes, NouvelleRegle, PageDe, Priorite, RegleDepistage, Strategie,
 } from "../../domaine/modele/Decision";
+import type { ProphylaxieGateway } from "./ProphylaxieGateway";
 
 /**
  * Dépistage (VM-10) : alertes du tenant et leur traitement, règles de dépistage versionnées. Toute écriture sur une alerte ou une
  * règle existante porte la version lue (édition concurrente, ADR 0040) : dépassée, elle est refusée en nommant l'auteur.
+ * L'antibioprophylaxie chirurgicale (VM-11) en est une partie étroite, déclarée à part.
  */
-export interface DecisionGateway {
+export interface DecisionGateway extends ProphylaxieGateway {
   listerAlertes(filtres: FiltresAlertes, page: number): Promise<PageDe<Alerte>>;
   /** Version courante d'une alerte, relue après une édition concurrente. */
   lireAlerte(id: string): Promise<Alerte>;

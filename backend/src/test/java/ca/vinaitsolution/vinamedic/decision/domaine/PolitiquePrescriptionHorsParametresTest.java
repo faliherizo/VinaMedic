@@ -57,7 +57,7 @@ class PolitiquePrescriptionHorsParametresTest {
     void doitTairePourUneDoseDansLesBornesUneAutreUniteOuUneAutreVoie() {
         // Arrange
         var temoin = contexte(List.of(prise("MERO", "IV", AUJOURDHUI, "2"), prise("MERO", "PO", AUJOURDHUI, "9"),
-                new Prise("MERO", "J01DH02", "IV", AUJOURDHUI, new BigDecimal("4000"), "MG")), List.of());
+                new Prise("MERO", "J01DH02", "IV", AUJOURDHUI.atTime(8, 0), new BigDecimal("4000"), "MG")), List.of());
 
         // Act
         Optional<Motif> motif = politique.evaluer(temoin, bornes);

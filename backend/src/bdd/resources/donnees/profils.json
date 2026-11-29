@@ -53,5 +53,17 @@
   ],
   "pilote-approbatrice": [
     "referentiel.lire"
+  ],
+  "pharmacienne prophylaxie": [
+    "decision.prophylaxie.lire",
+    "decision.prophylaxie.saisir",
+    "decision.alertes.lire",
+    "decision.regles.administrer"
+  ],
+  "approbatrice prophylaxie": [
+    "decision.regles.approuver"
+  ],
+  "lectrice prophylaxie": [
+    "decision.prophylaxie.lire"
   ]
 }
