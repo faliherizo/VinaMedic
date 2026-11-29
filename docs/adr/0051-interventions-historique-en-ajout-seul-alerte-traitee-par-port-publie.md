@@ -53,7 +53,10 @@ decision`, contrat explicite et doublé en test, refus métier propagés (codes 
 - **(γ)** — nouveau port `decision.application.port.TraitementAlertes#traiter(locataire, alerteId, patientId, modification)`,
   implémenté par `TraitementAlertesAdaptateur` qui délègue à `TraiterAlerteGestionnaire` (`Alerte.traiter`, déjà au domaine) :
   alerte d'un autre usager → `AlerteIntrouvable` (404, indistinct d'une alerte absente), alerte close → `EtatAlerteIncompatible`
-  (409), version dépassée → `ModificationConcurrente` (409 nommant l'auteur). Fichiers **nouveaux** seulement dans `decision`
+  (409), version dépassée → `ModificationConcurrente` (409 nommant l'auteur). **Autorisation** : clore une alerte reste une
+  décision de `decision` — l'adaptateur exige `decision.alertes.traiter` de la personne de la requête (permissions résolues côté
+  serveur, ADR 0007), sinon `TraitementAlerteInterdit` (403) : la permission `intervention.creer` seule ne change jamais l'état
+  d'une alerte. Fichiers **nouveaux** seulement dans `decision`
   (port, commande, gestionnaire, adaptateur, configuration). `intervention` déclare son `UniteDeTravail` (ADR 0012) : alerte
   close, intervention ajoutée et piste d'audit forment un tout ; toute exception annule l'ensemble. Second rideau : index unique
   partiel « une intervention par alerte ».
@@ -62,6 +65,14 @@ decision`, contrat explicite et doublé en test, refus métier propagés (codes 
   recommandation, ni commentaire, ni motif n'y figurent (ils restent dans l'historique de l'intervention, sous RLS).
 - **Rétention** : catégorie `INTERVENTIONS`, famille **clinique** (protégée : archivée puis disposée sur approbation, jamais
   détruite directement), 1 à 100 ans, sans durée par défaut ; l'échéance court depuis la dernière activité (`modifie_le`).
+
+**Couche application.** Les collaborateurs partagés par plusieurs cas d'utilisation du module (`Ecritures` : dépôt, piste d'audit,
+horloge, unité de travail ; `Habillage` : libellés et noms des lectures) vivent dans `application.service`, comme les lectures
+composées de `suivi` (ADR 0050) ; le guide [06](../architecture/06-guide-ddd-clean-cqrs.md) l'inscrit.
+
+**Client.** L'écran lit l'alerte à traiter par l'API de `decision` (`GET /api/v1/decision/alertes/{id}` : version, règle) dans sa
+propre passerelle, sans importer le module `decision` du client ; la clé de cache des alertes du tenant est une convention partagée,
+invalidée après une consignation.
 
 ## Conséquences
 - (+) Rien ne disparaît ni ne se réécrit : une décision clinique erronée se corrige par une entrée motivée, nommée et datée.

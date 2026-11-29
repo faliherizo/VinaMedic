@@ -9,6 +9,7 @@ import ca.vinaitsolution.vinamedic.decision.domaine.entite.Alerte;
 import ca.vinaitsolution.vinamedic.decision.domaine.entite.RegleDepistage;
 import ca.vinaitsolution.vinamedic.decision.domaine.exception.AlerteIntrouvable;
 import ca.vinaitsolution.vinamedic.decision.domaine.exception.EtatAlerteIncompatible;
+import ca.vinaitsolution.vinamedic.decision.domaine.exception.TraitementAlerteInterdit;
 import ca.vinaitsolution.vinamedic.decision.domaine.port.AlerteRepository;
 import ca.vinaitsolution.vinamedic.decision.domaine.port.RegleRepository;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.EtatAlerte;
@@ -24,6 +25,7 @@ import static ca.vinaitsolution.vinamedic.decision.doublure.DecisionFabrique.RED
 import static ca.vinaitsolution.vinamedic.decision.doublure.DecisionFabrique.dureeMax;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /**
  * Contrat du port publié {@code TraitementAlertes} (VM-12, ADR 0051), exécuté contre les doublures en mémoire de decision et contre
@@ -33,6 +35,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 public interface TraitementAlertesContrat {
 
     TraitementAlertes traitement();
+
+    /** Le même port, pour une personne qui ne porte pas {@code decision.alertes.traiter}. */
+    TraitementAlertes sansPermission();
 
     RegleRepository regles();
 
@@ -71,6 +76,22 @@ public interface TraitementAlertesContrat {
         assertThat(traitee.suivi().etat()).isEqualTo(EtatAlerte.TRAITEE);
         assertThat(traitee.revision().version()).isEqualTo(new VersionAgregat(1));
         assertThat(traitee.revision().auteur()).contains(REDACTEUR);
+    }
+
+    @Test
+    default void doitRefuserSansLaPermissionDeTraiterEtLaisserLAlerteOuverte() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        PatientRef patient = new PatientRef(UUID.randomUUID());
+        Alerte alerte = ouverte(locataire, patient);
+
+        // Act
+        Throwable refus = catchThrowable(() -> sansPermission().traiter(locataire, alerte.id().valeur().toString(),
+                patient.valeur().toString(), new Modification(VersionAgregat.INITIALE, REDACTEUR, MAINTENANT)));
+
+        // Assert
+        assertThat(refus).isInstanceOf(TraitementAlerteInterdit.class);
+        assertThat(alertes().parId(locataire, alerte.id()).orElseThrow().suivi().etat()).isEqualTo(EtatAlerte.NOUVELLE);
     }
 
     @Test

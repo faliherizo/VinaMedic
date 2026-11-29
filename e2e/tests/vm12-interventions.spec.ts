@@ -39,8 +39,25 @@ test.describe(LIBELLES.suite, () => {
     await expect(modale).toBeHidden();
     await expect(page.getByRole("row").filter({ hasText: recommandation })).toContainText(ATTENDUS.enAttente);
     await verifierConformite(page);
+  });
+
+  test(LIBELLES.alerteTraitee, async ({ page, request }) => {
+    // Arrange
+    const { libelle } = await emettreAlerte(request);
+    await ouvrirJusquALaLigne(page, ATTENDUS.ecranAlertes, libelle);
+    await page.getByRole("link", { name: rempli(ATTENDUS.lienIntervenir, { regle: libelle }) }).click();
+    const modale = page.getByRole("dialog", { name: rempli(ATTENDUS.titreConsignation, { regle: libelle }) });
+    await modale.getByLabel(ATTENDUS.champType).selectOption(INTERVENTION.type);
+    await modale.getByLabel(ATTENDUS.champRecommandation).fill(valeurUnique(INTERVENTION.gabaritRecommandation));
+    await modale.getByRole("button", { name: ATTENDUS.confirmerConsignation }).click();
+    await expect(modale).toBeHidden();
+
+    // Act
     await page.goto(ATTENDUS.ecranAlertes);
+
+    // Assert
     await expect(page.getByRole("row").filter({ hasText: libelle })).toContainText(ATTENDUS.alerteTraitee);
+    await verifierConformite(page);
   });
 
   test(LIBELLES.suivi, async ({ page, request }) => {
@@ -64,10 +81,40 @@ test.describe(LIBELLES.suite, () => {
     // Assert
     await expect(suivi).toBeHidden();
     await expect(page.getByRole("row").filter({ hasText: recommandation })).toContainText(INTERVENTION.libelleResultat);
+    await verifierConformite(page);
+  });
+
+  test(LIBELLES.historique, async ({ page, request }) => {
+    // Arrange
+    const patient = await creerPatient(request, VM04.tenant, VM04.patient);
+    const recommandation = valeurUnique(INTERVENTION.gabaritRecommandation);
+    await consignerIntervention(request, VM12.tenant, { patientId: patient.id, type: INTERVENTION.type, recommandation });
+    const contexte = contexteDuJour();
+    await ouvrirJusquALaLigne(page, `${ATTENDUS.ecranInterventions}?patientId=${patient.id}`, recommandation);
+
+    // Act
     await page.getByRole("button", { name: rempli(ATTENDUS.boutonHistorique, { contexte }) }).click();
+
+    // Assert
     const historique = page.getByRole("dialog", { name: rempli(ATTENDUS.titreHistorique, { contexte }) });
-    await expect(historique.getByRole("listitem")).toHaveCount(2);
-    await expect(historique.getByRole("heading", { name: new RegExp(`^${ATTENDUS.enteteSuivi}`) })).toBeVisible();
+    await expect(historique.getByRole("listitem")).toHaveCount(1);
+    await expect(historique.getByRole("heading", { name: new RegExp(`^${ATTENDUS.enteteConsignation}`) })).toBeVisible();
+    await verifierConformite(page);
+  });
+
+  test(LIBELLES.correction, async ({ page, request }) => {
+    // Arrange
+    const patient = await creerPatient(request, VM04.tenant, VM04.patient);
+    const recommandation = valeurUnique(INTERVENTION.gabaritRecommandation);
+    await consignerIntervention(request, VM12.tenant, { patientId: patient.id, type: INTERVENTION.type, recommandation });
+    const contexte = contexteDuJour();
+    await ouvrirJusquALaLigne(page, `${ATTENDUS.ecranInterventions}?patientId=${patient.id}`, recommandation);
+
+    // Act
+    await page.getByRole("button", { name: rempli(ATTENDUS.boutonCorrection, { contexte }) }).click();
+
+    // Assert
+    await expect(page.getByRole("dialog", { name: rempli(ATTENDUS.titreCorrection, { contexte }) })).toBeVisible();
     await verifierConformite(page);
   });
 });

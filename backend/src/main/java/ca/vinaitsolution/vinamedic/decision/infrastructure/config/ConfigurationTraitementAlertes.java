@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinamedic.decision.application.commande.gestionnaire.Tr
 import ca.vinaitsolution.vinamedic.decision.application.port.TraitementAlertes;
 import ca.vinaitsolution.vinamedic.decision.domaine.port.AlerteRepository;
 import ca.vinaitsolution.vinamedic.decision.infrastructure.publication.adaptateur.TraitementAlertesAdaptateur;
+import ca.vinaitsolution.vinamedic.decision.infrastructure.securite.PermissionTraiterAlertes;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -22,6 +23,6 @@ public class ConfigurationTraitementAlertes {
 
     @Bean
     TraitementAlertes traitementAlertes(TraiterAlerteGestionnaire traitement) {
-        return new TraitementAlertesAdaptateur(traitement);
+        return new TraitementAlertesAdaptateur(traitement, new PermissionTraiterAlertes());
     }
 }

@@ -63,10 +63,6 @@ public class EntreeJpa {
 
     /** Clé composée (tenant, intervention, rang). */
     public record Cle(UUID locataireId, UUID interventionId, int rang) implements Serializable {
-
-        public Cle() {
-            this(null, null, 0);
-        }
     }
 
     public EntreeJpa(Ligne ligne) {

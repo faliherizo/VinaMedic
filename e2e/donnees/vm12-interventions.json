@@ -2,7 +2,10 @@
   "libelles": {
     "suite": "VM-12 — interventions typées et leur suivi",
     "consignation": "une intervention consignée depuis une alerte la rend « traitée » et paraît en attente de réponse (CA-1, CA-2, CA-9)",
-    "suivi": "un suivi daté consigne le résultat ; l'historique le montre, daté et nommé (CA-3, CA-4, CA-9)"
+    "suivi": "un suivi daté consigne le résultat ; l'historique le montre, daté et nommé (CA-3, CA-4, CA-9)",
+    "alerteTraitee": "en revenant aux alertes, l'alerte à laquelle répond l'intervention est « traitée » (CA-2)",
+    "historique": "l'historique d'une intervention s'ouvre en modale, chaque entrée datée et nommée (CA-4, CA-9)",
+    "correction": "la correction motivée s'ouvre en modale conforme (CA-4, CA-9)"
   },
   "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
   "intervention": {
@@ -32,6 +35,9 @@
     "boutonHistorique": "Historique — {contexte}",
     "titreHistorique": "Historique — {contexte}",
     "contexte": "{type} du {date}",
-    "enteteSuivi": "Suivi — "
+    "enteteSuivi": "Suivi — ",
+    "boutonCorrection": "Corriger — {contexte}",
+    "titreCorrection": "Corriger l'intervention — {contexte}",
+    "enteteConsignation": "Consignation — "
   }
 }

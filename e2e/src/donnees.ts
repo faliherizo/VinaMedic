@@ -833,7 +833,7 @@ exiger(/^[A-Z0-9][A-Z0-9_.-]{0,39}$/.test(vm12.intervention.type) && /^[A-Z0-9][
   "VM-12 : codes de type et de résultat conformes au référentiel");
 exiger(["lienIntervenir", "titreConsignation"].every((cle) => vm12.attendus[cle as keyof typeof vm12.attendus].includes("{regle}")),
   "VM-12 : les libellés liés à l'alerte nomment la règle ({regle})");
-exiger(["boutonSuivi", "titreSuivi", "boutonHistorique", "titreHistorique"]
+exiger(["boutonSuivi", "titreSuivi", "boutonHistorique", "titreHistorique", "boutonCorrection", "titreCorrection"]
   .every((cle) => vm12.attendus[cle as keyof typeof vm12.attendus].includes("{contexte}")), "VM-12 : les libellés d'une intervention la nomment ({contexte})");
 exiger(ECRANS.some((ecran) => ecran.chemin === vm12.attendus.ecranInterventions && ecran.titre === vm12.attendus.titre),
   "VM-12 : l'écran figure dans ecrans.json avec le même titre");

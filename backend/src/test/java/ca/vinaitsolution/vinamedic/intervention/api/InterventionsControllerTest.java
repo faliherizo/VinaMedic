@@ -47,7 +47,8 @@ class InterventionsControllerTest extends IntegrationPostgres {
 
     private final UUID locataire = UUID.randomUUID();
     private final UUID patient = UUID.randomUUID();
-    private final String pharmacienne = Jetons.porteur(locataire, "intervention.lire", "intervention.creer", "intervention.modifier");
+    private final String pharmacienne = Jetons.porteur(locataire, "intervention.lire", "intervention.creer", "intervention.modifier",
+            "decision.alertes.traiter");
     private final String lectrice = Jetons.porteur(locataire, "intervention.lire");
     private final String voisine = Jetons.porteur(UUID.randomUUID(), "intervention.lire", "intervention.creer",
             "intervention.modifier");
@@ -168,6 +169,38 @@ class InterventionsControllerTest extends IntegrationPostgres {
         assertThat(etatAlerte(alerte)).isEqualTo("TRAITEE");
         assertThat(proprietaire().sql("SELECT alerte_id FROM intervention.intervention WHERE locataire_id = ?").params(locataire)
                 .query(UUID.class).single()).isEqualTo(UUID.fromString(alerte));
+    }
+
+    @Test
+    void doitRefuserDeCloreUneAlerteSansLaPermissionDeTraiterLesAlertes() throws Exception {
+        // Arrange
+        String alerte = alerte(patient);
+        String sansTraiter = Jetons.porteur(locataire, "intervention.lire", "intervention.creer");
+
+        // Act
+        ResultActions reponse = envoyer(sansTraiter, INTERVENTIONS, "\"0\"", corps(patient, alerte, "DESESCALADE", null));
+
+        // Assert
+        reponse.andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("decision.alerte.traitement-interdit"));
+        assertThat(donnees.compter("intervention.intervention")).isZero();
+        assertThat(etatAlerte(alerte)).isEqualTo("NOUVELLE");
+    }
+
+    @Test
+    void doitRendreLAlerteOuverteQuandLAjoutDeLInterventionEchoueApresSaCloture() throws Exception {
+        // Arrange
+        String alerte = alerte(patient);
+        proprietaire().sql("INSERT INTO intervention.intervention (locataire_id, id, patient_id, alerte_id, du, type_code, recommandation, "
+                + "entrees, consignee_le, consignee_par, modifie_le) VALUES (?, ?, ?, ?, CURRENT_DATE, 'ARRET', 'Déjà', 1, now(), 'x', now())")
+                .params(locataire, UUID.randomUUID(), patient, UUID.fromString(alerte)).update();
+
+        // Act
+        ResultActions reponse = envoyer(pharmacienne, INTERVENTIONS, "\"0\"", corps(patient, alerte, "DESESCALADE", null));
+
+        // Assert
+        reponse.andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("intervention.alerte.deja-traitee"));
+        assertThat(etatAlerte(alerte)).isEqualTo("NOUVELLE");
+        assertThat(donnees.compter("intervention.intervention")).isEqualTo(1);
     }
 
     @Test

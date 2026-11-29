@@ -461,6 +461,7 @@
       "intervention.suivi.date-invalide": "Choose a date between the intervention day and today.",
       "intervention.correction.sans-effet": "Correct at least one value: type, outcome or recommendation.",
       "intervention.historique.complet": "This intervention has reached the maximum number of entries.",
+      "decision.alerte.traitement-interdit": "Closing an alert with an intervention also requires the permission to handle alerts.",
       "intervention.alerte.deja-traitee": "An intervention already answers this alert."
     },
     "liste": {

@@ -159,7 +159,7 @@ function Antimicrobiens() {
 function Alertes() {
   const permissions = usePermissions();
   return <PageAlertes peutTraiter={permissions?.has("decision.alertes.traiter") === true}
-    peutIntervenir={permissions?.has("intervention.creer") === true} />;
+    peutIntervenir={permissions?.has("intervention.creer") === true && permissions.has("decision.alertes.traiter")} />;
 }
 
 /** Interventions (VM-12) : consignation avec `intervention.creer`, suivi et correction avec `intervention.modifier`. */

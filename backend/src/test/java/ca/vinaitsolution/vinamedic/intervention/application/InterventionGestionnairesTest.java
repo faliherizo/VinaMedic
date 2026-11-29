@@ -72,6 +72,7 @@ class InterventionGestionnairesTest {
 
     InterventionGestionnairesTest() {
         patients.inscrire(patient.toString());
+        catalogues.designer(locataire);
     }
 
     private ConsignerInterventionCommande consigner(Optional<UUID> alerte, Optional<VersionAgregat> version) {
@@ -166,7 +167,7 @@ class InterventionGestionnairesTest {
     @Test
     void doitExigerLesCataloguesDesignes() {
         // Arrange
-        catalogues.retirerDesignation();
+        catalogues.retirerDesignation(locataire);
 
         // Act & Assert
         assertThatThrownBy(() -> consignation.traiter(consigner(Optional.empty(), Optional.empty())))
@@ -297,7 +298,7 @@ class InterventionGestionnairesTest {
     void doitGarderLeCodeSeulDUneValeurQuiNeFigurePlusAuCatalogue() {
         // Arrange
         InterventionId id = consignee();
-        catalogues.retirerDesignation();
+        catalogues.retirerDesignation(locataire);
         LireInterventionGestionnaire lecture = new LireInterventionGestionnaire(interventions.lecture(), habillage);
 
         // Act

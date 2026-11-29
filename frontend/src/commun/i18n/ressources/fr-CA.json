@@ -461,6 +461,7 @@
       "intervention.suivi.date-invalide": "Choisissez une date entre le jour de l'intervention et aujourd'hui.",
       "intervention.correction.sans-effet": "Corrigez au moins une valeur : type, résultat ou recommandation.",
       "intervention.historique.complet": "Cette intervention a atteint le nombre maximal d'entrées.",
+      "decision.alerte.traitement-interdit": "Clore une alerte par une intervention exige aussi la permission de traiter les alertes.",
       "intervention.alerte.deja-traitee": "Une intervention répond déjà à cette alerte."
     },
     "liste": {

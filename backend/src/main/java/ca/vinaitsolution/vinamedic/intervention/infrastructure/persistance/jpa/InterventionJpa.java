@@ -84,10 +84,6 @@ public class InterventionJpa {
 
     /** Clé composée (tenant, identifiant). */
     public record Cle(UUID locataireId, UUID id) implements Serializable {
-
-        public Cle() {
-            this(null, null);
-        }
     }
 
     public InterventionJpa(Identite identite, Etat etat, Revision revision) {

@@ -28,30 +28,37 @@ public final class VoisinsIntervention {
     private VoisinsIntervention() {
     }
 
-    /** Catalogues désignés : DESESCALADE, ARRET (en vigueur), ANCIEN (retiré) ; ACCEPTEE, REFUSEE. */
+    /**
+     * Catalogues désignés par tenant (contrat {@code CataloguesInterventionContrat}) : DESESCALADE, ARRET (en vigueur), ANCIEN
+     * (retiré) ; ACCEPTEE, REFUSEE.
+     */
     public static final class Catalogues implements CataloguesIntervention {
 
-        private boolean estDesigne = true;
+        private final Set<LocataireId> designes = new HashSet<>();
 
-        public void retirerDesignation() {
-            estDesigne = false;
+        public void designer(LocataireId locataire) {
+            designes.add(locataire);
+        }
+
+        public void retirerDesignation(LocataireId locataire) {
+            designes.remove(locataire);
         }
 
         @Override
         public boolean sontDesignes(LocataireId locataire) {
-            return estDesigne;
+            return designes.contains(locataire);
         }
 
         @Override
         public List<ValeurInterventionVue> types(LocataireId locataire) {
-            return estDesigne ? List.of(new ValeurInterventionVue("DESESCALADE", Map.of("fr-CA", "Désescalade"), true),
+            return sontDesignes(locataire) ? List.of(new ValeurInterventionVue("DESESCALADE", Map.of("fr-CA", "Désescalade"), true),
                     new ValeurInterventionVue("ARRET", Map.of("fr-CA", "Arrêt"), true),
                     new ValeurInterventionVue("ANCIEN", Map.of("fr-CA", "Ancien"), false)) : List.of();
         }
 
         @Override
         public List<ValeurInterventionVue> resultats(LocataireId locataire) {
-            return estDesigne ? List.of(new ValeurInterventionVue("ACCEPTEE", Map.of("fr-CA", "Acceptée"), true),
+            return sontDesignes(locataire) ? List.of(new ValeurInterventionVue("ACCEPTEE", Map.of("fr-CA", "Acceptée"), true),
                     new ValeurInterventionVue("REFUSEE", Map.of("fr-CA", "Refusée"), true)) : List.of();
         }
     }
@@ -81,7 +88,10 @@ public final class VoisinsIntervention {
         }
     }
 
-    /** Alertes traitées : chaque appel est retenu ; un refus programmé est levé. */
+    /**
+     * Espion du port {@code TraitementAlertes} (non une doublure de contrat : le contrat s'exécute contre l'adaptateur publié de
+     * decision, en mémoire et sur PostgreSQL) : chaque appel est retenu, un refus programmé est levé.
+     */
     public static final class Alertes implements TraitementAlertes {
 
         private final List<String> traitees = new ArrayList<>();

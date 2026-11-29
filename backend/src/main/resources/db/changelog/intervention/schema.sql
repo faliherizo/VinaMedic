@@ -79,7 +79,8 @@ GRANT SELECT, INSERT ON intervention.entree TO ${role_application};
 --changeset vinamedic:intervention:003-ajout-seul splitStatements:false
 -- Défense en profondeur (ADR 0041, ADR 0051). Hors portée « plateforme » (amorçage, destruction d'un tenant, ADR 0017) et hors
 -- archivage de rétention (variable de transaction app.archivage posée par retention.archiver, propriétaire) : une entrée ne se
--- modifie ni ne se supprime, une intervention ne se supprime pas, rien ne se tronque, même par le propriétaire ; une entrée datée
+-- modifie ni ne se supprime, une intervention ne se supprime pas, rien ne se tronque — protection contre l'accident, pas contre
+-- le propriétaire, qui peut poser ces variables ou désactiver un déclencheur (ADR 0041, portée) ; une entrée datée
 -- après aujourd'hui (fuseau de la plateforme, celui de l'horloge de l'application) est refusée.
 CREATE FUNCTION intervention.refuser_reecriture() RETURNS trigger
     LANGUAGE plpgsql AS $$
