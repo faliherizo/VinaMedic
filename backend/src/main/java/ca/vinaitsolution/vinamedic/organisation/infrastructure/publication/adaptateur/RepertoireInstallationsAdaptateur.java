@@ -27,14 +27,22 @@ public class RepertoireInstallationsAdaptateur implements RepertoireInstallation
 
     @Override
     public Optional<InstallationVue> installation(LocataireId locataire, String installationId) {
-        return installations.parIdentifiant(locataire, new InstallationId(UUID.fromString(installationId)),
-                horloge.aujourdhui());
+        return identifiant(installationId).flatMap(id -> installations.parIdentifiant(locataire, id, horloge.aujourdhui()));
     }
 
     @Override
     public Optional<UniteVue> unite(LocataireId locataire, String installationId, String codeUnite) {
-        return installations.unites(locataire, new InstallationId(UUID.fromString(installationId))).stream()
-                .filter(unite -> unite.code().equals(codeUnite)).findFirst();
+        return identifiant(installationId).flatMap(id -> installations.unites(locataire, id).stream()
+                .filter(unite -> unite.code().equals(codeUnite)).findFirst());
+    }
+
+    /** Un identifiant mal formé ne désigne aucune installation (contrat du port, VM-14b) : vide, jamais une exception. */
+    private static Optional<InstallationId> identifiant(String texte) {
+        try {
+            return Optional.of(new InstallationId(UUID.fromString(texte)));
+        } catch (IllegalArgumentException illisible) {
+            return Optional.empty();
+        }
     }
 
     @Override

@@ -41,6 +41,16 @@ const OPTIONS: OptionsCumul = {
   classesAtc: ["J01DH"],
 };
 
+/** Neuf unités : la liste dépasse le seuil de recherche (VM-14b). */
+const NEUF_UNITES: OptionsCumul = { ...OPTIONS, unites: ["Urgence", "Médecine 4N", "Médecine 5S", "Chirurgie", "Soins intensifs",
+  "Pédiatrie", "Obstétrique", "Hémodialyse", "Gériatrie"].map((nom, rang) => ({ id: `u-${String(rang)}`, installationId: "i-1", nom })) };
+
+function avecNeufUnites(): MicrobiologieMemoire {
+  const memoire = microbiologie();
+  memoire.options = NEUF_UNITES;
+  return memoire;
+}
+
 function configuration(permissions: readonly string[] = [...TOUTES_PERMISSIONS, ...PERMISSIONS_CUMUL]): ConfigurationMemoire {
   const memoire = new ConfigurationMemoire();
   memoire.permissions = permissions;
@@ -118,6 +128,12 @@ const ETATS: readonly (readonly [string, () => Promise<{ container: HTMLElement 
   }],
   ["erreur : filtres refusés", async () => { const rendu = rendre(refus400()); await screen.findByText(/Le calcul est refusé/); return rendu; }],
   ["erreur : périmètre trop large", async () => { const rendu = rendre(refus422()); await screen.findByText(/périmètre est trop large/); return rendu; }],
+  ["recherche dans une longue liste", async () => {
+    const rendu = rendre(avecNeufUnites(), `${PERIODE}&unite=u-0`);
+    await userEvent.setup().type(await screen.findByLabelText("Rechercher : Unités (au prélèvement)"), "medecine");
+    await screen.findByText("2 sur 9 affichées");
+    return rendu;
+  }],
   ["modale des paramètres", () => ouvrirParametres()],
   ["conflit de version des paramètres", conflitDeParametres],
 ];
@@ -412,5 +428,52 @@ describe("PageAntibiogrammeCumule", () => {
 
     // Assert
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+  it("masque les valeurs qui ne correspondent pas, sans tenir compte des accents ni de la casse (VM-14b)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendre(avecNeufUnites(), `${PERIODE}&unite=u-0`);
+
+    // Act
+    await utilisateur.type(await screen.findByLabelText("Rechercher : Unités (au prélèvement)"), "MÉDECINE");
+
+    // Assert
+    expect(screen.getByRole("checkbox", { name: "Hôpital de Sept-Îles — Médecine 5S" })).toBeVisible();
+    expect(screen.queryByRole("checkbox", { name: "Hôpital de Sept-Îles — Urgence" })).not.toBeInTheDocument();
+  });
+
+  it("soumet une case cochée que la recherche masque (VM-14b)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { routeur } = rendre(avecNeufUnites(), `${PERIODE}&unite=u-0`);
+    await utilisateur.type(await screen.findByLabelText("Rechercher : Unités (au prélèvement)"), "medecine");
+    await utilisateur.click(screen.getByRole("checkbox", { name: "Hôpital de Sept-Îles — Médecine 5S" }));
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Calculer l'antibiogramme cumulé" }));
+
+    // Assert
+    await waitFor(() => { expect(routeur.state.location.search).toBe(`${PERIODE}&unite=u-0&unite=u-2`); });
+  });
+
+  it("ne propose pas de recherche dans une courte liste", async () => {
+    // Act
+    rendre(microbiologie(), `${PERIODE}&unite=u-1`);
+
+    // Assert
+    await screen.findByRole("checkbox", { name: "Hôpital de Sept-Îles — Médecine 4N" });
+    expect(screen.queryByLabelText("Rechercher : Unités (au prélèvement)")).not.toBeInTheDocument();
+  });
+
+  it("annonce une seule valeur affichée au singulier", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendre(avecNeufUnites(), `${PERIODE}&unite=u-0`);
+
+    // Act
+    await utilisateur.type(await screen.findByLabelText("Rechercher : Unités (au prélèvement)"), "dialyse");
+
+    // Assert
+    expect(await screen.findByText("1 sur 9 affichée")).toBeInTheDocument();
   });
 });

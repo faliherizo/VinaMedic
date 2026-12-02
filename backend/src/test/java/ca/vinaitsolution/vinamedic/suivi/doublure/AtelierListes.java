@@ -68,7 +68,7 @@ public final class AtelierListes {
     public final SejourRepositoryMemoire sejours = new SejourRepositoryMemoire();
     public final ReglesMemoire regles = new ReglesMemoire();
     public final AlertesMemoire alertes = new AlertesMemoire(regles);
-    public final StructureMemoire structure = new StructureMemoire();
+    public final StructureMemoire structure = new StructureMemoire(locataire);
     public final AnnuaireAuteursMemoire annuaire = new AnnuaireAuteursMemoire();
     public final PersonnesHabiliteesMemoire personnes = new PersonnesHabiliteesMemoire();
     public final Set<String> patients = new HashSet<>();

@@ -132,7 +132,8 @@ class AntibiogrammeCumuleControllerTest extends IntegrationPostgres {
                 .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION,
                         containsString("antibiogramme-cumule-2026-01-01-2026-06-30.csv")));
         assertThat(reponse.andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8))
-                .contains("\"Organisme\";\"Antimicrobien\"").contains("\"CRO\";\"J01DD\";\"5\";\"5\";\"3\";\"1\";\"1\";\"Moins de 30 isolats\"");
+                .contains("Période;2026-01-01 → 2026-06-30").contains("Version des paramètres;0")
+                .contains("Organisme;Antimicrobien").contains("CRO;J01DD;5;5;3;1;1;Moins de 30 isolats");
     }
 
     @Test

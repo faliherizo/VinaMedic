@@ -277,6 +277,7 @@ main.connexion { max-width: 40rem; margin: 0 auto; padding: var(--espace); }
 .precisions-perimetre summary { min-height: var(--cible); padding-block: 0.625rem; cursor: pointer; font-weight: 600; color: var(--primaire); }
 .cases-filtre { display: grid; gap: 0.5rem var(--espace); grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
 .cases-filtre .case { font-weight: 400; }
+.cases-filtre .case[hidden] { display: none; }
 .rappels-cumul { padding-inline-start: 1.25rem; }
 .pourcentage-sensible, .mention-seuil { display: block; font-weight: 700; }
 .mention-seuil { font-style: italic; }

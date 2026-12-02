@@ -22,6 +22,7 @@ import ca.vinaitsolution.vinamedic.microbiologie.application.vue.AntibiogrammeCu
 import ca.vinaitsolution.vinamedic.microbiologie.application.vue.FichierCumulVue;
 import ca.vinaitsolution.vinamedic.microbiologie.application.vue.OptionsCumulVue;
 import ca.vinaitsolution.vinamedic.microbiologie.application.vue.ParametresCumulVue;
+import ca.vinaitsolution.vinamedic.microbiologie.application.vue.PerimetreCumulVue;
 import ca.vinaitsolution.vinamedic.microbiologie.doublure.AntibiogrammeCumuleMemoire;
 import ca.vinaitsolution.vinamedic.microbiologie.doublure.AntibiogrammesMemoire;
 import ca.vinaitsolution.vinamedic.microbiologie.doublure.ParametresCumulMemoire;
@@ -29,11 +30,11 @@ import ca.vinaitsolution.vinamedic.microbiologie.doublure.VoisinsMicrobiologie;
 import ca.vinaitsolution.vinamedic.organisation.application.port.RepertoireInstallations;
 import ca.vinaitsolution.vinamedic.organisation.application.vue.InstallationVue;
 import ca.vinaitsolution.vinamedic.organisation.application.vue.UniteVue;
+import ca.vinaitsolution.vinamedic.parcours.application.vue.LotPresencesVue;
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.AntimicrobienPublieVue;
 import ca.vinaitsolution.vinamedic.referentiel.application.vue.ValeurCatalogueVue;
 import ca.vinaitsolution.vinamedic.support.HorlogeReglable;
 import org.junit.jupiter.api.BeforeEach;
-import ca.vinaitsolution.vinamedic.parcours.application.vue.LotPresencesVue;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -174,7 +175,23 @@ class ParametresEtExportCumulTest {
         // Assert
         assertThat(fichier.nom()).isEqualTo("antibiogramme-cumule-2026-01-01-2026-06-30");
         assertThat(fichier.format()).isEqualTo(format);
-        assertThat(new String(fichier.contenu(), StandardCharsets.UTF_8)).isEqualTo(format + ":30");
+        assertThat(new String(fichier.contenu(), StandardCharsets.UTF_8)).isEqualTo(format + ":30:");
+    }
+
+    @Test
+    void doitNommerLePerimetreDemandeEtGarderUnIdentifiantInconnu() {
+        // Arrange
+        ExporterAntibiogrammeCumuleGestionnaire export = export();
+        UUID inconnue = UUID.randomUUID();
+        CriteresCumul filtres = new CriteresCumul(Optional.of(LocalDate.parse("2026-01-01")), Optional.of(LocalDate.parse("2026-06-30")),
+                List.of(UUID.fromString("0f3c2b1a-0000-4000-8000-00000000aaa1"), inconnue), List.of(), List.of(), List.of(), List.of(),
+                List.of());
+
+        // Act
+        FichierCumulVue fichier = export.traiter(new ExporterAntibiogrammeCumuleRequete(locataire, filtres, Optional.of("csv")));
+
+        // Assert
+        assertThat(new String(fichier.contenu(), StandardCharsets.UTF_8)).isEqualTo("csv:30:HULL," + inconnue);
     }
 
     @ParameterizedTest(name = "{0}")
@@ -195,7 +212,12 @@ class ParametresEtExportCumulTest {
         CalculerAntibiogrammeCumuleGestionnaire calcul = new CalculerAntibiogrammeCumuleGestionnaire(parametres,
                 (tenant, unites, periode, limite) -> new LotPresencesVue(List.of(), false), new AntibiogrammeCumuleMemoire(new AntibiogrammesMemoire()),
                 new LibellesAntibiogrammeGestionnaire(voisins, voisins, voisins));
-        return new ExporterAntibiogrammeCumuleGestionnaire(calcul, List.of(new Format("csv"), new Format("xlsx")));
+        UUID hull = UUID.fromString("0f3c2b1a-0000-4000-8000-00000000aaa1");
+        RepertoireInstallations structure = new Structure(new InstallationVue(hull, "HULL", "Hôpital de Hull", LocalDate.parse("2020-01-01"),
+                Optional.empty(), true, Optional.empty()), new UniteVue(UUID.randomUUID(), hull, "4E", "Médecine 4e"));
+        LireOptionsCumulGestionnaire options = new LireOptionsCumulGestionnaire(structure, voisins, voisins,
+                new LibellesAntibiogrammeGestionnaire(voisins, voisins, voisins));
+        return new ExporterAntibiogrammeCumuleGestionnaire(calcul, options, List.of(new Format("csv"), new Format("xlsx")));
     }
 
     private static CriteresCumul filtres() {
@@ -203,12 +225,14 @@ class ParametresEtExportCumulTest {
                 List.of(), List.of(), List.of(), List.of(), List.of());
     }
 
-    /** Format d'essai : rend son code et le seuil appliqué. */
+    /** Format d'essai : rend son code, le seuil appliqué et les installations du périmètre (code, ou identifiant inconnu). */
     private record Format(String format) implements ExportAntibiogrammeCumule {
 
         @Override
-        public byte[] produire(AntibiogrammeCumuleVue antibiogramme) {
-            return (format + ":" + antibiogramme.seuilMinimal()).getBytes(StandardCharsets.UTF_8);
+        public byte[] produire(AntibiogrammeCumuleVue antibiogramme, PerimetreCumulVue perimetre) {
+            return (format + ":" + antibiogramme.seuilMinimal() + ":" + perimetre.installations().stream()
+                    .map(PerimetreCumulVue.ValeurNommee::code).collect(java.util.stream.Collectors.joining(",")))
+                    .getBytes(StandardCharsets.UTF_8);
         }
     }
 

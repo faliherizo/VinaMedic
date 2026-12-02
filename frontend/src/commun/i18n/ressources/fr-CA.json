@@ -1155,7 +1155,10 @@
         "antimicrobien": "Antibiotiques",
         "classeAtc": "Classes ATC",
         "aucuneOption": "Aucune valeur proposée.",
-        "calculer": "Calculer l'antibiogramme cumulé"
+        "calculer": "Calculer l'antibiogramme cumulé",
+        "rechercher": "Rechercher : {{filtre}}",
+        "affichees_one": "{{count}} sur {{total}} affichée",
+        "affichees_other": "{{count}} sur {{total}} affichées"
       },
       "refus": {
         "titre": "Le calcul est refusé : corrigez le périmètre.",

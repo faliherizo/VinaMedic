@@ -445,4 +445,37 @@ public interface PortsPubliesVm07Contrat {
         assertThat(installations).isEmpty();
         assertThat(structure().unites(autre)).isEmpty();
     }
+
+    @Test
+    default void doitRetrouverUneInstallationParSonIdentifiantEtUneUniteParSonCode() {
+        // Arrange
+        UUID h1 = UUID.randomUUID();
+        UniteVue a = new UniteVue(UUID.randomUUID(), h1, "A", "Unité A");
+        installation(tenant(), new Installation(h1, "H1", "Hôpital 1", List.of(a)));
+
+        // Act
+        Optional<InstallationVue> installation = structure().installation(tenant(), h1.toString());
+
+        // Assert
+        assertThat(installation).map(InstallationVue::code).contains("H1");
+        assertThat(structure().unite(tenant(), h1.toString(), "A")).contains(a);
+        assertThat(structure().unite(tenant(), h1.toString(), "Z")).isEmpty();
+    }
+
+    @Test
+    default void doitTenirUnIdentifiantMalFormeOuDUnAutreTenantPourAucuneInstallation() {
+        // Arrange
+        UUID h1 = UUID.randomUUID();
+        installation(tenant(), new Installation(h1, "H1", "Hôpital 1", List.of(new UniteVue(UUID.randomUUID(), h1, "A", "A"))));
+        LocataireId autre = new LocataireId(UUID.randomUUID());
+
+        // Act
+        Optional<InstallationVue> ailleurs = structure().installation(autre, h1.toString());
+
+        // Assert
+        assertThat(ailleurs).isEmpty();
+        assertThat(structure().installation(tenant(), "illisible")).isEmpty();
+        assertThat(structure().unite(autre, h1.toString(), "A")).isEmpty();
+        assertThat(structure().unite(tenant(), "illisible", "A")).isEmpty();
+    }
 }

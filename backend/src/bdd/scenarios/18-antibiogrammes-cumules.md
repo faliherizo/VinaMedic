@@ -63,11 +63,13 @@ Fonctionnalité: Antibiogrammes cumulés modulables et exportables
 ## Exports (EF-18)
 
 ```gherkin
-  Scénario: EF-18 — l'export CSV porte la période dans son nom et les colonnes traduites
+  Scénario: EF-18 — l'export CSV porte la période dans son nom, son périmètre, la version des paramètres et les colonnes traduites
     Quand « pharmacienne cumul » effectue « l'export CSV du premier semestre 2026 » du jeu « antibiogrammes-cumules »
     Alors la réponse a le statut 200
     Et le fichier exporté est une pièce jointe « csv » de type « text/csv »
-    Et le fichier exporté contient « "Organisme";"Antimicrobien" »
+    Et le fichier exporté contient « Période;2026-01-01 → 2026-06-30 »
+    Et le fichier exporté contient « Version des paramètres;0 »
+    Et le fichier exporté contient « Organisme;Antimicrobien »
 
   Scénario: EF-18 — l'export Excel est un classeur
     Quand « pharmacienne cumul » effectue « l'export XLSX du premier semestre 2026 » du jeu « antibiogrammes-cumules »

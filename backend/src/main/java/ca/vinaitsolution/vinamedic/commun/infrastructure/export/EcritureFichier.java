@@ -1,11 +1,11 @@
-package ca.vinaitsolution.vinamedic.rapport.infrastructure.export;
+package ca.vinaitsolution.vinamedic.commun.infrastructure.export;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
 
-/** Octets d'un fichier exporté, écrits en mémoire ; une erreur d'écriture devient une {@link UncheckedIOException} (500). */
+/** Octets d'un fichier écrit dans un flux en mémoire ; une erreur d'entrée-sortie devient une erreur non vérifiée. */
 public final class EcritureFichier {
 
     /** Ce qui écrit le fichier dans le flux reçu. */

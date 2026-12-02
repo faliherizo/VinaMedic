@@ -1,20 +1,21 @@
 package ca.vinaitsolution.vinamedic.microbiologie.infrastructure.export.adaptateur;
 
-import ca.vinaitsolution.vinamedic.microbiologie.application.vue.AntibiogrammeCumuleVue;
+import ca.vinaitsolution.vinamedic.commun.infrastructure.export.CelluleExport;
+import ca.vinaitsolution.vinamedic.commun.infrastructure.export.TableExport;
 import ca.vinaitsolution.vinamedic.microbiologie.application.vue.AntibiogrammeCumuleVue.AntimicrobienCumule;
 import ca.vinaitsolution.vinamedic.microbiologie.application.vue.AntibiogrammeCumuleVue.OrganismeCumule;
+import ca.vinaitsolution.vinamedic.microbiologie.application.vue.AntibiogrammeCumuleVue;
+import ca.vinaitsolution.vinamedic.microbiologie.application.vue.PerimetreCumulVue;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.valeur.CaseCumulee;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.valeur.PourcentageSensible;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
 
-import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
@@ -36,36 +37,43 @@ public class TableCumulAdaptateur {
 
     private final MessageSource messages;
 
-    /** Cellule : texte, et sa valeur numérique quand elle en a une (cellule numérique d'un classeur). */
-    public record Cellule(String texte, Optional<BigDecimal> nombre) {
-
-        public Cellule {
-            Objects.requireNonNull(texte, "texte");
-            Objects.requireNonNull(nombre, "nombre");
-        }
-
-        static Cellule texte(String texte) {
-            return new Cellule(texte, Optional.empty());
-        }
-
-        static Cellule nombre(BigDecimal nombre) {
-            return new Cellule(nombre.toPlainString(), Optional.of(nombre));
-        }
-
-        static Cellule entier(int nombre) {
-            return nombre(BigDecimal.valueOf(nombre));
-        }
-    }
-
     public TableCumulAdaptateur(MessageSource messages) {
         this.messages = messages;
+    }
+
+    /** Tableau exporté (VM-14b) : contexte (période, périmètre, seuil, version des paramètres), en-têtes et lignes traduits. */
+    public TableExport table(AntibiogrammeCumuleVue antibiogramme, PerimetreCumulVue perimetre) {
+        return new TableExport(traduire(PREFIXE + "titre"), new TableExport.Contexte(traduire(PREFIXE + "contexte"),
+                contexte(antibiogramme, perimetre)), entetes(), lignes(antibiogramme));
+    }
+
+    private List<List<String>> contexte(AntibiogrammeCumuleVue antibiogramme, PerimetreCumulVue perimetre) {
+        return List.of(paire("periode", antibiogramme.periode().du() + " → " + antibiogramme.periode().au()),
+                paire("seuil", Integer.toString(antibiogramme.seuilMinimal())),
+                paire("version", Long.toString(antibiogramme.versionParametres())),
+                paire("installations", noms(perimetre.installations())), paire("unites", noms(perimetre.unites())),
+                paire("typesSpecimen", noms(perimetre.typesSpecimen())), paire("organismes", noms(perimetre.organismes())),
+                paire("antimicrobiens", valeurs(perimetre.antimicrobiens())), paire("classesAtc", valeurs(perimetre.classesAtc())));
+    }
+
+    private List<String> paire(String cle, String valeur) {
+        return List.of(traduire(PREFIXE + "contexte." + cle), valeur);
+    }
+
+    private String noms(List<PerimetreCumulVue.ValeurNommee> valeurs) {
+        return valeurs(valeurs.stream().map(valeur -> libelle(valeur.libelles(), valeur.code())).toList());
+    }
+
+    /** Valeurs d'un filtre jointes ; sans filtre, « Tous ». */
+    private String valeurs(List<String> valeurs) {
+        return valeurs.isEmpty() ? traduire(PREFIXE + "contexte.tous") : String.join(", ", valeurs);
     }
 
     public List<String> entetes() {
         return COLONNES.stream().map(colonne -> traduire(PREFIXE + colonne)).toList();
     }
 
-    public List<List<Cellule>> lignes(AntibiogrammeCumuleVue antibiogramme) {
+    public List<List<CelluleExport>> lignes(AntibiogrammeCumuleVue antibiogramme) {
         Map<UUID, OrganismeCumule> organismes = antibiogramme.organismes().stream()
                 .collect(Collectors.toMap(OrganismeCumule::id, Function.identity()));
         Map<String, AntimicrobienCumule> antimicrobiens = antibiogramme.antimicrobiens().stream()
@@ -79,15 +87,15 @@ public class TableCumulAdaptateur {
                         antimicrobiens.get(cellule.antimicrobien().valeur()), antibiogramme.seuilMinimal())).toList();
     }
 
-    private List<Cellule> ligne(CaseCumulee cellule, OrganismeCumule organisme, AntimicrobienCumule antimicrobien, int seuil) {
-        Cellule pourcentage = cellule.pourcentage().map(PourcentageSensible::valeur).map(Cellule::nombre)
-                .orElseGet(() -> Cellule.texte(messages.getMessage(PREFIXE + "sous-seuil", new Object[] {seuil},
+    private List<CelluleExport> ligne(CaseCumulee cellule, OrganismeCumule organisme, AntimicrobienCumule antimicrobien, int seuil) {
+        CelluleExport pourcentage = cellule.pourcentage().map(PourcentageSensible::valeur).map(CelluleExport::nombre)
+                .orElseGet(() -> CelluleExport.de(messages.getMessage(PREFIXE + "sous-seuil", new Object[] {seuil},
                         LocaleContextHolder.getLocale())));
-        return Stream.of(Cellule.texte(libelle(organisme.libelles(), organisme.code().orElse(organisme.id().toString()))),
-                Cellule.texte(antimicrobien.abreviation().orElse(antimicrobien.code())),
-                Cellule.texte(antimicrobien.classeAtc().orElse("")), Cellule.entier(organisme.isolats()),
-                Cellule.entier(cellule.compte().testes()), Cellule.entier(cellule.compte().sensibles()),
-                Cellule.entier(cellule.compte().intermediaires()), Cellule.entier(cellule.compte().resistants()), pourcentage)
+        return Stream.of(CelluleExport.de(libelle(organisme.libelles(), organisme.code().orElse(organisme.id().toString()))),
+                CelluleExport.de(antimicrobien.abreviation().orElse(antimicrobien.code())),
+                CelluleExport.de(antimicrobien.classeAtc().orElse("")), CelluleExport.entier(organisme.isolats()),
+                CelluleExport.entier(cellule.compte().testes()), CelluleExport.entier(cellule.compte().sensibles()),
+                CelluleExport.entier(cellule.compte().intermediaires()), CelluleExport.entier(cellule.compte().resistants()), pourcentage)
                 .toList();
     }
 

@@ -1,8 +1,10 @@
 package ca.vinaitsolution.vinamedic.microbiologie.infrastructure;
 
-import ca.vinaitsolution.vinamedic.microbiologie.application.vue.AntibiogrammeCumuleVue;
+import ca.vinaitsolution.vinamedic.commun.infrastructure.export.CelluleExport;
 import ca.vinaitsolution.vinamedic.microbiologie.application.vue.AntibiogrammeCumuleVue.AntimicrobienCumule;
 import ca.vinaitsolution.vinamedic.microbiologie.application.vue.AntibiogrammeCumuleVue.OrganismeCumule;
+import ca.vinaitsolution.vinamedic.microbiologie.application.vue.AntibiogrammeCumuleVue;
+import ca.vinaitsolution.vinamedic.microbiologie.application.vue.PerimetreCumulVue;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.valeur.CaseCumulee;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.valeur.CodeAntimicrobien;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.valeur.CompteInterpretations;
@@ -12,7 +14,6 @@ import ca.vinaitsolution.vinamedic.microbiologie.infrastructure.export.adaptateu
 import ca.vinaitsolution.vinamedic.microbiologie.infrastructure.export.adaptateur.CumulXlsxAdaptateur;
 import ca.vinaitsolution.vinamedic.microbiologie.infrastructure.export.adaptateur.TableCumulAdaptateur;
 import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,7 +23,6 @@ import org.springframework.context.support.ResourceBundleMessageSource;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.List;
@@ -32,7 +32,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 /**
  * Exports de l'antibiogramme cumulé (EF-06) : en-têtes traduits, une ligne par case dans l'ordre de l'écran, mention sous le seuil
@@ -62,6 +61,9 @@ class ExportsCumulTest {
         LocaleContextHolder.resetLocaleContext();
     }
 
+    private static final PerimetreCumulVue SANS_FILTRE = new PerimetreCumulVue(List.of(), List.of(), List.of(), List.of(), List.of(),
+            List.of());
+
     private static AntibiogrammeCumuleVue antibiogramme() {
         SeuilIsolats seuil = new SeuilIsolats(3);
         return new AntibiogrammeCumuleVue(new PeriodeAnalyse(LocalDate.parse("2026-01-01"), LocalDate.parse("2026-06-30")), 3, 1,
@@ -81,16 +83,18 @@ class ExportsCumulTest {
         CumulCsvAdaptateur csv = new CumulCsvAdaptateur(table);
 
         // Act
-        String contenu = new String(csv.produire(antibiogramme()), StandardCharsets.UTF_8);
+        String contenu = new String(csv.produire(antibiogramme(), SANS_FILTRE), StandardCharsets.UTF_8);
 
         // Assert
-        assertThat(contenu).startsWith("﻿").contains("\r\n").endsWith("\r\n");
-        assertThat(contenu.substring(1).split("\r\n")).containsExactly(
-                "\"Organisme\";\"Antimicrobien\";\"Classe ATC\";\"Premiers isolats de l'organisme\";\"Isolats testés\";"
-                        + "\"Sensibles (S)\";\"Intermédiaires (I)\";\"Résistants (R)\";\"% sensibles\"",
-                "\"Escherichia coli\";\"CRO\";\"J01DD\";\"5\";\"5\";\"3\";\"1\";\"1\";\"60.00\"",
-                "\"Escherichia coli\";\"MERO\";\"\";\"5\";\"3\";\"3\";\"0\";\"0\";\"100.00\"",
-                "\"'=HYPERLINK(\"\"x\"\")\";\"MERO\";\"\";\"1\";\"1\";\"1\";\"0\";\"0\";\"Moins de 3 isolats\"");
+        assertThat(contenu).startsWith("\uFEFF").contains("\r\n").endsWith("\r\n");
+        assertThat(contenu.substring(1).split("\r\n")).containsExactly("Période;2026-01-01 → 2026-06-30",
+                "Seuil minimal d'isolats;3", "Version des paramètres;1", "Installations;Tous", "Unités de soins;Tous",
+                "Types de spécimen;Tous", "Organismes;Tous", "Antimicrobiens;Tous", "Classes ATC;Tous", "",
+                "Organisme;Antimicrobien;Classe ATC;Premiers isolats de l'organisme;Isolats testés;Sensibles (S);Intermédiaires (I);"
+                        + "Résistants (R);% sensibles",
+                "Escherichia coli;CRO;J01DD;5;5;3;1;1;60.00",
+                "Escherichia coli;MERO;;5;3;3;0;0;100.00",
+                "\"'=HYPERLINK(\"\"x\"\")\";MERO;;1;1;1;0;0;Moins de 3 isolats");
         assertThat(csv.format()).isEqualTo("csv");
     }
 
@@ -104,7 +108,7 @@ class ExportsCumulTest {
                         new SeuilIsolats(3))));
 
         // Act
-        List<List<TableCumulAdaptateur.Cellule>> lignes = table.lignes(sansLibelle);
+        List<List<CelluleExport>> lignes = table.lignes(sansLibelle);
 
         // Assert
         assertThat(table.entetes()).first().isEqualTo("Organism");
@@ -120,7 +124,7 @@ class ExportsCumulTest {
         LocaleContextHolder.setLocale(Locale.forLanguageTag("en-CA"));
 
         // Act
-        List<List<TableCumulAdaptateur.Cellule>> lignes = table.lignes(antibiogramme());
+        List<List<CelluleExport>> lignes = table.lignes(antibiogramme());
 
         // Assert
         assertThat(lignes.getFirst().getFirst().texte()).isEqualTo("Escherichia coli (en)");
@@ -135,7 +139,7 @@ class ExportsCumulTest {
                         new SeuilIsolats(3))));
 
         // Act
-        List<List<TableCumulAdaptateur.Cellule>> lignes = table.lignes(inconnu);
+        List<List<CelluleExport>> lignes = table.lignes(inconnu);
 
         // Assert
         assertThat(lignes.getFirst().getFirst().texte()).isEqualTo(ECOLI.toString());
@@ -147,24 +151,34 @@ class ExportsCumulTest {
         CumulXlsxAdaptateur xlsx = new CumulXlsxAdaptateur(table);
 
         // Act
-        XSSFSheet feuille = new XSSFWorkbook(new ByteArrayInputStream(xlsx.produire(antibiogramme()))).getSheetAt(0);
+        XSSFWorkbook classeur = new XSSFWorkbook(new ByteArrayInputStream(xlsx.produire(antibiogramme(), SANS_FILTRE)));
 
         // Assert
-        assertThat(feuille.getCTWorksheet().getAutoFilter().getRef()).isEqualTo("A1:I4");
-        assertThat(feuille.getPaneInformation().isFreezePane()).isTrue();
-        assertThat(cellule(feuille, 0, 0)).isEqualTo("Organisme");
-        assertThat(feuille.getRow(1).getCell(8).getNumericCellValue()).isEqualTo(60.0);
-        assertThat(feuille.getRow(1).getCell(4).getNumericCellValue()).isEqualTo(5.0);
-        assertThat(cellule(feuille, 3, 8)).isEqualTo("Moins de 3 isolats");
+        assertThat(classeur.getSheetAt(0).getCTWorksheet().getAutoFilter().getRef()).isEqualTo("A1:I4");
+        assertThat(classeur.getSheetAt(0).getPaneInformation().isFreezePane()).isTrue();
+        assertThat(cellule(classeur.getSheetAt(0), 0, 0)).isEqualTo("Organisme");
+        assertThat(classeur.getSheetAt(0).getRow(1).getCell(8).getNumericCellValue()).isEqualTo(60.0);
+        assertThat(classeur.getSheetAt(0).getRow(1).getCell(4).getNumericCellValue()).isEqualTo(5.0);
+        assertThat(cellule(classeur.getSheetAt(0), 3, 8)).isEqualTo("Moins de 3 isolats");
+        assertThat(classeur.getSheetName(1)).isEqualTo("Périmètre");
+        assertThat(cellule(classeur.getSheetAt(1), 2, 1)).isEqualTo("1");
         assertThat(xlsx.format()).isEqualTo("xlsx");
     }
 
     @Test
-    void doitRendreNonVerifieeUneErreurDEcritureDuClasseur() {
-        // Act & Assert
-        assertThatExceptionOfType(UncheckedIOException.class).isThrownBy(() -> CumulXlsxAdaptateur.octets(sortie -> {
-            throw new IOException("disque plein");
-        }));
+    void doitRappelerLePerimetreDemandeNommeEtUnIdentifiantInconnu() {
+        // Arrange
+        String inconnue = UUID.randomUUID().toString();
+        PerimetreCumulVue perimetre = new PerimetreCumulVue(List.of(new PerimetreCumulVue.ValeurNommee("HULL",
+                Map.of("fr-CA", "Hôpital de Hull")), new PerimetreCumulVue.ValeurNommee(inconnue, Map.of())), List.of(), List.of(),
+                List.of(), List.of("MERO", "CEFTRI"), List.of("J01DD"));
+
+        // Act
+        List<List<String>> contexte = table.table(antibiogramme(), perimetre).contexte().lignes();
+
+        // Assert
+        assertThat(contexte).contains(List.of("Installations", "Hôpital de Hull, " + inconnue), List.of("Antimicrobiens", "MERO, CEFTRI"),
+                List.of("Classes ATC", "J01DD"));
     }
 
     private static String cellule(Sheet feuille, int ligne, int colonne) {
