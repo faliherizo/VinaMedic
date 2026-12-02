@@ -138,6 +138,11 @@ public class EtapesNotes {
                 .params(monde.locataire(), UUID.randomUUID()).update();
     }
 
+    @Quand("{texte} consulte les types de document proposés aux modèles")
+    public void consulterLesTypesDeDocument(String profil) {
+        executer(get("/api/v1/intervention/types-documents"), jeton(profil), null);
+    }
+
     @Quand("{texte} crée le modèle de note du jeu")
     public void creerModele(String profil) {
         envoyer(post(MODELES), jeton(profil), null, modele(JEU.texte("/modele/corps"), true));

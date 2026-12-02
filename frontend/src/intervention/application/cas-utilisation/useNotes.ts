@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
+import type { ValeurProposee } from "../../domaine/modele/Intervention";
 import type { ModeleNote, Note, NoteResume, TypeIdentifiantNote, VerificationNote } from "../../domaine/modele/Note";
 import { clesNotes } from "../cle/clesNotes";
 import type { NotesGateway } from "../port/NotesGateway";
@@ -9,6 +10,13 @@ export function useModelesNotes(): UseQueryResult<readonly ModeleNote[]> {
   const gateway = useNotesGateway();
   const session = useSession();
   return useQuery({ queryKey: clesNotes.modeles(session.locataire()), queryFn: () => gateway.listerModeles() });
+}
+
+/** Types de document proposés à la saisie d'un modèle (VM-13b). */
+export function useTypesDocuments(): UseQueryResult<readonly ValeurProposee[]> {
+  const gateway = useNotesGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesNotes.typesDocuments(session.locataire()), queryFn: () => gateway.listerTypesDocuments() });
 }
 
 export function useTypesIdentifiant(): UseQueryResult<readonly TypeIdentifiantNote[]> {

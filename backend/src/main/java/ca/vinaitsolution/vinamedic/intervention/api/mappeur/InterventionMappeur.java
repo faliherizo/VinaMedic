@@ -49,7 +49,7 @@ public final class InterventionMappeur {
                 vue.texte().orElse(null), vue.motif().orElse(null));
     }
 
-    private static ValeurInterventionReponse valeur(ValeurInterventionVue vue) {
+    public static ValeurInterventionReponse valeur(ValeurInterventionVue vue) {
         return new ValeurInterventionReponse(vue.code(), vue.libelles(), vue.estEnVigueur());
     }
 }

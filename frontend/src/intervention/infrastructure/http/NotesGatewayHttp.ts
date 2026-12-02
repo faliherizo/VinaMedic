@@ -1,8 +1,11 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
 import type { NotesGateway } from "../../application/port/NotesGateway";
+import type { ValeurProposee } from "../../domaine/modele/Intervention";
 import type { ModeleNote, Note, NoteResume, SaisieModeleNote, TypeIdentifiantNote, VerificationNote } from "../../domaine/modele/Note";
 import type { ModeleNoteDto, NoteDto, NoteResumeDto, ParametresNotesDto, VerificationNoteDto } from "../dto/NoteDto";
+import type { ValeurProposeeDto } from "../dto/InterventionDto";
+import { versValeurProposee } from "../mappeur/mappeurIntervention";
 import { versModele, versNote, versResume, versVerification } from "../mappeur/mappeurNote";
 
 const BASE = "/api/v1/intervention";
@@ -17,6 +20,10 @@ export class NotesGatewayHttp implements NotesGateway {
 
   async listerModeles(): Promise<readonly ModeleNote[]> {
     return (await this.http.lire<ModeleNoteDto[]>(MODELES)).map(versModele);
+  }
+
+  async listerTypesDocuments(): Promise<readonly ValeurProposee[]> {
+    return (await this.http.lire<ValeurProposeeDto[]>(`${BASE}/types-documents`)).map(versValeurProposee);
   }
 
   async creerModele(saisie: SaisieModeleNote): Promise<void> {

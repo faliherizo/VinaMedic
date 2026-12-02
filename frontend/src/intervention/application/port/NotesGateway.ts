@@ -1,4 +1,5 @@
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
+import type { ValeurProposee } from "../../domaine/modele/Intervention";
 import type { ModeleNote, Note, NoteResume, SaisieModeleNote, TypeIdentifiantNote, VerificationNote } from "../../domaine/modele/Note";
 
 /**
@@ -9,6 +10,8 @@ export interface NotesGateway {
   listerModeles(): Promise<readonly ModeleNote[]>;
   creerModele(saisie: SaisieModeleNote): Promise<void>;
   modifierModele(id: string, saisie: SaisieModeleNote, version: number): Promise<void>;
+  /** Types de document du catalogue désigné (VM-13b), en vigueur ou non : choix proposés à la saisie d'un modèle. */
+  listerTypesDocuments(): Promise<readonly ValeurProposee[]>;
   /** Types d'identifiant du tenant (référentiel), parmi lesquels désigner celui imprimé comme NAM. */
   listerTypesIdentifiant(): Promise<readonly TypeIdentifiantNote[]>;
   lireTypeAssuranceMaladie(): Promise<string | null>;

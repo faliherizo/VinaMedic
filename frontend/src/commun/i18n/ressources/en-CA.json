@@ -2480,7 +2480,7 @@
       "titre": "Note templates",
       "objet": "Prepare your organization's progress notes and the health insurance number they print.",
       "etapes": [
-        "Choose \"New template\": code, labels, document type code and preset text.",
+        "Choose \"New template\": code, labels, document type chosen from the list and preset text.",
         "Insert the variables {{type}}, {{recommandation}}, {{resultat}} and {{date}} in the text: they are filled in from the intervention.",
         "Designate the identifier type printed as the health insurance number."
       ],
@@ -3466,14 +3466,15 @@
         "code": "Code",
         "libelleFr": "Label (French)",
         "libelleEn": "Label (English)",
-        "typeDocument": "Document type code",
+        "typeDocument": "Document type",
         "corps": "Preset text",
-        "estActif": "Active template"
+        "estActif": "Active template",
+        "choisirTypeDocument": "Choose a document type"
       },
       "aide": {
         "code": "Capital letters, digits, \"_\", \".\" or \"-\"; it cannot change afterwards.",
-        "typeDocument": "Code of a value of the document type catalogue, printed with its barcode.",
-        "corps": "Allowed variables: {{type}}, {{recommandation}}, {{resultat}}, {{date}}."
+        "corps": "Allowed variables: {{type}}, {{recommandation}}, {{resultat}}, {{date}}.",
+        "aucunTypeDocument": "No document type is offered yet: designate the organization's document type catalogue in the reference data."
       },
       "enregistrer": "Save",
       "parametres": {
@@ -3483,7 +3484,9 @@
         "aucun": "None (no number printed)",
         "enregistrer": "Save the setting",
         "enregistre": "Setting saved."
-      }
+      },
+      "typeDocument": "{{libelle}} ({{code}})",
+      "typeDocumentRetire": "{{libelle}} ({{code}}) — removed from the catalogue"
     }
   },
   "rapport": {

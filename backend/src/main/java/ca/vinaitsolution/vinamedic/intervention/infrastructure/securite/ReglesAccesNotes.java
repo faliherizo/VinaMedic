@@ -22,6 +22,7 @@ public class ReglesAccesNotes implements ReglesAcces {
     static final String MODELES = "/api/v1/intervention/modeles-notes";
     static final String NOTES = "/api/v1/intervention/notes";
     static final String PARAMETRES = "/api/v1/intervention/parametres-notes";
+    static final String TYPES_DOCUMENTS = "/api/v1/intervention/types-documents";
     static final String NOTES_INTERVENTION = "/api/v1/intervention/interventions/*/notes";
 
     @Override
@@ -32,7 +33,7 @@ public class ReglesAccesNotes implements ReglesAcces {
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
-        autorisations.requestMatchers(HttpMethod.GET, MODELES).hasAnyAuthority(ReglesAccesIntervention.LIRE, ADMINISTRER)
+        autorisations.requestMatchers(HttpMethod.GET, MODELES, TYPES_DOCUMENTS).hasAnyAuthority(ReglesAccesIntervention.LIRE, ADMINISTRER)
                 .requestMatchers(HttpMethod.POST, MODELES).hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.PUT, MODELES + "/*").hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.GET, PARAMETRES).hasAuthority(ADMINISTRER)

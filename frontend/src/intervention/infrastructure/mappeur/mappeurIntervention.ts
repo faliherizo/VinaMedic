@@ -1,10 +1,10 @@
 import type {
   AlerteATraiter, CataloguesIntervention, CorrectionSaisie, EntreeHistorique, FiltresInterventions, Intervention,
-  InterventionDetaillee, NouvelleIntervention, PageDe, SuiviSaisi, ValeurIntervention,
+  InterventionDetaillee, NouvelleIntervention, PageDe, SuiviSaisi, ValeurIntervention, ValeurProposee,
 } from "../../domaine/modele/Intervention";
 import type {
   AlerteATraiterDto, CataloguesInterventionDto, EntreeInterventionDto, InterventionDto, InterventionResumeDto,
-  PageInterventionsDto, ValeurInterventionDto,
+  PageInterventionsDto, ValeurInterventionDto, ValeurProposeeDto,
 } from "../dto/InterventionDto";
 
 function versValeur(dto: ValeurInterventionDto | null | undefined): ValeurIntervention | null {
@@ -31,10 +31,13 @@ export function versPage(dto: PageInterventionsDto): PageDe<Intervention> {
   return { elements: dto.elements.map(versIntervention), page: dto.page, totalPages: dto.totalPages, total: dto.total };
 }
 
+/** Valeur proposée d'un catalogue désigné (type, résultat, type de document), en vigueur ou non. */
+export function versValeurProposee(valeur: ValeurProposeeDto): ValeurProposee {
+  return { code: valeur.code, libelles: valeur.libelles, estEnVigueur: valeur.estEnVigueur };
+}
+
 export function versCatalogues(dto: CataloguesInterventionDto): CataloguesIntervention {
-  const proposer = (valeur: CataloguesInterventionDto["types"][number]) => ({ code: valeur.code, libelles: valeur.libelles,
-    estEnVigueur: valeur.estEnVigueur });
-  return { types: dto.types.map(proposer), resultats: dto.resultats.map(proposer) };
+  return { types: dto.types.map(versValeurProposee), resultats: dto.resultats.map(versValeurProposee) };
 }
 
 export function versAlerte(dto: AlerteATraiterDto): AlerteATraiter {
