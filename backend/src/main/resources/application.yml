@@ -62,6 +62,12 @@ springdoc:
 vinamedic:
   # Fuseau de la plateforme ; le fuseau propre à chaque tenant arrive avec MT-01.
   fuseau-horaire: America/Toronto
+  # Sceau des notes évolutives (VM-13, ADR 0054) : clé privée Ed25519 (PKCS#8, Base64) du coffre ; démarrage refusé sans elle hors
+  # profils local et test. Clés publiques retirées (32 octets, Base64) gardées pour vérifier les notes scellées avant une rotation.
+  notes:
+    signature:
+      cle-privee: ${VINAMEDIC_NOTES_CLE_SIGNATURE:}
+      cles-retirees: ${VINAMEDIC_NOTES_CLES_RETIREES:}
   integration:
     reception:
       # VM-04b : attente maximale du verrou d'une trace MSH-10 tenue par une réception concurrente ; au-delà, refus temporaire

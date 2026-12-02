@@ -176,6 +176,18 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `POST /api/v1/intervention/interventions` | E1 | 500 ms | à mesurer (plan `vm12`, groupe d'écriture, fin de semaine) — usager du jeu volume par recherche, intervention neuve par itération — consignation et, en réponse à une alerte, sa clôture « traitée » sur la version lue, dans une transaction avec la piste d'audit (VM-12, ADR 0052) |
 | `POST /api/v1/intervention/interventions/{id}/suivis` | E1 | 500 ms | à mesurer (plan `vm12`, groupe d'écriture, fin de semaine) — sur la version 0 que le fil vient d'écrire (If-Match) — écriture conditionnelle de la projection et entrée ajoutée |
 | `POST /api/v1/intervention/interventions/{id}/corrections` | E1 | 500 ms | à mesurer (plan `vm12`, groupe d'écriture, fin de semaine) — sur la version 1 laissée par le suivi (If-Match) — entrée motivée, même écriture |
+| `GET /api/v1/intervention/modeles-notes` | L2 | 300 ms | à mesurer (plan `vm13`, fin de semaine) — modèles de note du tenant (≤ 200), par code (VM-13) |
+| `POST /api/v1/intervention/modeles-notes` | E1 | 500 ms | à mesurer (plan `vm13`, groupe d'écriture) — validation du corps (variables fermées) et du type de document au catalogue désigné, borne de 200 sous verrou du tenant |
+| `PUT /api/v1/intervention/modeles-notes/{id}` | E1 | 500 ms | à mesurer (plan `vm13`) — écriture conditionnelle sur la version lue (If-Match) |
+| `GET /api/v1/intervention/parametres-notes` | L1 | 150 ms | à mesurer (plan `vm13`) — type d'identifiant imprimé comme NAM |
+| `PUT /api/v1/intervention/parametres-notes` | E1 | 500 ms | à mesurer (plan `vm13`) — une ligne par tenant |
+| `GET /api/v1/intervention/interventions/{id}/notes` | L1 | 150 ms | à mesurer (plan `vm13`) — notes d'une intervention (≤ 20), résumé de chacune |
+| `POST /api/v1/intervention/interventions/{id}/notes` | E1 | 500 ms | à mesurer (plan `vm13`, groupe d'écriture) — rendu du modèle avec l'intervention habillée, version 1 et piste d'audit dans une transaction (VM-13, ADR 0054) |
+| `GET /api/v1/intervention/notes/{id}` | L1 | 150 ms | à mesurer (plan `vm13`) — note, versions (≤ 50) et signatures, auteurs nommés, ETag |
+| `PUT /api/v1/intervention/notes/{id}` | E1 | 500 ms | à mesurer (plan `vm13`, groupe d'écriture) — version ajoutée sur la version lue (If-Match) |
+| `POST /api/v1/intervention/notes/{id}/signature` | E1 | 800 ms | à mesurer (hors plan `vm13` : le jeu volume n'a pas de compte local à mot de passe ; dette VM-13) — comprend la vérification Argon2id du mot de passe ressaisi (≈ 300 ms, ADR 0039) puis SHA-256 et Ed25519 (ADR 0054) |
+| `GET /api/v1/intervention/notes/{id}/verification` | L1 | 150 ms | à mesurer (plan `vm13`) — empreinte recalculée sur la version signée et contrôle du sceau |
+| `GET /api/v1/intervention/notes/{id}/pdf` | T1 | 2 s | à mesurer (plan `vm13`) — consignation de la divulgation, lecture de l'usager et de l'admission, rendu PDF/A-2b balisé avec trois Code 128 (VM-13) |
 | `GET /api/v1/microbiologie/antibiogrammes-cumules` | T1 | 2 s | à mesurer (plan `vm14`, fin de semaine) — antibiogramme cumulé d'une année du jeu volume : une requête agrégée (premier isolat, interprétation retenue, comptes), seuil et libellés en vigueur (VM-14, ADR 0046) |
 | `GET /api/v1/microbiologie/antibiogrammes-cumules/export` | T1 | 2 s | à mesurer (plan `vm14`) — même calcul, fichier CSV ou XLSX (VM-14) |
 | `GET /api/v1/microbiologie/antibiogrammes-cumules/options` | L2 | 300 ms | à mesurer (plan `vm14`) — installations, unités, valeurs des catalogues désignés, antimicrobiens de l'antibiogramme (VM-14) |

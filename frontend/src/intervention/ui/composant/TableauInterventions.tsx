@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import type { Intervention } from "../../domaine/modele/Intervention";
 import { jourLisible, libelleValeur } from "../../domaine/regle/interventions";
 
@@ -23,6 +24,8 @@ function Actions({ intervention, peutModifier, onAction }: Omit<Proprietes, "int
   return (
     <div className="actions">
       <button type="button" onClick={() => onAction(intervention, "historique")}>{t("intervention.actions.historique", { contexte })}</button>
+      <Link className="bouton" to={`/antibiogouvernance/interventions/${encodeURIComponent(intervention.id)}/notes`}>
+        {t("intervention.actions.notes", { contexte })}</Link>
       {peutModifier && <>
         <button type="button" onClick={() => onAction(intervention, "suivi")}>{t("intervention.actions.suivre", { contexte })}</button>
         <button type="button" onClick={() => onAction(intervention, "correction")}>{t("intervention.actions.corriger", { contexte })}</button>

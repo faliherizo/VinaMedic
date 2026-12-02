@@ -10,6 +10,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -91,13 +92,15 @@ class HistoriqueInterventionAjoutSeulTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitForcerLaRlsSurLesDeuxTables() {
+    void doitForcerLaRlsSurChaqueTableDuSchema() {
         // Act
-        Integer forcees = proprietaire().sql("SELECT count(*)::int FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "
-                + "WHERE n.nspname = 'intervention' AND c.relkind = 'r' AND c.relrowsecurity AND c.relforcerowsecurity")
-                .query(Integer.class).single();
+        List<String> sansRlsForcee = proprietaire().sql("SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "
+                + "WHERE n.nspname = 'intervention' AND c.relkind = 'r' AND NOT (c.relrowsecurity AND c.relforcerowsecurity)")
+                .query(String.class).list();
 
         // Assert
-        assertThat(forcees).isEqualTo(2);
+        assertThat(sansRlsForcee).isEmpty();
+        assertThat(proprietaire().sql("SELECT count(*)::int FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "
+                + "WHERE n.nspname = 'intervention' AND c.relkind = 'r'").query(Integer.class).single()).isEqualTo(7);
     }
 }

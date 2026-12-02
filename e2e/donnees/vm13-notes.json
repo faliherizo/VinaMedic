@@ -1,0 +1,40 @@
+{
+  "libelles": {
+    "suite": "VM-13 — notes évolutives par modèles, signature et PDF",
+    "generation": "une note se génère du modèle de l'organisme pour l'intervention et paraît en brouillon (CA-2, CA-11)",
+    "redaction": "la note se reprend en modale : chaque enregistrement ajoute une version (CA-3, CA-11)",
+    "signatureRefusee": "un mot de passe faux ne signe rien et le dit (CA-10, CA-11)",
+    "modeles": "l'écran des modèles liste le modèle de l'organisme et ouvre sa création en modale conforme (CA-1, CA-11)"
+  },
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "intervention": {
+    "type": "DESESCALADE",
+    "gabaritRecommandation": "Recommandation note E2E ######"
+  },
+  "note": {
+    "gabaritTexte": "Texte revu E2E ######",
+    "motDePasseFaux": "Mauvais-mot-de-passe-1"
+  },
+  "attendus": {
+    "ecranModeles": "/administration/modeles-notes",
+    "titreModeles": "Modèles de note",
+    "codeModele": "REVISION-ATB",
+    "libelleModele": "Révision de l'antibiothérapie",
+    "nouveauModele": "Nouveau modèle",
+    "titreCreation": "Nouveau modèle de note",
+    "titreNotes": "Notes évolutives de l'intervention",
+    "generer": "Générer une note",
+    "titreGeneration": "Générer une note",
+    "champModele": "Modèle de note",
+    "confirmerGeneration": "Générer",
+    "brouillon": "Brouillon (non signée)",
+    "ouvrir": "Ouvrir la note NOTE-ATB, version {version}",
+    "titreNote": "Note NOTE-ATB",
+    "champTexte": "Texte de la note (version {version})",
+    "enregistrer": "Enregistrer une nouvelle version",
+    "champMotDePasse": "Votre mot de passe",
+    "signer": "Signer la version {version}",
+    "signatureRefusee": "Mot de passe refusé : la note n'est pas signée.",
+    "jamaisSignee": "Jamais signée."
+  }
+}

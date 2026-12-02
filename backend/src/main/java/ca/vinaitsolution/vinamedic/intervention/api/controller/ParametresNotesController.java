@@ -1,0 +1,49 @@
+package ca.vinaitsolution.vinamedic.intervention.api.controller;
+
+import ca.vinaitsolution.vinamedic.commun.application.port.ContexteLocataire;
+import ca.vinaitsolution.vinamedic.intervention.api.dto.ParametresNotesDemande;
+import ca.vinaitsolution.vinamedic.intervention.api.dto.ParametresNotesReponse;
+import ca.vinaitsolution.vinamedic.intervention.application.commande.DefinirParametresNotesCommande;
+import ca.vinaitsolution.vinamedic.intervention.application.commande.gestionnaire.DefinirParametresNotesGestionnaire;
+import ca.vinaitsolution.vinamedic.intervention.application.requete.gestionnaire.LireParametresNotesGestionnaire;
+import io.swagger.v3.oas.annotations.Operation;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Optional;
+import java.util.UUID;
+
+/** Paramètres des notes du tenant (VM-13, EF-16) : type d'identifiant imprimé comme NAM. */
+@RestController
+public class ParametresNotesController {
+
+    static final String CHEMIN = "/api/v1/intervention/parametres-notes";
+
+    private final ContexteLocataire contexte;
+    private final LireParametresNotesGestionnaire lecture;
+    private final DefinirParametresNotesGestionnaire designation;
+
+    public ParametresNotesController(ContexteLocataire contexte, LireParametresNotesGestionnaire lecture,
+                                     DefinirParametresNotesGestionnaire designation) {
+        this.contexte = contexte;
+        this.lecture = lecture;
+        this.designation = designation;
+    }
+
+    @GetMapping(CHEMIN)
+    @Operation(operationId = "lireParametresNotes", summary = "Paramètres des notes (type d'identifiant imprimé comme NAM)")
+    public ParametresNotesReponse lire() {
+        return new ParametresNotesReponse(lecture.traiter(contexte.locataireId()).typeAssuranceMaladie().orElse(null));
+    }
+
+    @PutMapping(CHEMIN)
+    @Operation(operationId = "definirParametresNotes", summary = "Désigner le type d'identifiant imprimé comme NAM")
+    public ResponseEntity<Void> definir(@RequestBody ParametresNotesDemande demande) {
+        designation.traiter(new DefinirParametresNotesCommande(contexte.locataireId(),
+                Optional.ofNullable(demande.typeAssuranceMaladie()).map(UUID::toString)));
+        return ResponseEntity.noContent().build();
+    }
+}

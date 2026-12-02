@@ -74,7 +74,8 @@
 | OBR enfant | Groupe OBR d'antibiogramme rattaché à la culture parente par OBR-29 ; reçu comme résultat du laboratoire, il garde l'identifiant de son parent et n'est jamais une culture à part entière | `Classement.identifiantParent` |
 | Intervention | Action de la pharmacienne ATB pour un usager, le plus souvent en réponse à une alerte (qui passe alors à « traitée ») : type et résultat tirés des catalogues de l'organisme (acceptée, refusée, sans réponse…), recommandation, suivi daté ; historique en ajout seul | `Intervention` (`intervention`, VM-12) |
 | Entrée d'historique | Consignation, suivi daté ou correction motivée d'une intervention : ajoutée, jamais modifiée ni supprimée ; l'état courant de l'intervention en est la projection | `EntreeHistorique`, `NatureEntree` (`intervention`) |
-| Note évolutive | Note générée d'un modèle, éditable, signée, rendue en PDF et déposée au dossier de l'usager | module `intervention` |
+| Note évolutive | Note d'une intervention générée d'un **modèle de note** (texte préétabli, suggestions, variables `{{type}}`, `{{recommandation}}`, `{{resultat}}`, `{{date}}`), reprise en **versions** ajoutées sans jamais s'écraser, **signée** (version scellée) et imprimée en PDF/A-2b avec le contenu minimal d'EF-16 ; brouillon tant que sa dernière version n'est pas signée | `NoteEvolutive`, `ModeleNote` (`intervention`, VM-13) |
+| Scellé | Empreinte SHA-256 de la forme canonique d'une version signée (note, version, signataire, instant, contenu) et son sceau Ed25519 par la clé de la plateforme, avec l'identifiant de la clé ; la vérification dit **intacte**, **altérée** ou **non signée** | `Scelle`, `ScellementNotes` (`intervention`, ADR 0054) |
 
 ## Socle (modules livrés)
 

@@ -49,6 +49,7 @@ import vm04 from "../donnees/vm04-administrations.json" with { type: "json" };
 import vm05 from "../donnees/vm05-antibiogrammes.json" with { type: "json" };
 import vm10 from "../donnees/vm10-alertes.json" with { type: "json" };
 import vm12 from "../donnees/vm12-interventions.json" with { type: "json" };
+import vm13 from "../donnees/vm13-notes.json" with { type: "json" };
 import vm14 from "../donnees/vm14-antibiogramme-cumule.json" with { type: "json" };
 import vm07 from "../donnees/vm07-consommation.json" with { type: "json" };
 import vm08 from "../donnees/vm08-ligne-du-temps.json" with { type: "json" };
@@ -889,4 +890,19 @@ export const VM12 = {
   tenant: texte(vm12.tenant, "tenant"),
   attendus: Object.fromEntries(Object.entries(vm12.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
     Readonly<Record<keyof typeof vm12.attendus, string>>,
+};
+
+/** VM-13 — notes évolutives : même tenant que VM-12, modèle de démonstration REVISION-ATB, type de document NOTE-ATB. */
+valeursAuGabarit(vm13.intervention.gabaritRecommandation);
+valeursAuGabarit(vm13.note.gabaritTexte);
+exiger(vm13.tenant === vm12.tenant, "VM-13 : tenant identique à VM-12 (catalogues et modèle de démonstration)");
+exiger(["ouvrir", "champTexte", "signer"].every((cle) => vm13.attendus[cle as keyof typeof vm13.attendus].includes("{version}")),
+  "VM-13 : les libellés d'une version la nomment ({version})");
+exiger(ECRANS.some((ecran) => ecran.chemin === vm13.attendus.ecranModeles && ecran.titre === vm13.attendus.titreModeles),
+  "VM-13 : l'écran des modèles figure dans ecrans.json avec le même titre");
+export const VM13 = {
+  ...vm13,
+  tenant: texte(vm13.tenant, "tenant"),
+  attendus: Object.fromEntries(Object.entries(vm13.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
+    Readonly<Record<keyof typeof vm13.attendus, string>>,
 };

@@ -14,5 +14,13 @@ public enum NatureConsultation {
     /** Suivi daté ajouté à une intervention (VM-12) ; l'élément est l'intervention. */
     INTERVENTION_SUIVIE,
     /** Correction motivée d'une intervention (VM-12) ; l'élément est l'intervention. */
-    INTERVENTION_CORRIGEE
+    INTERVENTION_CORRIGEE,
+    /** Note évolutive générée d'un modèle (VM-13, EF-15) ; l'élément est la note. */
+    NOTE_GENEREE,
+    /** Version ajoutée au texte d'une note (VM-13) ; l'élément est la note. */
+    NOTE_MODIFIEE,
+    /** Version d'une note signée après ré-authentification (VM-13, EF-15) ; l'élément est la note. */
+    NOTE_SIGNEE,
+    /** PDF d'une note produit : NAM et dossier divulgués (VM-13, EF-16) ; l'élément est la note. */
+    NOTE_IMPRIMEE
 }
