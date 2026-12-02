@@ -1,0 +1,23 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "antimicrobien": {
+    "libelle": "Antimicrobien de démonstration à reprendre (E2E)",
+    "abreviation": "E2E-R",
+    "codeAtc": "J01DH02"
+  },
+  "ddd": {
+    "voie": "IV",
+    "unite": "G",
+    "quantite": 14,
+    "effetDuFutur": "2099-01-01",
+    "quantiteCorrigee": "1,4"
+  },
+  "motif": "DDD saisie par erreur : 14 g au lieu de 1,4 g",
+  "motifCourt": "erreur",
+  "attendus": {
+    "motifRefuse": "Le motif doit compter de 10 à 500 caractères.",
+    "annulee": "DDD annulée",
+    "corrigee": "DDD corrigée",
+    "valeurCorrigee": "1,4 g"
+  }
+}

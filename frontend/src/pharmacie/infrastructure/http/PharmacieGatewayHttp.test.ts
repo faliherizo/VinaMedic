@@ -30,6 +30,10 @@ function gateway() {
     [PARAMETRES]: () => ({ catalogueVoiesId: "k-voies", catalogues: [], voies: [VOIE], unites: [], version: 2 }),
     [`PUT ${PARAMETRES}`]: () => undefined,
     [DESIGNATIONS]: () => undefined,
+    [`${ANTIMICROBIENS}/a-1/ddd/correction`]: () => undefined,
+    [`${ANTIMICROBIENS}/a-1/reprises?page=1&taille=10`]: () => ({ elements: [{ nature: "ANNULATION_DDD", voie: "IV",
+      date: "2030-01-01", avant: { voie: "IV", quantite: 14, unite: "G", effetDu: "2030-01-01" }, motif: "Saisie erronée de la DDD",
+      auteur: "Pharm. Rose Tremblay", le: "2026-12-02T15:00:00Z" }], page: 1, taille: 10, total: 1, totalPages: 1 }),
     ["/api/v1/patients/p%2F1/administrations?page=2&taille=10"]: () => ({ elements: [ADMINISTRATION], page: 2, taille: 10, total: 21,
       totalPages: 3 }),
   });
@@ -203,5 +207,30 @@ describe("PharmacieGatewayHttp", () => {
 
     // Assert
     expect(http.appels.at(-1)?.corps).toEqual({});
+  });
+  it("reprend une DDD sur la version lue, au chemin de la reprise (VM-01-R)", async () => {
+    // Arrange
+    const { http, pharmacie } = gateway();
+
+    // Act
+    await pharmacie.reprendre("a-1", { proposee: { nature: "CORRECTION_DDD", ddd: { voie: "IV", quantite: 14, unite: "G",
+      effetDu: "2019-01-01" } }, motif: "Saisie erronée de la DDD", quantite: "1,4", unite: "G" }, 3);
+
+    // Assert
+    expect(http.appels).toEqual([{ chemin: `${ANTIMICROBIENS}/a-1/ddd/correction`, corps: { voie: "IV", effetDu: "2019-01-01",
+      motif: "Saisie erronée de la DDD", unite: "G", quantite: 1.4 }, version: 3 }]);
+  });
+
+  it("lit une page du journal des reprises (VM-01-R)", async () => {
+    // Arrange
+    const { pharmacie } = gateway();
+
+    // Act
+    const page = await pharmacie.listerReprises("a-1", 1);
+
+    // Assert
+    expect(page.elements[0]?.nature).toBe("ANNULATION_DDD");
+    expect(page.elements[0]?.apres).toBeNull();
+    expect(page.elements[0]?.auteur).toBe("Pharm. Rose Tremblay");
   });
 });

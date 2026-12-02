@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.AntimicrobienId;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.CodeAntimicrobien;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.DddReference;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.PeriodeSurveillance;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.Reprise;
 
 import java.util.Optional;
 
@@ -32,6 +33,12 @@ public interface AntimicrobienRepository {
 
     /** Clôt la période en cours à la fin de {@code close} ; refusé si aucune n'est en cours (HorsSurveillance). */
     void cloreSurveillance(Antimicrobien antimicrobien, VersionAgregat versionLue, PeriodeSurveillance close);
+
+    /**
+     * Inscrit la reprise au journal des reprises puis répare l'historique dans la même transaction (ADR 0057) : retire la DDD
+     * annulée, réécrit la DDD corrigée ou rouvre la période dont le retrait est annulé.
+     */
+    void reprendre(Antimicrobien antimicrobien, VersionAgregat versionLue, Reprise reprise);
 
     Optional<Antimicrobien> parId(LocataireId locataire, AntimicrobienId id);
 

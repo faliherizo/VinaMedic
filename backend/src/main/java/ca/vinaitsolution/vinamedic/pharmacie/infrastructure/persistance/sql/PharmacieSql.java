@@ -49,6 +49,19 @@ public final class PharmacieSql {
             + "JOIN pharmacie.antimicrobien a ON a.locataire_id = p.locataire_id AND a.id = p.antimicrobien_id "
             + "WHERE a.locataire_id = :locataire AND a.code = :code AND p.debut <= :jour AND (p.fin IS NULL OR p.fin > :jour))";
 
+    /** L'antimicrobien existe-t-il dans le tenant (journal des reprises : 404 sinon) ? */
+    public static final String EXISTE = "SELECT EXISTS (SELECT 1 FROM pharmacie.antimicrobien WHERE locataire_id = :locataire "
+            + "AND id = :id)";
+
+    /** Nombre d'entrées du journal des reprises d'un antimicrobien. */
+    public static final String REPRISES_TOTAL = "SELECT count(*) FROM pharmacie.reprise_referentiel WHERE locataire_id = :locataire "
+            + "AND antimicrobien_id = :id";
+
+    /** Une page du journal des reprises, les plus récentes d'abord (index sur le tenant, l'antimicrobien et l'instant). */
+    public static final String REPRISES_PAGE = "SELECT nature, voie, date_effet, quantite_avant, unite_avant, quantite_apres, "
+            + "unite_apres, fin_avant, motif, auteur, le FROM pharmacie.reprise_referentiel WHERE locataire_id = :locataire "
+            + "AND antimicrobien_id = :id ORDER BY le DESC, id LIMIT :taille OFFSET :decalage";
+
     private PharmacieSql() {
     }
 }

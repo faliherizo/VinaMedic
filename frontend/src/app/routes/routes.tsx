@@ -162,10 +162,14 @@ function groupesPermis(permissions: ReadonlySet<string> | null, estPlateforme: b
     .filter((groupe) => groupe.liens.length > 0);
 }
 
-/** Antimicrobiens (VM-01) : écritures proposées seulement avec `pharmacie.administrer` (le serveur refuse de toute façon). */
+/**
+ * Antimicrobiens (VM-01) : écritures proposées seulement avec `pharmacie.administrer`, reprises (VM-01-R) avec
+ * `pharmacie.reprendre` (le serveur refuse de toute façon).
+ */
 function Antimicrobiens() {
   const permissions = usePermissions();
-  return <PageAntimicrobiens peutAdministrer={permissions?.has("pharmacie.administrer") === true} />;
+  return <PageAntimicrobiens peutAdministrer={permissions?.has("pharmacie.administrer") === true}
+    peutReprendre={permissions?.has("pharmacie.reprendre") === true} />;
 }
 
 /** Alertes (VM-10) : actions proposées seulement avec `decision.alertes.traiter` (le serveur refuse de toute façon). */

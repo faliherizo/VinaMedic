@@ -1,5 +1,5 @@
 {
-  "_description": "Référentiel des antimicrobiens (VM-01 : EF-02, EF-19, EF-24) et édition concurrente sur son agrégat pilote (VM-03 : EF-03). Molécule, catalogues et dates fictifs ; les dates d'effet sont relatives au jour d'exécution (au plus tôt aujourd'hui).",
+  "_description": "Référentiel des antimicrobiens (VM-01 : EF-02, EF-19, EF-24) édition concurrente sur son agrégat pilote (VM-03 : EF-03) et reprise motivée (VM-01-R : EF-19, EF-24, EF-34). Molécule, catalogues et dates fictifs ; les dates d'effet sont relatives au jour d'exécution (au plus tôt aujourd'hui).",
   "requetes": {
     "l'ajout de PIP-TAZO": {
       "methode": "POST",
@@ -246,6 +246,89 @@
       "entetes": {
         "If-Match": "W/\"0\""
       }
+    },
+    "la DDD IV de 14 g dans 30 jours": {
+      "methode": "POST",
+      "chemin": "/api/v1/pharmacie/antimicrobiens/${PIP-TAZO}/ddd",
+      "corps": {
+        "voie": "IV",
+        "quantite": 14,
+        "unite": "G",
+        "effetDu": "${aujourdhui+30}"
+      }
+    },
+    "l'annulation motivée de la DDD IV dans 30 jours": {
+      "methode": "POST",
+      "chemin": "/api/v1/pharmacie/antimicrobiens/${PIP-TAZO}/ddd/annulation",
+      "corps": {
+        "voie": "IV",
+        "effetDu": "${aujourdhui+30}",
+        "motif": "DDD saisie par erreur : 14 g au lieu de 1,4 g"
+      },
+      "entetes": {
+        "If-Match": "\"1\""
+      }
+    },
+    "l'annulation de la DDD IV dans 30 jours sans version lue": {
+      "methode": "POST",
+      "chemin": "/api/v1/pharmacie/antimicrobiens/${PIP-TAZO}/ddd/annulation",
+      "corps": {
+        "voie": "IV",
+        "effetDu": "${aujourdhui+30}",
+        "motif": "DDD saisie par erreur : 14 g au lieu de 1,4 g"
+      }
+    },
+    "l'annulation de la DDD IV dans 30 jours avec un motif trop court": {
+      "methode": "POST",
+      "chemin": "/api/v1/pharmacie/antimicrobiens/${PIP-TAZO}/ddd/annulation",
+      "corps": {
+        "voie": "IV",
+        "effetDu": "${aujourdhui+30}",
+        "motif": "erreur"
+      },
+      "entetes": {
+        "If-Match": "\"1\""
+      }
+    },
+    "l'annulation motivée de la DDD IV d'aujourd'hui": {
+      "methode": "POST",
+      "chemin": "/api/v1/pharmacie/antimicrobiens/${PIP-TAZO}/ddd/annulation",
+      "corps": {
+        "voie": "IV",
+        "effetDu": "${aujourdhui}",
+        "motif": "DDD saisie par erreur : 14 g au lieu de 1,4 g"
+      },
+      "entetes": {
+        "If-Match": "\"1\""
+      }
+    },
+    "la correction motivée de la DDD IV d'aujourd'hui à 1,4 g": {
+      "methode": "POST",
+      "chemin": "/api/v1/pharmacie/antimicrobiens/${PIP-TAZO}/ddd/correction",
+      "corps": {
+        "voie": "IV",
+        "effetDu": "${aujourdhui}",
+        "quantite": 1.4,
+        "unite": "G",
+        "motif": "DDD saisie par erreur : 14 g au lieu de 1,4 g"
+      },
+      "entetes": {
+        "If-Match": "\"1\""
+      }
+    },
+    "l'annulation motivée du retrait programmé": {
+      "methode": "POST",
+      "chemin": "/api/v1/pharmacie/antimicrobiens/${PIP-TAZO}/surveillance/retrait/annulation",
+      "corps": {
+        "motif": "Retrait programmé par erreur, la molécule reste surveillée"
+      },
+      "entetes": {
+        "If-Match": "\"2\""
+      }
+    },
+    "le journal des reprises de PIP-TAZO": {
+      "methode": "GET",
+      "chemin": "/api/v1/pharmacie/antimicrobiens/${PIP-TAZO}/reprises"
     }
   }
 }

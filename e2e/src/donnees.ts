@@ -42,6 +42,7 @@ import ef023 from "../donnees/ef023-patient-refus.json" with { type: "json" };
 import ef004 from "../donnees/ef004-parcours-refus.json" with { type: "json" };
 import ef012r from "../donnees/ef012-referentiels-refus.json" with { type: "json" };
 import vm01 from "../donnees/vm01-antimicrobiens.json" with { type: "json" };
+import vm01r from "../donnees/vm01r-reprise.json" with { type: "json" };
 import ef003 from "../donnees/ef003-edition-concurrente.json" with { type: "json" };
 import vm02 from "../donnees/vm02-connexion-locale.json" with { type: "json" };
 import vm06 from "../donnees/vm06-ldaps-mfa.json" with { type: "json" };
@@ -639,6 +640,14 @@ export const VM01 = {
     conflit: vm01.attendus.conflit,
   },
 };
+
+exiger(DATE.test(vm01r.ddd.effetDuFutur) && /^[A-Z0-9]+$/.test(vm01r.ddd.voie) && /^[A-Z0-9]+$/.test(vm01r.ddd.unite),
+  "VM-01-R : DDD à venir datée AAAA-MM-JJ, voie et unité en codes des catalogues désignés");
+exiger(vm01r.motif.trim().length >= 10 && vm01r.motifCourt.trim().length < 10, "VM-01-R : un motif admis (≥ 10) et un motif refusé (< 10)");
+Object.entries(vm01r.attendus).forEach(([cle, valeur]) => { texte(valeur, `attendus.${cle}`); });
+
+/** VM-01-R — reprise motivée d'une saisie du référentiel (annulation d'une DDD à venir, correction d'une DDD en vigueur). */
+export const VM01R = { ...vm01r, tenant: texte(vm01r.tenant, "tenant") };
 
 exiger(/^[0-9]{6}$/.test(vm06.codeFaux) && /^[0-9]{6}$/.test(vm06.codeJuste) && vm06.codeFaux !== vm06.codeJuste,
   "VM-06 : deux codes TOTP distincts de 6 chiffres (faux, juste)");

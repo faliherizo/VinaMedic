@@ -7,10 +7,12 @@ import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Revision;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinamedic.pharmacie.application.port.AntimicrobienLecture;
 import ca.vinaitsolution.vinamedic.pharmacie.application.port.ReferentielAntimicrobiens;
+import ca.vinaitsolution.vinamedic.pharmacie.application.port.RepriseLecture;
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.AntimicrobienPublieVue;
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.AntimicrobienVue;
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.DddVue;
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.PeriodeSurveillanceVue;
+import ca.vinaitsolution.vinamedic.pharmacie.application.vue.RepriseVue;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.entite.Antimicrobien;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.AntimicrobienIntrouvable;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.CodeAntimicrobienDejaUtilise;
@@ -22,6 +24,7 @@ import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.AntimicrobienId;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.CodeAntimicrobien;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.DddReference;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.PeriodeSurveillance;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.Reprise;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.VoieAdministration;
 
 import java.time.LocalDate;
@@ -35,14 +38,16 @@ import java.util.stream.Stream;
 
 /**
  * Doublure en mémoire des ports de la pharmacie ; mêmes contrats que les adaptateurs (AntimicrobienRepositoryContrat,
- * ReferentielAntimicrobiensContrat) : verrou optimiste commun (ModificationConcurrente, +1 par écriture), historique en ajout seul, lectures triées comme en SQL.
+ * ReferentielAntimicrobiensContrat, RepriseReferentielContrat) : verrou optimiste commun (ModificationConcurrente, +1 par écriture), historique en ajout seul, lectures triées comme en SQL.
  */
-public final class AntimicrobiensMemoire implements AntimicrobienRepository, AntimicrobienLecture, ReferentielAntimicrobiens {
+public final class AntimicrobiensMemoire implements AntimicrobienRepository, AntimicrobienLecture, ReferentielAntimicrobiens,
+        RepriseLecture {
 
     private static final Comparator<DddReference> ORDRE_DDD = Comparator.comparing((DddReference ddd) -> ddd.voie().code())
             .thenComparing(DddReference::effetDu);
 
     private final Map<AntimicrobienId, Antimicrobien> antimicrobiens = new HashMap<>();
+    private final Map<AntimicrobienId, List<Reprise>> reprises = new HashMap<>();
 
     @Override
     public void ajouter(Antimicrobien antimicrobien) {
@@ -91,6 +96,31 @@ public final class AntimicrobiensMemoire implements AntimicrobienRepository, Ant
         enregistrer(courant, new Antimicrobien.Historique(courant.historique().ddd(), periodes.stream()
                 .map(periode -> periode.estEnCours() ? periode.closeLe(close.fin().orElseThrow()) : periode).toList()),
                 antimicrobien.revision());
+    }
+
+    /** Comme l'adaptateur : sur la version lue, l'entrée au journal (la plus récente d'abord) et l'historique réparé ensemble. */
+    @Override
+    public void reprendre(Antimicrobien antimicrobien, VersionAgregat versionLue, Reprise reprise) {
+        Antimicrobien courant = verifier(antimicrobien, versionLue);
+        reprises.computeIfAbsent(courant.id(), id -> new ArrayList<>()).addFirst(reprise);
+        enregistrer(courant, antimicrobien.historique(), antimicrobien.revision());
+    }
+
+    @Override
+    public Optional<Page<RepriseVue>> lister(LocataireId locataire, AntimicrobienId id, Pagination pagination) {
+        return parId(locataire, id).map(antimicrobien -> {
+            List<Reprise> journal = reprises.getOrDefault(id, List.of());
+            return new Page<>(journal.stream().skip(pagination.decalage()).limit(pagination.taille())
+                    .map(AntimicrobiensMemoire::vue).toList(), pagination.page(), pagination.taille(), journal.size());
+        });
+    }
+
+    private static RepriseVue vue(Reprise reprise) {
+        return new RepriseVue(reprise.nature().name(), reprise.echeance().voie().map(VoieAdministration::code),
+                reprise.echeance().date(), new RepriseVue.Changement(reprise.changement().avant().map(AntimicrobiensMemoire::ddd),
+                reprise.changement().apres().map(AntimicrobiensMemoire::ddd), reprise.changement().finAvant()),
+                new RepriseVue.Trace(reprise.trace().motif().valeur(), Optional.of(reprise.trace().auteur().sujet()),
+                        reprise.trace().le()));
     }
 
     @Override

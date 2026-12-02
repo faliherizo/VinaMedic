@@ -61,6 +61,7 @@ le faut, ce que la décision devient ici. Les nouvelles décisions de VinaMedic 
 | [0054](0054-notes-evolutives-scellees-pdfa.md) | Notes évolutives : versions et signatures en ajout seul, signature après ressaisie du mot de passe, empreinte SHA-256 scellée Ed25519, PDF/A-2b balisé avec Code 128 | Accepté |
 | [0055](0055-rapports-composes-par-sources-publiees.md) | Rapports composés à la lecture par des sources publiées (une stratégie par type), modèles préconfigurés à période fixe ou glissante, exports CSV / XLSX / PDF-A sans troncature | Accepté |
 | [0056](0056-correlations-par-niveau-et-periode.md) | Corrélations consommation ↔ résistance ↔ événements par niveau et période : type de rapport de plus, seuil de publication respecté, coefficient de Pearson à partir de 3 points | Accepté |
+| [0057](0057-reprise-du-referentiel-journalisee-dans-la-transaction.md) | Reprise du référentiel des antimicrobiens : DDD future annulée, DDD en vigueur corrigée, retrait programmé annulé — motivés, journalisés dans la même transaction, seule réécriture admise par le déclencheur de l'historique | Accepté |
 
 **Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
 aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à

@@ -529,7 +529,12 @@
       "rapport.modele.limite-atteinte": "Maximum number of preset reports reached (200).",
       "rapport.volume-depasse": "The report would have more than 2,000 rows: narrow the filters or the period.",
       "microbiologie.cumul.organisme-invalide": "Invalid organism identifier.",
-      "microbiologie.cumul.lieu-invalide": "Invalid facility or unit identifier."
+      "microbiologie.cumul.lieu-invalide": "Invalid facility or unit identifier.",
+      "pharmacie.ddd.introuvable": "No DDD for this route on this effective date.",
+      "pharmacie.reprise.deja-en-vigueur": "The DDD is already in effect: correct it instead of cancelling it.",
+      "pharmacie.reprise.pas-encore-en-vigueur": "The DDD has not taken effect yet: cancel it, then define it again.",
+      "pharmacie.reprise.aucun-retrait-programme": "No scheduled surveillance withdrawal to cancel.",
+      "pharmacie.reprise.motif-invalide": "The reason must be 10 to 500 characters long."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -2626,7 +2631,8 @@
       "modifier": "Edit {{code}}",
       "ddd": "DDD of {{code}}",
       "placement": "Place {{code}} under surveillance",
-      "retrait": "Remove {{code}} from surveillance"
+      "retrait": "Remove {{code}} from surveillance",
+      "reprendre": "Correct an entry of {{code}}"
     },
     "champ": {
       "code": "Code",
@@ -2642,7 +2648,9 @@
       "unite": "Unit",
       "effetDu": "Effective from",
       "date": "Date",
-      "aideEffetDu": "Today or later: an entry never rewrites the past."
+      "aideEffetDu": "Today or later: an entry never rewrites the past.",
+      "motif": "Reason",
+      "aideMotif": "10 to 500 characters: why the entry is cancelled or corrected. It is kept in the correction log."
     },
     "creation": {
       "titre": "New antimicrobial",
@@ -2707,6 +2715,32 @@
         "REMPLACEE": "Replaced by a correction",
         "ANNULEE": "Cancelled by the source"
       }
+    },
+    "repriseModale": {
+      "titre": "Correct an entry of {{code}}",
+      "explication": "A scheduled DDD or withdrawal is cancelled before it takes effect; a DDD in effect is corrected. Nothing is lost: before, after and the reason stay in the correction log.",
+      "aucune": "Nothing to correct: no DDD and no scheduled surveillance withdrawal.",
+      "proposition": {
+        "ANNULATION_DDD": "Cancel the upcoming DDD —",
+        "CORRECTION_DDD": "Correct the DDD —",
+        "ANNULATION_RETRAIT": "Cancel the surveillance withdrawal scheduled on"
+      },
+      "confirmer": {
+        "ANNULATION_DDD": "Cancel the DDD",
+        "CORRECTION_DDD": "Correct the DDD",
+        "ANNULATION_RETRAIT": "Cancel the withdrawal"
+      },
+      "retour": "Choose another correction",
+      "journal": "Correction log",
+      "journalVide": "No correction so far.",
+      "nature": {
+        "ANNULATION_DDD": "DDD cancelled",
+        "CORRECTION_DDD": "DDD corrected",
+        "ANNULATION_RETRAIT": "Surveillance withdrawal cancelled"
+      },
+      "finEffacee": "scheduled end removed:",
+      "motifPar": "Reason: {{motif}} — by {{auteur}}",
+      "auteurInconnu": "a person who no longer has an account"
     }
   },
   "decision": {

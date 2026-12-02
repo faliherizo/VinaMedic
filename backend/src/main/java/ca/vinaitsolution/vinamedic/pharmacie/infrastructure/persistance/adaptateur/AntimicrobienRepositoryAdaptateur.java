@@ -17,6 +17,8 @@ import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.AntimicrobienId;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.CodeAntimicrobien;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.DddReference;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.PeriodeSurveillance;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.Reprise;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.VoieAdministration;
 import ca.vinaitsolution.vinamedic.pharmacie.infrastructure.persistance.depot.AntimicrobienDepot;
 import ca.vinaitsolution.vinamedic.pharmacie.infrastructure.persistance.depot.DddReferenceDepot;
 import ca.vinaitsolution.vinamedic.pharmacie.infrastructure.persistance.depot.PeriodeSurveillanceDepot;
@@ -28,6 +30,8 @@ import ca.vinaitsolution.vinamedic.pharmacie.infrastructure.persistance.sql.Phar
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
+import org.hibernate.query.NativeQuery;
+import org.hibernate.type.StandardBasicTypes;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -113,6 +117,54 @@ public class AntimicrobienRepositoryAdaptateur implements AntimicrobienRepositor
         if (closes == 0) {
             throw new HorsSurveillance();
         }
+    }
+
+    /**
+     * Révision sur la version lue, entrée du journal des reprises, puis réparation de la ligne reprise : le déclencheur de
+     * l'historique ne l'accepte qu'en présence de l'entrée de la même transaction (ADR 0057).
+     */
+    @Override
+    @Transactional
+    public void reprendre(Antimicrobien antimicrobien, VersionAgregat versionLue, Reprise reprise) {
+        reviser(antimicrobien, versionLue, entites.createNativeQuery(PharmacieEcritureSql.REVISION));
+        Optional<DddReference> avant = reprise.changement().avant();
+        Optional<DddReference> apres = reprise.changement().apres();
+        NativeQuery<?> entree = cible(antimicrobien, reprise, entites.createNativeQuery(PharmacieEcritureSql.REPRISE))
+                .unwrap(NativeQuery.class);
+        entree.setParameter("nature", reprise.nature().name())
+                .setParameter("quantiteAvant", avant.map(ddd -> ddd.quantite().valeur()).orElse(null), StandardBasicTypes.BIG_DECIMAL)
+                .setParameter("uniteAvant", avant.map(ddd -> ddd.unite().code()).orElse(null), StandardBasicTypes.STRING)
+                .setParameter("quantiteApres", apres.map(ddd -> ddd.quantite().valeur()).orElse(null), StandardBasicTypes.BIG_DECIMAL)
+                .setParameter("uniteApres", apres.map(ddd -> ddd.unite().code()).orElse(null), StandardBasicTypes.STRING)
+                .setParameter("finAvant", reprise.changement().finAvant().orElse(null), StandardBasicTypes.LOCAL_DATE)
+                .setParameter("motif", reprise.trace().motif().valeur()).setParameter("auteur", reprise.trace().auteur().sujet())
+                .setParameter("le", reprise.trace().le()).executeUpdate();
+        if (reparation(antimicrobien, reprise).executeUpdate() != 1) {
+            throw new IllegalStateException("Reprise sans ligne à réparer : " + reprise.nature());
+        }
+    }
+
+    private Query reparation(Antimicrobien antimicrobien, Reprise reprise) {
+        return switch (reprise.nature()) {
+            case ANNULATION_DDD -> cible(antimicrobien, reprise, entites.createNativeQuery(PharmacieEcritureSql.ANNULATION_DDD));
+            case CORRECTION_DDD -> {
+                DddReference corrigee = reprise.changement().apres().orElseThrow();
+                yield cible(antimicrobien, reprise, entites.createNativeQuery(PharmacieEcritureSql.CORRECTION_DDD))
+                        .setParameter("quantite", corrigee.quantite().valeur()).setParameter("unite", corrigee.unite().code());
+            }
+            case ANNULATION_RETRAIT -> entites.createNativeQuery(PharmacieEcritureSql.ANNULATION_RETRAIT)
+                    .setParameter("locataire", antimicrobien.locataire().valeur()).setParameter("id", antimicrobien.id().valeur())
+                    .setParameter("date", reprise.echeance().date())
+                    .setParameter("finAvant", reprise.changement().finAvant().orElseThrow());
+        };
+    }
+
+    /** Tenant, antimicrobien, voie (absente pour une période : nulle typée) et date de la ligne reprise. */
+    private static Query cible(Antimicrobien antimicrobien, Reprise reprise, Query requete) {
+        requete.unwrap(NativeQuery.class).setParameter("voie", reprise.echeance().voie().map(VoieAdministration::code).orElse(null),
+                StandardBasicTypes.STRING);
+        return requete.setParameter("locataire", antimicrobien.locataire().valeur()).setParameter("id", antimicrobien.id().valeur())
+                .setParameter("date", reprise.echeance().date());
     }
 
     @Override
