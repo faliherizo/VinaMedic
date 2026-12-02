@@ -167,7 +167,11 @@ export class PharmacieMemoire implements PharmacieGateway {
     return Promise.resolve();
   }
 
+  /** Seule la lecture du journal des reprises échoue. */
+  estJournalRepriseEnPanne = false;
+
   listerReprises(id: string, page: number): Promise<PageDe<Reprise>> {
+    if (this.estJournalRepriseEnPanne) return Promise.reject(new ErreurApi(500, "commun.erreur-interne"));
     const { visibles, totalPages } = decouper(this.reprises[id] ?? [], page, TAILLE_PAGE);
     return Promise.resolve({ elements: visibles, page, totalPages });
   }
