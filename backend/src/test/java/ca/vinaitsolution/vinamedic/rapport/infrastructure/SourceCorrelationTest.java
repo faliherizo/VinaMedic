@@ -9,6 +9,8 @@ import ca.vinaitsolution.vinamedic.consommation.application.vue.FenetreInfection
 import ca.vinaitsolution.vinamedic.consommation.application.vue.IndicateursConsommationVue;
 import ca.vinaitsolution.vinamedic.consommation.application.vue.LieuConsommationVue;
 import ca.vinaitsolution.vinamedic.consommation.application.vue.LigneConsommationVue;
+import ca.vinaitsolution.vinamedic.laboratoire.application.port.EvenementsLaboratoire;
+import ca.vinaitsolution.vinamedic.laboratoire.application.vue.ComptesEvenementsVue;
 import ca.vinaitsolution.vinamedic.microbiologie.application.port.ResistancesCumulees;
 import ca.vinaitsolution.vinamedic.microbiologie.application.vue.IsolatsOrganismeVue;
 import ca.vinaitsolution.vinamedic.microbiologie.application.vue.ResistancePublieeVue;
@@ -38,8 +40,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Source des corrélations (VM-16, EF-27, ADR 0056) sur ports publiés simulés : niveaux × périodes, % R regroupé au seuil, incidence
- * des événements, coefficients de Pearson, bornes.
+ * Source des corrélations (VM-16, VM-16b, EF-27, ADR 0056, ADR 0059) sur ports publiés simulés : niveaux × périodes, % R regroupé
+ * au seuil, incidence des événements (isolats et toxines sans culture), coefficients de Pearson immédiats et décalés, bornes.
  */
 class SourceCorrelationTest {
 
@@ -48,7 +50,19 @@ class SourceCorrelationTest {
     private static final UUID NORD = UUID.fromString("00000000-0000-4000-8000-0000000000a1");
     private static final String C_DIFFICILE = "0e000000-0000-4000-8000-0000000000cd";
 
+    private static final String TOXINE = "0e000000-0000-4000-8000-0000000000f1";
+    private static final EvenementsLaboratoire AUCUN_EVENEMENT = (locataire, du, au, criteres) -> new ComptesEvenementsVue(List.of(), false);
+
     private final List<CriteresConsommationVue> criteresRecus = new ArrayList<>();
+    private final List<EvenementsLaboratoire.Criteres> evenementsDemandes = new ArrayList<>();
+
+    /** Laboratoire simulé : le même compte de toxines positives à chaque tranche, et les critères reçus. */
+    private EvenementsLaboratoire toxines(ComptesEvenementsVue comptes) {
+        return (locataire, du, au, criteres) -> {
+            evenementsDemandes.add(criteres);
+            return comptes;
+        };
+    }
 
     private static LigneConsommationVue ligne(UUID lieu, long joursPresence, String dot) {
         Optional<LieuConsommationVue> nomme = Optional.of(new LieuConsommationVue(lieu, Optional.of("7N"), Optional.of("Hôpital Nord")));
@@ -94,7 +108,7 @@ class SourceCorrelationTest {
         ResistancesFixes resistances = new ResistancesFixes(filtres -> List.of(profil(10 - resistants.getFirst(), resistants.removeFirst(),
                 true)), filtres -> List.of(new IsolatsOrganismeVue(C_DIFFICILE, Map.of(), 2)));
         SourceCorrelationAdaptateur source = new SourceCorrelationAdaptateur(consommation(rang -> List.of(ligne(NORD, 1000, dots.get(rang)))),
-                resistances);
+                resistances, AUCUN_EVENEMENT);
 
         // Act
         TableauRapportVue tableau = source.produire(LOCATAIRE, execution(TROIS_MOIS, Map.of("evenements", Set.of(C_DIFFICILE),
@@ -107,7 +121,9 @@ class SourceCorrelationTest {
                 List.of("Hôpital Nord", "2026-02", "20.00", "20.00", "20.00", "1000"),
                 List.of("Hôpital Nord", "2026-03", "30.00", "30.00", "20.00", "1000"));
         assertThat(tableau.syntheses()).containsExactly(new TableauRapportVue.Synthese("consommation-resistance", Optional.of("1.00"), 3),
-                new TableauRapportVue.Synthese("consommation-evenements", Optional.empty(), 3));
+                new TableauRapportVue.Synthese("consommation-evenements", Optional.empty(), 3),
+                new TableauRapportVue.Synthese("consommation-resistance-decalee", Optional.empty(), 2),
+                new TableauRapportVue.Synthese("consommation-evenements-decalee", Optional.empty(), 2));
         assertThat(criteresRecus).extracting(CriteresConsommationVue::axes).containsOnly(List.of("INSTALLATION"));
         assertThat(criteresRecus.getFirst().classesAtc()).containsExactly("J01D");
         assertThat(resistances.appels()).filteredOn(ResistancesFixes.Appel::estIsolats).first().satisfies(appel -> {
@@ -122,7 +138,7 @@ class SourceCorrelationTest {
         List<List<ResistancePublieeVue>> reponses = new ArrayList<>(List.of(List.of(profil(20, 5, true), profil(1, 1, false)), List.of()));
         ResistancesFixes resistances = new ResistancesFixes(filtres -> reponses.removeFirst(), filtres -> List.of());
         SourceCorrelationAdaptateur source = new SourceCorrelationAdaptateur(consommation(rang -> List.of(ligne(NORD, 500, null))),
-                resistances);
+                resistances, AUCUN_EVENEMENT);
 
         // Act
         TableauRapportVue tableau = source.produire(LOCATAIRE, execution(new PeriodeRapport(LocalDate.parse("2026-01-01"),
@@ -133,7 +149,7 @@ class SourceCorrelationTest {
                 List.of("2026-T2", "", "", ""));
         assertThat(resistances.appels()).noneMatch(ResistancesFixes.Appel::estIsolats).first()
                 .satisfies(appel -> assertThat(appel.filtres().perimetre().unites()).containsExactly(NORD.toString()));
-        assertThat(tableau.syntheses()).extracting(TableauRapportVue.Synthese::points).containsExactly(0, 0);
+        assertThat(tableau.syntheses()).extracting(TableauRapportVue.Synthese::points).containsExactly(0, 0, 0, 0);
     }
 
     @Test
@@ -142,7 +158,7 @@ class SourceCorrelationTest {
         LigneConsommationVue sansLieu = new LigneConsommationVue(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(),
                 Optional.empty(), 100, ligne(NORD, 1, "1").indicateurs());
         SourceCorrelationAdaptateur source = new SourceCorrelationAdaptateur(consommation(rang -> List.of(sansLieu, ligne(NORD, 0, "1"),
-                ligne(NORD, 10, "2"))), new ResistancesFixes(filtres -> List.of(), filtres -> List.of()));
+                ligne(NORD, 10, "2"))), new ResistancesFixes(filtres -> List.of(), filtres -> List.of()), AUCUN_EVENEMENT);
 
         // Act
         TableauRapportVue tableau = source.produire(LOCATAIRE, execution(TROIS_MOIS, Map.of(), null));
@@ -158,7 +174,7 @@ class SourceCorrelationTest {
     void doitRefuserPlusDeDouzePeriodes() {
         // Arrange
         SourceCorrelationAdaptateur source = new SourceCorrelationAdaptateur(consommation(rang -> List.of()),
-                new ResistancesFixes(filtres -> List.of(), filtres -> List.of()));
+                new ResistancesFixes(filtres -> List.of(), filtres -> List.of()), AUCUN_EVENEMENT);
         SourceRapport.Execution treizeMois = execution(new PeriodeRapport(LocalDate.parse("2026-01-15"), LocalDate.parse("2027-01-14")),
                 Map.of(), "UNITE_MOIS");
 
@@ -171,7 +187,7 @@ class SourceCorrelationTest {
         // Arrange
         List<LigneConsommationVue> onze = IntStream.range(0, 11).mapToObj(rang -> ligne(UUID.randomUUID(), 10, "1")).toList();
         SourceCorrelationAdaptateur source = new SourceCorrelationAdaptateur(consommation(rang -> onze),
-                new ResistancesFixes(filtres -> List.of(), filtres -> List.of()));
+                new ResistancesFixes(filtres -> List.of(), filtres -> List.of()), AUCUN_EVENEMENT);
         SourceRapport.Execution execution = execution(TROIS_MOIS, Map.of(), null);
 
         // Act & Assert
@@ -182,7 +198,7 @@ class SourceCorrelationTest {
     void doitRegrouperLesResistantsDeToutesLesCasesPubliees() {
         // Arrange
         SourceCorrelationAdaptateur source = new SourceCorrelationAdaptateur(consommation(rang -> List.of(ligne(NORD, 10, "1"))),
-                new ResistancesFixes(filtres -> List.of(profil(8, 2, true), profil(5, 5, true)), filtres -> List.of()));
+                new ResistancesFixes(filtres -> List.of(profil(8, 2, true), profil(5, 5, true)), filtres -> List.of()), AUCUN_EVENEMENT);
 
         // Act
         TableauRapportVue tableau = source.produire(LOCATAIRE, execution(TROIS_MOIS, Map.of(), null));
@@ -190,5 +206,71 @@ class SourceCorrelationTest {
         // Assert
         assertThat(tableau.lignes().getFirst().get(3)).isEqualTo("35.00");
         assertThat(ResistancesCumulees.Perimetre.TOUT.unites()).isEmpty();
+    }
+
+    @Test
+    void doitAjouterAuxIsolatsLesToxinesPositivesSansCultureDuNiveau() {
+        // Arrange
+        ComptesEvenementsVue comptes = new ComptesEvenementsVue(List.of(new ComptesEvenementsVue.Compte(TOXINE, 3)), false);
+        SourceCorrelationAdaptateur source = new SourceCorrelationAdaptateur(consommation(rang -> List.of(ligne(NORD, 1000, "10"))),
+                new ResistancesFixes(filtres -> List.of(), filtres -> List.of(new IsolatsOrganismeVue(C_DIFFICILE, Map.of(), 2))),
+                toxines(comptes));
+
+        // Act
+        TableauRapportVue tableau = source.produire(LOCATAIRE, execution(TROIS_MOIS, Map.of("evenements", Set.of(C_DIFFICILE, TOXINE)),
+                "UNITE_TRIMESTRE"));
+
+        // Assert
+        assertThat(tableau.lignes().getFirst().get(4)).isEqualTo("50.00");
+        assertThat(evenementsDemandes).singleElement().satisfies(criteres -> {
+            assertThat(criteres.analyses()).containsExactlyInAnyOrder(C_DIFFICILE, TOXINE);
+            assertThat(criteres.unites()).containsExactly(NORD.toString());
+            assertThat(criteres.installations()).isEmpty();
+        });
+    }
+
+    @Test
+    void doitRefuserLeRapportQuandLesEvenementsDuLaboratoireDepassentLeurBorne() {
+        // Arrange
+        SourceCorrelationAdaptateur source = new SourceCorrelationAdaptateur(consommation(rang -> List.of(ligne(NORD, 1000, "10"))),
+                new ResistancesFixes(filtres -> List.of(), filtres -> List.of()), toxines(ComptesEvenementsVue.DEPASSE));
+        SourceRapport.Execution execution = execution(TROIS_MOIS, Map.of("evenements", Set.of(TOXINE)), null);
+
+        // Act & Assert
+        assertThatThrownBy(() -> source.produire(LOCATAIRE, execution)).isInstanceOf(RapportTropVolumineux.class);
+    }
+
+    @Test
+    void doitCorrelerLaConsommationDeLaPeriodePrecedenteALaResistanceDeLaPeriodeCourante() {
+        // Arrange
+        List<String> dots = List.of("10", "20", "30", "40");
+        List<Integer> resistants = new ArrayList<>(List.of(9, 2, 4, 6));
+        SourceCorrelationAdaptateur source = new SourceCorrelationAdaptateur(consommation(rang -> List.of(ligne(NORD, 1000, dots.get(rang)))),
+                new ResistancesFixes(filtres -> List.of(profil(10 - resistants.getFirst(), resistants.removeFirst(), true)),
+                        filtres -> List.of()), AUCUN_EVENEMENT);
+
+        // Act
+        TableauRapportVue tableau = source.produire(LOCATAIRE, execution(new PeriodeRapport(LocalDate.parse("2026-01-01"),
+                LocalDate.parse("2026-04-30")), Map.of(), "INSTALLATION_MOIS"));
+
+        // Assert
+        assertThat(tableau.syntheses()).filteredOn(synthese -> synthese.code().equals("consommation-resistance-decalee")).singleElement()
+                .isEqualTo(new TableauRapportVue.Synthese("consommation-resistance-decalee", Optional.of("1.00"), 3));
+    }
+
+    @Test
+    void doitNeFormerAucunPointDecaleQuandLeNiveauManqueALaPeriodePrecedente() {
+        // Arrange
+        SourceCorrelationAdaptateur source = new SourceCorrelationAdaptateur(consommation(rang -> rang == 1 ? List.of()
+                : List.of(ligne(NORD, 1000, "10"))), new ResistancesFixes(filtres -> List.of(profil(8, 2, true)), filtres -> List.of()),
+                AUCUN_EVENEMENT);
+
+        // Act
+        TableauRapportVue tableau = source.produire(LOCATAIRE, execution(TROIS_MOIS, Map.of(), "INSTALLATION_MOIS"));
+
+        // Assert
+        assertThat(tableau.lignes()).hasSize(2);
+        assertThat(tableau.syntheses()).filteredOn(synthese -> synthese.code().endsWith("decalee"))
+                .extracting(TableauRapportVue.Synthese::points).containsExactly(0, 0);
     }
 }

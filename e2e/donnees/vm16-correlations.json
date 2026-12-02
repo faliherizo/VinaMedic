@@ -1,13 +1,14 @@
 {
   "libelles": {
     "suite": "VM-16 — corrélations consommation, résistance et événements par niveau",
-    "correlations": "les corrélations par installation et trimestre montrent leurs deux coefficients et le rappel de causalité (CA-1, CA-4)"
+    "correlations": "les corrélations par installation et trimestre montrent leurs deux coefficients et le rappel de causalité (CA-1, CA-4) ; corrélations décalées d'une période (VM-16b)"
   },
   "attendus": {
     "adresse": "/rapports?type=CORRELATION&du=2026-01-01&au=2026-09-30&regroupement=INSTALLATION_TRIMESTRE",
     "titreSyntheses": "Synthèses",
     "syntheseResistance": "Corrélation entre consommation et résistance (r de Pearson)",
     "syntheseEvenements": "Corrélation entre consommation et événements (r de Pearson)",
+    "syntheseDecalee": "Corrélation entre la consommation de la période précédente et la résistance (r de Pearson, décalage d'une période)",
     "causalite": "Une corrélation n'est pas une causalité"
   }
 }

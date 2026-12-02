@@ -4,8 +4,10 @@ import ca.vinaitsolution.vinamedic.commun.application.pagination.Page;
 import ca.vinaitsolution.vinamedic.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.laboratoire.application.port.LaboratoireLecture;
+import ca.vinaitsolution.vinamedic.laboratoire.application.port.LectureEvenements;
 import ca.vinaitsolution.vinamedic.laboratoire.application.port.ResultatsPatient;
 import ca.vinaitsolution.vinamedic.laboratoire.application.vue.CulturePublieeVue;
+import ca.vinaitsolution.vinamedic.laboratoire.application.vue.LotEvenementsVue;
 import ca.vinaitsolution.vinamedic.laboratoire.application.vue.MesurePublieeVue;
 import ca.vinaitsolution.vinamedic.laboratoire.application.vue.PeriodeResultatsVue;
 import ca.vinaitsolution.vinamedic.laboratoire.application.vue.ResultatVue;
@@ -26,15 +28,17 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
  * Doublure en mémoire des ports du laboratoire ; mêmes contrats que les adaptateurs JPA (LaboratoireRepositoryContrat,
- * ResultatsPatientContrat).
+ * ResultatsPatientContrat, LectureEvenementsContrat).
  */
 public final class LaboratoireMemoire implements ResultatRepository, ParametresLaboratoireRepository, LaboratoireLecture,
-        ResultatsPatient {
+        ResultatsPatient, LectureEvenements {
 
     private final Map<String, Resultat> resultats = new HashMap<>();
     private final Map<LocataireId, ParametresLaboratoire> parametres = new HashMap<>();
@@ -96,6 +100,24 @@ public final class LaboratoireMemoire implements ResultatRepository, ParametresL
                         resultat.id().valeur(), mesure.analyse().valeur(), mesure.valeur().valeur(), mesure.valeur().nombre(),
                         mesure.unite(), resultat.courante().statut().name(), resultat.courante().constats().preleveLe())))
                 .toList());
+    }
+
+    @Override
+    public LotEvenementsVue lire(LocataireId locataire, Fenetre fenetre, Set<UUID> analyses, int limite) {
+        List<LotEvenementsVue.Evenement> lus = resultats.values().stream()
+                .filter(resultat -> resultat.locataire().equals(locataire) && dansLaFenetre(resultat.courante(), fenetre))
+                .sorted(Comparator.comparing((Resultat resultat) -> resultat.courante().constats().preleveLe())
+                        .thenComparing(resultat -> resultat.id().valeur()))
+                .flatMap(resultat -> resultat.courante().constats().classement().evenements().stream().map(ValeurRef::valeur)
+                        .filter(analyses::contains).sorted().map(analyse -> new LotEvenementsVue.Evenement(
+                                resultat.rattachement().patient().valeur(), resultat.courante().sejour().map(SejourRef::valeur), analyse,
+                                resultat.courante().constats().preleveLe())))
+                .toList();
+        return lus.size() > limite ? new LotEvenementsVue(lus.subList(0, limite), true) : new LotEvenementsVue(lus, false);
+    }
+
+    private static boolean dansLaFenetre(VersionResultat version, Fenetre fenetre) {
+        return !version.constats().preleveLe().isBefore(fenetre.debut()) && version.constats().preleveLe().isBefore(fenetre.fin());
     }
 
     private Stream<Resultat> courantes(LocataireId locataire, String patientId, PeriodeResultatsVue periode) {

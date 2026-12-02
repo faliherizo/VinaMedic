@@ -1,6 +1,5 @@
 package ca.vinaitsolution.vinamedic.laboratoire.infrastructure.config;
 
-import ca.vinaitsolution.vinamedic.patient.application.port.RepertoirePatients;
 import ca.vinaitsolution.vinamedic.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
 import ca.vinaitsolution.vinamedic.commun.application.port.PublicateurEvenements;
@@ -8,10 +7,15 @@ import ca.vinaitsolution.vinamedic.laboratoire.application.commande.gestionnaire
 import ca.vinaitsolution.vinamedic.laboratoire.application.commande.gestionnaire.RecevoirResultatGestionnaire;
 import ca.vinaitsolution.vinamedic.laboratoire.application.commande.gestionnaire.TraductionResultatGestionnaire;
 import ca.vinaitsolution.vinamedic.laboratoire.application.port.LaboratoireLecture;
+import ca.vinaitsolution.vinamedic.laboratoire.application.port.LectureEvenements;
+import ca.vinaitsolution.vinamedic.laboratoire.application.requete.gestionnaire.CompterEvenementsGestionnaire;
 import ca.vinaitsolution.vinamedic.laboratoire.application.requete.gestionnaire.LireParametresLaboratoireGestionnaire;
 import ca.vinaitsolution.vinamedic.laboratoire.application.requete.gestionnaire.ListerResultatsGestionnaire;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.port.ParametresLaboratoireRepository;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.port.ResultatRepository;
+import ca.vinaitsolution.vinamedic.organisation.application.port.RepertoireInstallations;
+import ca.vinaitsolution.vinamedic.parcours.application.port.PresencesUnites;
+import ca.vinaitsolution.vinamedic.patient.application.port.RepertoirePatients;
 import ca.vinaitsolution.vinamedic.referentiel.application.port.DesignationsCatalogues;
 import ca.vinaitsolution.vinamedic.referentiel.application.port.ValeursCatalogue;
 import org.springframework.context.annotation.Bean;
@@ -19,6 +23,12 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class ConfigurationLaboratoire {
+
+    @Bean
+    CompterEvenementsGestionnaire compterEvenementsGestionnaire(LectureEvenements lecture, PresencesUnites presences,
+                                                                RepertoireInstallations repertoire) {
+        return new CompterEvenementsGestionnaire(lecture, presences, repertoire);
+    }
 
     @Bean
     TraductionResultatGestionnaire traductionResultatGestionnaire(ParametresLaboratoireRepository parametres,

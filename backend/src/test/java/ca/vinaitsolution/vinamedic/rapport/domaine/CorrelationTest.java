@@ -141,4 +141,26 @@ class CorrelationTest {
         // Assert
         assertThat(type).isEqualTo(TypeRapport.CORRELATION);
     }
+
+    @Test
+    void doitApparierLaConsommationDeLaPeriodePrecedenteALaMesureCourante() {
+        // Arrange
+        List<Optional<Double>> consommations = List.of(Optional.of(10.0), Optional.of(20.0), Optional.empty(), Optional.of(40.0));
+        List<Optional<Double>> mesures = List.of(Optional.of(1.0), Optional.of(2.0), Optional.of(3.0), Optional.empty());
+
+        // Act
+        List<PointCorrelation> points = PointCorrelation.decales(consommations, mesures);
+
+        // Assert
+        assertThat(points).containsExactly(new PointCorrelation(10.0, 2.0), new PointCorrelation(20.0, 3.0));
+    }
+
+    @Test
+    void doitRefuserDesSeriesDeLongueursDifferentes() {
+        // Arrange
+        List<Optional<Double>> une = List.of(Optional.of(1.0));
+
+        // Act & Assert
+        assertThatThrownBy(() -> PointCorrelation.decales(une, List.of())).isInstanceOf(IllegalArgumentException.class);
+    }
 }

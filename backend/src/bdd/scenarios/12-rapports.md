@@ -2,7 +2,7 @@
 
 | Exigences couvertes | Jeu de données | Étapes |
 |---|---|---|
-| EF-04 (DV-2.3), EF-05 (DV-2.4), EF-06 (DV-2.5), EF-07 (DV-2.6) ; EF-03 — stories [VM-15](../../../docs/stories/VM-15.md) et [VM-15b](../../../docs/stories/VM-15b.md), [ADR 0055](../../../docs/adr/0055-rapports-composes-par-sources-publiees.md) ; EF-27 (DV-2.26) — story [VM-16](../../../docs/stories/VM-16.md), [ADR 0056](../../../docs/adr/0056-correlations-par-niveau-et-periode.md) | [`rapports.json`](../resources/donnees/rapports.json) | `EtapesRapports`, `EtapesCommunes` |
+| EF-04 (DV-2.3), EF-05 (DV-2.4), EF-06 (DV-2.5), EF-07 (DV-2.6) ; EF-03 — stories [VM-15](../../../docs/stories/VM-15.md) et [VM-15b](../../../docs/stories/VM-15b.md), [ADR 0055](../../../docs/adr/0055-rapports-composes-par-sources-publiees.md) ; EF-27 (DV-2.26) — stories [VM-16](../../../docs/stories/VM-16.md) et [VM-16b](../../../docs/stories/VM-16b.md), [ADR 0056](../../../docs/adr/0056-correlations-par-niveau-et-periode.md), [ADR 0059](../../../docs/adr/0059-evenements-sans-culture-et-correlation-decalee.md) | [`rapports.json`](../resources/donnees/rapports.json) | `EtapesRapports`, `EtapesEvenementsLaboratoire`, `EtapesCommunes` |
 
 **Ce que le client attend.** L'équipe d'antibiogouvernance obtient en temps réel les rapports dont elle a besoin : consommation,
 alertes du dépistage, interventions et leur suivi (total, acceptées, refusées, en attente), profils de résistance. Elle combine
@@ -193,8 +193,9 @@ dans chaque langue, plutôt que par saisie de codes.
 ## Corrélations consommation ↔ résistance ↔ événements (EF-27)
 
 Le calcul des points (niveau × période) et des coefficients est prouvé sur des ports simulés (`SourceCorrelationTest`) ; ces
-scénarios prouvent le contrat de bout en bout : le type proposé, les deux synthèses toujours rendues avec leur nombre de points, et
-les bornes.
+scénarios prouvent le contrat de bout en bout : le type proposé, les quatre synthèses toujours rendues avec leur nombre de points
+(immédiates, puis à décalage d'une période — VM-16b), les bornes, et les événements sans culture (toxines, VM-16b, ADR 0059) :
+l'analyse d'événement désignée par l'organisme est proposée au filtre, et ses résultats positifs sont comptés une fois par usager.
 
 ```gherkin
   Scénario: EF-27 — les corrélations se demandent par niveau et période, avec un organisme événement choisi par l'organisme
@@ -204,6 +205,26 @@ les bornes.
     Et le champ « $.syntheses[0].code » vaut « consommation-resistance »
     Et le champ « $.syntheses[1].code » vaut « consommation-evenements »
     Et le champ « $.syntheses[0].points » vaut « 0 »
+
+  Scénario: EF-27 — les corrélations à décalage d'une période accompagnent les corrélations immédiates (VM-16b)
+    Quand « pharmacienne ATB » produit le rapport « corrélations du trimestre »
+    Alors la réponse a le statut 200
+    Et le champ « $.syntheses[2].code » vaut « consommation-resistance-decalee »
+    Et le champ « $.syntheses[3].code » vaut « consommation-evenements-decalee »
+    Et le champ « $.syntheses[3].points » vaut « 0 »
+
+  Scénario: EF-27 — une analyse d'événement désignée par l'organisme est proposée au filtre des événements (VM-16b)
+    Étant donné l'organisme désigne « Toxine de C. difficile » comme analyse d'événement
+    Quand « pharmacienne ATB » consulte les valeurs proposées au filtre « evenements »
+    Alors la réponse a le statut 200
+    Et le champ « $ » compte 1 élément
+    Et le champ « $[0].libelles['fr-CA'] » vaut « Toxine de C. difficile »
+
+  Scénario: EF-27 — une toxine positive sans culture compte comme événement, une fois par usager sur la période (VM-16b)
+    Étant donné l'organisme désigne « Toxine de C. difficile » comme analyse d'événement
+    Et en novembre 2026, deux toxines positives sans culture pour un usager et une pour un autre
+    Quand les corrélations comptent les événements de la toxine en novembre 2026
+    Alors le laboratoire compte 2 événements
 
   Scénario: EF-27 — plus de douze périodes sont refusées sans troncature
     Quand « pharmacienne ATB » produit le rapport « corrélations sur treize mois »

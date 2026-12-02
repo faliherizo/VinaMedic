@@ -45,7 +45,8 @@ public final class LaboratoirePersistanceMappeur {
         return new VersionResultat(StatutResultat.valueOf(jpa.statut()), Optional.ofNullable(jpa.sejourId()).map(SejourRef::new),
                 new VersionResultat.Constats(new ValeurRef(jpa.typeSpecimenId()), jpa.preleveLe(),
                         Arrays.stream(jpa.organismes()).map(ValeurRef::new).toList(), MesuresJsonMappeur.lire(jpa.mesures()),
-                        new Classement(jpa.estCulture(), Optional.ofNullable(jpa.identifiantParent()))),
+                        new Classement(jpa.estCulture(), Optional.ofNullable(jpa.identifiantParent()),
+                                Arrays.stream(jpa.evenements()).map(ValeurRef::new).toList())),
                 jpa.recuLe());
     }
 
