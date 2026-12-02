@@ -8,7 +8,7 @@ describe("graphique d'un rapport (VM-15, EF-07)", () => {
   it("trace la première mesure, libellée par les colonnes texte, les plus grandes d'abord", () => {
     // Arrange
     const tableau: TableauRapport = { type: "INTERVENTIONS", colonnes: COLONNES,
-      lignes: [["Arrêt", "Refusée", "1"], ["Désescalade", "Acceptée", "4"], ["Désescalade", "", ""]] };
+      lignes: [["Arrêt", "Refusée", "1"], ["Désescalade", "Acceptée", "4"], ["Désescalade", "", ""]], syntheses: [] };
 
     // Act
     const graphique = graphiqueDu(tableau);
@@ -21,7 +21,7 @@ describe("graphique d'un rapport (VM-15, EF-07)", () => {
   it("borne le graphique aux plus grandes valeurs", () => {
     // Arrange
     const tableau: TableauRapport = { type: "ALERTES", colonnes: COLONNES,
-      lignes: Array.from({ length: 20 }, (_, rang) => ["R", String(rang), String(rang)]) };
+      lignes: Array.from({ length: 20 }, (_, rang) => ["R", String(rang), String(rang)]), syntheses: [] };
 
     // Act
     const graphique = graphiqueDu(tableau);
@@ -33,7 +33,7 @@ describe("graphique d'un rapport (VM-15, EF-07)", () => {
 
   it("ne trace rien sans mesure", () => {
     // Act
-    const graphique = graphiqueDu({ type: "X", colonnes: [{ code: "type", nature: "TEXTE" }], lignes: [["A"]] });
+    const graphique = graphiqueDu({ type: "X", colonnes: [{ code: "type", nature: "TEXTE" }], lignes: [["A"]], syntheses: [] });
 
     // Assert
     expect(graphique).toBeNull();
@@ -41,7 +41,7 @@ describe("graphique d'un rapport (VM-15, EF-07)", () => {
 
   it("ne trace rien quand aucune valeur n'est calculable", () => {
     // Act
-    const graphique = graphiqueDu({ type: "X", colonnes: COLONNES, lignes: [["A", "B", ""]] });
+    const graphique = graphiqueDu({ type: "X", colonnes: COLONNES, lignes: [["A", "B", ""]], syntheses: [] });
 
     // Assert
     expect(graphique).toBeNull();

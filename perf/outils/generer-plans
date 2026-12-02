@@ -1029,6 +1029,18 @@ VM15 = plan("VM-15 — rapports : préconfiguré, ad hoc des quatre types, expor
                      '"filtres": {}, ' + OCTOBRE_RAPPORT + '}', entete("If-Match", '"${versionRapport}"'))),
 ])
 
+# VM-16, ADR 0056 : corrélations sur le jeu volume : consommation d'octobre 2026 par installation (une tranche mensuelle), puis par
+# installation et trimestre de janvier à octobre (quatre tranches, autant de calculs d'antibiogramme cumulé par installation).
+VM16 = plan("VM-16 — corrélations consommation, résistance et événements par niveau et période", [
+    groupe("Pharmaciennes et microbiologistes (corrélations)", "${__P(fils,5)}", "${__P(duree,120)}",
+           requete("POST /api/v1/rapport/executions", RAPPORT + "/executions", "200",
+                   '{"type": "CORRELATION", "regroupement": "INSTALLATION_MOIS", "filtres": {"classesAtc": ["J01"]}, '
+                   + OCTOBRE_RAPPORT + '}', contenu_attendu('"syntheses"'))
+           + requete("POST /api/v1/rapport/executions", RAPPORT + "/executions", "200",
+                     '{"type": "CORRELATION", "regroupement": "INSTALLATION_TRIMESTRE", "filtres": {}, "du": "2026-01-01", '
+                     '"au": "2026-10-31"}')),
+])
+
 # VM-07 : consommation calculée à la lecture (ADR 0047) sur le jeu « volume » : octobre 2026 entier (60 000 administrations de
 # pharmacie volume-002, 2 000 séjours de parcours volume-001), ventilé par unité puis par molécule ; valeurs proposées aux
 # filtres ; conversions du tenant. L'administrateur ajoute une conversion propre au tir (paire inédite : 201, jamais 409).
@@ -1107,6 +1119,7 @@ if __name__ == "__main__":
     (PLANS / "vm13.jmx").write_text(VM13, encoding="utf-8")
     (PLANS / "vm14.jmx").write_text(VM14, encoding="utf-8")
     (PLANS / "vm15.jmx").write_text(VM15, encoding="utf-8")
+    (PLANS / "vm16.jmx").write_text(VM16, encoding="utf-8")
     (PLANS / "vm07.jmx").write_text(VM07, encoding="utf-8")
     (PLANS / "vm08.jmx").write_text(VM08, encoding="utf-8")
     (PLANS / "vm04.jmx").write_text(VM04, encoding="utf-8")

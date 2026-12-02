@@ -4,6 +4,8 @@ import ca.vinaitsolution.vinamedic.commun.domaine.exception.ValidationEchouee;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 /** Période d'un rapport : du ≤ au, au plus 366 jours (bornes réelles, ADR 0055). */
@@ -25,5 +27,17 @@ public record PeriodeRapport(LocalDate du, LocalDate au) {
             throw ValidationEchouee.surLeChamp("periode", INVALIDE);
         }
         return new PeriodeRapport(aujourdhui.minusDays(jours - 1L), aujourdhui);
+    }
+
+    /** Tranches successives de la période selon la granularité, la première et la dernière bornées par la période. */
+    public List<PeriodeRapport> tranches(Granularite granularite) {
+        List<PeriodeRapport> tranches = new ArrayList<>();
+        LocalDate debut = du;
+        while (!debut.isAfter(au)) {
+            LocalDate fin = granularite.finDeTranche(debut);
+            tranches.add(new PeriodeRapport(debut, fin.isAfter(au) ? au : fin));
+            debut = fin.plusDays(1);
+        }
+        return List.copyOf(tranches);
     }
 }

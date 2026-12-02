@@ -5,6 +5,7 @@ import { useEnregistrerFichier } from "../../../commun/ui/composant/useEnregistr
 import { useExporterRapport } from "../../application/cas-utilisation/useRapports";
 import { FORMATS_EXPORT, type CriteresRapport, type TableauRapport } from "../../domaine/modele/Rapport";
 import { GraphiqueRapport } from "./GraphiqueRapport";
+import { SynthesesRapport } from "./SynthesesRapport";
 import { TableauResultats } from "./TableauResultats";
 
 interface Proprietes {
@@ -43,6 +44,7 @@ export function ResultatsRapport({ requete, criteres }: Proprietes) {
       <p role="status">{requete.isPending ? t("commun.chargement")
         : t("rapport.resultats.nombre", { count: requete.data?.lignes.length ?? 0 })}</p>
       {requete.isError && <AlerteErreur erreur={requete.error} />}
+      {requete.isSuccess && <SynthesesRapport syntheses={requete.data.syntheses} />}
       {requete.isSuccess && requete.data.lignes.length > 0 && (
         <>
           <GraphiqueRapport tableau={requete.data} />

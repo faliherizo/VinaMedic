@@ -8,6 +8,7 @@ import ca.vinaitsolution.vinamedic.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinamedic.microbiologie.application.port.ResistancesCumulees;
 import ca.vinaitsolution.vinamedic.microbiologie.application.requete.gestionnaire.CalculerAntibiogrammeCumuleGestionnaire;
 import ca.vinaitsolution.vinamedic.microbiologie.application.requete.gestionnaire.LibellesAntibiogrammeGestionnaire;
+import ca.vinaitsolution.vinamedic.microbiologie.application.vue.IsolatsOrganismeVue;
 import ca.vinaitsolution.vinamedic.microbiologie.application.vue.ResistancePublieeVue;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.entite.ParametresCumul;
 import ca.vinaitsolution.vinamedic.microbiologie.domaine.valeur.SeuilIsolats;
@@ -85,6 +86,43 @@ class ResistancesCumuleesAdaptateurTest {
 
         // Assert
         assertThat(profils).extracting(ResistancePublieeVue::antimicrobien).containsExactly("MERO");
+    }
+
+    @Test
+    void doitCompterLesPremiersIsolatsDesOrganismesDemandes() {
+        // Act
+        List<IsolatsOrganismeVue> isolats = port.isolats(locataire, DU, AU, new ResistancesCumulees.Filtres(Set.of(ECOLI.toString()),
+                Set.of("MERO")));
+
+        // Assert
+        assertThat(isolats).singleElement().satisfies(organisme -> {
+            assertThat(organisme.organisme()).isEqualTo(ECOLI.toString());
+            assertThat(organisme.isolats()).isEqualTo(5);
+        });
+    }
+
+    @Test
+    void doitRestreindreLeCalculAuPerimetreDemande() {
+        // Arrange
+        ResistancesCumulees.Perimetre installation = new ResistancesCumulees.Perimetre(Set.of(UUID.randomUUID().toString()), Set.of());
+
+        // Act
+        List<ResistancePublieeVue> profils = port.calculer(locataire, DU, AU, new ResistancesCumulees.Filtres(Set.of(), Set.of(),
+                installation));
+
+        // Assert
+        assertThat(profils).isEmpty();
+    }
+
+    @Test
+    void doitRefuserUneUniteIllisibleSurSonChamp() {
+        // Arrange
+        ResistancesCumulees.Filtres filtres = new ResistancesCumulees.Filtres(Set.of(), Set.of(),
+                new ResistancesCumulees.Perimetre(Set.of(), Set.of("pas-une-unite")));
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> port.isolats(locataire, DU, AU, filtres))
+                .satisfies(erreur -> assertThat(erreur.erreurs().getFirst().champ()).isEqualTo("unites"));
     }
 
     @Test

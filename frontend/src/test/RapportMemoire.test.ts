@@ -112,6 +112,7 @@ describe("doublure des rapports (VM-15) : règles observables de l'API", () => {
     expect((await rapports.executerModele("modele-2")).type).toBe("INTERVENTIONS");
     expect(rapports.modeles.map((modele) => modele.version)).toEqual([1, 0]);
     expect(await refus(rapports.executerModele("inconnu"))).toBe("404 rapport.modele.introuvable");
-    expect((await rapports.listerTypes()).map((type) => type.type)).toEqual(["CONSOMMATION", "ALERTES", "INTERVENTIONS", "RESISTANCE"]);
+    expect((await rapports.listerTypes()).map((type) => type.type)).toEqual(["CONSOMMATION", "ALERTES", "INTERVENTIONS", "RESISTANCE",
+      "CORRELATION"]);
   });
 });

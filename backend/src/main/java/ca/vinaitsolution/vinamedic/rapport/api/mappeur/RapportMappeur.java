@@ -39,7 +39,9 @@ public final class RapportMappeur {
 
     public static TableauRapportReponse tableau(TableauRapportVue vue) {
         return new TableauRapportReponse(vue.type(), vue.colonnes().stream().map(colonne -> new TableauRapportReponse.ColonneRapportReponse(
-                colonne.code(), colonne.nature().name())).toList(), vue.lignes());
+                colonne.code(), colonne.nature().name())).toList(), vue.lignes(), vue.syntheses().stream()
+                .map(synthese -> new TableauRapportReponse.SyntheseRapportReponse(synthese.code(), synthese.valeur().orElse(null),
+                        synthese.points())).toList());
     }
 
     private static Optional<String> facultatif(String valeur) {

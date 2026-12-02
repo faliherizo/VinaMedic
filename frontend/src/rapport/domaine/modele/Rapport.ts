@@ -26,11 +26,19 @@ export interface ColonneRapport {
   readonly nature: NatureColonne;
 }
 
+/** Synthèse d'un tableau (ex. coefficient de corrélation, ADR 0056) : valeur neutre ou nulle (non calculable), nombre de points. */
+export interface SyntheseRapport {
+  readonly code: string;
+  readonly valeur: string | null;
+  readonly points: number;
+}
+
 /** Tableau d'un rapport : nombres en notation décimale neutre (point), cellule vide = non calculable. */
 export interface TableauRapport {
   readonly type: string;
   readonly colonnes: readonly ColonneRapport[];
   readonly lignes: readonly (readonly string[])[];
+  readonly syntheses: readonly SyntheseRapport[];
 }
 
 /** Période d'un rapport préconfiguré : fixe (du, au) ou glissante (les N derniers jours à l'exécution). */

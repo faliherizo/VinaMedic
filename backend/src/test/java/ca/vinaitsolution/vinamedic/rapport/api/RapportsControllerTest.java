@@ -81,7 +81,7 @@ class RapportsControllerTest extends IntegrationPostgres {
 
         // Assert
         types.andExpect(status().isOk()).andExpect(jsonPath("$[*].type").value(org.hamcrest.Matchers.contains("CONSOMMATION", "ALERTES",
-                        "INTERVENTIONS", "RESISTANCE")))
+                        "INTERVENTIONS", "RESISTANCE", "CORRELATION")))
                 .andExpect(jsonPath("$[0].filtres", hasSize(4))).andExpect(jsonPath("$[0].regroupements[0]").value("MOLECULE"));
     }
 
@@ -107,6 +107,18 @@ class RapportsControllerTest extends IntegrationPostgres {
         // Assert
         rapport.andExpect(status().isOk()).andExpect(jsonPath("$.lignes[0][0]").value("EN"))
                 .andExpect(jsonPath("$.lignes[0][1]").value("Awaiting response"));
+    }
+
+    @Test
+    void doitProduireLesCorrelationsAvecLeursSynthesesMemeSansDonnees() throws Exception {
+        // Act
+        ResultActions rapport = envoyer(post(RAPPORT + "/executions"), pharmacien, "{\"type\": \"CORRELATION\", \"regroupement\": "
+                + "\"UNITE_MOIS\", \"filtres\": {\"evenements\": [\"" + UUID.randomUUID() + "\"]}, \"du\": \"2026-01-01\", \"au\": \"2026-03-31\"}");
+
+        // Assert
+        rapport.andExpect(status().isOk()).andExpect(jsonPath("$.lignes", hasSize(0)))
+                .andExpect(jsonPath("$.syntheses[0].code").value("consommation-resistance"))
+                .andExpect(jsonPath("$.syntheses[0].points").value(0)).andExpect(jsonPath("$.syntheses[1].valeur").doesNotExist());
     }
 
     @Test

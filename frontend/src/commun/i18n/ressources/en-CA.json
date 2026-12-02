@@ -528,7 +528,8 @@
       "rapport.modele.code-existant": "Another preset report already has this code.",
       "rapport.modele.limite-atteinte": "Maximum number of preset reports reached (200).",
       "rapport.volume-depasse": "The report would have more than 2,000 rows: narrow the filters or the period.",
-      "microbiologie.cumul.organisme-invalide": "Invalid organism identifier."
+      "microbiologie.cumul.organisme-invalide": "Invalid organism identifier.",
+      "microbiologie.cumul.lieu-invalide": "Invalid facility or unit identifier."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -3454,7 +3455,8 @@
       "CONSOMMATION": "Antimicrobial use",
       "ALERTES": "Screening alerts",
       "INTERVENTIONS": "Interventions and follow-up",
-      "RESISTANCE": "Resistance profiles"
+      "RESISTANCE": "Resistance profiles",
+      "CORRELATION": "Use, resistance and event correlations"
     },
     "filtre": {
       "installations": "Facilities (identifiers)",
@@ -3464,7 +3466,8 @@
       "regles": "Screening rules (codes)",
       "types": "Intervention types (codes)",
       "organismes": "Organisms (identifiers)",
-      "antimicrobiens": "Tested antimicrobials (codes)"
+      "antimicrobiens": "Tested antimicrobials (codes)",
+      "evenements": "Event organisms, e.g. C. difficile (identifiers)"
     },
     "regroupement": {
       "MOLECULE": "By antimicrobial",
@@ -3473,7 +3476,11 @@
       "INSTALLATION": "By facility",
       "REGLE": "By rule",
       "TYPE_RESULTAT": "By type and outcome",
-      "ORGANISME_ANTIMICROBIEN": "By organism and antimicrobial"
+      "ORGANISME_ANTIMICROBIEN": "By organism and antimicrobial",
+      "INSTALLATION_TRIMESTRE": "By facility and quarter",
+      "INSTALLATION_MOIS": "By facility and month",
+      "UNITE_TRIMESTRE": "By unit and quarter",
+      "UNITE_MOIS": "By unit and month"
     },
     "colonne": {
       "molecule": "Antimicrobial",
@@ -3504,7 +3511,11 @@
       "sensibles": "Susceptible",
       "intermediaires": "Intermediate",
       "resistants": "Resistant",
-      "pourcentageSensible": "% susceptible"
+      "pourcentageSensible": "% susceptible",
+      "niveau": "Level",
+      "periode": "Period",
+      "pourcentageResistant": "% resistant",
+      "incidencePour10000": "Events / 10,000 patient-days"
     },
     "formulaire": {
       "titre": "Ad hoc report",
@@ -3579,6 +3590,16 @@
         "joursGlissants": "From 1 to 366 days. Leave empty for a fixed period (from, to)."
       },
       "enregistrer": "Save"
+    },
+    "synthese": {
+      "consommation-resistance_one": "Correlation between use and resistance (Pearson r): {{valeur}} over {{count}} point",
+      "consommation-resistance_other": "Correlation between use and resistance (Pearson r): {{valeur}} over {{count}} points",
+      "consommation-evenements_one": "Correlation between use and events (Pearson r): {{valeur}} over {{count}} point",
+      "consommation-evenements_other": "Correlation between use and events (Pearson r): {{valeur}} over {{count}} points"
+    },
+    "syntheses": {
+      "titre": "Summary",
+      "causalite": "A correlation is not causation: it flags a link to examine. The coefficient needs at least 3 complete points; a percentage below your organization's publication threshold is excluded."
     }
   }
 }

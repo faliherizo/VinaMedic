@@ -51,6 +51,7 @@ import vm10 from "../donnees/vm10-alertes.json" with { type: "json" };
 import vm12 from "../donnees/vm12-interventions.json" with { type: "json" };
 import vm13 from "../donnees/vm13-notes.json" with { type: "json" };
 import vm15 from "../donnees/vm15-rapports.json" with { type: "json" };
+import vm16 from "../donnees/vm16-correlations.json" with { type: "json" };
 import vm14 from "../donnees/vm14-antibiogramme-cumule.json" with { type: "json" };
 import vm07 from "../donnees/vm07-consommation.json" with { type: "json" };
 import vm08 from "../donnees/vm08-ligne-du-temps.json" with { type: "json" };
@@ -920,4 +921,12 @@ export const VM15 = {
   tenant: texte(vm15.tenant, "tenant"),
   attendus: Object.fromEntries(Object.entries(vm15.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
     Readonly<Record<keyof typeof vm15.attendus, string>>,
+};
+
+/** VM-16 — corrélations : type CORRELATION de l'écran des rapports (VM-15), critères dans l'adresse. */
+exiger(vm16.attendus.adresse.startsWith(`${vm15.attendus.ecranRapports}?type=CORRELATION&`), "VM-16 : l'adresse ouvre l'écran des rapports sur les corrélations");
+export const VM16 = {
+  ...vm16,
+  attendus: Object.fromEntries(Object.entries(vm16.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
+    Readonly<Record<keyof typeof vm16.attendus, string>>,
 };

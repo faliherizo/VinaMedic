@@ -14,15 +14,24 @@ export const TYPES: readonly TypeRapport[] = [
   { type: "ALERTES", filtres: ["regles"], regroupements: ["REGLE"] },
   { type: "INTERVENTIONS", filtres: ["types"], regroupements: ["TYPE_RESULTAT"] },
   { type: "RESISTANCE", filtres: ["organismes", "antimicrobiens"], regroupements: ["ORGANISME_ANTIMICROBIEN"] },
+  { type: "CORRELATION", filtres: ["installations", "unites", "molecules", "classesAtc", "organismes", "antimicrobiens", "evenements"],
+    regroupements: ["INSTALLATION_TRIMESTRE", "INSTALLATION_MOIS", "UNITE_TRIMESTRE", "UNITE_MOIS"] },
 ];
 
 export const INTERVENTIONS: TableauRapport = { type: "INTERVENTIONS",
   colonnes: [{ code: "type", nature: "TEXTE" }, { code: "resultat", nature: "TEXTE" }, { code: "nombre", nature: "NOMBRE" }],
-  lignes: [["Désescalade", "Acceptée", "4"], ["Désescalade", "En attente de réponse", "2"], ["Arrêt du traitement", "Refusée", "1"]] };
+  lignes: [["Désescalade", "Acceptée", "4"], ["Désescalade", "En attente de réponse", "2"], ["Arrêt du traitement", "Refusée", "1"]],
+  syntheses: [] };
 
 export const CONSOMMATION: TableauRapport = { type: "CONSOMMATION",
   colonnes: [{ code: "molecule", nature: "TEXTE" }, { code: "ddd", nature: "NOMBRE" }, { code: "dotPour1000", nature: "NOMBRE" }],
-  lignes: [["Amoxicilline", "1234.5", "41.17"], ["Méropénem", "12.35", ""]] };
+  lignes: [["Amoxicilline", "1234.5", "41.17"], ["Méropénem", "12.35", ""]], syntheses: [] };
+
+export const CORRELATIONS: TableauRapport = { type: "CORRELATION",
+  colonnes: [{ code: "niveau", nature: "TEXTE" }, { code: "periode", nature: "TEXTE" }, { code: "dotPour1000", nature: "NOMBRE" },
+    { code: "pourcentageResistant", nature: "NOMBRE" }, { code: "incidencePour10000", nature: "NOMBRE" }, { code: "joursPresence", nature: "NOMBRE" }],
+  lignes: [["Hôpital Nord", "2026-T1", "410.5", "12.5", "3.2", "9800"], ["Hôpital Nord", "2026-T2", "385", "", "2.9", "9650"]],
+  syntheses: [{ code: "consommation-resistance", valeur: "0.82", points: 12 }, { code: "consommation-evenements", valeur: null, points: 2 }] };
 
 function invalide(champ: string, code: string): Promise<never> {
   return Promise.reject(new ErreurApi(400, "commun.validation.invalide", [{ champ, code }]));
@@ -34,7 +43,7 @@ function invalide(champ: string, code: string): Promise<never> {
  */
 export class RapportMemoire implements RapportGateway {
   modeles: ModeleRapport[];
-  tableaux: Readonly<Record<string, TableauRapport>> = { INTERVENTIONS, CONSOMMATION };
+  tableaux: Readonly<Record<string, TableauRapport>> = { INTERVENTIONS, CONSOMMATION, CORRELATION: CORRELATIONS };
   executions: CriteresRapport[] = [];
   exports: { readonly criteres: CriteresRapport; readonly format: FormatExport }[] = [];
   estEnPanne = false;
@@ -57,7 +66,7 @@ export class RapportMemoire implements RapportGateway {
     if ((criteres.filtres["organismes"] ?? []).some((organisme) => !UUID.test(organisme))) {
       return invalide("organismes", "microbiologie.cumul.organisme-invalide");
     }
-    return Promise.resolve(this.tableaux[criteres.type] ?? { type: criteres.type, colonnes: INTERVENTIONS.colonnes, lignes: [] });
+    return Promise.resolve(this.tableaux[criteres.type] ?? { type: criteres.type, colonnes: INTERVENTIONS.colonnes, lignes: [], syntheses: [] });
   }
 
   exporter(criteres: CriteresRapport, format: FormatExport): Promise<FichierTelecharge> {

@@ -5,7 +5,6 @@ import ca.vinaitsolution.vinamedic.consommation.application.port.ConsommationAnt
 import ca.vinaitsolution.vinamedic.consommation.application.vue.ConsommationVue;
 import ca.vinaitsolution.vinamedic.consommation.application.vue.CriteresConsommationVue;
 import ca.vinaitsolution.vinamedic.consommation.application.vue.IndicateursConsommationVue;
-import ca.vinaitsolution.vinamedic.consommation.application.vue.LieuConsommationVue;
 import ca.vinaitsolution.vinamedic.consommation.application.vue.LigneConsommationVue;
 import ca.vinaitsolution.vinamedic.rapport.application.port.SourceRapport;
 import ca.vinaitsolution.vinamedic.rapport.application.vue.TableauRapportVue;
@@ -16,7 +15,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -76,12 +74,8 @@ public class SourceConsommationAdaptateur implements SourceRapport {
         return switch (axe) {
             case "MOLECULE" -> ligne.molecule().map(molecule -> Cellules.libelle(molecule.libelles(), langue, molecule.code())).orElse("");
             case "CLASSE_ATC" -> ligne.classeAtc().orElse("");
-            case "UNITE" -> lieu(ligne.unite());
-            default -> lieu(ligne.installation());
+            case "UNITE" -> Cellules.lieu(ligne.unite());
+            default -> Cellules.lieu(ligne.installation());
         };
-    }
-
-    private static String lieu(Optional<LieuConsommationVue> lieu) {
-        return lieu.map(trouve -> trouve.nom().or(trouve::code).orElse(trouve.id().toString())).orElse("");
     }
 }
