@@ -1,5 +1,7 @@
 package ca.vinaitsolution.vinamedic.rapport.infrastructure.source;
 
+import ca.vinaitsolution.vinamedic.consommation.application.vue.LieuConsommationVue;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Map;
@@ -26,5 +28,10 @@ public final class Cellules {
 
     public static String decimal(BigDecimal valeur) {
         return valeur.setScale(2, RoundingMode.HALF_UP).toPlainString();
+    }
+
+    /** Lieu de consommation nommé par son nom, sinon son code, sinon son identifiant ; vide s'il est absent. */
+    public static String lieu(Optional<LieuConsommationVue> lieu) {
+        return lieu.map(trouve -> trouve.nom().or(trouve::code).orElse(trouve.id().toString())).orElse("");
     }
 }

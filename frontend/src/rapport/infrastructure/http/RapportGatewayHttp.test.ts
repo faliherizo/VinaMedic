@@ -28,7 +28,8 @@ describe("RapportGatewayHttp (VM-15)", () => {
     // Arrange
     const http = new ClientHttpFactice({ "/api/v1/rapport/executions": () => ({ type: "INTERVENTIONS",
       colonnes: [{ code: "type", nature: "TEXTE" }, { code: "nombre", nature: "NOMBRE" }, { code: "inconnue", nature: "AUTRE" }],
-      lignes: [["Arrêt", "1", "x"]] }) });
+      lignes: [["Arrêt", "1", "x"]], syntheses: [{ code: "consommation-resistance", points: 2 }, { code: "consommation-evenements",
+        valeur: "0.8", points: 5 }] }) });
 
     // Act
     const tableau = await new RapportGatewayHttp(http).executer(CRITERES);
@@ -36,6 +37,8 @@ describe("RapportGatewayHttp (VM-15)", () => {
     // Assert
     expect(http.appels).toEqual([{ chemin: "/api/v1/rapport/executions", corps: DEMANDE }]);
     expect(tableau.colonnes.map((colonne) => colonne.nature)).toEqual(["TEXTE", "NOMBRE", "TEXTE"]);
+    expect(tableau.syntheses).toEqual([{ code: "consommation-resistance", valeur: null, points: 2 },
+      { code: "consommation-evenements", valeur: "0.8", points: 5 }]);
   });
 
   it("exporte le rapport dans le format demandé", async () => {

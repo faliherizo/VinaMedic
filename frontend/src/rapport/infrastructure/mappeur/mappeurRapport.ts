@@ -8,7 +8,8 @@ export function versType(dto: TypeRapportDto): TypeRapport {
 }
 
 export function versTableau(dto: TableauRapportDto): TableauRapport {
-  return { type: dto.type, lignes: dto.lignes, colonnes: dto.colonnes.map((colonne): ColonneRapport => ({ code: colonne.code,
+  return { type: dto.type, lignes: dto.lignes, syntheses: (dto.syntheses ?? []).map((synthese) => ({ code: synthese.code,
+    valeur: synthese.valeur ?? null, points: synthese.points })), colonnes: dto.colonnes.map((colonne): ColonneRapport => ({ code: colonne.code,
     nature: colonne.nature === "NOMBRE" ? "NOMBRE" : "TEXTE" })) };
 }
 

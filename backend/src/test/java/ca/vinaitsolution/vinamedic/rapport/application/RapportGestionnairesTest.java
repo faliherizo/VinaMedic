@@ -485,6 +485,8 @@ class RapportGestionnairesTest {
                         null),
                 () -> new TableauRapportVue.Colonne(null, TableauRapportVue.Nature.TEXTE),
                 () -> new TableauRapportVue.Colonne("molecule", null),
+                () -> new TableauRapportVue.Synthese(null, Optional.empty(), 0),
+                () -> new TableauRapportVue.Synthese("r", null, 0),
                 () -> new TableauRapportVue(null, List.of(), List.of()),
                 () -> new TypeRapportVue(null, List.of(), List.of()),
                 () -> new FichierRapportVue(null, "text/csv", new byte[0]),

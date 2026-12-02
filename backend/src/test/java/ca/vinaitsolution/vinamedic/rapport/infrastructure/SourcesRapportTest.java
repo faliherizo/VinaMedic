@@ -21,6 +21,7 @@ import ca.vinaitsolution.vinamedic.rapport.domaine.valeur.CriteresRapport;
 import ca.vinaitsolution.vinamedic.rapport.domaine.valeur.FiltresRapport;
 import ca.vinaitsolution.vinamedic.rapport.domaine.valeur.PeriodeRapport;
 import ca.vinaitsolution.vinamedic.rapport.domaine.valeur.TypeRapport;
+import ca.vinaitsolution.vinamedic.rapport.doublure.ResistancesFixes;
 import ca.vinaitsolution.vinamedic.rapport.infrastructure.source.Cellules;
 import ca.vinaitsolution.vinamedic.rapport.infrastructure.source.adaptateur.SourceAlertesAdaptateur;
 import ca.vinaitsolution.vinamedic.rapport.infrastructure.source.adaptateur.SourceConsommationAdaptateur;
@@ -251,7 +252,7 @@ class SourcesRapportTest {
     void doitTrierLesProfilsDeResistanceParOrganismePuisAntimicrobien() {
         // Arrange
         List<ResistancesCumulees.Filtres> filtresRecus = new ArrayList<>();
-        SourceResistanceAdaptateur source = new SourceResistanceAdaptateur((locataire, du, au, filtres) -> {
+        SourceResistanceAdaptateur source = new SourceResistanceAdaptateur(new ResistancesFixes(filtres -> {
             filtresRecus.add(filtres);
             return List.of(new ResistancePublieeVue(Map.of("fr-CA", "S. aureus"), "VANCO", Map.of("fr-CA", "Vancomycine"),
                             new ResistancePublieeVue.Comptes(1, 0, 0), Optional.empty()),
@@ -259,7 +260,7 @@ class SourcesRapportTest {
                             Optional.of(new BigDecimal("100"))),
                     new ResistancePublieeVue(Map.of("fr-CA", "E. coli"), "CEFTRI", Map.of("fr-CA", "Ceftriaxone"),
                             new ResistancePublieeVue.Comptes(3, 1, 1), Optional.of(new BigDecimal("60"))));
-        });
+        }, filtres -> List.of()));
 
         // Act
         TableauRapportVue tableau = source.produire(LOCATAIRE, execution(TypeRapport.RESISTANCE, Map.of("antimicrobiens", Set.of("MERO")),

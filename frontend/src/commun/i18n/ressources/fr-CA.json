@@ -528,7 +528,8 @@
       "rapport.modele.code-existant": "Un autre rapport préconfiguré porte déjà ce code.",
       "rapport.modele.limite-atteinte": "Nombre maximal de rapports préconfigurés atteint (200).",
       "rapport.volume-depasse": "Le rapport compterait plus de 2 000 lignes : resserrez les filtres ou la période.",
-      "microbiologie.cumul.organisme-invalide": "Identifiant d'organisme invalide."
+      "microbiologie.cumul.organisme-invalide": "Identifiant d'organisme invalide.",
+      "microbiologie.cumul.lieu-invalide": "Identifiant d'installation ou d'unité invalide."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -3454,7 +3455,8 @@
       "CONSOMMATION": "Consommation des antimicrobiens",
       "ALERTES": "Alertes du dépistage",
       "INTERVENTIONS": "Interventions et leur suivi",
-      "RESISTANCE": "Profils de résistance"
+      "RESISTANCE": "Profils de résistance",
+      "CORRELATION": "Corrélations consommation, résistance et événements"
     },
     "filtre": {
       "installations": "Installations (identifiants)",
@@ -3464,7 +3466,8 @@
       "regles": "Règles de dépistage (codes)",
       "types": "Types d'intervention (codes)",
       "organismes": "Organismes (identifiants)",
-      "antimicrobiens": "Antimicrobiens testés (codes)"
+      "antimicrobiens": "Antimicrobiens testés (codes)",
+      "evenements": "Organismes événements, ex. C. difficile (identifiants)"
     },
     "regroupement": {
       "MOLECULE": "Par antimicrobien",
@@ -3473,7 +3476,11 @@
       "INSTALLATION": "Par installation",
       "REGLE": "Par règle",
       "TYPE_RESULTAT": "Par type et résultat",
-      "ORGANISME_ANTIMICROBIEN": "Par organisme et antimicrobien"
+      "ORGANISME_ANTIMICROBIEN": "Par organisme et antimicrobien",
+      "INSTALLATION_TRIMESTRE": "Par installation et trimestre",
+      "INSTALLATION_MOIS": "Par installation et mois",
+      "UNITE_TRIMESTRE": "Par unité et trimestre",
+      "UNITE_MOIS": "Par unité et mois"
     },
     "colonne": {
       "molecule": "Antimicrobien",
@@ -3504,7 +3511,11 @@
       "sensibles": "Sensibles",
       "intermediaires": "Intermédiaires",
       "resistants": "Résistants",
-      "pourcentageSensible": "% sensible"
+      "pourcentageSensible": "% sensible",
+      "niveau": "Niveau",
+      "periode": "Période",
+      "pourcentageResistant": "% résistant",
+      "incidencePour10000": "Événements / 10 000 jours-présence"
     },
     "formulaire": {
       "titre": "Rapport ad hoc",
@@ -3579,6 +3590,16 @@
         "joursGlissants": "De 1 à 366 jours. Laissez vide pour une période fixe (du, au)."
       },
       "enregistrer": "Enregistrer"
+    },
+    "synthese": {
+      "consommation-resistance_one": "Corrélation entre consommation et résistance (r de Pearson) : {{valeur}} sur {{count}} point",
+      "consommation-resistance_other": "Corrélation entre consommation et résistance (r de Pearson) : {{valeur}} sur {{count}} points",
+      "consommation-evenements_one": "Corrélation entre consommation et événements (r de Pearson) : {{valeur}} sur {{count}} point",
+      "consommation-evenements_other": "Corrélation entre consommation et événements (r de Pearson) : {{valeur}} sur {{count}} points"
+    },
+    "syntheses": {
+      "titre": "Synthèses",
+      "causalite": "Une corrélation n'est pas une causalité : elle signale un lien à examiner. Le coefficient se calcule à partir de 3 points complets ; un pourcentage sous le seuil de publication de l'organisme est exclu."
     }
   }
 }

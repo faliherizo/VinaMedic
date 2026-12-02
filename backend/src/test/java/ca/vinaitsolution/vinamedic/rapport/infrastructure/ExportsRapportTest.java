@@ -48,7 +48,7 @@ class ExportsRapportTest {
     private static final List<String> TOUTES_LES_COLONNES = List.of("molecule", "classe_atc", "unite", "installation", "ddd", "dot", "lot",
             "dddPour1000", "dotPour1000", "lotPour1000", "joursPresence", "regle", "etat.NOUVELLE", "etat.VUE", "etat.REPORTEE",
             "etat.TRAITEE", "etat.IMPERTINENTE", "total", "type", "resultat", "nombre", "organisme", "antimicrobien", "sensibles",
-            "intermediaires", "resistants", "pourcentageSensible");
+            "intermediaires", "resistants", "pourcentageSensible", "niveau", "periode", "pourcentageResistant", "incidencePour10000");
 
     private final ResourceBundleMessageSource messages = messages();
 
@@ -187,6 +187,21 @@ class ExportsRapportTest {
         assertThat(relu.estBalise()).isTrue();
         assertThat(fichier.typeMedia()).isEqualTo("application/pdf");
         assertThat(fichier.nom()).isEqualTo("rapport-consommation-2026-06-15.pdf");
+    }
+
+    @Test
+    void doitPorterLesSynthesesEnPreambuleDuPdf() {
+        // Arrange
+        TableauRapportVue correlations = new TableauRapportVue("CORRELATION", CONSOMMATION.colonnes(), CONSOMMATION.lignes(), List.of(
+                new TableauRapportVue.Synthese("consommation-resistance", java.util.Optional.of("0.82"), 12),
+                new TableauRapportVue.Synthese("consommation-evenements", java.util.Optional.empty(), 2)));
+
+        // Act
+        FichierRapportVue fichier = pdf().exporter(correlations, new ExportRapport.Entete("CORRELATION", "—", "fr-CA", PRODUIT));
+
+        // Assert
+        assertThat(relire(fichier.contenu()).texte()).contains("entre consommation et résistance (r de Pearson) : 0.82 sur 12 points",
+                "entre consommation et événements (r de Pearson) : — sur 2 points");
     }
 
     @Test

@@ -27,6 +27,8 @@ const ETATS: readonly (readonly [string, () => Promise<{ container: HTMLElement 
   ["rapport produit", async () => { const rendu = rendre(INTERVENTIONS_JUIN); await screen.findByRole("table"); return rendu; }],
   ["critères refusés", async () => { const rendu = rendre("/rapports?type=&du=2026-06-30&au=2026-06-01"); await screen.findByText(/Choisissez/);
     return rendu; }],
+  ["corrélations", async () => { const rendu = rendre("/rapports?type=CORRELATION&du=2026-01-01&au=2026-06-30"); await screen.findByRole("table");
+    return rendu; }],
   ["rapport préconfiguré exécuté", async () => { const rendu = rendre("/rapports?modele=modele-1"); await screen.findByRole("table");
     return rendu; }],
   ["export refusé", async () => {
@@ -82,6 +84,17 @@ describe("rapports (VM-15, EF-04 à EF-07)", () => {
     const graphique = screen.getByRole("figure", { name: "DDD — les plus grandes valeurs" });
     expect(within(graphique).getByText("Amoxicilline")).toBeInTheDocument();
     expect(within(graphique).getByText("12,35")).toBeInTheDocument();
+  });
+
+  it("présente les corrélations avec leurs coefficients, leur nombre de points et le rappel de causalité (EF-27)", async () => {
+    // Act
+    rendre("/rapports?type=CORRELATION&du=2026-01-01&au=2026-06-30&regroupement=INSTALLATION_TRIMESTRE");
+
+    // Assert
+    expect(await screen.findByText(/consommation et résistance \(r de Pearson\) : 0,82 sur 12 points/)).toBeInTheDocument();
+    expect(screen.getByText(/consommation et événements \(r de Pearson\) : Non calculable sur 2 points/)).toBeInTheDocument();
+    expect(screen.getByText(/pas une causalité/)).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "Événements / 10 000 jours-présence" })).toBeInTheDocument();
   });
 
   it("libelle le rapport dans la langue de la personne", async () => {

@@ -12,7 +12,8 @@ public enum TypeRapport {
     CONSOMMATION,
     ALERTES,
     INTERVENTIONS,
-    RESISTANCE;
+    RESISTANCE,
+    CORRELATION;
 
     public static final String INCONNU = "rapport.type.inconnu";
 

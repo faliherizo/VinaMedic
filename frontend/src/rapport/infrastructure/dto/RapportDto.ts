@@ -9,6 +9,8 @@ export interface TableauRapportDto {
   readonly type: string;
   readonly colonnes: readonly { readonly code: string; readonly nature: string }[];
   readonly lignes: readonly (readonly string[])[];
+  /** Absent d'une réponse sans synthèse. */
+  readonly syntheses?: readonly { readonly code: string; readonly valeur?: string | null; readonly points: number }[];
 }
 
 export interface ExecutionRapportDto {

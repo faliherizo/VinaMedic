@@ -2,7 +2,7 @@
 
 | Exigences couvertes | Jeu de données | Étapes |
 |---|---|---|
-| EF-04 (DV-2.3), EF-05 (DV-2.4), EF-06 (DV-2.5), EF-07 (DV-2.6) ; EF-03 — story [VM-15](../../../docs/stories/VM-15.md), [ADR 0055](../../../docs/adr/0055-rapports-composes-par-sources-publiees.md) | [`rapports.json`](../resources/donnees/rapports.json) | `EtapesRapports`, `EtapesCommunes` |
+| EF-04 (DV-2.3), EF-05 (DV-2.4), EF-06 (DV-2.5), EF-07 (DV-2.6) ; EF-03 — story [VM-15](../../../docs/stories/VM-15.md), [ADR 0055](../../../docs/adr/0055-rapports-composes-par-sources-publiees.md) ; EF-27 (DV-2.26) — story [VM-16](../../../docs/stories/VM-16.md), [ADR 0056](../../../docs/adr/0056-correlations-par-niveau-et-periode.md) | [`rapports.json`](../resources/donnees/rapports.json) | `EtapesRapports`, `EtapesCommunes` |
 
 **Ce que le client attend.** L'équipe d'antibiogouvernance obtient en temps réel les rapports dont elle a besoin : consommation,
 alertes du dépistage, interventions et leur suivi (total, acceptées, refusées, en attente), profils de résistance. Elle combine
@@ -27,7 +27,7 @@ Fonctionnalité: Rapports préconfigurés et ad hoc, filtres combinés, exports
   Scénario: EF-07 — le catalogue propose les quatre rapports de l'antibiogouvernance
     Quand « pharmacienne ATB » consulte le catalogue des rapports
     Alors la réponse a le statut 200
-    Et le champ « $ » compte 4 éléments
+    Et le champ « $ » compte 5 éléments
     Et le champ « $[0].type » vaut « CONSOMMATION »
     Et le champ « $[3].type » vaut « RESISTANCE »
 
@@ -143,3 +143,30 @@ Fonctionnalité: Rapports préconfigurés et ad hoc, filtres combinés, exports
     Quand « conseillère PCI » produit le rapport « interventions de la semaine »
     Alors la réponse a le statut 403
 ```
+
+## Corrélations consommation ↔ résistance ↔ événements (EF-27)
+
+Le calcul des points (niveau × période) et des coefficients est prouvé sur des ports simulés (`SourceCorrelationTest`) ; ces
+scénarios prouvent le contrat de bout en bout : le type proposé, les deux synthèses toujours rendues avec leur nombre de points, et
+les bornes.
+
+```gherkin
+  Scénario: EF-27 — les corrélations se demandent par niveau et période, avec un organisme événement choisi par l'organisme
+    Quand « pharmacienne ATB » produit le rapport « corrélations du trimestre »
+    Alors la réponse a le statut 200
+    Et le champ « $.colonnes[0].code » vaut « niveau »
+    Et le champ « $.syntheses[0].code » vaut « consommation-resistance »
+    Et le champ « $.syntheses[1].code » vaut « consommation-evenements »
+    Et le champ « $.syntheses[0].points » vaut « 0 »
+
+  Scénario: EF-27 — plus de douze périodes sont refusées sans troncature
+    Quand « pharmacienne ATB » produit le rapport « corrélations sur treize mois »
+    Alors la réponse a le statut 422
+    Et la réponse est refusée avec le code « rapport.volume-depasse »
+
+  Scénario: EF-27 — un regroupement autre qu'un niveau et une période est refusé
+    Quand « pharmacienne ATB » produit le rapport « corrélations par antimicrobien »
+    Alors la réponse a le statut 400
+    Et la réponse est refusée avec le code « rapport.regroupement.inconnu »
+```
+

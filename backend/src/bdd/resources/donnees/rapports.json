@@ -1,34 +1,127 @@
 {
-  "_description": "Rapports préconfigurés et ad hoc, filtres combinés, exports (VM-15 : EF-04 à EF-07 ; DV-2.3 à DV-2.6). Profils de la matrice des opérations par rôle : la pharmacienne exécute, la superutilisatrice administre les modèles. Données fictives.",
+  "_description": "Rapports préconfigurés et ad hoc, filtres combinés, exports (VM-15 : EF-04 à EF-07 ; DV-2.3 à DV-2.6 ; VM-16 : EF-27, DV-2.26 — l'organisme événement est une valeur fictive du catalogue des organismes). Profils de la matrice des opérations par rôle : la pharmacienne exécute, la superutilisatrice administre les modèles. Données fictives.",
   "profils": {
-    "pharmacienne ATB": ["rapport.executer", "intervention.lire", "intervention.creer", "intervention.modifier"],
-    "superutilisatrice": ["rapport.modeles.administrer"],
-    "conseillère PCI": ["intervention.lire"]
+    "pharmacienne ATB": [
+      "rapport.executer",
+      "intervention.lire",
+      "intervention.creer",
+      "intervention.modifier"
+    ],
+    "superutilisatrice": [
+      "rapport.modeles.administrer"
+    ],
+    "conseillère PCI": [
+      "intervention.lire"
+    ]
   },
   "intervention": {
     "recommandation": "Réévaluer le spectre selon l'antibiogramme",
     "commentaire": "Prescripteur joint"
   },
   "rapports": {
-    "interventions de la semaine": {"type": "INTERVENTIONS", "filtres": {}, "joursGlissants": 7},
-    "désescalades et arrêts de la semaine": {"type": "INTERVENTIONS", "filtres": {"types": ["DESESCALADE", "ARRET"]}, "joursGlissants": 7},
-    "arrêts de la semaine": {"type": "INTERVENTIONS", "filtres": {"types": ["ARRET"]}, "joursGlissants": 7},
-    "alertes de juin 2026": {"type": "ALERTES", "filtres": {}, "du": "2026-06-01", "au": "2026-06-30"},
-    "alertes d'une règle filtrée": {"type": "ALERTES", "filtres": {"regles": ["DOSE"]}, "du": "2026-06-01", "au": "2026-06-30"},
-    "interventions filtrées par règle": {"type": "INTERVENTIONS", "filtres": {"regles": ["DUREE"]}, "joursGlissants": 7},
-    "période de deux ans": {"type": "INTERVENTIONS", "filtres": {}, "du": "2025-01-01", "au": "2026-12-31"}
+    "interventions de la semaine": {
+      "type": "INTERVENTIONS",
+      "filtres": {},
+      "joursGlissants": 7
+    },
+    "désescalades et arrêts de la semaine": {
+      "type": "INTERVENTIONS",
+      "filtres": {
+        "types": [
+          "DESESCALADE",
+          "ARRET"
+        ]
+      },
+      "joursGlissants": 7
+    },
+    "arrêts de la semaine": {
+      "type": "INTERVENTIONS",
+      "filtres": {
+        "types": [
+          "ARRET"
+        ]
+      },
+      "joursGlissants": 7
+    },
+    "alertes de juin 2026": {
+      "type": "ALERTES",
+      "filtres": {},
+      "du": "2026-06-01",
+      "au": "2026-06-30"
+    },
+    "alertes d'une règle filtrée": {
+      "type": "ALERTES",
+      "filtres": {
+        "regles": [
+          "DOSE"
+        ]
+      },
+      "du": "2026-06-01",
+      "au": "2026-06-30"
+    },
+    "interventions filtrées par règle": {
+      "type": "INTERVENTIONS",
+      "filtres": {
+        "regles": [
+          "DUREE"
+        ]
+      },
+      "joursGlissants": 7
+    },
+    "période de deux ans": {
+      "type": "INTERVENTIONS",
+      "filtres": {},
+      "du": "2025-01-01",
+      "au": "2026-12-31"
+    },
+    "corrélations du trimestre": {
+      "type": "CORRELATION",
+      "filtres": {
+        "evenements": [
+          "0e000000-0000-4000-8000-0000000000cd"
+        ],
+        "classesAtc": [
+          "J01D"
+        ]
+      },
+      "regroupement": "INSTALLATION_MOIS",
+      "du": "2026-04-01",
+      "au": "2026-06-30"
+    },
+    "corrélations sur treize mois": {
+      "type": "CORRELATION",
+      "filtres": {},
+      "regroupement": "UNITE_MOIS",
+      "du": "2026-01-15",
+      "au": "2027-01-14"
+    },
+    "corrélations par antimicrobien": {
+      "type": "CORRELATION",
+      "filtres": {},
+      "regroupement": "MOLECULE",
+      "joursGlissants": 90
+    }
   },
   "modele": {
     "code": "INTERVENTIONS-7J",
-    "libelles": {"fr-CA": "Interventions des 7 derniers jours", "en-CA": "Interventions, last 7 days"},
+    "libelles": {
+      "fr-CA": "Interventions des 7 derniers jours",
+      "en-CA": "Interventions, last 7 days"
+    },
     "type": "INTERVENTIONS",
     "filtres": {},
     "joursGlissants": 7
   },
   "modeleRevu": {
-    "libelles": {"fr-CA": "Désescalades des 30 derniers jours"},
+    "libelles": {
+      "fr-CA": "Désescalades des 30 derniers jours"
+    },
     "type": "INTERVENTIONS",
-    "filtres": {"types": ["DESESCALADE"]},
+    "filtres": {
+      "types": [
+        "DESESCALADE"
+      ]
+    },
     "joursGlissants": 30
   }
 }

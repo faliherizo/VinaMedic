@@ -17,6 +17,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Stream;
 
 /** PDF/A-2b balisé d'un rapport (EF-06, ADR 0055) : titre, période, tableau aux en-têtes répétés, « produit le … — page n de N ». */
 public class ExportPdfAdaptateur implements ExportRapport {
@@ -55,9 +56,11 @@ public class ExportPdfAdaptateur implements ExportRapport {
         Locale langue = Locale.forLanguageTag(entete.langue());
         String titre = EntetesRapport.titre(messages, entete);
         String pied = messages.getMessage("rapport.pdf.pied", new Object[] {INSTANT.format(entete.produitLe().atZone(fuseau))}, langue);
-        DocumentPdf document = new DocumentPdf(titre, entete.langue(), List.of(messages.getMessage("rapport.pdf.periode",
-                new Object[] {entete.periode()}, langue)), EntetesRapport.colonnes(messages, tableau, entete.langue()), tableau.lignes(),
-                pied + " — {0} / {1}");
+        List<String> preambule = Stream.concat(Stream.of(messages.getMessage("rapport.pdf.periode", new Object[] {entete.periode()},
+                langue)), tableau.syntheses().stream().map(synthese -> messages.getMessage("rapport.synthese." + synthese.code(),
+                new Object[] {synthese.valeur().orElse("—"), synthese.points()}, langue))).toList();
+        DocumentPdf document = new DocumentPdf(titre, entete.langue(), preambule, EntetesRapport.colonnes(messages, tableau, entete.langue()),
+                tableau.lignes(), pied + " — {0} / {1}");
         byte[] octets = EcritureFichier.octets(sortie -> {
             try (PDDocument pdf = new PDDocument()) {
                 StructurePdf structure = StructurePdf.preparer(pdf, titre, entete.langue());

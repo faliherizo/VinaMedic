@@ -197,7 +197,7 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/rapport/modeles` | L2 | 300 ms | à mesurer (plan `vm15`) — rapports préconfigurés du tenant (≤ 200), par code |
 | `POST /api/v1/rapport/modeles` | E1 | 500 ms | à mesurer (plan `vm15`, groupe d'écriture) — critères validés par la source du type, borne de 200 sous verrou du tenant (ADR 0055) |
 | `PUT /api/v1/rapport/modeles/{id}` | E1 | 500 ms | à mesurer (plan `vm15`) — écriture conditionnelle sur la version lue (If-Match) |
-| `POST /api/v1/rapport/executions` | T1 | 5 s | à mesurer (plan `vm15`) — rapport ad hoc en temps réel (classe « rapport ad hoc ») : calcul de la source par son port publié, période ≤ 366 jours, ≤ 2 000 lignes (VM-15, ADR 0055) |
+| `POST /api/v1/rapport/executions` | T1 | 5 s | à mesurer (plan `vm15`) — rapport ad hoc en temps réel (classe « rapport ad hoc ») : calcul de la source par son port publié, période ≤ 366 jours, ≤ 2 000 lignes (VM-15, ADR 0055) ; type `CORRELATION` mesuré par le plan `vm16` : ≤ 12 tranches × ≤ 10 niveaux × 2 calculs d'antibiogramme cumulé (VM-16, ADR 0056) |
 | `GET /api/v1/rapport/modeles/{id}/execution` | T1 | 5 s | à mesurer (plan `vm15`) — rapport préconfiguré, période résolue au jour ; mêmes bornes que l'ad hoc |
 | `POST /api/v1/rapport/exports` | T1 | 5 s | à mesurer (plan `vm15`) — même calcul rendu en CSV, XLSX ou PDF/A-2b balisé (EF-06) |
 | `GET /api/v1/laboratoire/parametres` | L2 | 300 ms | à mesurer (fin de semaine) |
