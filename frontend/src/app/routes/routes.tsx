@@ -37,6 +37,8 @@ import { PageChirurgiesUsager } from "../../decision/ui/page/PageChirurgiesUsage
 import { PageInterventions } from "../../intervention/ui/page/PageInterventions";
 import { PageModelesNotes } from "../../intervention/ui/page/PageModelesNotes";
 import { PageNotesIntervention } from "../../intervention/ui/page/PageNotesIntervention";
+import { PageRapports } from "../../rapport/ui/page/PageRapports";
+import { PageModelesRapport } from "../../rapport/ui/page/PageModelesRapport";
 import { LienInterventionsUsager } from "../../intervention/ui/composant/LienInterventionsUsager";
 import { SectionAdministrations } from "../../pharmacie/ui/composant/SectionAdministrations";
 import { SectionAntibiogrammes } from "../../microbiologie/ui/composant/SectionAntibiogrammes";
@@ -84,13 +86,15 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/antibiogouvernance/antibioprophylaxie", libelle: "antibioprophylaxie", permission: "decision.prophylaxie.lire" },
     { chemin: "/antibiogouvernance/interventions", libelle: "interventions", permission: "intervention.lire" },
     { chemin: "/consommation", libelle: "consommation", permission: "consommation.lire" },
-    { chemin: "/microbiologie/antibiogramme-cumule", libelle: "antibiogrammeCumule", permission: "microbiologie.cumul.lire" }] },
+    { chemin: "/microbiologie/antibiogramme-cumule", libelle: "antibiogrammeCumule", permission: "microbiologie.cumul.lire" },
+    { chemin: "/rapports", libelle: "rapports", permission: "rapport.executer" }] },
   { cle: "interoperabilite", liens: [{ chemin: "/administration/integration", libelle: "integration", permission: "integration.lire" },
     { chemin: "/administration/laboratoire", libelle: "laboratoire", permission: "laboratoire.lire" },
     { chemin: "/administration/migration", libelle: "migration", permission: "integration.migrer" }] },
   { cle: "configuration", liens: [{ chemin: "/administration/catalogues", libelle: "catalogues", permission: "referentiel.lire" },
     { chemin: "/administration/types-identifiant", libelle: "typesIdentifiant", permission: "referentiel.lire" },
     { chemin: "/administration/modeles-notes", libelle: "modelesNotes", permission: "intervention.modele.administrer" },
+    { chemin: "/administration/modeles-rapport", libelle: "modelesRapport", permission: "rapport.modeles.administrer" },
     { chemin: "/administration/antimicrobiens", libelle: "antimicrobiens", permission: "pharmacie.lire" },
     { chemin: "/administration/regles-depistage", libelle: "reglesDepistage",
       permissions: ["decision.regles.administrer", "decision.regles.approuver"] },
@@ -363,6 +367,8 @@ export const routes: RouteObject[] = [
       { path: "/antibiogouvernance/interventions/:id/notes", element: <NotesIntervention />,
         handle: reperes("antibiogouvernance", "notesIntervention") },
       { path: "/administration/modeles-notes", element: <PageModelesNotes />, handle: reperes("configuration", "modelesNotes") },
+      { path: "/rapports", element: <PageRapports />, handle: reperes("antibiogouvernance", "rapports") },
+      { path: "/administration/modeles-rapport", element: <PageModelesRapport />, handle: reperes("configuration", "modelesRapport") },
       { path: "/administration/acces", element: <PageAcces />, handle: reperes("administration", "acces") },
       { path: "/administration/annuaire", element: <Annuaire />, handle: reperes("administration", "annuaire") },
       { path: "/compte/second-facteur", element: <PageSecondFacteur />, handle: reperes("compte", "secondFacteur") },

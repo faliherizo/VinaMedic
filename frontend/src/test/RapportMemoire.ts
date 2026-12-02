@@ -1,0 +1,105 @@
+import type { RapportGateway } from "../rapport/application/port/RapportGateway";
+import type { CriteresRapport, FormatExport, ModeleRapport, SaisieModeleRapport, TableauRapport, TypeRapport } from "../rapport/domaine/modele/Rapport";
+import type { FichierTelecharge } from "../commun/domaine/modele/FichierTelecharge";
+import { ErreurApi, type ConflitVersion } from "../commun/domaine/erreur/ErreursApi";
+import { parCode } from "../rapport/domaine/regle/modeles";
+
+const AUTRUI: ConflitVersion = { auteur: "Pharm. Bruno Gagnon", modifieLe: "2026-11-28T14:00:00Z" };
+const CODE = /^[A-Z0-9][A-Z0-9_.-]{0,39}$/;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const JOURS_MAXIMAUX = 366;
+
+export const TYPES: readonly TypeRapport[] = [
+  { type: "CONSOMMATION", filtres: ["installations", "unites", "molecules", "classesAtc"], regroupements: ["MOLECULE", "CLASSE_ATC", "UNITE", "INSTALLATION"] },
+  { type: "ALERTES", filtres: ["regles"], regroupements: ["REGLE"] },
+  { type: "INTERVENTIONS", filtres: ["types"], regroupements: ["TYPE_RESULTAT"] },
+  { type: "RESISTANCE", filtres: ["organismes", "antimicrobiens"], regroupements: ["ORGANISME_ANTIMICROBIEN"] },
+];
+
+export const INTERVENTIONS: TableauRapport = { type: "INTERVENTIONS",
+  colonnes: [{ code: "type", nature: "TEXTE" }, { code: "resultat", nature: "TEXTE" }, { code: "nombre", nature: "NOMBRE" }],
+  lignes: [["Désescalade", "Acceptée", "4"], ["Désescalade", "En attente de réponse", "2"], ["Arrêt du traitement", "Refusée", "1"]] };
+
+export const CONSOMMATION: TableauRapport = { type: "CONSOMMATION",
+  colonnes: [{ code: "molecule", nature: "TEXTE" }, { code: "ddd", nature: "NOMBRE" }, { code: "dotPour1000", nature: "NOMBRE" }],
+  lignes: [["Amoxicilline", "1234.5", "41.17"], ["Méropénem", "12.35", ""]] };
+
+function invalide(champ: string, code: string): Promise<never> {
+  return Promise.reject(new ErreurApi(400, "commun.validation.invalide", [{ champ, code }]));
+}
+
+/**
+ * Doublure des rapports (VM-15) : mêmes règles observables que l'API — filtre que le type n'admet pas (400 sur `filtres`), code de
+ * modèle mal formé ou pris (400, 409), version dépassée (409 nommant l'auteur), modèle introuvable (404), fichier exporté.
+ */
+export class RapportMemoire implements RapportGateway {
+  modeles: ModeleRapport[];
+  tableaux: Readonly<Record<string, TableauRapport>> = { INTERVENTIONS, CONSOMMATION };
+  executions: CriteresRapport[] = [];
+  exports: { readonly criteres: CriteresRapport; readonly format: FormatExport }[] = [];
+  estEnPanne = false;
+  /** Seul l'export échoue (ex. rapport trop volumineux). */
+  estExportEnPanne = false;
+
+  constructor(modeles: readonly ModeleRapport[] = []) {
+    this.modeles = [...modeles];
+  }
+
+  listerTypes(): Promise<readonly TypeRapport[]> {
+    return this.estEnPanne ? Promise.reject(new ErreurApi(500, "commun.erreur-interne")) : Promise.resolve(TYPES);
+  }
+
+  executer(criteres: CriteresRapport): Promise<TableauRapport> {
+    this.executions.push(criteres);
+    if (this.estEnPanne) return Promise.reject(new ErreurApi(422, "rapport.volume-depasse"));
+    const admis = TYPES.find((type) => type.type === criteres.type)?.filtres ?? [];
+    if (Object.keys(criteres.filtres).some((filtre) => !admis.includes(filtre))) return invalide("filtres", "rapport.filtre.inconnu");
+    if ((criteres.filtres["organismes"] ?? []).some((organisme) => !UUID.test(organisme))) {
+      return invalide("organismes", "microbiologie.cumul.organisme-invalide");
+    }
+    return Promise.resolve(this.tableaux[criteres.type] ?? { type: criteres.type, colonnes: INTERVENTIONS.colonnes, lignes: [] });
+  }
+
+  exporter(criteres: CriteresRapport, format: FormatExport): Promise<FichierTelecharge> {
+    if (this.estExportEnPanne) return Promise.reject(new ErreurApi(422, "rapport.volume-depasse"));
+    this.exports.push({ criteres, format });
+    return Promise.resolve({ nom: `rapport-${criteres.type.toLowerCase()}.${format}`, contenu: new Blob(["rapport"]) });
+  }
+
+  listerModeles(): Promise<readonly ModeleRapport[]> {
+    return this.estEnPanne ? Promise.reject(new ErreurApi(500, "commun.erreur-interne")) : Promise.resolve(parCode(this.modeles));
+  }
+
+  creerModele(saisie: SaisieModeleRapport): Promise<void> {
+    if (!CODE.test(saisie.code)) return invalide("code", "rapport.modele.code-invalide");
+    if (RapportMemoire.estPeriodeInvalide(saisie)) return invalide("periode", "rapport.periode.invalide");
+    if (this.modeles.some((modele) => modele.code === saisie.code)) return Promise.reject(new ErreurApi(409, "rapport.modele.code-existant"));
+    this.modeles.push({ ...saisie, id: `modele-${String(this.modeles.length + 1)}`, version: 0 });
+    return Promise.resolve();
+  }
+
+  modifierModele(id: string, saisie: SaisieModeleRapport, version: number): Promise<void> {
+    const modele = this.modeles.find((candidat) => candidat.id === id);
+    if (modele === undefined) return Promise.reject(new ErreurApi(404, "rapport.modele.introuvable"));
+    if (modele.version !== version) return Promise.reject(new ErreurApi(409, "commun.conflit.modification-concurrente", [], AUTRUI));
+    if (RapportMemoire.estPeriodeInvalide(saisie)) return invalide("periode", "rapport.periode.invalide");
+    this.modeles = this.modeles.map((candidat) => (candidat.id === id ? { ...candidat, ...saisie, code: modele.code, version: version + 1 }
+      : candidat));
+    return Promise.resolve();
+  }
+
+  private static estPeriodeInvalide(saisie: SaisieModeleRapport): boolean {
+    const periode = saisie.periode;
+    return "joursGlissants" in periode ? periode.joursGlissants < 1 || periode.joursGlissants > JOURS_MAXIMAUX : periode.au < periode.du;
+  }
+
+  modifierParAutrui(id: string): void {
+    this.modeles = this.modeles.map((modele) => (modele.id === id ? { ...modele, version: modele.version + 1 } : modele));
+  }
+
+  executerModele(id: string): Promise<TableauRapport> {
+    const modele = this.modeles.find((candidat) => candidat.id === id);
+    if (modele === undefined) return Promise.reject(new ErreurApi(404, "rapport.modele.introuvable"));
+    return Promise.resolve(this.tableaux[modele.type] ?? INTERVENTIONS);
+  }
+}

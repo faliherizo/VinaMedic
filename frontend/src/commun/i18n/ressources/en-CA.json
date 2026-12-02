@@ -69,7 +69,9 @@
     "antibioprophylaxie": "Surgical prophylaxis",
     "interventions": "Interventions",
     "modelesNotes": "Note templates",
-    "notesIntervention": "Progress notes"
+    "notesIntervention": "Progress notes",
+    "rapports": "Reports",
+    "modelesRapport": "Preset reports"
   },
   "commun": {
     "chargement": "Loading…",
@@ -512,7 +514,21 @@
       "intervention.note.limite-atteinte": "Maximum number of notes reached for this intervention (20).",
       "intervention.note.signature-refusee": "Password refused: the note is not signed.",
       "intervention.note.reauthentification-indisponible": "Your session cannot re-enter a password (external sign-in or outside the organization's network): signing is not possible.",
-      "intervention.parametres-notes.type-invalide": "Invalid identifier type."
+      "intervention.parametres-notes.type-invalide": "Invalid identifier type.",
+      "rapport.type.inconnu": "Unknown report type.",
+      "rapport.type.indisponible": "This report type is not available.",
+      "rapport.periode.invalide": "Invalid period: from ≤ to, at most 366 days, or 1 to 366 rolling days.",
+      "rapport.filtres.invalides": "Invalid filters: at most 200 non-empty values per filter.",
+      "rapport.filtre.inconnu": "A filter is not allowed for this report type.",
+      "rapport.regroupement.inconnu": "This grouping is not offered for this report type.",
+      "rapport.format.inconnu": "Unknown export format: CSV, Excel or PDF.",
+      "rapport.modele.code-invalide": "Invalid code: capital letters, digits, \"_\", \".\", \"-\"; at most 40 characters.",
+      "rapport.modele.libelles-invalides": "The French label is required; each label has 1 to 120 characters.",
+      "rapport.modele.introuvable": "This preset report cannot be found.",
+      "rapport.modele.code-existant": "Another preset report already has this code.",
+      "rapport.modele.limite-atteinte": "Maximum number of preset reports reached (200).",
+      "rapport.volume-depasse": "The report would have more than 2,000 rows: narrow the filters or the period.",
+      "microbiologie.cumul.organisme-invalide": "Invalid organism identifier."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -2462,6 +2478,33 @@
         "A deactivated template no longer generates notes; notes already generated remain.",
         "The document type is a value of the catalogue designated for document types; its code is printed with a barcode."
       ]
+    },
+    "rapports": {
+      "titre": "Reports",
+      "objet": "Get antimicrobial stewardship reports in real time and export them.",
+      "etapes": [
+        "Run one of your organization's preset reports, or choose a report type.",
+        "Set the period, the grouping and, if needed, several values per filter, separated by commas.",
+        "Produce the report: the chart and the table are shown; the page address keeps your criteria.",
+        "Export it to CSV, Excel or PDF."
+      ],
+      "notions": [
+        "The period covers at most 366 days; a report of more than 2,000 rows is refused: narrow the filters.",
+        "A dash marks a value that cannot be computed (e.g. no patient-days), never a zero."
+      ]
+    },
+    "modelesRapport": {
+      "titre": "Preset reports",
+      "objet": "Prepare the reports your team runs often.",
+      "etapes": [
+        "Choose \"New preset report\": code, labels, type, grouping and filters.",
+        "Give a rolling period (the last N days) or a fixed one (from, to).",
+        "Edit a report: your change applies to the version you read."
+      ],
+      "notions": [
+        "A rolling period is computed on the day the report runs.",
+        "If someone changed the report in the meantime, yours is refused and names its author."
+      ]
     }
   },
   "vitrine": {
@@ -3402,6 +3445,140 @@
         "enregistrer": "Save the setting",
         "enregistre": "Setting saved."
       }
+    }
+  },
+  "rapport": {
+    "titre": "Reports",
+    "explication": "Run one of your organization's preset reports, or build an ad hoc report: type, period, grouping and multi-value filters. The report is produced in real time and exports to CSV, Excel or PDF.",
+    "type": {
+      "CONSOMMATION": "Antimicrobial use",
+      "ALERTES": "Screening alerts",
+      "INTERVENTIONS": "Interventions and follow-up",
+      "RESISTANCE": "Resistance profiles"
+    },
+    "filtre": {
+      "installations": "Facilities (identifiers)",
+      "unites": "Care units (identifiers)",
+      "molecules": "Antimicrobials (codes)",
+      "classesAtc": "ATC classes (e.g. J01D)",
+      "regles": "Screening rules (codes)",
+      "types": "Intervention types (codes)",
+      "organismes": "Organisms (identifiers)",
+      "antimicrobiens": "Tested antimicrobials (codes)"
+    },
+    "regroupement": {
+      "MOLECULE": "By antimicrobial",
+      "CLASSE_ATC": "By ATC class",
+      "UNITE": "By care unit",
+      "INSTALLATION": "By facility",
+      "REGLE": "By rule",
+      "TYPE_RESULTAT": "By type and outcome",
+      "ORGANISME_ANTIMICROBIEN": "By organism and antimicrobial"
+    },
+    "colonne": {
+      "molecule": "Antimicrobial",
+      "classe_atc": "ATC class",
+      "unite": "Care unit",
+      "installation": "Facility",
+      "ddd": "DDD",
+      "dot": "DOT",
+      "lot": "LOT",
+      "dddPour1000": "DDD / 1,000 patient-days",
+      "dotPour1000": "DOT / 1,000 patient-days",
+      "lotPour1000": "LOT / 1,000 patient-days",
+      "joursPresence": "Patient-days",
+      "regle": "Rule",
+      "etat": {
+        "NOUVELLE": "New",
+        "VUE": "Seen",
+        "REPORTEE": "Postponed",
+        "TRAITEE": "Handled",
+        "IMPERTINENTE": "Not relevant"
+      },
+      "total": "Total",
+      "type": "Intervention type",
+      "resultat": "Outcome",
+      "nombre": "Count",
+      "organisme": "Organism",
+      "antimicrobien": "Antimicrobial",
+      "sensibles": "Susceptible",
+      "intermediaires": "Intermediate",
+      "resistants": "Resistant",
+      "pourcentageSensible": "% susceptible"
+    },
+    "formulaire": {
+      "titre": "Ad hoc report",
+      "type": "Report type",
+      "choisirType": "Choose a report type",
+      "du": "From",
+      "au": "To",
+      "regroupement": "Grouping",
+      "filtres": "Filters",
+      "aideValeurs": "Several values: separate them with commas. Empty: no filter.",
+      "produire": "Produce the report"
+    },
+    "preconfigures": {
+      "titre": "Preset reports",
+      "modele": "Preset report",
+      "executer": "Run the report"
+    },
+    "resultats": {
+      "titre": "Result",
+      "nombre_zero": "No rows for these criteria.",
+      "nombre_one": "{{count}} row.",
+      "nombre_other": "{{count}} rows."
+    },
+    "graphique": {
+      "titre": "{{mesure}} — largest values"
+    },
+    "tableau": "Report: {{type}}",
+    "tiret": "—",
+    "nonCalculable": "Not computable",
+    "exports": {
+      "titre": "Export",
+      "csv": "Export to CSV",
+      "xlsx": "Export to Excel",
+      "pdf": "Export to PDF"
+    },
+    "erreur": {
+      "typeRequis": "Choose a report type.",
+      "periodeInvalide": "Enter two valid dates: the end is on or after the start.",
+      "periodeTropLongue": "The period cannot exceed 366 days.",
+      "tropDeValeurs": "At most 200 values per filter.",
+      "critereRefuse": "This criterion is refused: correct it."
+    },
+    "modeles": {
+      "titre": "Preset reports",
+      "explication": "Save the reports your team runs often: criteria and a rolling period (the last N days when run) or a fixed one.",
+      "nouveau": "New preset report",
+      "nombre_one": "{{count}} preset report.",
+      "nombre_other": "{{count}} preset reports.",
+      "tableau": "Your organization's preset reports",
+      "colonnes": {
+        "code": "Code",
+        "libelle": "Label",
+        "type": "Type",
+        "periode": "Period",
+        "actions": "Actions"
+      },
+      "glissante_one": "The last day",
+      "glissante_other": "The last {{count}} days",
+      "fixe": "From {{du}} to {{au}}",
+      "modifier": "Edit report {{code}}",
+      "creation": "New preset report",
+      "modification": "Edit report {{code}}",
+      "champs": {
+        "code": "Code",
+        "libelleFr": "Label (French)",
+        "libelleEn": "Label (English)",
+        "periode": "Period",
+        "joursGlissants": "Last days (rolling period)"
+      },
+      "aide": {
+        "code": "Capital letters, digits, \"_\", \".\", \"-\"; at most 40 characters.",
+        "joursGlissants": "From 1 to 366 days. Leave empty for a fixed period (from, to)."
+      },
+      "enregistrer": "Save"
     }
   }
 }

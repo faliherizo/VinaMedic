@@ -1,0 +1,145 @@
+# 12 — Rapports préconfigurés et ad hoc, filtres combinés, exports PDF / Excel / CSV
+
+| Exigences couvertes | Jeu de données | Étapes |
+|---|---|---|
+| EF-04 (DV-2.3), EF-05 (DV-2.4), EF-06 (DV-2.5), EF-07 (DV-2.6) ; EF-03 — story [VM-15](../../../docs/stories/VM-15.md), [ADR 0055](../../../docs/adr/0055-rapports-composes-par-sources-publiees.md) | [`rapports.json`](../resources/donnees/rapports.json) | `EtapesRapports`, `EtapesCommunes` |
+
+**Ce que le client attend.** L'équipe d'antibiogouvernance obtient en temps réel les rapports dont elle a besoin : consommation,
+alertes du dépistage, interventions et leur suivi (total, acceptées, refusées, en attente), profils de résistance. Elle combine
+des filtres à valeurs multiples, enregistre les rapports qu'elle reproduit souvent (un superutilisateur les administre) et les
+exporte en PDF, Excel ou CSV.
+
+**Préparation.** Tenant neuf par scénario ; catalogues des types et résultats d'intervention désignés ; cette semaine, trois
+interventions consignées par l'API (deux désescalades dont une acceptée, un arrêt refusé) ; les alertes, émises par le moteur de
+dépistage, sont posées directement à leur date.
+
+```gherkin
+# language: fr
+Fonctionnalité: Rapports préconfigurés et ad hoc, filtres combinés, exports
+
+  Contexte:
+    Étant donné les catalogues d'intervention de l'organisme
+```
+
+## Catalogue et rapports en temps réel (EF-07, EF-05)
+
+```gherkin
+  Scénario: EF-07 — le catalogue propose les quatre rapports de l'antibiogouvernance
+    Quand « pharmacienne ATB » consulte le catalogue des rapports
+    Alors la réponse a le statut 200
+    Et le champ « $ » compte 4 éléments
+    Et le champ « $[0].type » vaut « CONSOMMATION »
+    Et le champ « $[3].type » vaut « RESISTANCE »
+
+  Scénario: EF-07 — le rapport des interventions compte chaque type par résultat, en attente compris
+    Étant donné cette semaine, deux désescalades dont une acceptée, et un arrêt refusé
+    Quand « pharmacienne ATB » produit le rapport « interventions de la semaine »
+    Alors la réponse a le statut 200
+    Et le rapport compte la ligne « Désescalade | Acceptée | 1 »
+    Et le rapport compte la ligne « Désescalade | En attente de réponse | 1 »
+    Et le rapport compte la ligne « Arrêt du traitement | Refusée | 1 »
+
+  Scénario: EF-07 — le rapport des alertes totalise chaque règle par état
+    Étant donné en juin 2026, deux alertes de la règle « DUREE » et une de la règle « DOSE »
+    Quand « pharmacienne ATB » produit le rapport « alertes de juin 2026 »
+    Alors la réponse a le statut 200
+    Et le champ « $.lignes » compte 2 éléments
+    Et le rapport compte la ligne « Durée de traitement | 2 | 0 | 0 | 0 | 0 | 2 »
+```
+
+## Filtres combinés à valeurs multiples (EF-04)
+
+```gherkin
+  Scénario: EF-04 — plusieurs valeurs d'un même filtre se cumulent
+    Étant donné cette semaine, deux désescalades dont une acceptée, et un arrêt refusé
+    Quand « pharmacienne ATB » produit le rapport « désescalades et arrêts de la semaine »
+    Alors la réponse a le statut 200
+    Et le champ « $.lignes » compte 3 éléments
+
+  Scénario: EF-04 — un filtre restreint le rapport à ses valeurs
+    Étant donné cette semaine, deux désescalades dont une acceptée, et un arrêt refusé
+    Quand « pharmacienne ATB » produit le rapport « arrêts de la semaine »
+    Alors la réponse a le statut 200
+    Et le champ « $.lignes » compte 1 élément
+    Et le rapport compte la ligne « Arrêt du traitement | Refusée | 1 »
+
+  Scénario: EF-04 — le filtre d'une règle restreint le rapport des alertes
+    Étant donné en juin 2026, deux alertes de la règle « DUREE » et une de la règle « DOSE »
+    Quand « pharmacienne ATB » produit le rapport « alertes d'une règle filtrée »
+    Alors la réponse a le statut 200
+    Et le champ « $.lignes » compte 1 élément
+    Et le rapport compte la ligne « Durée de traitement | 1 | 0 | 0 | 0 | 0 | 1 »
+
+  Scénario: EF-04 — un filtre que le type de rapport n'admet pas est refusé en le nommant
+    Quand « pharmacienne ATB » produit le rapport « interventions filtrées par règle »
+    Alors la réponse a le statut 400
+    Et le champ « $.erreurs[0].champ » vaut « filtres »
+    Et la réponse est refusée avec le code « rapport.filtre.inconnu »
+
+  Scénario: EF-04 — une période de plus de 366 jours est refusée
+    Quand « pharmacienne ATB » produit le rapport « période de deux ans »
+    Alors la réponse a le statut 400
+    Et la réponse est refusée avec le code « rapport.periode.invalide »
+```
+
+## Rapports préconfigurés (EF-05, EF-03)
+
+```gherkin
+  Scénario: EF-05 — la superutilisatrice enregistre un rapport que la pharmacienne exécute sur sa période glissante
+    Étant donné cette semaine, deux désescalades dont une acceptée, et un arrêt refusé
+    Et le rapport préconfiguré du jeu, enregistré par la superutilisatrice
+    Quand « pharmacienne ATB » exécute le rapport préconfiguré
+    Alors la réponse a le statut 200
+    Et le champ « $.lignes » compte 3 éléments
+
+  Scénario: EF-05 — seule la superutilisatrice administre les rapports préconfigurés
+    Quand « pharmacienne ATB » enregistre le rapport préconfiguré du jeu
+    Alors la réponse a le statut 403
+
+  Scénario: EF-05 — la superutilisatrice revoit un rapport préconfiguré sur la version lue
+    Étant donné le rapport préconfiguré du jeu, enregistré par la superutilisatrice
+    Quand « superutilisatrice » revoit le rapport préconfiguré sur la version « 0 »
+    Alors la réponse a le statut 204
+
+  Scénario: EF-03 — une révision sur une version dépassée est refusée (409)
+    Étant donné le rapport préconfiguré du jeu, enregistré par la superutilisatrice
+    Et « superutilisatrice » revoit le rapport préconfiguré sur la version « 0 »
+    Quand « superutilisatrice » revoit le rapport préconfiguré sur la version « 0 »
+    Alors la réponse a le statut 409
+
+  Scénario: EF-05 — le rapport préconfiguré d'un organisme reste introuvable pour un autre (404)
+    Étant donné le rapport préconfiguré du jeu, enregistré par la superutilisatrice
+    Quand un autre organisme exécute le rapport préconfiguré
+    Alors la réponse a le statut 404
+    Et la réponse est refusée avec le code « rapport.modele.introuvable »
+```
+
+## Exports (EF-06) et droits
+
+```gherkin
+  Scénario: EF-06 — le rapport s'exporte en CSV pour Excel
+    Étant donné cette semaine, deux désescalades dont une acceptée, et un arrêt refusé
+    Quand « pharmacienne ATB » exporte le rapport « interventions de la semaine » en « csv »
+    Alors la réponse a le statut 200
+    Et le fichier exporté est une pièce jointe « csv » de type « text/csv »
+    Et le fichier exporté contient « Désescalade;Acceptée;1 »
+
+  Scénario: EF-06 — le rapport s'exporte en classeur Excel
+    Quand « pharmacienne ATB » exporte le rapport « interventions de la semaine » en « xlsx »
+    Alors la réponse a le statut 200
+    Et le fichier exporté est une pièce jointe « xlsx » de type « spreadsheetml »
+
+  Scénario: EF-06 — le rapport s'exporte en PDF
+    Quand « pharmacienne ATB » exporte le rapport « interventions de la semaine » en « pdf »
+    Alors la réponse a le statut 200
+    Et le fichier exporté est une pièce jointe « pdf » de type « application/pdf »
+
+  Scénario: EF-06 — un format d'export inconnu est refusé
+    Quand « pharmacienne ATB » exporte le rapport « interventions de la semaine » en « docx »
+    Alors la réponse a le statut 400
+    Et la réponse est refusée avec le code « rapport.format.inconnu »
+
+  Scénario: EF-05 — sans la permission d'exécuter, aucun rapport n'est produit (403)
+    Quand « conseillère PCI » produit le rapport « interventions de la semaine »
+    Alors la réponse a le statut 403
+```

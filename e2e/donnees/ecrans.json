@@ -198,6 +198,16 @@
       "nom": "Modèles de note",
       "chemin": "/administration/modeles-notes",
       "titre": "Modèles de note"
+    },
+    {
+      "nom": "Rapports",
+      "chemin": "/rapports",
+      "titre": "Rapports"
+    },
+    {
+      "nom": "Rapports préconfigurés",
+      "chemin": "/administration/modeles-rapport",
+      "titre": "Rapports préconfigurés"
     }
   ]
 }

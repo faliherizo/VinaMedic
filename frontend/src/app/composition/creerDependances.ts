@@ -48,6 +48,8 @@ import { DecisionGatewayHttp } from "../../decision/infrastructure/http/Decision
 import type { InterventionGateway } from "../../intervention/application/port/InterventionGateway";
 import { InterventionGatewayHttp } from "../../intervention/infrastructure/http/InterventionGatewayHttp";
 import type { NotesGateway } from "../../intervention/application/port/NotesGateway";
+import type { RapportGateway } from "../../rapport/application/port/RapportGateway";
+import { RapportGatewayHttp } from "../../rapport/infrastructure/http/RapportGatewayHttp";
 import { NotesGatewayHttp } from "../../intervention/infrastructure/http/NotesGatewayHttp";
 import type { ParcoursGateway } from "../../parcours/application/port/ParcoursGateway";
 import { ParcoursGatewayHttp } from "../../parcours/infrastructure/http/ParcoursGatewayHttp";
@@ -96,6 +98,8 @@ export interface Dependances {
   readonly intervention: InterventionGateway;
   /** Notes évolutives, leurs modèles, signature et PDF (VM-13). */
   readonly notes: NotesGateway;
+  /** Rapports préconfigurés et ad hoc, exports (VM-15). */
+  readonly rapport: RapportGateway;
   readonly audit: AuditGateway;
   readonly configuration: ConfigurationGateway;
   readonly notification: NotificationGateway;
@@ -131,6 +135,7 @@ export function creerDependances(session: Session, langue: () => string, transpo
     decision: new DecisionGatewayHttp(http),
     intervention: new InterventionGatewayHttp(http),
     notes: new NotesGatewayHttp(http),
+    rapport: new RapportGatewayHttp(http),
     audit: new AuditGatewayHttp(http),
     configuration: new ConfigurationGatewayHttp(http),
     notification: new NotificationGatewayHttp(http),

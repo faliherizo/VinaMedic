@@ -193,6 +193,13 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/microbiologie/antibiogrammes-cumules/options` | L2 | 300 ms | à mesurer (plan `vm14`) — installations, unités, valeurs des catalogues désignés, antimicrobiens de l'antibiogramme (VM-14) |
 | `GET /api/v1/microbiologie/parametres-cumul` | L1 | 150 ms | à mesurer (plan `vm14`) — paramètres en vigueur et ETag (VM-14) |
 | `PUT /api/v1/microbiologie/parametres-cumul` | E1 | 500 ms | à mesurer (plan `vm14`) — nouvelle version en ajout seul, sur la version lue (VM-14) |
+| `GET /api/v1/rapport/types` | L1 | 150 ms | à mesurer (plan `vm15`, fin de semaine) — catalogue des quatre types, filtres et regroupements (stratégies du code, VM-15) |
+| `GET /api/v1/rapport/modeles` | L2 | 300 ms | à mesurer (plan `vm15`) — rapports préconfigurés du tenant (≤ 200), par code |
+| `POST /api/v1/rapport/modeles` | E1 | 500 ms | à mesurer (plan `vm15`, groupe d'écriture) — critères validés par la source du type, borne de 200 sous verrou du tenant (ADR 0055) |
+| `PUT /api/v1/rapport/modeles/{id}` | E1 | 500 ms | à mesurer (plan `vm15`) — écriture conditionnelle sur la version lue (If-Match) |
+| `POST /api/v1/rapport/executions` | T1 | 5 s | à mesurer (plan `vm15`) — rapport ad hoc en temps réel (classe « rapport ad hoc ») : calcul de la source par son port publié, période ≤ 366 jours, ≤ 2 000 lignes (VM-15, ADR 0055) |
+| `GET /api/v1/rapport/modeles/{id}/execution` | T1 | 5 s | à mesurer (plan `vm15`) — rapport préconfiguré, période résolue au jour ; mêmes bornes que l'ad hoc |
+| `POST /api/v1/rapport/exports` | T1 | 5 s | à mesurer (plan `vm15`) — même calcul rendu en CSV, XLSX ou PDF/A-2b balisé (EF-06) |
 | `GET /api/v1/laboratoire/parametres` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `POST /api/v1/laboratoire/parametres` | E1 | 500 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/pharmacie/antimicrobiens` | L2 | 300 ms | à mesurer (fin de semaine) — référentiel paginé, état et DDD en vigueur calculés au jour (VM-01) |

@@ -44,6 +44,8 @@ import type { InterventionGateway } from "../intervention/application/port/Inter
 import { InterventionMemoire } from "./InterventionMemoire";
 import type { NotesGateway } from "../intervention/application/port/NotesGateway";
 import { NotesMemoire } from "./NotesMemoire";
+import type { RapportGateway } from "../rapport/application/port/RapportGateway";
+import { RapportMemoire } from "./RapportMemoire";
 import type { ParcoursGateway } from "../parcours/application/port/ParcoursGateway";
 import { ParcoursMemoire } from "./ParcoursMemoire";
 import type { ConfigurationGateway } from "../configuration/application/port/ConfigurationGateway";
@@ -102,6 +104,7 @@ interface Options {
   readonly decision?: DecisionGateway;
   readonly intervention?: InterventionGateway;
   readonly notes?: NotesGateway;
+  readonly rapport?: RapportGateway;
   readonly audit?: AuditGateway;
   readonly configuration?: ConfigurationGateway;
   readonly notification?: NotificationGateway;
@@ -126,6 +129,7 @@ function defauts() {
     decision: new DecisionMemoire(),
     intervention: new InterventionMemoire(),
     notes: new NotesMemoire(),
+    rapport: new RapportMemoire(),
     audit: new AuditMemoire(),
     configuration: new ConfigurationMemoire(),
     notification: new NotificationMemoire(),

@@ -221,3 +221,11 @@ FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000
 CROSS JOIN (VALUES ('intervention.modele.administrer'), ('intervention.note.rediger'), ('intervention.note.signer'),
                    ('intervention.note.imprimer')) AS p(permission);
 --rollback DELETE FROM identite.permission_role WHERE permission IN ('intervention.modele.administrer', 'intervention.note.rediger', 'intervention.note.signer', 'intervention.note.imprimer') AND locataire_id IN ('0f3c2b1a-0000-4000-8000-00000000d3a0', '0f3c2b1a-0000-4000-8000-00000000e2e9');
+
+--changeset vinamedic:identite:demo-vm15-rapports context:demo
+-- VM-15 : le rôle d'administration fictif exécute les rapports et administre les rapports préconfigurés.
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, p.permission
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id)
+CROSS JOIN (VALUES ('rapport.executer'), ('rapport.modeles.administrer')) AS p(permission);
+--rollback DELETE FROM identite.permission_role WHERE permission IN ('rapport.executer', 'rapport.modeles.administrer') AND locataire_id IN ('0f3c2b1a-0000-4000-8000-00000000d3a0', '0f3c2b1a-0000-4000-8000-00000000e2e9');

@@ -69,7 +69,9 @@
     "antibioprophylaxie": "Antibioprophylaxie chirurgicale",
     "interventions": "Interventions",
     "modelesNotes": "Modèles de note",
-    "notesIntervention": "Notes évolutives"
+    "notesIntervention": "Notes évolutives",
+    "rapports": "Rapports",
+    "modelesRapport": "Rapports préconfigurés"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -512,7 +514,21 @@
       "intervention.note.limite-atteinte": "Nombre maximal de notes atteint pour cette intervention (20).",
       "intervention.note.signature-refusee": "Mot de passe refusé : la note n'est pas signée.",
       "intervention.note.reauthentification-indisponible": "Votre session ne permet pas de ressaisir un mot de passe (connexion externe ou hors du réseau de l'organisme) : la signature est impossible.",
-      "intervention.parametres-notes.type-invalide": "Type d'identifiant invalide."
+      "intervention.parametres-notes.type-invalide": "Type d'identifiant invalide.",
+      "rapport.type.inconnu": "Type de rapport inconnu.",
+      "rapport.type.indisponible": "Ce type de rapport n'est pas disponible.",
+      "rapport.periode.invalide": "Période invalide : du ≤ au, au plus 366 jours, ou de 1 à 366 jours glissants.",
+      "rapport.filtres.invalides": "Filtres invalides : au plus 200 valeurs non vides par filtre.",
+      "rapport.filtre.inconnu": "Un filtre n'est pas admis par ce type de rapport.",
+      "rapport.regroupement.inconnu": "Ce regroupement n'est pas proposé pour ce type de rapport.",
+      "rapport.format.inconnu": "Format d'export inconnu : CSV, Excel ou PDF.",
+      "rapport.modele.code-invalide": "Code invalide : majuscules, chiffres, « _ », « . », « - » ; 40 caractères au plus.",
+      "rapport.modele.libelles-invalides": "Le libellé en français est requis ; chaque libellé compte 1 à 120 caractères.",
+      "rapport.modele.introuvable": "Ce rapport préconfiguré est introuvable.",
+      "rapport.modele.code-existant": "Un autre rapport préconfiguré porte déjà ce code.",
+      "rapport.modele.limite-atteinte": "Nombre maximal de rapports préconfigurés atteint (200).",
+      "rapport.volume-depasse": "Le rapport compterait plus de 2 000 lignes : resserrez les filtres ou la période.",
+      "microbiologie.cumul.organisme-invalide": "Identifiant d'organisme invalide."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -2462,6 +2478,33 @@
         "Un modèle désactivé ne génère plus de note ; les notes déjà générées restent.",
         "Le type de document est une valeur du catalogue désigné pour les types de document ; son code est imprimé avec un code à barres."
       ]
+    },
+    "rapports": {
+      "titre": "Rapports",
+      "objet": "Obtenir en temps réel les rapports d'antibiogouvernance et les exporter.",
+      "etapes": [
+        "Exécutez un rapport préconfiguré de votre organisme, ou choisissez un type de rapport.",
+        "Précisez la période, le regroupement et, au besoin, plusieurs valeurs par filtre, séparées par des virgules.",
+        "Produisez le rapport : le graphique et le tableau s'affichent ; l'adresse de la page conserve vos critères.",
+        "Exportez-le en CSV, Excel ou PDF."
+      ],
+      "notions": [
+        "La période compte au plus 366 jours ; un rapport de plus de 2 000 lignes est refusé : resserrez les filtres.",
+        "Un tiret signale une valeur non calculable (ex. aucun jour-présence), jamais un zéro."
+      ]
+    },
+    "modelesRapport": {
+      "titre": "Rapports préconfigurés",
+      "objet": "Préparer les rapports que votre équipe exécute souvent.",
+      "etapes": [
+        "Choisissez « Nouveau rapport préconfiguré » : code, libellés, type, regroupement et filtres.",
+        "Donnez une période glissante (les N derniers jours) ou fixe (du, au).",
+        "Modifiez un rapport : votre modification s'applique sur la version que vous avez lue."
+      ],
+      "notions": [
+        "Une période glissante se calcule le jour de l'exécution.",
+        "Si quelqu'un a modifié le rapport entre-temps, la vôtre est refusée et nomme son auteur."
+      ]
     }
   },
   "vitrine": {
@@ -3402,6 +3445,140 @@
         "enregistrer": "Enregistrer le paramètre",
         "enregistre": "Paramètre enregistré."
       }
+    }
+  },
+  "rapport": {
+    "titre": "Rapports",
+    "explication": "Exécutez un rapport préconfiguré de votre organisme, ou composez un rapport ad hoc : type, période, regroupement et filtres à valeurs multiples. Le rapport est produit en temps réel et s'exporte en CSV, Excel ou PDF.",
+    "type": {
+      "CONSOMMATION": "Consommation des antimicrobiens",
+      "ALERTES": "Alertes du dépistage",
+      "INTERVENTIONS": "Interventions et leur suivi",
+      "RESISTANCE": "Profils de résistance"
+    },
+    "filtre": {
+      "installations": "Installations (identifiants)",
+      "unites": "Unités de soins (identifiants)",
+      "molecules": "Antimicrobiens (codes)",
+      "classesAtc": "Classes ATC (ex. J01D)",
+      "regles": "Règles de dépistage (codes)",
+      "types": "Types d'intervention (codes)",
+      "organismes": "Organismes (identifiants)",
+      "antimicrobiens": "Antimicrobiens testés (codes)"
+    },
+    "regroupement": {
+      "MOLECULE": "Par antimicrobien",
+      "CLASSE_ATC": "Par classe ATC",
+      "UNITE": "Par unité de soins",
+      "INSTALLATION": "Par installation",
+      "REGLE": "Par règle",
+      "TYPE_RESULTAT": "Par type et résultat",
+      "ORGANISME_ANTIMICROBIEN": "Par organisme et antimicrobien"
+    },
+    "colonne": {
+      "molecule": "Antimicrobien",
+      "classe_atc": "Classe ATC",
+      "unite": "Unité de soins",
+      "installation": "Installation",
+      "ddd": "DDD",
+      "dot": "DOT",
+      "lot": "LOT",
+      "dddPour1000": "DDD / 1 000 jours-présence",
+      "dotPour1000": "DOT / 1 000 jours-présence",
+      "lotPour1000": "LOT / 1 000 jours-présence",
+      "joursPresence": "Jours-présence",
+      "regle": "Règle",
+      "etat": {
+        "NOUVELLE": "Nouvelles",
+        "VUE": "Vues",
+        "REPORTEE": "Reportées",
+        "TRAITEE": "Traitées",
+        "IMPERTINENTE": "Non pertinentes"
+      },
+      "total": "Total",
+      "type": "Type d'intervention",
+      "resultat": "Résultat",
+      "nombre": "Nombre",
+      "organisme": "Organisme",
+      "antimicrobien": "Antimicrobien",
+      "sensibles": "Sensibles",
+      "intermediaires": "Intermédiaires",
+      "resistants": "Résistants",
+      "pourcentageSensible": "% sensible"
+    },
+    "formulaire": {
+      "titre": "Rapport ad hoc",
+      "type": "Type de rapport",
+      "choisirType": "Choisir un type de rapport",
+      "du": "Du",
+      "au": "Au",
+      "regroupement": "Regroupement",
+      "filtres": "Filtres",
+      "aideValeurs": "Plusieurs valeurs : séparez-les par des virgules. Vide : aucun filtre.",
+      "produire": "Produire le rapport"
+    },
+    "preconfigures": {
+      "titre": "Rapports préconfigurés",
+      "modele": "Rapport préconfiguré",
+      "executer": "Exécuter le rapport"
+    },
+    "resultats": {
+      "titre": "Résultat",
+      "nombre_zero": "Aucune ligne pour ces critères.",
+      "nombre_one": "{{count}} ligne.",
+      "nombre_other": "{{count}} lignes."
+    },
+    "graphique": {
+      "titre": "{{mesure}} — les plus grandes valeurs"
+    },
+    "tableau": "Rapport : {{type}}",
+    "tiret": "—",
+    "nonCalculable": "Non calculable",
+    "exports": {
+      "titre": "Exporter",
+      "csv": "Exporter en CSV",
+      "xlsx": "Exporter en Excel",
+      "pdf": "Exporter en PDF"
+    },
+    "erreur": {
+      "typeRequis": "Choisissez un type de rapport.",
+      "periodeInvalide": "Saisissez deux dates valides : la fin est égale ou postérieure au début.",
+      "periodeTropLongue": "La période ne peut dépasser 366 jours.",
+      "tropDeValeurs": "Au plus 200 valeurs par filtre.",
+      "critereRefuse": "Ce critère est refusé : corrigez-le."
+    },
+    "modeles": {
+      "titre": "Rapports préconfigurés",
+      "explication": "Enregistrez les rapports que votre équipe reproduit souvent : critères et période glissante (les N derniers jours au moment de l'exécution) ou fixe.",
+      "nouveau": "Nouveau rapport préconfiguré",
+      "nombre_one": "{{count}} rapport préconfiguré.",
+      "nombre_other": "{{count}} rapports préconfigurés.",
+      "tableau": "Rapports préconfigurés de l'organisme",
+      "colonnes": {
+        "code": "Code",
+        "libelle": "Libellé",
+        "type": "Type",
+        "periode": "Période",
+        "actions": "Actions"
+      },
+      "glissante_one": "Le dernier jour",
+      "glissante_other": "Les {{count}} derniers jours",
+      "fixe": "Du {{du}} au {{au}}",
+      "modifier": "Modifier le rapport {{code}}",
+      "creation": "Nouveau rapport préconfiguré",
+      "modification": "Modifier le rapport {{code}}",
+      "champs": {
+        "code": "Code",
+        "libelleFr": "Libellé (français)",
+        "libelleEn": "Libellé (anglais)",
+        "periode": "Période",
+        "joursGlissants": "Derniers jours (période glissante)"
+      },
+      "aide": {
+        "code": "Majuscules, chiffres, « _ », « . », « - » ; 40 caractères au plus.",
+        "joursGlissants": "De 1 à 366 jours. Laissez vide pour une période fixe (du, au)."
+      },
+      "enregistrer": "Enregistrer"
     }
   }
 }

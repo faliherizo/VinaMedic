@@ -13,6 +13,7 @@ import org.apache.pdfbox.pdmodel.documentinterchange.logicalstructure.PDParentTr
 import org.apache.pdfbox.pdmodel.documentinterchange.logicalstructure.PDStructureElement;
 import org.apache.pdfbox.pdmodel.documentinterchange.logicalstructure.PDStructureNode;
 import org.apache.pdfbox.pdmodel.documentinterchange.logicalstructure.PDStructureTreeRoot;
+import org.apache.pdfbox.pdmodel.documentinterchange.taggedpdf.PDTableAttributeObject;
 import org.apache.pdfbox.pdmodel.documentinterchange.markedcontent.PDMarkedContent;
 import org.apache.pdfbox.pdmodel.documentinterchange.markedcontent.PDPropertyList;
 import org.apache.pdfbox.pdmodel.interactive.viewerpreferences.PDViewerPreferences;
@@ -85,6 +86,15 @@ public final class StructurePdf {
         PDStructureElement element = new PDStructureElement(type, parent);
         parent.appendKid(element);
         return element;
+    }
+
+    /** En-tête de colonne : {@code TH} portée « colonne ». */
+    public static PDStructureElement enteteDeColonne(PDStructureNode rangee) {
+        PDStructureElement entete = enfant(rangee, "TH");
+        PDTableAttributeObject attributs = new PDTableAttributeObject();
+        attributs.setScope(PDTableAttributeObject.SCOPE_COLUMN);
+        entete.addAttribute(attributs);
+        return entete;
     }
 
     /**
