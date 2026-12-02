@@ -150,6 +150,8 @@ locals {
     # VM-06 (ADR 0045) : seuls réseaux où l'API joint un annuaire LDAPS (destinations du tunnel IPsec, flux F3 ; SSRF).
     { name = "VINAMEDIC_ANNUAIRE_RESEAUX_PERMIS", value = join(",", var.cidr_annuaires) },
     { name = "VINAMEDIC_MANDATAIRES_INTERNES", value = local.mandataires_internes },
+    # VM-06b (ADR 0058) : réseau privé de la plateforme ; l'API refuse de démarrer si un réseau d'annuaire le recouvre (SSRF).
+    { name = "VINAMEDIC_RESEAU_PLATEFORME", value = var.cidr_vpc },
   ]
   # Secrets lus dans le coffre au démarrage de la tâche (jamais dans la définition de tâche en clair).
   secrets_api = [

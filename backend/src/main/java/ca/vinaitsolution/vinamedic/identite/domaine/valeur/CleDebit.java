@@ -4,7 +4,7 @@ import java.util.Objects;
 
 /**
  * Ce dont on compte les demandes (API4:2023) : le couple (origine réseau, identifiant) pour une demande qui vise un compte, l'origine
- * seule pour les autres, l'organisation, ou les liens émis pour un compte. Chaque portée a son propre quota, réglé par l'exploitation.
+ * seule pour les autres, l'organisation, les liens émis pour un compte, ou les ressaisies d'une personne connectée. Chaque portée a son propre quota, réglé par l'exploitation.
  * Le couple évite de bloquer tout un établissement qui sort par une seule adresse (NAT) quand une personne s'acharne.
  */
 public record CleDebit(Portee portee, String valeur) {
@@ -14,7 +14,9 @@ public record CleDebit(Portee portee, String valeur) {
         ORIGINE,
         ORIGINE_IDENTIFIANT,
         ORGANISATION,
-        LIENS_DU_COMPTE
+        LIENS_DU_COMPTE,
+        /** Ressaisies du mot de passe d'une personne connectée (enrôlement, signature ; VM-06b). */
+        REAUTHENTIFICATION
     }
 
     public CleDebit {

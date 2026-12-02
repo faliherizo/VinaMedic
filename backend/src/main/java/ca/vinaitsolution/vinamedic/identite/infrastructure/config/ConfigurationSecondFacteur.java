@@ -5,31 +5,34 @@ import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.ConclureAuthentificationGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.ConfirmerEnrolementGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.DemarrerEnrolementGestionnaire;
+import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.ReauthentifierGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.ReinitialiserSecondFacteurGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.VerifierSecondFacteurGestionnaire;
+import ca.vinaitsolution.vinamedic.identite.application.port.AuthentificationAnnuaire;
 import ca.vinaitsolution.vinamedic.identite.application.port.CalculTotp;
 import ca.vinaitsolution.vinamedic.identite.application.port.ChiffrementSecondFacteur;
 import ca.vinaitsolution.vinamedic.identite.application.port.GenerateurCodeQr;
 import ca.vinaitsolution.vinamedic.identite.application.port.GenerateurJetonReinitialisation;
 import ca.vinaitsolution.vinamedic.identite.application.port.GenerateurSecondFacteur;
+import ca.vinaitsolution.vinamedic.identite.application.port.HachageMotDePasse;
 import ca.vinaitsolution.vinamedic.identite.application.port.JournalAcces;
+import ca.vinaitsolution.vinamedic.identite.application.port.LimiteDebit;
 import ca.vinaitsolution.vinamedic.identite.application.requete.gestionnaire.LireSecondFacteurGestionnaire;
+import ca.vinaitsolution.vinamedic.identite.domaine.port.CompteAnnuaireRepository;
+import ca.vinaitsolution.vinamedic.identite.domaine.port.CompteLocalRepository;
 import ca.vinaitsolution.vinamedic.identite.domaine.port.DefiSecondFacteurRepository;
+import ca.vinaitsolution.vinamedic.identite.domaine.port.ParametresAnnuaireRepository;
+import ca.vinaitsolution.vinamedic.identite.domaine.port.PlageReseauRepository;
 import ca.vinaitsolution.vinamedic.identite.domaine.port.SecondFacteurRepository;
 import ca.vinaitsolution.vinamedic.identite.domaine.port.UtilisateurRepository;
+import ca.vinaitsolution.vinamedic.identite.domaine.service.RechercheCompteAnnuaire;
+import ca.vinaitsolution.vinamedic.identite.domaine.service.RechercheCompteLocal;
 import ca.vinaitsolution.vinamedic.identite.infrastructure.aleatoire.adaptateur.GenerateurSecondFacteurAdaptateur;
 import ca.vinaitsolution.vinamedic.identite.infrastructure.cryptographie.adaptateur.CalculTotpAdaptateur;
 import ca.vinaitsolution.vinamedic.identite.infrastructure.cryptographie.adaptateur.ChiffrementSecondFacteurAdaptateur;
 import ca.vinaitsolution.vinamedic.identite.infrastructure.proprietes.ProprietesSecondFacteur;
 import ca.vinaitsolution.vinamedic.identite.infrastructure.qr.adaptateur.GenerateurCodeQrAdaptateur;
 import ca.vinaitsolution.vinamedic.identite.infrastructure.transaction.adaptateur.UniteDeTravailIdentiteAdaptateur;
-import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.ReauthentifierGestionnaire;
-import ca.vinaitsolution.vinamedic.identite.application.port.AuthentificationAnnuaire;
-import ca.vinaitsolution.vinamedic.identite.application.port.HachageMotDePasse;
-import ca.vinaitsolution.vinamedic.identite.domaine.port.ParametresAnnuaireRepository;
-import ca.vinaitsolution.vinamedic.identite.domaine.port.PlageReseauRepository;
-import ca.vinaitsolution.vinamedic.identite.domaine.service.RechercheCompteAnnuaire;
-import ca.vinaitsolution.vinamedic.identite.domaine.service.RechercheCompteLocal;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -92,9 +95,23 @@ public class ConfigurationSecondFacteur {
     }
 
     @Bean
-    ReauthentifierGestionnaire reauthentifierGestionnaire(ReauthentifierGestionnaire.Donnees donnees, HachageMotDePasse hachage,
-                                                          AuthentificationAnnuaire annuaire, JournalAcces journal) {
-        return new ReauthentifierGestionnaire(donnees, new ReauthentifierGestionnaire.Services(hachage, annuaire, journal, horloge));
+    ReauthentifierGestionnaire reauthentifierGestionnaire(ReauthentifierGestionnaire.Donnees donnees,
+                                                          ReauthentifierGestionnaire.Services services,
+                                                          ReauthentifierGestionnaire.Garde garde) {
+        return new ReauthentifierGestionnaire(donnees, services, garde);
+    }
+
+    @Bean
+    ReauthentifierGestionnaire.Services servicesReauthentification(HachageMotDePasse hachage, AuthentificationAnnuaire annuaire,
+                                                                   JournalAcces journal) {
+        return new ReauthentifierGestionnaire.Services(hachage, annuaire, journal, horloge);
+    }
+
+    /** VM-06b : ressaisies limitées par personne, échecs comptés sous le verrou du compte (délai progressif de la connexion). */
+    @Bean
+    ReauthentifierGestionnaire.Garde gardeReauthentification(LimiteDebit limite, CompteLocalRepository locaux,
+                                                             CompteAnnuaireRepository annuaire) {
+        return new ReauthentifierGestionnaire.Garde(limite, locaux, annuaire, new UniteDeTravailIdentiteAdaptateur(transactions));
     }
 
     @Bean

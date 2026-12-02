@@ -4,13 +4,6 @@ import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinamedic.identite.application.commande.OuvrirSessionAnnuaireCommande;
-import ca.vinaitsolution.vinamedic.identite.domaine.valeur.Reauthentification;
-import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.ReauthentifierGestionnaire;
-import ca.vinaitsolution.vinamedic.identite.domaine.entite.CompteAnnuaire;
-import ca.vinaitsolution.vinamedic.identite.domaine.entite.CompteLocal;
-import ca.vinaitsolution.vinamedic.identite.domaine.entite.ParametresConnexionLocale;
-import ca.vinaitsolution.vinamedic.identite.domaine.valeur.CourrielCompte;
-import ca.vinaitsolution.vinamedic.identite.domaine.valeur.MethodeAuthentification;
 import ca.vinaitsolution.vinamedic.identite.application.commande.VerifierSecondFacteurCommande;
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.AjouterCorrespondanceGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.AjouterPlageGestionnaire;
@@ -20,6 +13,7 @@ import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.Co
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.DemarrerEnrolementGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.FermerSessionsLocalesGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.OuvrirSessionAnnuaireGestionnaire;
+import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.ReauthentifierGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.ReinitialiserSecondFacteurGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.RenouvelerSessionLocaleGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.RetirerCorrespondanceGestionnaire;
@@ -31,7 +25,10 @@ import ca.vinaitsolution.vinamedic.identite.application.requete.gestionnaire.Lir
 import ca.vinaitsolution.vinamedic.identite.application.requete.gestionnaire.LireParametresAnnuaireGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.application.requete.gestionnaire.LireSecondFacteurGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.application.vue.IssueConnexionVue;
+import ca.vinaitsolution.vinamedic.identite.domaine.entite.CompteAnnuaire;
+import ca.vinaitsolution.vinamedic.identite.domaine.entite.CompteLocal;
 import ca.vinaitsolution.vinamedic.identite.domaine.entite.CorrespondanceGroupe;
+import ca.vinaitsolution.vinamedic.identite.domaine.entite.ParametresConnexionLocale;
 import ca.vinaitsolution.vinamedic.identite.domaine.entite.PlageReseauInterne;
 import ca.vinaitsolution.vinamedic.identite.domaine.entite.Role;
 import ca.vinaitsolution.vinamedic.identite.domaine.entite.SecondFacteur;
@@ -42,10 +39,13 @@ import ca.vinaitsolution.vinamedic.identite.domaine.valeur.AdresseReseau;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.CodeOrganisation;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.CodeVerification;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.CorrespondanceGroupeId;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.CourrielCompte;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.MethodeAuthentification;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.MotDePasse;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.NomDistinctif;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.PlageReseau;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.PlageReseauId;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.Reauthentification;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.SujetUtilisateur;
 import ca.vinaitsolution.vinamedic.identite.doublure.AnnuaireFabrique;
 import ca.vinaitsolution.vinamedic.identite.doublure.AnnuaireMemoire;
@@ -59,6 +59,7 @@ import ca.vinaitsolution.vinamedic.identite.doublure.GenerateurJetonReinitialisa
 import ca.vinaitsolution.vinamedic.identite.doublure.HachageMotDePasseFactice;
 import ca.vinaitsolution.vinamedic.identite.doublure.IdentiteFabrique;
 import ca.vinaitsolution.vinamedic.identite.doublure.IdentiteMemoire;
+import ca.vinaitsolution.vinamedic.identite.doublure.LimiteDebitComptee;
 import ca.vinaitsolution.vinamedic.identite.doublure.ParametresSessionMemoire;
 import ca.vinaitsolution.vinamedic.identite.doublure.SecondFacteurMemoire;
 import ca.vinaitsolution.vinamedic.support.HorlogeReglable;
@@ -85,6 +86,8 @@ final class AnnuaireBanc {
     final SecondFacteurMemoire facteurs = new SecondFacteurMemoire();
     final CompteAnnuaireMemoire comptes = new CompteAnnuaireMemoire();
     final ConnexionLocaleMemoire locale = new ConnexionLocaleMemoire();
+    /** Ressaisies du mot de passe permises par personne (VM-06b) : cinq, assez pour atteindre le délai d'un compte local. */
+    final LimiteDebitComptee debit = new LimiteDebitComptee(5);
     final ParametresSessionMemoire sessions = new ParametresSessionMemoire();
     final HorlogeReglable horloge = new HorlogeReglable(Instant.ofEpochSecond(1_800_012_345L));
     final HachageMotDePasseFactice hachage = new HachageMotDePasseFactice();
@@ -173,7 +176,8 @@ final class AnnuaireBanc {
     ReauthentifierGestionnaire reauthentification() {
         return new ReauthentifierGestionnaire(new ReauthentifierGestionnaire.Donnees(annuaire, new RechercheCompteLocal(locale, identite,
                 locale), annuaire, new RechercheCompteAnnuaire(annuaire, identite, comptes)),
-                new ReauthentifierGestionnaire.Services(hachage, ad, comptes, horloge));
+                new ReauthentifierGestionnaire.Services(hachage, ad, comptes, horloge),
+                new ReauthentifierGestionnaire.Garde(debit, locale, comptes, unite));
     }
 
     DemarrerEnrolementGestionnaire demarrage() {

@@ -69,13 +69,14 @@ public class ConfigurationConnexionLocale {
         return new HachageMotDePasseAdaptateur(proprietes.calculsSimultanes(), proprietes.attenteCalcul());
     }
 
-    /** Quotas des routes anonymes et des liens émis par compte, en mémoire de l'instance (le pare-feu applicatif borne l'ensemble). */
+    /** Quotas des routes anonymes, des liens émis par compte et des ressaisies du mot de passe (VM-06b), en mémoire de l'instance (le pare-feu applicatif borne l'ensemble). */
     @Bean
     LimiteDebit limiteDebit(ProprietesConnexionLocale proprietes) {
         return new LimiteDebitMemoireAdaptateur(Map.of(CleDebit.Portee.ORIGINE, quota(proprietes.parOrigine()),
                 CleDebit.Portee.ORIGINE_IDENTIFIANT, quota(proprietes.parOrigineIdentifiant()),
                 CleDebit.Portee.ORGANISATION, quota(proprietes.parOrganisation()),
-                CleDebit.Portee.LIENS_DU_COMPTE, quota(proprietes.liensParCompte())), horloge);
+                CleDebit.Portee.LIENS_DU_COMPTE, quota(proprietes.liensParCompte()),
+                CleDebit.Portee.REAUTHENTIFICATION, quota(proprietes.reauthentifications())), horloge);
     }
 
     private static LimiteDebitMemoireAdaptateur.Quota quota(ProprietesConnexionLocale.Quota quota) {

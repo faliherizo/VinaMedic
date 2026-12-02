@@ -534,7 +534,8 @@
       "pharmacie.reprise.deja-en-vigueur": "La DDD est déjà en vigueur : corrigez-la plutôt que de l'annuler.",
       "pharmacie.reprise.pas-encore-en-vigueur": "La DDD n'a pas encore pris effet : annulez-la, puis définissez-la de nouveau.",
       "pharmacie.reprise.aucun-retrait-programme": "Aucun retrait de surveillance programmé à annuler.",
-      "pharmacie.reprise.motif-invalide": "Le motif doit compter de 10 à 500 caractères."
+      "pharmacie.reprise.motif-invalide": "Le motif doit compter de 10 à 500 caractères.",
+      "identite.reauthentification.debit-depasse": "Trop de ressaisies du mot de passe : réessayez dans quelques minutes."
     },
     "liste": {
       "filtrer": "Filtrer la liste",

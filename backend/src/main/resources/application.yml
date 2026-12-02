@@ -111,11 +111,17 @@ vinamedic:
     liens-par-compte:
       maximum: 5
       fenetre: PT1H
+    # VM-06b : ressaisies du mot de passe d'une personne connectée (enrôlement du second facteur, signature d'une note), par personne.
+    reauthentifications:
+      maximum: ${VINAMEDIC_REAUTHENTIFICATIONS_PAR_PERSONNE:10}
+      fenetre: PT15M
   # VM-06 (ADR 0045) : annuaires LDAPS des organismes. Secrets des comptes de service au coffre (JSON {"<tenant>": "<secret>"}),
   # jamais en base ; hôtes d'annuaire limités aux réseaux déclarés par l'exploitation (destinations du tunnel IPsec, SSRF).
   annuaire:
     comptes-service: ${VINAMEDIC_ANNUAIRE_COMPTES_SERVICE:}
     reseaux-permis: ${VINAMEDIC_ANNUAIRE_RESEAUX_PERMIS:}
+    # VM-06b : réseau privé de la plateforme (VPC), posé par Terraform ; aucun réseau d'annuaire ne peut le recouvrir (SSRF).
+    reseau-plateforme: ${VINAMEDIC_RESEAU_PLATEFORME:}
     # Ports LDAPS permis (636 : LDAPS, 3269 : catalogue global) ; l'exploitation peut en déclarer d'autres.
     ports-permis: ${VINAMEDIC_ANNUAIRE_PORTS_PERMIS:636,3269}
     delai-connexion: PT3S
