@@ -281,6 +281,7 @@ main.connexion { max-width: 40rem; margin: 0 auto; padding: var(--espace); }
 .rappels-cumul { padding-inline-start: 1.25rem; }
 .pourcentage-sensible, .mention-seuil { display: block; font-weight: 700; }
 .mention-seuil { font-style: italic; }
+/*
  * VM-07 : consommation des antimicrobiens. Filtres repliables (cases de 44 px en grille, ≥ 8 px entre elles), tableaux défilant dans
  * leur région focalisable, nombres alignés à droite, total en pied de tableau ; l'avertissement des non calculables est écrit
  * (« Attention : … »), sa bordure le double (1.4.1). Un tiret absent est doublé d'un texte réservé aux technologies d'assistance.

@@ -14,7 +14,7 @@
     "typecheck": "tsc -p .",
     "test": "vitest run",
     "test:couverture": "vitest run --coverage",
-    "verifier": "npm run lint && npm run typecheck && npm run test:couverture",
+    "verifier": "npm run lint && npm run typecheck && npm run test:couverture && vite build",
     "mutation": "stryker run"
   },
   "dependencies": {
