@@ -5,6 +5,8 @@ import ca.vinaitsolution.vinamedic.consommation.application.port.ConsommationAnt
 import ca.vinaitsolution.vinamedic.consommation.application.vue.CriteresConsommationVue;
 import ca.vinaitsolution.vinamedic.consommation.application.vue.LieuConsommationVue;
 import ca.vinaitsolution.vinamedic.consommation.application.vue.LigneConsommationVue;
+import ca.vinaitsolution.vinamedic.laboratoire.application.port.EvenementsLaboratoire;
+import ca.vinaitsolution.vinamedic.laboratoire.application.vue.ComptesEvenementsVue;
 import ca.vinaitsolution.vinamedic.microbiologie.application.port.ResistancesCumulees;
 import ca.vinaitsolution.vinamedic.microbiologie.application.vue.IsolatsOrganismeVue;
 import ca.vinaitsolution.vinamedic.microbiologie.application.vue.ResistancePublieeVue;
@@ -23,14 +25,21 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 
 /**
- * Corrélations (EF-27, ADR 0056) : par niveau (installation ou unité) et par période (mois ou trimestre), DOT pour 1 000
- * jours-présence, % R regroupé au premier isolat (seuil de publication respecté) et incidence des organismes événements (ex.
- * <i>C. difficile</i>) pour 10 000 jours-présence ; coefficients de Pearson sur les points complets.
+ * Corrélations (EF-27, ADR 0056, ADR 0059) : par niveau (installation ou unité) et par période (mois ou trimestre), DOT pour 1 000
+ * jours-présence, % R regroupé au premier isolat (seuil de publication respecté) et incidence des événements pour 10 000
+ * jours-présence — premiers isolats des organismes événements en culture (ex. <i>C. difficile</i>) et premiers résultats positifs
+ * des analyses d'événement sans culture (ex. toxine, VM-16b) ; coefficients de Pearson sur les points complets, puis à décalage
+ * d'une période (consommation de la période précédente, VM-16b).
  */
 @Component
 public class SourceCorrelationAdaptateur implements SourceRapport {
@@ -52,10 +61,13 @@ public class SourceCorrelationAdaptateur implements SourceRapport {
 
     private final ConsommationAntimicrobiens consommation;
     private final ResistancesCumulees resistances;
+    private final EvenementsLaboratoire evenements;
 
-    public SourceCorrelationAdaptateur(ConsommationAntimicrobiens consommation, ResistancesCumulees resistances) {
+    public SourceCorrelationAdaptateur(ConsommationAntimicrobiens consommation, ResistancesCumulees resistances,
+                                       EvenementsLaboratoire evenements) {
         this.consommation = consommation;
         this.resistances = resistances;
+        this.evenements = evenements;
     }
 
     /** Mesures d'un point : consommation, % R et incidence, chacune absente si non calculable. */
@@ -92,17 +104,22 @@ public class SourceCorrelationAdaptateur implements SourceRapport {
         Demande demande = new Demande(locataire, execution.criteres().filtres(), regroupement.startsWith("UNITE") ? "UNITE" : "INSTALLATION");
         List<List<String>> lignes = new ArrayList<>();
         List<Mesures> points = new ArrayList<>();
-        for (PeriodeRapport tranche : tranches) {
+        Map<String, Mesures[]> series = new LinkedHashMap<>();
+        for (int rang = 0; rang < tranches.size(); rang++) {
+            PeriodeRapport tranche = tranches.get(rang);
             for (LigneConsommationVue ligne : niveaux(demande, tranche)) {
                 Mesures mesures = mesurer(demande, tranche, ligne);
                 points.add(mesures);
+                series.computeIfAbsent(niveau(demande, ligne), cle -> new Mesures[tranches.size()])[rang] = mesures;
                 lignes.add(List.of(Cellules.lieu(lieu(demande, ligne)), granularite.libelle(tranche.du()), Cellules.decimal(mesures.consommation()),
                         Cellules.decimal(mesures.resistance()), Cellules.decimal(mesures.incidence()), Cellules.nombre(ligne.joursPresence())));
             }
         }
         return new TableauRapportVue(type().name(), COLONNES, lignes, List.of(
                 synthese("consommation-resistance", correlation(points, Mesures::resistance)),
-                synthese("consommation-evenements", correlation(points, Mesures::incidence))));
+                synthese("consommation-evenements", correlation(points, Mesures::incidence)),
+                synthese("consommation-resistance-decalee", decalee(series.values(), Mesures::resistance)),
+                synthese("consommation-evenements-decalee", decalee(series.values(), Mesures::incidence))));
     }
 
     /** Niveaux de la tranche ayant des jours-présence, au plus dix (sinon 422 : resserrer les filtres). */
@@ -122,17 +139,37 @@ public class SourceCorrelationAdaptateur implements SourceRapport {
         return "UNITE".equals(demande.axe()) ? ligne.unite() : ligne.installation();
     }
 
+    private static String niveau(Demande demande, LigneConsommationVue ligne) {
+        return lieu(demande, ligne).orElseThrow().id().toString();
+    }
+
     private Mesures mesurer(Demande demande, PeriodeRapport tranche, LigneConsommationVue ligne) {
-        String niveau = lieu(demande, ligne).orElseThrow().id().toString();
+        String niveau = niveau(demande, ligne);
         ResistancesCumulees.Perimetre perimetre = "UNITE".equals(demande.axe()) ? new ResistancesCumulees.Perimetre(Set.of(), Set.of(niveau))
                 : new ResistancesCumulees.Perimetre(Set.of(niveau), Set.of());
         FiltresRapport filtres = demande.filtres();
         Optional<BigDecimal> resistance = pourcentageResistant(resistances.calculer(demande.locataire(), tranche.du(), tranche.au(),
                 new ResistancesCumulees.Filtres(filtres.de("organismes"), filtres.de("antimicrobiens"), perimetre)));
         Optional<BigDecimal> incidence = filtres.de("evenements").isEmpty() ? Optional.empty()
-                : Optional.of(incidence(resistances.isolats(demande.locataire(), tranche.du(), tranche.au(),
-                new ResistancesCumulees.Filtres(filtres.de("evenements"), Set.of(), perimetre)), ligne.joursPresence()));
+                : Optional.of(incidence(evenements(demande, tranche, perimetre), ligne.joursPresence()));
         return new Mesures(ligne.indicateurs().dotPour1000(), resistance, incidence);
+    }
+
+    /**
+     * Événements du niveau sur la tranche : premiers isolats en culture des organismes événements et premiers résultats positifs des
+     * analyses d'événement (toxines sans culture). Une valeur du filtre est soit un organisme, soit une analyse : chaque source ne
+     * compte que les siennes. Au-delà des bornes du laboratoire, le rapport est refusé (422), jamais tronqué.
+     */
+    private long evenements(Demande demande, PeriodeRapport tranche, ResistancesCumulees.Perimetre perimetre) {
+        Set<String> valeurs = demande.filtres().de("evenements");
+        long isolats = resistances.isolats(demande.locataire(), tranche.du(), tranche.au(), new ResistancesCumulees.Filtres(valeurs, Set.of(),
+                perimetre)).stream().mapToLong(IsolatsOrganismeVue::isolats).sum();
+        ComptesEvenementsVue positifs = evenements.compter(demande.locataire(), tranche.du(), tranche.au(),
+                new EvenementsLaboratoire.Criteres(valeurs, perimetre.installations(), perimetre.unites()));
+        if (positifs.depasse()) {
+            throw new RapportTropVolumineux();
+        }
+        return isolats + positifs.total();
     }
 
     /** % R regroupé ; non calculable sans isolat testé ou si une case n'atteint pas le seuil de publication du tenant (VM-14). */
@@ -146,15 +183,24 @@ public class SourceCorrelationAdaptateur implements SourceRapport {
         return Optional.of(BigDecimal.valueOf(resistants).multiply(CENT).divide(BigDecimal.valueOf(testes), 2, RoundingMode.HALF_UP));
     }
 
-    private static BigDecimal incidence(List<IsolatsOrganismeVue> isolats, long joursPresence) {
-        long nombre = isolats.stream().mapToLong(IsolatsOrganismeVue::isolats).sum();
-        return BigDecimal.valueOf(nombre).multiply(DIX_MILLE).divide(BigDecimal.valueOf(joursPresence), 2, RoundingMode.HALF_UP);
+    private static BigDecimal incidence(long evenements, long joursPresence) {
+        return BigDecimal.valueOf(evenements).multiply(DIX_MILLE).divide(BigDecimal.valueOf(joursPresence), 2, RoundingMode.HALF_UP);
     }
 
-    private static Correlation correlation(List<Mesures> points, java.util.function.Function<Mesures, Optional<BigDecimal>> mesure) {
+    private static Correlation correlation(List<Mesures> points, Function<Mesures, Optional<BigDecimal>> mesure) {
         return Correlation.de(points.stream().filter(point -> point.consommation().isPresent() && mesure.apply(point).isPresent())
                 .map(point -> new PointCorrelation(point.consommation().orElseThrow().doubleValue(),
                         mesure.apply(point).orElseThrow().doubleValue())).toList());
+    }
+
+    /** Corrélation à décalage d'une période : chaque niveau apporte ses couples (consommation en t − 1, mesure en t). */
+    private static Correlation decalee(Collection<Mesures[]> series, Function<Mesures, Optional<BigDecimal>> mesure) {
+        return Correlation.de(series.stream().flatMap(serie -> PointCorrelation.decales(valeurs(serie, Mesures::consommation),
+                valeurs(serie, mesure)).stream()).toList());
+    }
+
+    private static List<Optional<Double>> valeurs(Mesures[] serie, Function<Mesures, Optional<BigDecimal>> mesure) {
+        return Arrays.stream(serie).map(point -> Optional.ofNullable(point).flatMap(mesure).map(BigDecimal::doubleValue)).toList();
     }
 
     private static TableauRapportVue.Synthese synthese(String code, Correlation correlation) {

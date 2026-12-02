@@ -32,7 +32,8 @@ export const CORRELATIONS: TableauRapport = { type: "CORRELATION",
   colonnes: [{ code: "niveau", nature: "TEXTE" }, { code: "periode", nature: "TEXTE" }, { code: "dotPour1000", nature: "NOMBRE" },
     { code: "pourcentageResistant", nature: "NOMBRE" }, { code: "incidencePour10000", nature: "NOMBRE" }, { code: "joursPresence", nature: "NOMBRE" }],
   lignes: [["Hôpital Nord", "2026-T1", "410.5", "12.5", "3.2", "9800"], ["Hôpital Nord", "2026-T2", "385", "", "2.9", "9650"]],
-  syntheses: [{ code: "consommation-resistance", valeur: "0.82", points: 12 }, { code: "consommation-evenements", valeur: null, points: 2 }] };
+  syntheses: [{ code: "consommation-resistance", valeur: "0.82", points: 12 }, { code: "consommation-evenements", valeur: null, points: 2 },
+    { code: "consommation-resistance-decalee", valeur: "0.64", points: 10 }, { code: "consommation-evenements-decalee", valeur: null, points: 1 }] };
 
 /** Valeurs proposées aux filtres de la doublure ; un filtre absent n'est connu d'aucune dimension (400 sur `filtre`). */
 export const VALEURS: Readonly<Record<string, readonly ValeurFiltre[]>> = {

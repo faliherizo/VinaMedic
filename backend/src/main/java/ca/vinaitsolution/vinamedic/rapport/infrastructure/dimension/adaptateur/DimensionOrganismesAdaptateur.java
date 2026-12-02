@@ -11,8 +11,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Organismes du catalogue désigné par le laboratoire, en vigueur (VM-15b) : organismes de la résistance et organismes « événements »
- * des corrélations (ex. *C. difficile*, valeur du catalogue du tenant). Sans catalogue désigné : aucune valeur.
+ * Organismes du catalogue désigné par le laboratoire, en vigueur (VM-15b) : organismes de la résistance. Sans catalogue désigné :
+ * aucune valeur. Les événements des corrélations les reprennent ({@link DimensionEvenementsAdaptateur}).
  */
 @Component
 public class DimensionOrganismesAdaptateur implements ValeursDimension {
@@ -27,7 +27,7 @@ public class DimensionOrganismesAdaptateur implements ValeursDimension {
 
     @Override
     public Set<String> dimensions() {
-        return Set.of("organismes", "evenements");
+        return Set.of("organismes");
     }
 
     @Override

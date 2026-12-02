@@ -51,6 +51,10 @@ public class VersionResultatJpa {
     @Column(name = "identifiant_parent")
     private String identifiantParent;
 
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(nullable = false)
+    private UUID[] evenements;
+
     protected VersionResultatJpa() {
     }
 
@@ -66,6 +70,7 @@ public class VersionResultatJpa {
         this.mesures = mesures;
         this.estCulture = version.constats().classement().estCulture();
         this.identifiantParent = version.constats().classement().identifiantParent().orElse(null);
+        this.evenements = version.constats().classement().evenements().stream().map(ValeurRef::valeur).toArray(UUID[]::new);
     }
 
     public String mesures() {
@@ -78,6 +83,11 @@ public class VersionResultatJpa {
 
     public String identifiantParent() {
         return identifiantParent;
+    }
+
+    /** Analyses d'événement positives (VM-16b). */
+    public UUID[] evenements() {
+        return evenements.clone();
     }
 
     public String statut() {

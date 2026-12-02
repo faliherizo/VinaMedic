@@ -3637,7 +3637,11 @@
       "consommation-resistance_one": "Correlation between use and resistance (Pearson r): {{valeur}} over {{count}} point",
       "consommation-resistance_other": "Correlation between use and resistance (Pearson r): {{valeur}} over {{count}} points",
       "consommation-evenements_one": "Correlation between use and events (Pearson r): {{valeur}} over {{count}} point",
-      "consommation-evenements_other": "Correlation between use and events (Pearson r): {{valeur}} over {{count}} points"
+      "consommation-evenements_other": "Correlation between use and events (Pearson r): {{valeur}} over {{count}} points",
+      "consommation-resistance-decalee_one": "Correlation between previous-period use and resistance (Pearson r, one-period lag): {{valeur}} over {{count}} point",
+      "consommation-resistance-decalee_other": "Correlation between previous-period use and resistance (Pearson r, one-period lag): {{valeur}} over {{count}} points",
+      "consommation-evenements-decalee_one": "Correlation between previous-period use and events (Pearson r, one-period lag): {{valeur}} over {{count}} point",
+      "consommation-evenements-decalee_other": "Correlation between previous-period use and events (Pearson r, one-period lag): {{valeur}} over {{count}} points"
     },
     "syntheses": {
       "titre": "Summary",

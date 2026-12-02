@@ -1,8 +1,5 @@
 package ca.vinaitsolution.vinamedic.laboratoire.application;
 
-import java.util.Set;
-import ca.vinaitsolution.vinamedic.laboratoire.domaine.exception.PatientInconnu;
-import ca.vinaitsolution.vinamedic.laboratoire.doublure.PatientsConnus;
 import ca.vinaitsolution.vinamedic.commun.application.pagination.Page;
 import ca.vinaitsolution.vinamedic.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
@@ -28,31 +25,34 @@ import ca.vinaitsolution.vinamedic.laboratoire.domaine.evenement.ResultatRecu;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.exception.CorrectionAttendue;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.exception.CorrespondanceAbsente;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.exception.ParametresIncomplets;
+import ca.vinaitsolution.vinamedic.laboratoire.domaine.exception.PatientInconnu;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.CatalogueRef;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.Classement;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.CodesObservation;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.Mesure;
-import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.ValeurMesuree;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.OrigineResultat;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.SejourRef;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.StatutResultat;
+import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.ValeurMesuree;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.ValeurRef;
 import ca.vinaitsolution.vinamedic.laboratoire.domaine.valeur.VersionResultat;
 import ca.vinaitsolution.vinamedic.laboratoire.doublure.CataloguesFixes;
 import ca.vinaitsolution.vinamedic.laboratoire.doublure.LaboratoireMemoire;
+import ca.vinaitsolution.vinamedic.laboratoire.doublure.PatientsConnus;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -379,6 +379,61 @@ class CommandesLaboratoireTest {
 
         // Assert
         assertThat(resultat().courante().constats().classement()).isEqualTo(Classement.AUCUN);
+    }
+
+    @Test
+    void doitRetenirLesAnalysesDEvenementDontLaValeurObserveeEstPositive() {
+        // Arrange
+        UUID toxine = designerEvenement("CDT", "POS");
+        designerEvenement("GDH", "DET");
+
+        // Act
+        reception.traiter(observations(new ResultatRecuVue.Observation("CDT", "POS"), new ResultatRecuVue.Observation("GDH", "NEG"),
+                new ResultatRecuVue.Observation("CDT", "DET"), new ResultatRecuVue.Observation("PCR", "POS")));
+
+        // Assert
+        assertThat(resultat().courante().constats().classement().evenements()).containsExactly(new ValeurRef(toxine));
+    }
+
+    @Test
+    void doitNeRetenirAucunEvenementSansLesDeuxDesignations() {
+        // Arrange
+        UUID analyses = designes.computeIfAbsent("laboratoire.analyses-evenement", role -> catalogues.catalogue("evenements"));
+        catalogues.correspondance(analyses, "CDT", UUID.randomUUID());
+
+        // Act
+        reception.traiter(observations(new ResultatRecuVue.Observation("CDT", "POS")));
+
+        // Assert
+        assertThat(resultat().courante().constats().classement().evenements()).isEmpty();
+    }
+
+    @Test
+    void doitNeRetenirAucunEvenementSansCatalogueDesAnalysesDEvenement() {
+        // Arrange
+        UUID positifs = designes.computeIfAbsent("laboratoire.resultats-positifs", role -> catalogues.catalogue("positifs"));
+        catalogues.correspondance(positifs, "POS", UUID.randomUUID());
+
+        // Act
+        reception.traiter(observations(new ResultatRecuVue.Observation("CDT", "POS")));
+
+        // Assert
+        assertThat(resultat().courante().constats().classement().evenements()).isEmpty();
+    }
+
+    /** Analyse d'événement (code d'observation) et valeur positive (code de la valeur observée), désignées par le tenant. */
+    private UUID designerEvenement(String codeAnalyse, String codePositif) {
+        UUID analyses = designes.computeIfAbsent("laboratoire.analyses-evenement", role -> catalogues.catalogue("evenements"));
+        UUID positifs = designes.computeIfAbsent("laboratoire.resultats-positifs", role -> catalogues.catalogue("positifs"));
+        UUID analyse = UUID.randomUUID();
+        catalogues.correspondance(analyses, codeAnalyse, analyse);
+        catalogues.correspondance(positifs, codePositif, UUID.randomUUID());
+        return analyse;
+    }
+
+    private RecevoirResultatCommande observations(ResultatRecuVue.Observation... observations) {
+        return new RecevoirResultatCommande(locataire, new ResultatRecuVue(patient, Optional.empty(), "SIL-P", "L-1", "FINAL",
+                "BC", PRELEVEMENT, List.of(observations), ResultatRecuVue.Demande.AUCUNE));
     }
 
     private void classerCulture(String codeSource) {

@@ -32,4 +32,4 @@ fonctionnelle ne peut être figée dans le code (ADR 0005) : *C. difficile* est 
 - (−) Coût : jusqu'à 12 × 10 × 2 calculs d'antibiogramme cumulé par rapport ; borné, mesuré par le plan `vm16` (SLO T1 « rapport ad
   hoc »).
 - (−) Les événements sont des **isolats en culture** : un résultat de toxine sans culture (module `laboratoire`) n'est pas compté ;
-  nommé en dette (VM-16b) avec le décalage temporel (option 2).
+  nommé en dette (VM-16b) avec le décalage temporel (option 2) — **levées par l'[ADR 0059](0059-evenements-sans-culture-et-correlation-decalee.md)**.

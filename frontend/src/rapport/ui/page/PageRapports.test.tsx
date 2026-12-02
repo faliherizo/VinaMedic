@@ -92,13 +92,16 @@ describe("rapports (VM-15, EF-04 à EF-07)", () => {
     expect(within(graphique).getByText("12,35")).toBeInTheDocument();
   });
 
-  it("présente les corrélations avec leurs coefficients, leur nombre de points et le rappel de causalité (EF-27)", async () => {
+  it("présente les corrélations immédiates et décalées avec leurs coefficients, leurs points et le rappel de causalité (EF-27, VM-16b)", async () => {
     // Act
     rendre("/rapports?type=CORRELATION&du=2026-01-01&au=2026-06-30&regroupement=INSTALLATION_TRIMESTRE");
 
     // Assert
     expect(await screen.findByText(/consommation et résistance \(r de Pearson\) : 0,82 sur 12 points/)).toBeInTheDocument();
     expect(screen.getByText(/consommation et événements \(r de Pearson\) : Non calculable sur 2 points/)).toBeInTheDocument();
+    expect(screen.getByText(/période précédente et la résistance \(r de Pearson, décalage d'une période\) : 0,64 sur 10 points/))
+      .toBeInTheDocument();
+    expect(screen.getByText(/période précédente et les événements .* : Non calculable sur 1 point$/)).toBeInTheDocument();
     expect(screen.getByText(/pas une causalité/)).toBeInTheDocument();
     expect(screen.getByRole("columnheader", { name: "Événements / 10 000 jours-présence" })).toBeInTheDocument();
   });

@@ -89,7 +89,7 @@ class ValeursFiltreEtExportModeleControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitProposerLesOrganismesDuCatalogueDesigneParLeLaboratoire() throws Exception {
+    void doitProposerLesOrganismesPuisLesAnalysesDEvenementDesigneesAuxEvenements() throws Exception {
         // Arrange
         String specimens = cree("/api/v1/referentiels/catalogues", "{\"code\": \"type-specimen\", \"libelles\": {\"fr-CA\": \"Spécimens\"}}");
         String organismes = cree("/api/v1/referentiels/catalogues", "{\"code\": \"organisme\", \"libelles\": {\"fr-CA\": \"Organismes\"}}");
@@ -98,12 +98,20 @@ class ValeursFiltreEtExportModeleControllerTest extends IntegrationPostgres {
         envoyer("/api/v1/laboratoire/parametres", "{\"catalogueSpecimensId\": \"" + specimens + "\", \"catalogueOrganismesId\": \""
                 + organismes + "\", \"codesObservationOrganisme\": [\"11475-1\"]}").andExpect(status().isNoContent());
 
+        String analyses = cree("/api/v1/referentiels/catalogues", "{\"code\": \"analyse-evenement\", \"libelles\": {\"fr-CA\": \"Analyses\"}}");
+        String toxine = cree("/api/v1/referentiels/catalogues/" + analyses + "/valeurs", "{\"code\": \"CDT\", \"libelles\": "
+                + "{\"fr-CA\": \"Toxine de C. difficile\"}, \"ordre\": 1, \"effetDu\": \"2020-01-01\"}");
+        envoyer("/api/v1/referentiels/designations", "{\"role\": \"laboratoire.analyses-evenement\", \"catalogueId\": \"" + analyses
+                + "\"}").andExpect(status().isNoContent());
+
         // Act
         ResultActions evenements = valeurs(lecteur, "evenements");
 
         // Assert
-        evenements.andExpect(status().isOk()).andExpect(jsonPath("$[0].valeur").value(cdiff))
-                .andExpect(jsonPath("$[0].libelles['fr-CA']").value("Clostridioides difficile"));
+        evenements.andExpect(status().isOk()).andExpect(jsonPath("$[*].valeur", contains(cdiff, toxine)))
+                .andExpect(jsonPath("$[0].libelles['fr-CA']").value("Clostridioides difficile"))
+                .andExpect(jsonPath("$[1].libelles['fr-CA']").value("Toxine de C. difficile"));
+        valeurs(lecteur, "organismes").andExpect(jsonPath("$[*].valeur", contains(cdiff)));
     }
 
     @Test

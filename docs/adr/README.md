@@ -63,6 +63,7 @@ le faut, ce que la décision devient ici. Les nouvelles décisions de VinaMedic 
 | [0056](0056-correlations-par-niveau-et-periode.md) | Corrélations consommation ↔ résistance ↔ événements par niveau et période : type de rapport de plus, seuil de publication respecté, coefficient de Pearson à partir de 3 points | Accepté |
 | [0057](0057-reprise-du-referentiel-journalisee-dans-la-transaction.md) | Reprise du référentiel des antimicrobiens : DDD future annulée, DDD en vigueur corrigée, retrait programmé annulé — motivés, journalisés dans la même transaction, seule réécriture admise par le déclencheur de l'historique | Accepté |
 | [0058](0058-durcissement-annuaire-avant-production.md) | Durcissement de l'annuaire avant production : ressaisies du mot de passe limitées et comptées, démarrage refusé sans mandataires de confiance ni réseau de la plateforme, réseaux d'annuaire hors boucle locale, métadonnées et VPC, écart de temps nommé | Accepté |
+| [0059](0059-evenements-sans-culture-et-correlation-decalee.md) | Événements sans culture (toxines) : analyses d'événement et résultats positifs désignés par le tenant, comptés au premier événement par usager sur le périmètre des présences ; corrélation à décalage d'une période | Accepté |
 
 **Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
 aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à

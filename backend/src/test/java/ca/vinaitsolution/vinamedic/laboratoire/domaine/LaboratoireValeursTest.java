@@ -41,6 +41,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -411,6 +412,28 @@ class LaboratoireValeursTest {
 
         // Assert
         assertThat(aPartEntiere).isEqualTo(attendu);
+    }
+
+    @Test
+    void doitRetenirLesEvenementsDuClassementSansDoublonEtAucunParDefaut() {
+        // Arrange
+        ValeurRef toxine = new ValeurRef(UUID.randomUUID());
+
+        // Act
+        Classement classement = new Classement(false, Optional.empty(), List.of(toxine, toxine));
+
+        // Assert
+        assertThat(classement.evenements()).containsExactly(toxine);
+        assertThat(Classement.AUCUN.evenements()).isEmpty();
+    }
+
+    @Test
+    void doitRefuserPlusDeVingtEvenements() {
+        // Arrange
+        List<ValeurRef> vingtEtUn = IntStream.range(0, 21).mapToObj(rang -> new ValeurRef(UUID.randomUUID())).toList();
+
+        // Act & Assert
+        assertThatIllegalArgumentException().isThrownBy(() -> new Classement(false, Optional.empty(), vingtEtUn));
     }
 
     @Test
