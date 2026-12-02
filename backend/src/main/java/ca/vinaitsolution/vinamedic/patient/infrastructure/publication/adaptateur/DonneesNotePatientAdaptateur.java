@@ -57,7 +57,7 @@ public class DonneesNotePatientAdaptateur implements DonneesNotePatient {
     }
 
     /** Identité et valeur de sexe de l'usager. */
-    private record Fiche(String nom, String prenom, LocalDate naissance, Optional<UUID> sexe) {
+    record Fiche(String nom, String prenom, LocalDate naissance, Optional<UUID> sexe) {
 
         @Override
         public String toString() {
