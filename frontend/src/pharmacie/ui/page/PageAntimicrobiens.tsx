@@ -11,6 +11,7 @@ import { ModaleDddAntimicrobien } from "../modale/ModaleDddAntimicrobien";
 import { ModaleModificationAntimicrobien } from "../modale/ModaleModificationAntimicrobien";
 import { ModaleNouvelAntimicrobien } from "../modale/ModaleNouvelAntimicrobien";
 import { ModaleParametresPharmacie } from "../modale/ModaleParametresPharmacie";
+import { ModaleRepriseAntimicrobien } from "../modale/ModaleRepriseAntimicrobien";
 import { ModaleSurveillanceAntimicrobien } from "../modale/ModaleSurveillanceAntimicrobien";
 
 type Modale =
@@ -27,6 +28,8 @@ interface ProprietesModale {
 interface Proprietes {
   /** `pharmacie.administrer` : sans elle, l'écran est en lecture seule (le serveur refuse de toute façon). */
   readonly peutAdministrer: boolean;
+  /** `pharmacie.reprendre` : annulation et correction motivées d'une saisie erronée (VM-01-R). */
+  readonly peutReprendre: boolean;
 }
 
 const AUCUN_CHOIX: ChoixDose = { voies: [], unites: [] };
@@ -44,11 +47,13 @@ function ModaleCourante({ modale, choix, onFermer }: ProprietesModale) {
       return <ModaleDddAntimicrobien antimicrobien={modale.antimicrobien} choix={choix} onFermer={onFermer} />;
     case "surveillance":
       return <ModaleSurveillanceAntimicrobien antimicrobien={modale.antimicrobien} onFermer={onFermer} />;
+    case "reprise":
+      return <ModaleRepriseAntimicrobien antimicrobien={modale.antimicrobien} choix={choix} onFermer={onFermer} />;
   }
 }
 
 /** États de la liste paginée côté serveur : chargement, erreur annoncée, liste vide, antimicrobiens. */
-function ListeAntimicrobiens({ choix, peutAdministrer, onOuvrir }: Proprietes & { readonly choix: ChoixDose;
+function ListeAntimicrobiens({ choix, peutAdministrer, peutReprendre, onOuvrir }: Proprietes & { readonly choix: ChoixDose;
   readonly onOuvrir: (modale: Modale) => void; }) {
   const { t } = useTranslation();
   const [page, setPage] = useState(1);
@@ -59,14 +64,14 @@ function ListeAntimicrobiens({ choix, peutAdministrer, onOuvrir }: Proprietes & 
   return (
     <>
       <TableauAntimicrobiens antimicrobiens={antimicrobiens.data.elements} choix={choix} peutAdministrer={peutAdministrer}
-        onAction={(antimicrobien, nature) => onOuvrir({ nature, antimicrobien })} />
+        peutReprendre={peutReprendre} onAction={(antimicrobien, nature) => onOuvrir({ nature, antimicrobien })} />
       <Pagination page={antimicrobiens.data.page} totalPages={antimicrobiens.data.totalPages} onChanger={setPage} />
     </>
   );
 }
 
-/** Référentiel des antimicrobiens du tenant (VM-01) : molécules, classe ATC, DDD datées par voie, sélection sous surveillance. */
-export function PageAntimicrobiens({ peutAdministrer }: Proprietes) {
+/** Référentiel des antimicrobiens du tenant (VM-01 ; reprise motivée, VM-01-R) : molécules, classe ATC, DDD datées par voie, sélection sous surveillance. */
+export function PageAntimicrobiens({ peutAdministrer, peutReprendre }: Proprietes) {
   const { t } = useTranslation();
   const [modale, setModale] = useState<Modale | null>(null);
   const parametres = useParametresPharmacie();
@@ -81,7 +86,8 @@ export function PageAntimicrobiens({ peutAdministrer }: Proprietes) {
           {...(peutAdministrer ? { onModifier: () => setModale({ nature: "parametres", parametres: lus }) } : {})} />
       )}
       {peutAdministrer && <button type="button" onClick={() => setModale({ nature: "creation" })}>{t("pharmacie.nouveau")}</button>}
-      <ListeAntimicrobiens choix={lus ?? AUCUN_CHOIX} peutAdministrer={peutAdministrer} onOuvrir={setModale} />
+      <ListeAntimicrobiens choix={lus ?? AUCUN_CHOIX} peutAdministrer={peutAdministrer} peutReprendre={peutReprendre}
+        onOuvrir={setModale} />
       {modale !== null && <ModaleCourante modale={modale} choix={lus ?? AUCUN_CHOIX} onFermer={() => setModale(null)} />}
     </main>
   );

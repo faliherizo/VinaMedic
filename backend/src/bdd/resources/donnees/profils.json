@@ -150,5 +150,12 @@
     "decision.regles.administrer",
     "decision.regles.approuver",
     "decision.alertes.lire"
+  ],
+  "pharmacienne reprise": [
+    "pharmacie.lire",
+    "pharmacie.administrer",
+    "pharmacie.reprendre",
+    "referentiel.lire",
+    "referentiel.administrer"
   ]
 }

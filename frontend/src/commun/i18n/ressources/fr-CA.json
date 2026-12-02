@@ -529,7 +529,12 @@
       "rapport.modele.limite-atteinte": "Nombre maximal de rapports préconfigurés atteint (200).",
       "rapport.volume-depasse": "Le rapport compterait plus de 2 000 lignes : resserrez les filtres ou la période.",
       "microbiologie.cumul.organisme-invalide": "Identifiant d'organisme invalide.",
-      "microbiologie.cumul.lieu-invalide": "Identifiant d'installation ou d'unité invalide."
+      "microbiologie.cumul.lieu-invalide": "Identifiant d'installation ou d'unité invalide.",
+      "pharmacie.ddd.introuvable": "Aucune DDD de cette voie à cette date d'effet.",
+      "pharmacie.reprise.deja-en-vigueur": "La DDD est déjà en vigueur : corrigez-la plutôt que de l'annuler.",
+      "pharmacie.reprise.pas-encore-en-vigueur": "La DDD n'a pas encore pris effet : annulez-la, puis définissez-la de nouveau.",
+      "pharmacie.reprise.aucun-retrait-programme": "Aucun retrait de surveillance programmé à annuler.",
+      "pharmacie.reprise.motif-invalide": "Le motif doit compter de 10 à 500 caractères."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -2626,7 +2631,8 @@
       "modifier": "Modifier {{code}}",
       "ddd": "DDD de {{code}}",
       "placement": "Placer {{code}} sous surveillance",
-      "retrait": "Retirer {{code}} de la surveillance"
+      "retrait": "Retirer {{code}} de la surveillance",
+      "reprendre": "Reprendre une saisie de {{code}}"
     },
     "champ": {
       "code": "Code",
@@ -2642,7 +2648,9 @@
       "unite": "Unité",
       "effetDu": "En vigueur à partir du",
       "date": "Date",
-      "aideEffetDu": "Aujourd'hui ou plus tard : une saisie ne réécrit jamais le passé."
+      "aideEffetDu": "Aujourd'hui ou plus tard : une saisie ne réécrit jamais le passé.",
+      "motif": "Motif",
+      "aideMotif": "De 10 à 500 caractères : pourquoi la saisie est annulée ou corrigée. Il est conservé au journal des reprises."
     },
     "creation": {
       "titre": "Nouvel antimicrobien",
@@ -2707,6 +2715,32 @@
         "REMPLACEE": "Remplacée par une correction",
         "ANNULEE": "Annulée par la source"
       }
+    },
+    "repriseModale": {
+      "titre": "Reprendre une saisie de {{code}}",
+      "explication": "Une DDD ou un retrait programmés s'annulent avant de prendre effet ; une DDD en vigueur se corrige. Rien n'est perdu : l'avant, l'après et le motif restent au journal des reprises.",
+      "aucune": "Aucune saisie à reprendre : pas de DDD, ni de retrait de surveillance programmé.",
+      "proposition": {
+        "ANNULATION_DDD": "Annuler la DDD à venir —",
+        "CORRECTION_DDD": "Corriger la DDD —",
+        "ANNULATION_RETRAIT": "Annuler le retrait de surveillance programmé au"
+      },
+      "confirmer": {
+        "ANNULATION_DDD": "Annuler la DDD",
+        "CORRECTION_DDD": "Corriger la DDD",
+        "ANNULATION_RETRAIT": "Annuler le retrait"
+      },
+      "retour": "Choisir une autre reprise",
+      "journal": "Journal des reprises",
+      "journalVide": "Aucune reprise jusqu'ici.",
+      "nature": {
+        "ANNULATION_DDD": "DDD annulée",
+        "CORRECTION_DDD": "DDD corrigée",
+        "ANNULATION_RETRAIT": "Retrait de surveillance annulé"
+      },
+      "finEffacee": "fin programmée effacée :",
+      "motifPar": "Motif : {{motif}} — par {{auteur}}",
+      "auteurInconnu": "une personne qui n'a plus de compte"
     }
   },
   "decision": {

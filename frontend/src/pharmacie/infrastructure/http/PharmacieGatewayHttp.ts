@@ -15,6 +15,9 @@ import {
   versPage, versParametres,
 } from "../mappeur/mappeurPharmacie";
 import { versPageAdministrations } from "../mappeur/mappeurAdministrations";
+import { suffixeReprise, versDemandeReprise, versPageReprises } from "../mappeur/mappeurReprise";
+import type { PageReprisesDto } from "../dto/RepriseDto";
+import type { Reprise, RepriseSaisie } from "../../domaine/modele/Reprise";
 
 const ANTIMICROBIENS = "/api/v1/pharmacie/antimicrobiens";
 const PARAMETRES = "/api/v1/pharmacie/parametres";
@@ -56,6 +59,15 @@ export class PharmacieGatewayHttp implements PharmacieGateway {
 
   async changerSurveillance(id: string, changement: ChangementSurveillance, date: string): Promise<void> {
     await this.http.envoyer<unknown>(chemin(id, SUFFIXES_SURVEILLANCE[changement]), versDemandeDate(date));
+  }
+
+  async reprendre(id: string, saisie: RepriseSaisie, version: number): Promise<void> {
+    await this.http.envoyer<unknown>(chemin(id, suffixeReprise(saisie)), versDemandeReprise(saisie), version);
+  }
+
+  async listerReprises(id: string, page: number): Promise<PageDe<Reprise>> {
+    return versPageReprises(await this.http.lire<PageReprisesDto>(
+      `${chemin(id, "reprises")}?page=${String(page)}&taille=${String(TAILLE_PAGE)}`));
   }
 
   async lireParametres(): Promise<ParametresPharmacie> {

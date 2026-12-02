@@ -5,16 +5,21 @@ import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Modification;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Revision;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.DddDejaDefinie;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.DddIntrouvable;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.DejaSousSurveillance;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.HorsSurveillance;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.RepriseImpossible;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.Abreviation;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.AntimicrobienId;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.CirconstancesReprise;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.CodeAntimicrobien;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.CodeAtc;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.DateEffet;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.DddReference;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.Libelles;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.NatureReprise;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.PeriodeSurveillance;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.Reprise;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.VoieAdministration;
 
 import java.time.LocalDate;
@@ -28,7 +33,8 @@ import java.util.Optional;
  * Antimicrobien du référentiel du tenant (VM-01). Invariants : le code ne change jamais ; une DDD par voie et par date d'effet,
  * jamais effacée ni modifiée (la valeur en vigueur à une date se calcule, EF-19) ; les périodes de surveillance se suivent sans
  * se chevaucher, ne s'effacent pas, et une période close a une fin postérieure à son début (EF-24). Aucune saisie ne prend effet
- * avant aujourd'hui (ADR 0041). Toute écriture fait succéder la révision (ADR 0040) : préparée sur une version dépassée, elle est
+ * avant aujourd'hui (ADR 0041), sauf les trois reprises motivées de l'ADR 0057 : annuler une DDD future, corriger une DDD en
+ * vigueur, annuler un retrait programmé. Toute écriture fait succéder la révision (ADR 0040) : préparée sur une version dépassée, elle est
  * refusée par {@link ca.vinaitsolution.vinamedic.commun.domaine.exception.ModificationConcurrente}.
  */
 public final class Antimicrobien {
@@ -144,6 +150,61 @@ public final class Antimicrobien {
         PeriodeSurveillance close = enCours.closeLe(fin);
         surveillances.set(surveillances.size() - 1, close);
         return close;
+    }
+
+    /**
+     * Annule une DDD qui n'a pas encore pris effet (ADR 0057) : elle quitte l'historique et la même échéance redevient libre. Une
+     * DDD déjà en vigueur ne s'annule pas : elle se corrige.
+     */
+    public Reprise annulerDdd(Reprise.Echeance echeance, CirconstancesReprise circonstances) {
+        DddReference annulee = dddDe(echeance);
+        if (annulee.estApplicableLe(circonstances.aujourdhui())) {
+            throw RepriseImpossible.dejaEnVigueur();
+        }
+        revision = revision.succeder(circonstances.modification());
+        ddd.remove(annulee);
+        return reprise(NatureReprise.ANNULATION_DDD, echeance, new Reprise.Changement(Optional.of(annulee), Optional.empty(),
+                Optional.empty()), circonstances);
+    }
+
+    /**
+     * Corrige la quantité et l'unité d'une DDD déjà en vigueur, même voie, même date d'effet (ADR 0057) ; une DDD future ne se
+     * corrige pas : elle s'annule puis se redéfinit.
+     */
+    public Reprise corrigerDdd(DddReference corrigee, CirconstancesReprise circonstances) {
+        Reprise.Echeance echeance = new Reprise.Echeance(Optional.of(corrigee.voie()), corrigee.effetDu());
+        DddReference avant = dddDe(echeance);
+        if (!avant.estApplicableLe(circonstances.aujourdhui())) {
+            throw RepriseImpossible.pasEncoreEnVigueur();
+        }
+        revision = revision.succeder(circonstances.modification());
+        ddd.set(ddd.indexOf(avant), corrigee);
+        return reprise(NatureReprise.CORRECTION_DDD, echeance, new Reprise.Changement(Optional.of(avant), Optional.of(corrigee),
+                Optional.empty()), circonstances);
+    }
+
+    /**
+     * Annule le retrait programmé de la dernière période (fin postérieure à aujourd'hui) : elle redevient en cours (ADR 0057). Un
+     * retrait déjà effectif ne s'annule pas : une nouvelle mise sous surveillance le suit.
+     */
+    public Reprise annulerRetrait(CirconstancesReprise circonstances) {
+        PeriodeSurveillance programmee = derniere().filter(periode -> periode.fin().filter(fin -> fin.isAfter(
+                circonstances.aujourdhui())).isPresent()).orElseThrow(RepriseImpossible::aucunRetraitProgramme);
+        revision = revision.succeder(circonstances.modification());
+        surveillances.set(surveillances.size() - 1, PeriodeSurveillance.ouverteLe(programmee.debut()));
+        return reprise(NatureReprise.ANNULATION_RETRAIT, new Reprise.Echeance(Optional.empty(), programmee.debut()),
+                new Reprise.Changement(Optional.empty(), Optional.empty(), programmee.fin()), circonstances);
+    }
+
+    private DddReference dddDe(Reprise.Echeance echeance) {
+        return ddd.stream().filter(reference -> echeance.voie().filter(reference.voie()::equals).isPresent()
+                && reference.effetDu().equals(echeance.date())).findFirst().orElseThrow(DddIntrouvable::new);
+    }
+
+    private static Reprise reprise(NatureReprise nature, Reprise.Echeance echeance, Reprise.Changement changement,
+                                   CirconstancesReprise circonstances) {
+        return new Reprise(nature, echeance, changement, new Reprise.Trace(circonstances.motif(),
+                circonstances.modification().auteur(), circonstances.modification().le()));
     }
 
     public boolean estSousSurveillanceLe(LocalDate jour) {

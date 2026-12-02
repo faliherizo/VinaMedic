@@ -1,7 +1,11 @@
 package ca.vinaitsolution.vinamedic.pharmacie.infrastructure.config;
 
+import ca.vinaitsolution.vinamedic.commun.application.port.AnnuaireAuteurs;
 import ca.vinaitsolution.vinamedic.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
+import ca.vinaitsolution.vinamedic.pharmacie.application.commande.gestionnaire.AnnulerDddGestionnaire;
+import ca.vinaitsolution.vinamedic.pharmacie.application.commande.gestionnaire.AnnulerRetraitGestionnaire;
+import ca.vinaitsolution.vinamedic.pharmacie.application.commande.gestionnaire.CorrigerDddGestionnaire;
 import ca.vinaitsolution.vinamedic.pharmacie.application.commande.gestionnaire.CreerAntimicrobienGestionnaire;
 import ca.vinaitsolution.vinamedic.pharmacie.application.commande.gestionnaire.DefinirDddGestionnaire;
 import ca.vinaitsolution.vinamedic.pharmacie.application.commande.gestionnaire.DesignerParametresPharmacieGestionnaire;
@@ -9,9 +13,11 @@ import ca.vinaitsolution.vinamedic.pharmacie.application.commande.gestionnaire.M
 import ca.vinaitsolution.vinamedic.pharmacie.application.commande.gestionnaire.PlacerSousSurveillanceGestionnaire;
 import ca.vinaitsolution.vinamedic.pharmacie.application.commande.gestionnaire.RetirerDeLaSurveillanceGestionnaire;
 import ca.vinaitsolution.vinamedic.pharmacie.application.port.AntimicrobienLecture;
+import ca.vinaitsolution.vinamedic.pharmacie.application.port.RepriseLecture;
 import ca.vinaitsolution.vinamedic.pharmacie.application.requete.gestionnaire.LireAntimicrobienGestionnaire;
 import ca.vinaitsolution.vinamedic.pharmacie.application.requete.gestionnaire.LireParametresPharmacieGestionnaire;
 import ca.vinaitsolution.vinamedic.pharmacie.application.requete.gestionnaire.ListerAntimicrobiensGestionnaire;
+import ca.vinaitsolution.vinamedic.pharmacie.application.requete.gestionnaire.ListerReprisesGestionnaire;
 import ca.vinaitsolution.vinamedic.pharmacie.application.validator.DoseDesigneeValidator;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.port.AntimicrobienRepository;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.port.ParametresPharmacieRepository;
@@ -80,5 +86,26 @@ public class ConfigurationPharmacie {
                                                                                     ValeursCatalogue catalogues,
                                                                                     Horloge horloge) {
         return new DesignerParametresPharmacieGestionnaire(parametres, catalogues, horloge);
+    }
+
+    @Bean
+    AnnulerDddGestionnaire annulerDddGestionnaire(AntimicrobienRepository antimicrobiens, Horloge horloge) {
+        return new AnnulerDddGestionnaire(antimicrobiens, horloge);
+    }
+
+    @Bean
+    CorrigerDddGestionnaire corrigerDddGestionnaire(AntimicrobienRepository antimicrobiens, DoseDesigneeValidator doses,
+                                                    Horloge horloge) {
+        return new CorrigerDddGestionnaire(antimicrobiens, doses, horloge);
+    }
+
+    @Bean
+    AnnulerRetraitGestionnaire annulerRetraitGestionnaire(AntimicrobienRepository antimicrobiens, Horloge horloge) {
+        return new AnnulerRetraitGestionnaire(antimicrobiens, horloge);
+    }
+
+    @Bean
+    ListerReprisesGestionnaire listerReprisesGestionnaire(RepriseLecture lecture, AnnuaireAuteurs annuaire) {
+        return new ListerReprisesGestionnaire(lecture, annuaire);
     }
 }

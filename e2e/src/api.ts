@@ -325,6 +325,15 @@ export async function creerAntimicrobien(api: APIRequestContext, tenant: string,
   return ((await reponse.json()) as { id: string }).id;
 }
 
+/** Définit une DDD datée par l'API (Arrange, VM-01-R) : voie et unité en codes des catalogues désignés. */
+export async function definirDdd(api: APIRequestContext, tenant: string, id: string,
+  ddd: { readonly voie: string; readonly quantite: number; readonly unite: string; readonly effetDu: string }): Promise<void> {
+  const reponse = await api.post(`${ADRESSE_API}${ANTIMICROBIENS}/${id}/ddd`, {
+    headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: ddd,
+  });
+  if (reponse.status() !== 204) throw new Error(`DDD refusée : ${String(reponse.status())} ${await reponse.text()}`);
+}
+
 /** Place l'antimicrobien sous surveillance à partir d'aujourd'hui (Arrange, VM-10 : seule une molécule surveillée est dépistée). */
 export async function placerSousSurveillance(api: APIRequestContext, tenant: string, id: string, aujourdhui: string): Promise<void> {
   const reponse = await api.post(`${ADRESSE_API}${ANTIMICROBIENS}/${id}/surveillance`, {

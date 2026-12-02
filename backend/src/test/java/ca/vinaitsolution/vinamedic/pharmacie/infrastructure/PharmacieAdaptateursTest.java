@@ -4,6 +4,7 @@ import ca.vinaitsolution.vinamedic.pharmacie.application.port.AdministrationLect
 import ca.vinaitsolution.vinamedic.pharmacie.application.port.AdministrationsPatient;
 import ca.vinaitsolution.vinamedic.pharmacie.application.port.AntimicrobienLecture;
 import ca.vinaitsolution.vinamedic.pharmacie.application.port.ReferentielAntimicrobiens;
+import ca.vinaitsolution.vinamedic.pharmacie.application.port.RepriseLecture;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.port.AdministrationRepository;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.port.AntimicrobienRepository;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.port.ParametresPharmacieRepository;
@@ -11,12 +12,13 @@ import ca.vinaitsolution.vinamedic.pharmacie.doublure.AdministrationsContrat;
 import ca.vinaitsolution.vinamedic.pharmacie.doublure.AntimicrobienRepositoryContrat;
 import ca.vinaitsolution.vinamedic.pharmacie.doublure.ParametresPharmacieContrat;
 import ca.vinaitsolution.vinamedic.pharmacie.doublure.ReferentielAntimicrobiensContrat;
+import ca.vinaitsolution.vinamedic.pharmacie.doublure.RepriseReferentielContrat;
 import ca.vinaitsolution.vinamedic.support.IntegrationPostgres;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /** Contrats de la pharmacie contre Spring Data JPA, les lectures SQL et PostgreSQL réel, rôle applicatif soumis à la RLS. */
 class PharmacieAdaptateursTest extends IntegrationPostgres implements AntimicrobienRepositoryContrat,
-        ReferentielAntimicrobiensContrat, ParametresPharmacieContrat, AdministrationsContrat {
+        ReferentielAntimicrobiensContrat, ParametresPharmacieContrat, AdministrationsContrat, RepriseReferentielContrat {
 
     @Autowired
     private AdministrationRepository administrations;
@@ -53,6 +55,14 @@ class PharmacieAdaptateursTest extends IntegrationPostgres implements Antimicrob
 
     @Autowired
     private ParametresPharmacieRepository parametres;
+
+    @Autowired
+    private RepriseLecture reprises;
+
+    @Override
+    public RepriseLecture reprises() {
+        return reprises;
+    }
 
     @Override
     public AntimicrobienRepository antimicrobiens() {

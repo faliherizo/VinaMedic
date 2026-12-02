@@ -2,10 +2,11 @@ import { ErreurApi, type ConflitVersion } from "../commun/domaine/erreur/Erreurs
 import { TAILLE_PAGE, decouper } from "../commun/domaine/regle/pagination";
 import type { PharmacieGateway } from "../pharmacie/application/port/PharmacieGateway";
 import type {
-  Antimicrobien, ChangementSurveillance, DddSaisie, DescriptionSaisie, DesignationPharmacie, NouvelAntimicrobien, PageDe,
+  Antimicrobien, ChangementSurveillance, Ddd, DddSaisie, DescriptionSaisie, DesignationPharmacie, NouvelAntimicrobien, PageDe,
   ParametresPharmacie,
 } from "../pharmacie/domaine/modele/Antimicrobien";
 import type { AdministrationPatient } from "../pharmacie/domaine/modele/Administration";
+import type { Reprise, RepriseProposee, RepriseSaisie } from "../pharmacie/domaine/modele/Reprise";
 import { lireQuantite } from "../pharmacie/domaine/regle/quantite";
 
 const CODE = /^[A-Z0-9][A-Z0-9_.-]{0,39}$/;
@@ -37,6 +38,32 @@ function concurrente(auteur: ConflitVersion): Promise<never> {
 function libelles(description: DescriptionSaisie): Readonly<Record<string, string>> {
   return description.libelleAnglais.trim() === "" ? { "fr-CA": description.libelleFrancais }
     : { "fr-CA": description.libelleFrancais, "en-CA": description.libelleAnglais };
+}
+
+/** La DDD après une correction (quantité et unité saisies), sinon `null`. */
+function dddCorrigee(saisie: RepriseSaisie): Ddd | null {
+  return saisie.proposee.nature === "CORRECTION_DDD"
+    ? { ...saisie.proposee.ddd, quantite: lireQuantite(saisie.quantite) ?? 0, unite: saisie.unite } : null;
+}
+
+/** L'antimicrobien réparé : retrait annulé (dernière période rouverte), DDD annulée (retirée) ou corrigée (remplacée). */
+function reparer(antimicrobien: Antimicrobien, proposee: RepriseProposee, corrigee: Ddd | null): Antimicrobien {
+  if (proposee.nature === "ANNULATION_RETRAIT") {
+    return { ...antimicrobien, surveillances: antimicrobien.surveillances.map((periode, rang, toutes) =>
+      (rang === toutes.length - 1 ? { ...periode, fin: null } : periode)) };
+  }
+  const remplacer = (ddd: Ddd) => (ddd === proposee.ddd ? corrigee : ddd);
+  const garder = (ddd: Ddd | null): ddd is Ddd => ddd !== null;
+  return { ...antimicrobien, historiqueDdd: antimicrobien.historiqueDdd.map(remplacer).filter(garder),
+    dddEnVigueur: antimicrobien.dddEnVigueur.map(remplacer).filter(garder) };
+}
+
+function entreeJournal(saisie: RepriseSaisie, corrigee: Ddd | null): Reprise {
+  const { proposee } = saisie;
+  const estRetrait = proposee.nature === "ANNULATION_RETRAIT";
+  return { nature: proposee.nature, voie: estRetrait ? null : proposee.ddd.voie, date: estRetrait ? "2026-01-01" : proposee.ddd.effetDu,
+    avant: estRetrait ? null : proposee.ddd, apres: corrigee, finAvant: estRetrait ? proposee.fin : null, motif: saisie.motif,
+    auteur: "Pharm. Rose Tremblay", le: "2026-12-02T15:00:00Z" };
 }
 
 /**
@@ -123,6 +150,26 @@ export class PharmacieMemoire implements PharmacieGateway {
       return { ...antimicrobien, estSousSurveillance: changement === "placement", surveillances };
     });
     return Promise.resolve();
+  }
+
+  /** Journal des reprises par antimicrobien, le plus récent d'abord (VM-01-R). */
+  reprises: Record<string, Reprise[]> = {};
+
+  /** Comme l'API : motif de 10 caractères au moins, version lue exigée ; l'historique est réparé, l'entrée inscrite au journal. */
+  reprendre(id: string, saisie: RepriseSaisie, version: number): Promise<void> {
+    if (saisie.motif.trim().length < 10) return refus("motif", "pharmacie.reprise.motif-invalide");
+    if (this.antimicrobiens.find((antimicrobien) => antimicrobien.id === id)?.version !== version) {
+      return concurrente(this.auteurCourant);
+    }
+    const corrigee = dddCorrigee(saisie);
+    this.remplacer(id, (antimicrobien) => reparer(antimicrobien, saisie.proposee, corrigee));
+    this.reprises[id] = [entreeJournal(saisie, corrigee), ...(this.reprises[id] ?? [])];
+    return Promise.resolve();
+  }
+
+  listerReprises(id: string, page: number): Promise<PageDe<Reprise>> {
+    const { visibles, totalPages } = decouper(this.reprises[id] ?? [], page, TAILLE_PAGE);
+    return Promise.resolve({ elements: visibles, page, totalPages });
   }
 
   lireParametres(): Promise<ParametresPharmacie> {

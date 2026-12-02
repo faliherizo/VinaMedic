@@ -182,6 +182,7 @@ output { font-weight: 700; font-size: 1.25rem; }
 .champ p { margin: 0; }
 .erreur-champ { color: var(--erreur); font-weight: 600; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.liste-actions { list-style: none; padding: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
 
 /* Case à cocher libellée (MT-07) : la case elle-même est une cible de 44 px (WCAG 2.5.8, public élargi). */
 .case { display: flex; align-items: center; gap: 0.5rem; min-height: var(--cible); }
