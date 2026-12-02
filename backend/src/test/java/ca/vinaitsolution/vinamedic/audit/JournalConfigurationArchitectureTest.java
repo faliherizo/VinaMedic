@@ -39,7 +39,9 @@ class JournalConfigurationArchitectureTest {
             // VM-06 (ADR 0045) : annuaire de l'organisme, correspondances groupe → rôle, plages réseau internes.
             "ConfigurerAnnuaireGestionnaire", "AjouterCorrespondanceGestionnaire", "RetirerCorrespondanceGestionnaire",
             "AjouterPlageGestionnaire", "RetirerPlageGestionnaire",
-            "DefinirParametresCumulGestionnaire", "DefinirConversionUniteGestionnaire");
+            "DefinirParametresCumulGestionnaire", "DefinirConversionUniteGestionnaire",
+            // VM-01-R (ADR 0057) : reprises motivées du référentiel des antimicrobiens.
+            "AnnulerDddGestionnaire", "CorrigerDddGestionnaire", "AnnulerRetraitGestionnaire");
 
     private static final List<String> MODULES_CLINIQUES = List.of(".patient.", ".parcours.");
 

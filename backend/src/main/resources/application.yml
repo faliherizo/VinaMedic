@@ -208,4 +208,10 @@ management:
     distribution:
       slo:
         http.server.requests: 150ms,300ms,500ms,1s,2s,5s
+    # SLI par route (ST-12 b) : l'étiquette uri prend une valeur par gabarit de route de l'OpenAPI (192 à VM-16b) ; au-delà du
+    # plafond, Micrometer refuse silencieusement les mesures des routes suivantes. Plafond tenu au-dessus du nombre de routes par
+    # SliParLocataireTest (une requête hors gabarit est étiquetée NOT_FOUND ou UNKNOWN : la cardinalité reste bornée).
+    web:
+      server:
+        max-uri-tags: 500
 

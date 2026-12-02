@@ -3648,6 +3648,28 @@
         "tags" : [ "parametres-notes-controller" ]
       }
     },
+    "/api/v1/intervention/types-documents" : {
+      "get" : {
+        "operationId" : "listerTypesDocuments",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ValeurInterventionReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Types de document du catalogue désigné, par ordre puis code",
+        "tags" : [ "types-documents-controller" ]
+      }
+    },
     "/api/v1/laboratoire/parametres" : {
       "get" : {
         "operationId" : "lire_7",
@@ -4173,7 +4195,27 @@
                 }
               }
             },
-            "description" : "OK"
+            "description" : "Antibiogramme cumulé de la période et du périmètre"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Filtre invalide, nommé dans erreurs[].champ (RFC 9457)"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AntibiogrammeCumuleReponse"
+                }
+              }
+            },
+            "description" : "Permission microbiologie.cumul.lire requise"
           }
         },
         "summary" : "Premier isolat par usager et période (CLSI M39), seuil du tenant",
@@ -4294,6 +4336,33 @@
         "responses" : {
           "200" : {
             "content" : {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              },
+              "text/csv" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            },
+            "description" : "Fichier joint (Content-Disposition) : période, périmètre, seuil et version des paramètres, puis le tableau (VM-14b)"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Filtre ou format invalide, nommé dans erreurs[].champ (RFC 9457)"
+          },
+          "403" : {
+            "content" : {
               "*/*" : {
                 "schema" : {
                   "type" : "string",
@@ -4301,7 +4370,7 @@
                 }
               }
             },
-            "description" : "OK"
+            "description" : "Permission microbiologie.cumul.exporter requise"
           }
         },
         "summary" : "Même calcul, en fichier CSV ou XLSX (format=csv|xlsx)",
@@ -4320,7 +4389,17 @@
                 }
               }
             },
-            "description" : "OK"
+            "description" : "Valeurs proposées aux filtres"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OptionsCumulReponse"
+                }
+              }
+            },
+            "description" : "Permission microbiologie.lire requise"
           }
         },
         "tags" : [ "antibiogramme-cumule-controller" ]
@@ -5231,6 +5310,130 @@
         "tags" : [ "ddd-antimicrobien-controller" ]
       }
     },
+    "/api/v1/pharmacie/antimicrobiens/{id}/ddd/annulation" : {
+      "post" : {
+        "operationId" : "annulerDddAntimicrobien",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AnnulationDddDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Annule une DDD qui n'a pas encore pris effet, avec un motif",
+        "tags" : [ "reprise-ddd-controller" ]
+      }
+    },
+    "/api/v1/pharmacie/antimicrobiens/{id}/ddd/correction" : {
+      "post" : {
+        "operationId" : "corrigerDddAntimicrobien",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CorrectionDddDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Corrige une DDD déjà en vigueur, avec un motif",
+        "tags" : [ "reprise-ddd-controller" ]
+      }
+    },
+    "/api/v1/pharmacie/antimicrobiens/{id}/reprises" : {
+      "get" : {
+        "operationId" : "listerReprisesAntimicrobien",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseRepriseReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Journal des reprises, les plus récentes d'abord",
+        "tags" : [ "journal-reprises-controller" ]
+      }
+    },
     "/api/v1/pharmacie/antimicrobiens/{id}/surveillance" : {
       "post" : {
         "operationId" : "placerAntimicrobienSousSurveillance",
@@ -5289,6 +5492,45 @@
           }
         },
         "tags" : [ "surveillance-antimicrobien-controller" ]
+      }
+    },
+    "/api/v1/pharmacie/antimicrobiens/{id}/surveillance/retrait/annulation" : {
+      "post" : {
+        "operationId" : "annulerRetraitSurveillance",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MotifRepriseDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Annule le retrait de surveillance programmé, avec un motif",
+        "tags" : [ "annulation-retrait-controller" ]
       }
     },
     "/api/v1/pharmacie/parametres" : {
@@ -6105,6 +6347,270 @@
           }
         },
         "tags" : [ "export-complet-controller" ]
+      }
+    },
+    "/api/v1/rapport/executions" : {
+      "post" : {
+        "operationId" : "executerRapport",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExecutionRapportDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TableauRapportReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Rapport ad hoc : type, période, filtres combinés, regroupement",
+        "tags" : [ "execution-rapport-controller" ]
+      }
+    },
+    "/api/v1/rapport/exports" : {
+      "post" : {
+        "operationId" : "exporterRapport",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "format",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExecutionRapportDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Exporter un rapport ad hoc : format csv, xlsx ou pdf",
+        "tags" : [ "export-rapport-controller" ]
+      }
+    },
+    "/api/v1/rapport/filtres/{filtre}/valeurs" : {
+      "get" : {
+        "operationId" : "listerValeursFiltreRapport",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "filtre",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ValeurFiltreReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Valeurs proposées à un filtre de rapport",
+        "tags" : [ "valeurs-filtre-rapport-controller" ]
+      }
+    },
+    "/api/v1/rapport/modeles" : {
+      "get" : {
+        "operationId" : "listerModelesRapport",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ModeleRapportReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Rapports préconfigurés du tenant, par code (au plus 200)",
+        "tags" : [ "modeles-rapport-controller" ]
+      },
+      "post" : {
+        "operationId" : "creerModeleRapport",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ModeleRapportDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Créer un rapport préconfiguré",
+        "tags" : [ "modeles-rapport-controller" ]
+      }
+    },
+    "/api/v1/rapport/modeles/{id}" : {
+      "put" : {
+        "operationId" : "modifierModeleRapport",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ModeleRapportDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifier un rapport préconfiguré (If-Match)",
+        "tags" : [ "modification-modele-rapport-controller" ]
+      }
+    },
+    "/api/v1/rapport/modeles/{id}/execution" : {
+      "get" : {
+        "operationId" : "executerModeleRapport",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TableauRapportReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Exécuter un rapport préconfiguré (période résolue au jour)",
+        "tags" : [ "execution-rapport-controller" ]
+      }
+    },
+    "/api/v1/rapport/modeles/{id}/export" : {
+      "get" : {
+        "operationId" : "exporterModeleRapport",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "format",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Exporter un rapport préconfiguré : format csv, xlsx ou pdf, période résolue par le serveur",
+        "tags" : [ "export-modele-rapport-controller" ]
+      }
+    },
+    "/api/v1/rapport/types" : {
+      "get" : {
+        "operationId" : "listerTypesRapport",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TypeRapportReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Types de rapport : filtres admis et regroupements",
+        "tags" : [ "types-rapport-controller" ]
       }
     },
     "/api/v1/referentiels/catalogues" : {
@@ -7468,6 +7974,21 @@
           }
         }
       },
+      "AnnulationDddDemande" : {
+        "type" : "object",
+        "properties" : {
+          "effetDu" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "motif" : {
+            "type" : "string"
+          },
+          "voie" : {
+            "type" : "string"
+          }
+        }
+      },
       "AntibiogrammeCumuleReponse" : {
         "type" : "object",
         "properties" : {
@@ -8166,6 +8687,17 @@
           }
         }
       },
+      "ColonneRapportReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "nature" : {
+            "type" : "string"
+          }
+        }
+      },
       "ComplementAideDemande" : {
         "type" : "object",
         "properties" : {
@@ -8421,6 +8953,27 @@
             "type" : "string"
           },
           "uniteSource" : {
+            "type" : "string"
+          }
+        }
+      },
+      "CorrectionDddDemande" : {
+        "type" : "object",
+        "properties" : {
+          "effetDu" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "motif" : {
+            "type" : "string"
+          },
+          "quantite" : {
+            "type" : "number"
+          },
+          "unite" : {
+            "type" : "string"
+          },
+          "voie" : {
             "type" : "string"
           }
         }
@@ -9138,6 +9691,38 @@
             "format" : "date-time"
           },
           "statut" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ExecutionRapportDemande" : {
+        "type" : "object",
+        "properties" : {
+          "au" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "du" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "filtres" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "array",
+              "items" : {
+                "type" : "string"
+              }
+            }
+          },
+          "joursGlissants" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "regroupement" : {
+            "type" : "string"
+          },
+          "type" : {
             "type" : "string"
           }
         }
@@ -10157,6 +10742,96 @@
           }
         }
       },
+      "ModeleRapportDemande" : {
+        "type" : "object",
+        "properties" : {
+          "au" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "du" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "filtres" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "array",
+              "items" : {
+                "type" : "string"
+              }
+            }
+          },
+          "joursGlissants" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "regroupement" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ModeleRapportReponse" : {
+        "type" : "object",
+        "properties" : {
+          "au" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "du" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "filtres" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "array",
+              "items" : {
+                "type" : "string"
+              }
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "joursGlissants" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "regroupement" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "ModesConnexionReponse" : {
         "type" : "object",
         "properties" : {
@@ -10345,6 +11020,14 @@
             }
           },
           "code" : {
+            "type" : "string"
+          }
+        }
+      },
+      "MotifRepriseDemande" : {
+        "type" : "object",
+        "properties" : {
+          "motif" : {
             "type" : "string"
           }
         }
@@ -11819,6 +12502,33 @@
           }
         }
       },
+      "PageReponseRepriseReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RepriseReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseResultatReponse" : {
         "type" : "object",
         "properties" : {
@@ -12802,6 +13512,41 @@
           }
         }
       },
+      "RepriseReponse" : {
+        "type" : "object",
+        "properties" : {
+          "apres" : {
+            "$ref" : "#/components/schemas/DddReponse"
+          },
+          "auteur" : {
+            "type" : "string"
+          },
+          "avant" : {
+            "$ref" : "#/components/schemas/DddReponse"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "finAvant" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "le" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "motif" : {
+            "type" : "string"
+          },
+          "nature" : {
+            "type" : "string"
+          },
+          "voie" : {
+            "type" : "string"
+          }
+        }
+      },
       "ResolutionCodeReponse" : {
         "type" : "object",
         "properties" : {
@@ -13314,6 +14059,21 @@
           }
         }
       },
+      "SyntheseRapportReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "points" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "valeur" : {
+            "type" : "string"
+          }
+        }
+      },
       "TableReponse" : {
         "type" : "object",
         "properties" : {
@@ -13362,6 +14122,35 @@
             "items" : {
               "type" : "string"
             }
+          }
+        }
+      },
+      "TableauRapportReponse" : {
+        "type" : "object",
+        "properties" : {
+          "colonnes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ColonneRapportReponse"
+            }
+          },
+          "lignes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "array",
+              "items" : {
+                "type" : "string"
+              }
+            }
+          },
+          "syntheses" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SyntheseRapportReponse"
+            }
+          },
+          "type" : {
+            "type" : "string"
           }
         }
       },
@@ -13552,6 +14341,26 @@
           }
         }
       },
+      "TypeRapportReponse" : {
+        "type" : "object",
+        "properties" : {
+          "filtres" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "regroupements" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
       "UniteListeTravailReponse" : {
         "type" : "object",
         "properties" : {
@@ -13732,6 +14541,20 @@
             "additionalProperties" : {
               "type" : "string"
             }
+          }
+        }
+      },
+      "ValeurFiltreReponse" : {
+        "type" : "object",
+        "properties" : {
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "valeur" : {
+            "type" : "string"
           }
         }
       },

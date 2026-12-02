@@ -73,6 +73,13 @@ public class EtapesRequetes {
         assertThat(monde.entete(nom)).as("en-tête %s", nom).contains(valeur);
     }
 
+    /** Délai annoncé (secondes restantes de la fenêtre) : sa valeur exacte dépend du temps écoulé depuis l'ouverture de la fenêtre. */
+    @Alors("l'en-tête {texte} annonce un délai d'au plus {int} secondes")
+    public void lEnteteAnnonceUnDelai(String nom, int maximum) {
+        assertThat(monde.entete(nom)).as("en-tête %s", nom).map(Integer::parseInt).hasValueSatisfying(secondes ->
+                assertThat(secondes).isBetween(1, maximum));
+    }
+
     @Et("l'erreur nomme le champ {texte} avec le code {texte}")
     public void lErreurNommeLeChamp(String champ, String code) {
         List<Map<String, Object>> erreurs = JsonPath.read(monde.derniere().corps(), "$.erreurs");

@@ -206,7 +206,9 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/laboratoire/parametres` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `POST /api/v1/laboratoire/parametres` | E1 | 500 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/pharmacie/antimicrobiens` | L2 | 300 ms | à mesurer (fin de semaine) — référentiel paginé, état et DDD en vigueur calculés au jour (VM-01) |
-| `POST /api/v1/pharmacie/antimicrobiens/{id}/ddd/annulation`, `…/ddd/correction`, `…/surveillance/retrait/annulation` | E1 | 500 ms | hors tir — reprise motivée d'une saisie erronée, écriture d'administration rare (quelques par an) : révision conditionnelle, entrée du journal, réparation d'une ligne, dans une transaction (VM-01-R, ADR 0057) |
+| `POST /api/v1/pharmacie/antimicrobiens/{id}/ddd/annulation` | E1 | 500 ms | hors tir — reprise motivée d'une saisie erronée, écriture d'administration rare (quelques par an) : révision conditionnelle, entrée du journal, réparation d'une ligne, dans une transaction (VM-01-R, ADR 0057) |
+| `POST /api/v1/pharmacie/antimicrobiens/{id}/ddd/correction` | E1 | 500 ms | hors tir — reprise motivée d'une saisie erronée, écriture d'administration rare (quelques par an) : révision conditionnelle, entrée du journal, réparation d'une ligne, dans une transaction (VM-01-R, ADR 0057) |
+| `POST /api/v1/pharmacie/antimicrobiens/{id}/surveillance/retrait/annulation` | E1 | 500 ms | hors tir — reprise motivée d'une saisie erronée, écriture d'administration rare (quelques par an) : révision conditionnelle, entrée du journal, réparation d'une ligne, dans une transaction (VM-01-R, ADR 0057) |
 | `GET /api/v1/pharmacie/antimicrobiens/{id}/reprises` | L2 | 300 ms | hors tir — journal des reprises d'un antimicrobien, page indexée (tenant, antimicrobien, instant) (VM-01-R) |
 | `POST /api/v1/pharmacie/antimicrobiens` | E1 | 500 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/pharmacie/antimicrobiens/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — un antimicrobien et sa version (`ETag`), relu après un conflit (ADR 0040) |
