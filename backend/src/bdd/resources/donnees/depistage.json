@@ -1,0 +1,207 @@
+{
+  "_description": "Dépistage des opportunités d'intervention (VM-10 : EF-10, EF-11, EF-23, EF-24, EF-29). Règles du tenant (stratégie, paramètres, priorité, suggestion, date d'effet du jour d'exécution), approuvées par une autre personne ; alertes et leurs actions sur la version lue. Codes fictifs.",
+  "requetes": {
+    "la rédaction de la règle de durée des carbapénèmes": {
+      "methode": "POST",
+      "chemin": "/api/v1/decision/regles",
+      "corps": {
+        "code": "DUREE-CARBA",
+        "libelles": {
+          "fr-CA": "DUREE-CARBA"
+        },
+        "strategie": "DUREE_DEPASSEE",
+        "parametres": {
+          "dureeMaxJours": "7",
+          "classesAtc": "J01DH"
+        },
+        "priorite": "URGENTE",
+        "effetDu": "${aujourdhui}",
+        "suggestion": {
+          "fr-CA": "Réévaluer le traitement"
+        },
+        "delaiRearmementJours": 7
+      },
+      "retenir": "règle durée"
+    },
+    "l'approbation de la règle de durée": {
+      "methode": "POST",
+      "chemin": "/api/v1/decision/regles/${règle durée}/versions/1/approbation",
+      "entetes": {
+        "If-Match": "\"0\""
+      }
+    },
+    "la rédaction d'un seuil de durée de 5 jours": {
+      "methode": "POST",
+      "chemin": "/api/v1/decision/regles/${règle durée}/versions",
+      "corps": {
+        "strategie": "DUREE_DEPASSEE",
+        "parametres": {
+          "dureeMaxJours": "5",
+          "classesAtc": "J01DH"
+        },
+        "priorite": "URGENTE",
+        "effetDu": "${aujourdhui}",
+        "suggestion": {
+          "fr-CA": "Réévaluer le traitement"
+        },
+        "delaiRearmementJours": 7
+      },
+      "entetes": {
+        "If-Match": "\"1\""
+      }
+    },
+    "l'approbation du seuil de 5 jours": {
+      "methode": "POST",
+      "chemin": "/api/v1/decision/regles/${règle durée}/versions/2/approbation",
+      "entetes": {
+        "If-Match": "\"2\""
+      }
+    },
+    "la rédaction de la règle de dose du méropénem": {
+      "methode": "POST",
+      "chemin": "/api/v1/decision/regles",
+      "corps": {
+        "code": "DOSE-MERO",
+        "libelles": {
+          "fr-CA": "DOSE-MERO"
+        },
+        "strategie": "PRESCRIPTION_HORS_PARAMETRES",
+        "parametres": {
+          "molecules": "MERO",
+          "unite": "G",
+          "doseMax": "0.5",
+          "voie": "IV"
+        },
+        "priorite": "FAIBLE",
+        "effetDu": "${aujourdhui}",
+        "suggestion": {
+          "fr-CA": "Réévaluer le traitement"
+        },
+        "delaiRearmementJours": 7
+      },
+      "retenir": "règle dose"
+    },
+    "l'approbation de la règle de dose": {
+      "methode": "POST",
+      "chemin": "/api/v1/decision/regles/${règle dose}/versions/1/approbation",
+      "entetes": {
+        "If-Match": "\"0\""
+      }
+    },
+    "la rédaction d'une règle au seuil hors bornes": {
+      "methode": "POST",
+      "chemin": "/api/v1/decision/regles",
+      "corps": {
+        "code": "DUREE-ABSURDE",
+        "libelles": {
+          "fr-CA": "DUREE-ABSURDE"
+        },
+        "strategie": "DUREE_DEPASSEE",
+        "parametres": {
+          "dureeMaxJours": "0"
+        },
+        "priorite": "URGENTE",
+        "effetDu": "${aujourdhui}",
+        "suggestion": {
+          "fr-CA": "Réévaluer le traitement"
+        },
+        "delaiRearmementJours": 7
+      }
+    },
+    "la rédaction d'une règle de priorité hors échelle": {
+      "methode": "POST",
+      "chemin": "/api/v1/decision/regles",
+      "corps": {
+        "code": "DUREE-PRIO",
+        "libelles": {
+          "fr-CA": "DUREE-PRIO"
+        },
+        "strategie": "DUREE_DEPASSEE",
+        "parametres": {
+          "dureeMaxJours": "7"
+        },
+        "priorite": "CRITIQUE",
+        "effetDu": "${aujourdhui}",
+        "suggestion": {
+          "fr-CA": "Réévaluer le traitement"
+        },
+        "delaiRearmementJours": 7
+      }
+    },
+    "la règle de durée": {
+      "methode": "GET",
+      "chemin": "/api/v1/decision/regles/${règle durée}"
+    },
+    "les alertes de l'usager": {
+      "methode": "GET",
+      "chemin": "/api/v1/decision/alertes?patientId=${usager}",
+      "retenir": {
+        "nom": "alerte",
+        "chemin": "$.elements[0].id"
+      }
+    },
+    "les nouvelles alertes du jour": {
+      "methode": "GET",
+      "chemin": "/api/v1/decision/alertes?nouvellesDuJour=true"
+    },
+    "les alertes d'un état inconnu": {
+      "methode": "GET",
+      "chemin": "/api/v1/decision/alertes?etat=OUBLIEE"
+    },
+    "l'alerte": {
+      "methode": "GET",
+      "chemin": "/api/v1/decision/alertes/${alerte}"
+    },
+    "la lecture de l'alerte sur sa version": {
+      "methode": "POST",
+      "chemin": "/api/v1/decision/alertes/${alerte}/vue",
+      "corps": {},
+      "entetes": {
+        "If-Match": "\"0\""
+      }
+    },
+    "la lecture de l'alerte sans version lue": {
+      "methode": "POST",
+      "chemin": "/api/v1/decision/alertes/${alerte}/vue",
+      "corps": {}
+    },
+    "le report de l'alerte de trois jours": {
+      "methode": "POST",
+      "chemin": "/api/v1/decision/alertes/${alerte}/report",
+      "corps": {
+        "jusquAu": "${aujourdhui+3}"
+      },
+      "entetes": {
+        "If-Match": "\"0\""
+      }
+    },
+    "le report de l'alerte à aujourd'hui": {
+      "methode": "POST",
+      "chemin": "/api/v1/decision/alertes/${alerte}/report",
+      "corps": {
+        "jusquAu": "${aujourdhui}"
+      },
+      "entetes": {
+        "If-Match": "\"0\""
+      }
+    },
+    "l'alerte déclarée impertinente avec son motif": {
+      "methode": "POST",
+      "chemin": "/api/v1/decision/alertes/${alerte}/impertinence",
+      "corps": {
+        "motif": "Traitement prolongé documenté au dossier"
+      },
+      "entetes": {
+        "If-Match": "\"0\""
+      }
+    },
+    "la lecture de l'alerte close": {
+      "methode": "POST",
+      "chemin": "/api/v1/decision/alertes/${alerte}/vue",
+      "corps": {},
+      "entetes": {
+        "If-Match": "\"1\""
+      }
+    }
+  }
+}

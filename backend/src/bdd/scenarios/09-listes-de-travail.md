@@ -2,7 +2,7 @@
 
 | Exigences couvertes | Jeu de données | Étapes |
 |---|---|---|
-| EF-09, EF-17, EF-03 ; DV-2.8, DV-2.16, DV-2.2 (story [VM-09](../../../../docs/stories/VM-09.md)) | [`listes-travail.json`](../resources/donnees/listes-travail.json) | `EtapesListesTravail`, `EtapesCommunes` |
+| EF-09, EF-17, EF-03 ; DV-2.8, DV-2.16, DV-2.2 (story [VM-09](../../../docs/stories/VM-09.md)) | [`listes-travail.json`](../resources/donnees/listes-travail.json) | `EtapesListesTravail`, `EtapesCommunes` |
 
 **Ce que le client attend.** Le pharmacien d'unité voit sa liste de travail : les usagers en cours de séjour dans son unité (ou une
 clinique ambulatoire, ou une spécialité médicale), plus ceux qu'il y ajoute, moins ceux qu'il en retire ; il les annote. Il localise

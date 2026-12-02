@@ -65,5 +65,90 @@
   ],
   "lectrice prophylaxie": [
     "decision.prophylaxie.lire"
+  ],
+  "administratrice pharmacie": [
+    "pharmacie.lire",
+    "pharmacie.administrer",
+    "referentiel.lire",
+    "referentiel.administrer"
+  ],
+  "lectrice pharmacie": [
+    "pharmacie.lire"
+  ],
+  "collègue pharmacie": [
+    "pharmacie.lire",
+    "pharmacie.administrer",
+    "identite.lire"
+  ],
+  "administratrice interfaces": [
+    "integration.lire",
+    "integration.administrer",
+    "referentiel.lire",
+    "referentiel.administrer",
+    "organisation.lire",
+    "organisation.administrer",
+    "patient.lire",
+    "patient.creer",
+    "pharmacie.lire",
+    "pharmacie.administrer",
+    "pharmacie.administration.lire"
+  ],
+  "pharmacienne administrations": [
+    "pharmacie.lire",
+    "pharmacie.administration.lire"
+  ],
+  "administratrice laboratoire": [
+    "integration.lire",
+    "integration.administrer",
+    "referentiel.lire",
+    "referentiel.administrer",
+    "organisation.lire",
+    "organisation.administrer",
+    "patient.lire",
+    "patient.creer",
+    "parcours.lire",
+    "laboratoire.lire",
+    "laboratoire.administrer",
+    "pharmacie.lire",
+    "pharmacie.administrer",
+    "microbiologie.lire"
+  ],
+  "microbiologiste antibiogrammes": [
+    "patient.lire",
+    "microbiologie.lire"
+  ],
+  "pharmacienne cumul": [
+    "pharmacie.lire",
+    "pharmacie.administrer",
+    "microbiologie.lire",
+    "microbiologie.cumul.lire",
+    "microbiologie.cumul.exporter",
+    "microbiologie.cumul.parametrer"
+  ],
+  "lectrice cumul": [
+    "microbiologie.cumul.lire"
+  ],
+  "pharmacienne consommation": [
+    "consommation.lire",
+    "consommation.usager.lire"
+  ],
+  "lectrice consommation": [
+    "consommation.lire"
+  ],
+  "pharmacienne ligne du temps": [
+    "suivi.ligne-temps.lire"
+  ],
+  "pharmacienne dépistage": [
+    "decision.alertes.lire",
+    "decision.alertes.traiter",
+    "decision.regles.administrer"
+  ],
+  "lectrice alertes": [
+    "decision.alertes.lire"
+  ],
+  "pharmacienne rédactrice et approbatrice": [
+    "decision.regles.administrer",
+    "decision.regles.approuver",
+    "decision.alertes.lire"
   ]
 }

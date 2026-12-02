@@ -2,7 +2,7 @@
 
 | Exigences couvertes | Jeu de données | Étapes |
 |---|---|---|
-| B.6.5, B.6.7, B.8.2, B.8.6, B.8.7, B.8.8, B.9.1, B.9.2, B.9.3, B.10.13, B.10.14, B.12.1, B.14.1 ; EF-014, EF-017, EF-018 ; ENF-001, ENF-010, ENF-023, ENF-027, ENF-028 | [`droits.json`](../resources/donnees/droits.json), [`profils.json`](../resources/donnees/profils.json) | `EtapesDroits`, `EtapesIndicateurs`, `EtapesCommunes` |
+| EF-31 (DV-4.4 : rôles, révocation centralisée), EF-34 (journaux des accès et des modifications, immuables) ; ENF-21 (journalisation documentée) ; conservation et portabilité des données de l'organisme — socle hérité, [ADR 0007](../../../docs/adr/0007-permissions-codees-roles-configurables.md) | [`droits.json`](../resources/donnees/droits.json), [`profils.json`](../resources/donnees/profils.json) | `EtapesDroits`, `EtapesCommunes` |
 
 **Ce que le client attend.** Chacun ne fait que ce que son profil permet, vérifié par le serveur à chaque requête, sans élévation de
 privilèges ; la pilote révise, suspend et révoque les accès de façon autonome ; la consultation régionale respecte la portée de

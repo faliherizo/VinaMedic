@@ -1,0 +1,325 @@
+{
+  "_description": "Administrations d'antibiotiques reçues de GespharX (VM-04, VM-04b : EF-21, EF-22, EF-25). Configuration du tenant par l'API (aucun code GespharX dans le logiciel) et messages RAS^O17 / RDE^O11 HL7 v2.5.1 fictifs : une dose de 4,5 g IV de GX-PIPTAZ45 administrée le 2026-11-27 à 08:00, ordonnance ORD-77, toutes les 8 heures.",
+  "requetes": {
+    "la configuration de GespharX": [
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/types-identifiant",
+        "corps": {
+          "code": "DOSSIER",
+          "libelles": {
+            "fr-CA": "DOSSIER"
+          },
+          "portee": "INSTALLATION",
+          "algorithmeValidation": "AUCUNE",
+          "sensibilite": "MODEREE",
+          "caracteresVisibles": 2,
+          "estUnique": true,
+          "exigeMotifDemasquage": false
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/types-identifiant",
+        "corps": {
+          "code": "NAM",
+          "libelles": {
+            "fr-CA": "NAM"
+          },
+          "portee": "LOCATAIRE",
+          "algorithmeValidation": "AUCUNE",
+          "sensibilite": "MODEREE",
+          "caracteresVisibles": 4,
+          "estUnique": false,
+          "exigeMotifDemasquage": false
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/installations",
+        "corps": {
+          "code": "HULL",
+          "nom": "Hôpital de Hull",
+          "activeDu": "2020-01-01"
+        },
+        "retenir": "installation HULL"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/integration/connecteurs",
+        "corps": {
+          "code": "GESPHARX-HULL",
+          "nom": "GespharX",
+          "systemeSource": "GESPHARX",
+          "installationId": "${installation HULL}",
+          "typeDossier": "DOSSIER",
+          "typeProvincial": "NAM"
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/patients",
+        "corps": {
+          "nom": "Tremblay",
+          "prenom": "Jeanne",
+          "dateNaissance": "1985-04-12",
+          "identifiants": [
+            {
+              "codeType": "NAM",
+              "valeur": "TREJ85041299"
+            }
+          ]
+        },
+        "retenir": "usager"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/pharmacie/antimicrobiens",
+        "corps": {
+          "code": "PIP-TAZO",
+          "libelles": {
+            "fr-CA": "Pipéracilline-tazobactam"
+          },
+          "abreviation": "PIP-TAZO",
+          "codeAtc": "J01CR05"
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues",
+        "corps": {
+          "code": "voie-administration",
+          "libelles": {
+            "fr-CA": "Voies"
+          }
+        },
+        "retenir": "voies"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues",
+        "corps": {
+          "code": "unite-dose",
+          "libelles": {
+            "fr-CA": "Unités"
+          }
+        },
+        "retenir": "unités"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues",
+        "corps": {
+          "code": "medicament-antimicrobien",
+          "libelles": {
+            "fr-CA": "Médicaments"
+          }
+        },
+        "retenir": "médicaments"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${voies}/valeurs",
+        "corps": {
+          "code": "IV",
+          "libelles": {
+            "fr-CA": "IV"
+          },
+          "ordre": 1,
+          "effetDu": "2020-01-01"
+        },
+        "retenir": "valeur IV"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${unités}/valeurs",
+        "corps": {
+          "code": "G",
+          "libelles": {
+            "fr-CA": "G"
+          },
+          "ordre": 1,
+          "effetDu": "2020-01-01"
+        },
+        "retenir": "valeur G"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${médicaments}/valeurs",
+        "corps": {
+          "code": "PIP-TAZO",
+          "libelles": {
+            "fr-CA": "PIP-TAZO"
+          },
+          "ordre": 1,
+          "effetDu": "2020-01-01"
+        },
+        "retenir": "valeur PIP-TAZO"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${voies}/correspondances",
+        "corps": {
+          "systemeSource": "GESPHARX",
+          "codeSource": "IV",
+          "valeurId": "${valeur IV}",
+          "effetDu": "2020-01-01"
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${unités}/correspondances",
+        "corps": {
+          "systemeSource": "GESPHARX",
+          "codeSource": "g",
+          "valeurId": "${valeur G}",
+          "effetDu": "2020-01-01"
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${médicaments}/correspondances",
+        "corps": {
+          "systemeSource": "GESPHARX",
+          "codeSource": "GX-PIPTAZ45",
+          "valeurId": "${valeur PIP-TAZO}",
+          "effetDu": "2020-01-01"
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/designations",
+        "corps": {
+          "role": "pharmacie.medicament",
+          "catalogueId": "${médicaments}"
+        }
+      },
+      {
+        "methode": "PUT",
+        "chemin": "/api/v1/pharmacie/parametres",
+        "corps": {
+          "catalogueVoiesId": "${voies}",
+          "catalogueUnitesId": "${unités}"
+        },
+        "entetes": {
+          "If-Match": "\"0\""
+        }
+      }
+    ],
+    "la dose GX-000123": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/connecteurs/GESPHARX-HULL/messages",
+      "segments": [
+        "MSH|^~\\&|GESPHARX|PHARM|VinaMedic|SQO|20261127101500||RAS^O17^RAS_O17|GX-000123|P|2.5.1",
+        "PID|1||TREJ85041299^^^RAMQ^JHN||Tremblay^Jeanne||19850412",
+        "PV1|1|I|||||||||||||||||",
+        "ORC|RE|ORD-77|EXE-77",
+        "TQ1|1||Q8H",
+        "RXE|^Q8H^^20261127|GX-PIPTAZ45^Antibiotique|4.5||g",
+        "RXA|0|1|202611270800|202611270830|GX-PIPTAZ45^Antibiotique|4.5|g|||||||||||||CP|A",
+        "RXR|IV"
+      ]
+    },
+    "l'annulation GX-000130 de la dose": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/connecteurs/GESPHARX-HULL/messages",
+      "segments": [
+        "MSH|^~\\&|GESPHARX|PHARM|VinaMedic|SQO|20261127101500||RAS^O17^RAS_O17|GX-000130|P|2.5.1",
+        "PID|1||TREJ85041299^^^RAMQ^JHN||Tremblay^Jeanne||19850412",
+        "PV1|1|I|||||||||||||||||",
+        "ORC|RE|ORD-77|EXE-77",
+        "TQ1|1||Q8H",
+        "RXE|^Q8H^^20261127|GX-PIPTAZ45^Antibiotique|4.5||g",
+        "RXA|0|1|202611270800|202611270830|GX-PIPTAZ45^Antibiotique|4.5|g|||||||||||||CP|D",
+        "RXR|IV"
+      ]
+    },
+    "la dose GX-000125 d'un code sans correspondance": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/connecteurs/GESPHARX-HULL/messages",
+      "segments": [
+        "MSH|^~\\&|GESPHARX|PHARM|VinaMedic|SQO|20261127101500||RAS^O17^RAS_O17|GX-000125|P|2.5.1",
+        "PID|1||TREJ85041299^^^RAMQ^JHN||Tremblay^Jeanne||19850412",
+        "PV1|1|I|||||||||||||||||",
+        "ORC|RE|ORD-77|EXE-77",
+        "TQ1|1||Q8H",
+        "RXE|^Q8H^^20261127|GX-NOUVEAU^Antibiotique|4.5||g",
+        "RXA|0|1|202611270800|202611270830|GX-NOUVEAU^Antibiotique|4.5|g|||||||||||||CP|A",
+        "RXR|IV"
+      ]
+    },
+    "la dose GX-000131 d'un usager inconnu": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/connecteurs/GESPHARX-HULL/messages",
+      "segments": [
+        "MSH|^~\\&|GESPHARX|PHARM|VinaMedic|SQO|20261127101500||RAS^O17^RAS_O17|GX-000131|P|2.5.1",
+        "PID|1||INCO12345678^^^RAMQ^JHN||Tremblay^Jeanne||19850412",
+        "PV1|1|I|||||||||||||||||",
+        "ORC|RE|ORD-77|EXE-77",
+        "TQ1|1||Q8H",
+        "RXE|^Q8H^^20261127|GX-PIPTAZ45^Antibiotique|4.5||g",
+        "RXA|0|1|202611270800|202611270830|GX-PIPTAZ45^Antibiotique|4.5|g|||||||||||||CP|A",
+        "RXR|IV"
+      ]
+    },
+    "la dose GX-000150 sans segment de voie": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/connecteurs/GESPHARX-HULL/messages",
+      "segments": [
+        "MSH|^~\\&|GESPHARX|PHARM|VinaMedic|SQO|20261127101500||RAS^O17^RAS_O17|GX-000150|P|2.5.1",
+        "PID|1||TREJ85041299^^^RAMQ^JHN||Tremblay^Jeanne||19850412",
+        "PV1|1|I|||||||||||||||||",
+        "ORC|RE|ORD-77|EXE-77",
+        "TQ1|1||Q8H",
+        "RXE|^Q8H^^20261127|GX-PIPTAZ45^Antibiotique|4.5||g",
+        "RXA|0|1|202611270800|202611270830|GX-PIPTAZ45^Antibiotique|4.5|g|||||||||||||CP|A"
+      ]
+    },
+    "l'ordonnance GX-000132": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/connecteurs/GESPHARX-HULL/messages",
+      "segments": [
+        "MSH|^~\\&|GESPHARX|PHARM|VinaMedic|SQO|20261127101500||RDE^O11^RDE_O11|GX-000132|P|2.5.1",
+        "PID|1||TREJ85041299^^^RAMQ^JHN||Tremblay^Jeanne"
+      ]
+    },
+    "la correspondance du code GX-NOUVEAU": {
+      "methode": "POST",
+      "chemin": "/api/v1/referentiels/catalogues/${médicaments}/correspondances",
+      "corps": {
+        "systemeSource": "GESPHARX",
+        "codeSource": "GX-NOUVEAU",
+        "valeurId": "${valeur PIP-TAZO}",
+        "effetDu": "2020-01-01"
+      }
+    },
+    "la liste des exceptions": {
+      "methode": "GET",
+      "chemin": "/api/v1/integration/exceptions",
+      "retenir": {
+        "nom": "message en exception",
+        "chemin": "$.elements[0].id"
+      }
+    },
+    "le rejeu du message en exception": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/exceptions/${message en exception}/rejeu"
+    },
+    "les administrations de l'usager": {
+      "methode": "GET",
+      "chemin": "/api/v1/patients/${usager}/administrations"
+    },
+    "les administrations de l'usager du 27 novembre 2026": {
+      "methode": "GET",
+      "chemin": "/api/v1/patients/${usager}/administrations?du=2026-11-27&au=2026-11-27"
+    },
+    "les administrations de l'usager à partir du 28 novembre 2026": {
+      "methode": "GET",
+      "chemin": "/api/v1/patients/${usager}/administrations?du=2026-11-28"
+    },
+    "les administrations de l'usager sur une période inversée": {
+      "methode": "GET",
+      "chemin": "/api/v1/patients/${usager}/administrations?du=2026-11-28&au=2026-11-01"
+    }
+  }
+}

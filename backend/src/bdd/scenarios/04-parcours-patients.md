@@ -2,7 +2,7 @@
 
 | Exigences couvertes | Jeu de données | Étapes |
 |---|---|---|
-| A.1.7, A.4.10, A.4.11, A.7.1, A.7.2 ; B.9.1, B.10.5, B.10.10 ; EF-004, EF-020, EF-023 à EF-027 ; ENF-003, ENF-030 | [`parcours.json`](../resources/donnees/parcours.json) | `EtapesParcoursPatients`, `EtapesCommunes` |
+| EF-17 (DV-2.16 : localiser l'usager, suivre son parcours, trier par caractéristiques), EF-21 (DV-2.20) et EF-22 (DV-2.21 : ADT d'eClinibase), EF-34 (démasquage consigné) ; ENF-07, ENF-08 (identifiants chiffrés) — socle hérité, [ADR 0006](../../../docs/adr/0006-identifiants-patient-configurables.md) | [`parcours.json`](../resources/donnees/parcours.json) | `EtapesParcoursPatients`, `EtapesCommunes` |
 
 **Ce que le client attend.** Une fiche patient régionale unique par tenant, avec des identifiants typés (NAM, dossiers par
 installation) **chiffrés** sur le serveur et **masqués** à l'affichage ; leur démasquage exige une permission, un motif, et laisse
@@ -95,7 +95,7 @@ Fonctionnalité: Fiche patient, identifiants, recherche et parcours régional
     Quand « pharmacienne ATB » liste les séjours de Hull de la période, d'au moins 3 jours
     Alors la liste compte 1 séjour de 5 jours
 
-  Plan du Scénario: Les séjours d'une installation se filtrent par sexe et par âge à l'admission (A.7.2, ST-20)
+  Plan du Scénario: Les séjours d'une installation se filtrent par sexe et par âge à l'admission (EF-17)
     Étant donné le patient admis à l'urgence de Hull, transféré en médecine puis sorti
     Quand « pharmacienne ATB » liste les séjours de Hull de la période, de sexe « <sexe> », âgés de <minimum> à <maximum> ans
     Alors la liste compte <nombre> séjours, chacun d’une patiente de 41 ans à l’admission

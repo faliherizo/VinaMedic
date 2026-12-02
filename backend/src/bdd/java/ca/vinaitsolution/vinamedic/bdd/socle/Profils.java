@@ -8,13 +8,15 @@ import java.util.List;
 
 /**
  * Jetons des profils du jeu {@code profils.json} dans le tenant du scénario : chaque profil reçoit un rôle portant exactement ses
- * permissions (MT-07). « Sans jeton » : aucun en-tête ; « sans rôle » : utilisateur authentifié, sans permission.
+ * permissions (MT-07). « Sans jeton » : aucun en-tête ; « sans rôle » : utilisateur authentifié, sans permission ; « opératrice de
+ * la plateforme » : console de l'éditeur (portée plateforme, ADR 0011).
  */
 @ScenarioScope
 public class Profils {
 
     public static final String SANS_JETON = "sans jeton";
     public static final String SANS_ROLE = "sans rôle";
+    public static final String OPERATRICE = "opératrice de la plateforme";
     private static final JeuDeDonnees PROFILS = JeuDeDonnees.charger("profils");
     private final Monde monde;
 
@@ -26,6 +28,7 @@ public class Profils {
         return switch (profil) {
             case SANS_JETON -> "";
             case SANS_ROLE -> Jetons.porteurSujet(monde.locataire(), "sans-role");
+            case OPERATRICE -> jetonOperatrice();
             default -> Jetons.porteur(monde.locataire(), permissions(profil));
         };
     }
@@ -53,6 +56,11 @@ public class Profils {
     /** Jeton d'un utilisateur nommé du tenant : ses droits sont exactement ceux des rôles que la pilote lui attribue. */
     public String jetonDe(String sujet) {
         return Jetons.porteurSujet(monde.locataire(), sujet);
+    }
+
+    /** Sujet du jeton d'un profil (l'utilisateur inscrit à sa première requête). */
+    public String sujet(String profil) {
+        return Jetons.sujet(permissions(profil));
     }
 
     private static String[] permissions(String profil) {

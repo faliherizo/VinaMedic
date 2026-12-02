@@ -1,0 +1,123 @@
+{
+  "_description": "Antibiogrammes cumulés (VM-14 : EF-18). Jeu de référence de la fiche (§ 6), calculé à la main : premier semestre 2026, 6 premiers isolats dont 5 d'E. coli ; céftriaxone 60 % sensible sur 5 testés ; vancomycine sous le seuil. Les valeurs attendues sont celles de AntibiogrammeCumuleControllerTest.",
+  "requetes": {
+    "l'activation de la microbiologie du tenant": {
+      "methode": "POST",
+      "chemin": "/api/v1/plateforme/locataires/${locataire}/modules",
+      "corps": {
+        "inactifs": []
+      }
+    },
+    "les antimicrobiens du référentiel": [
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/pharmacie/antimicrobiens",
+        "corps": {
+          "code": "CEFTRI",
+          "libelles": {
+            "fr-CA": "CEFTRI"
+          },
+          "abreviation": "CRO",
+          "codeAtc": "J01DD04"
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/pharmacie/antimicrobiens",
+        "corps": {
+          "code": "MERO",
+          "libelles": {
+            "fr-CA": "MERO"
+          },
+          "abreviation": "MEM",
+          "codeAtc": "J01DH02"
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/pharmacie/antimicrobiens",
+        "corps": {
+          "code": "VANCO",
+          "libelles": {
+            "fr-CA": "VANCO"
+          },
+          "abreviation": "VAN",
+          "codeAtc": "J01XA01"
+        }
+      }
+    ],
+    "un seuil minimal de 3 isolats": {
+      "methode": "PUT",
+      "chemin": "/api/v1/microbiologie/parametres-cumul",
+      "corps": {
+        "seuilMinimal": 3
+      },
+      "entetes": {
+        "If-Match": "\"0\""
+      }
+    },
+    "un seuil minimal de 5 isolats sur la version initiale": {
+      "methode": "PUT",
+      "chemin": "/api/v1/microbiologie/parametres-cumul",
+      "corps": {
+        "seuilMinimal": 5
+      },
+      "entetes": {
+        "If-Match": "\"0\""
+      }
+    },
+    "un seuil minimal de 5 isolats sans version lue": {
+      "methode": "PUT",
+      "chemin": "/api/v1/microbiologie/parametres-cumul",
+      "corps": {
+        "seuilMinimal": 5
+      }
+    },
+    "un seuil minimal nul": {
+      "methode": "PUT",
+      "chemin": "/api/v1/microbiologie/parametres-cumul",
+      "corps": {
+        "seuilMinimal": 0
+      },
+      "entetes": {
+        "If-Match": "\"0\""
+      }
+    },
+    "les paramètres du cumul": {
+      "methode": "GET",
+      "chemin": "/api/v1/microbiologie/parametres-cumul"
+    },
+    "le cumul du premier semestre 2026": {
+      "methode": "GET",
+      "chemin": "/api/v1/microbiologie/antibiogrammes-cumules?du=2026-01-01&au=2026-06-30"
+    },
+    "le cumul du premier semestre 2026 des céphalosporines de 3e génération dans les urines": {
+      "methode": "GET",
+      "chemin": "/api/v1/microbiologie/antibiogrammes-cumules?du=2026-01-01&au=2026-06-30&classeAtc=J01DD&typeSpecimen=0e000000-0000-4000-8000-0000000000f1"
+    },
+    "le cumul d'une période inversée": {
+      "methode": "GET",
+      "chemin": "/api/v1/microbiologie/antibiogrammes-cumules?du=2026-06-30&au=2026-01-01"
+    },
+    "le cumul d'une période de plus de deux ans": {
+      "methode": "GET",
+      "chemin": "/api/v1/microbiologie/antibiogrammes-cumules?du=2020-01-01&au=2026-01-01"
+    },
+    "le cumul d'une classe ATC mal formée": {
+      "methode": "GET",
+      "chemin": "/api/v1/microbiologie/antibiogrammes-cumules?du=2026-01-01&au=2026-06-30&classeAtc=j01"
+    },
+    "l'export CSV du premier semestre 2026": {
+      "methode": "GET",
+      "chemin": "/api/v1/microbiologie/antibiogrammes-cumules/export?du=2026-01-01&au=2026-06-30&format=csv"
+    },
+    "l'export XLSX du premier semestre 2026": {
+      "methode": "GET",
+      "chemin": "/api/v1/microbiologie/antibiogrammes-cumules/export?du=2026-01-01&au=2026-06-30&format=xlsx"
+    },
+    "l'export PDF du premier semestre 2026": {
+      "methode": "GET",
+      "chemin": "/api/v1/microbiologie/antibiogrammes-cumules/export?du=2026-01-01&au=2026-06-30&format=pdf"
+    }
+  }
+}
