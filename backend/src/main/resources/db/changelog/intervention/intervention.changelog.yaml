@@ -8,3 +8,9 @@ databaseChangeLog:
   - include:
       file: volume.sql
       relativeToChangelogFile: true
+  - include:
+      file: notes.sql
+      relativeToChangelogFile: true
+  - include:
+      file: demo-notes.sql
+      relativeToChangelogFile: true
