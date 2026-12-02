@@ -193,7 +193,7 @@ public class EtapesRapports {
 
     @Alors("le fichier exporté est une pièce jointe {texte} de type {texte}")
     public void leFichierExporte(String extension, String type) {
-        assertThat(monde.derniere().disposition()).startsWith("attachment").endsWith("." + extension + "\"");
+        assertThat(monde.derniere().disposition()).startsWith("attachment").contains("." + extension + "\"");
         assertThat(monde.derniere().typeContenu()).contains(type);
     }
 

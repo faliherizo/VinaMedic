@@ -2,7 +2,7 @@
 
 | Exigences couvertes | Jeu de données | Étapes |
 |---|---|---|
-| EFT-001, EFT-002, EFT-003, EFT-006, EFT-008 ; EF-016, EF-022 ; B.1.11, B.1.12, B.1.16, B.7.6 | [`configuration.json`](../resources/donnees/configuration.json) | `EtapesConfiguration`, `EtapesCommunes` |
+| EF-02 (DV-2.1 : terminologie et catalogues de l'organisme), EF-21 (DV-2.20 : correspondances des codes des systèmes sources), EF-31 (rôles, tableau de bord par rôle) ; ENF-26 (aide en ligne) ; isolation des organismes — socle hérité, ADR [0004](../../../docs/adr/0004-multi-locataire-base-partagee-rls.md), [0005](../../../docs/adr/0005-configuration-dynamique-par-catalogues.md), [0011](../../../docs/adr/0011-portee-plateforme-et-registre-des-tenants.md) | [`configuration.json`](../resources/donnees/configuration.json) | `EtapesConfiguration`, `EtapesCommunes` |
 
 **Ce que le client attend.** La plateforme sert plusieurs organisations sans qu'aucune ne voie les données d'une autre ; le tenant
 est déterminé par le serveur, jamais par le client ; un même utilisateur peut appartenir à deux organisations, chacune avec ses

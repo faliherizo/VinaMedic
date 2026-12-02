@@ -1,0 +1,251 @@
+{
+  "_description": "Référentiel des antimicrobiens (VM-01 : EF-02, EF-19, EF-24) et édition concurrente sur son agrégat pilote (VM-03 : EF-03). Molécule, catalogues et dates fictifs ; les dates d'effet sont relatives au jour d'exécution (au plus tôt aujourd'hui).",
+  "requetes": {
+    "l'ajout de PIP-TAZO": {
+      "methode": "POST",
+      "chemin": "/api/v1/pharmacie/antimicrobiens",
+      "corps": {
+        "code": "PIP-TAZO",
+        "libelles": {
+          "fr-CA": "Pipéracilline-tazobactam",
+          "en-CA": "Piperacillin-tazobactam"
+        },
+        "abreviation": "PIP-TAZO",
+        "codeAtc": "J01CR05"
+      },
+      "retenir": "PIP-TAZO"
+    },
+    "les catalogues de voies et d'unités désignés": [
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues",
+        "corps": {
+          "code": "voies",
+          "libelles": {
+            "fr-CA": "Voies"
+          }
+        },
+        "retenir": "catalogue voies"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${catalogue voies}/valeurs",
+        "corps": {
+          "code": "IV",
+          "libelles": {
+            "fr-CA": "intraveineuse"
+          }
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${catalogue voies}/valeurs",
+        "corps": {
+          "code": "PO",
+          "libelles": {
+            "fr-CA": "orale"
+          }
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues",
+        "corps": {
+          "code": "unites",
+          "libelles": {
+            "fr-CA": "Unités"
+          }
+        },
+        "retenir": "catalogue unités"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${catalogue unités}/valeurs",
+        "corps": {
+          "code": "G",
+          "libelles": {
+            "fr-CA": "gramme"
+          }
+        }
+      },
+      {
+        "methode": "PUT",
+        "chemin": "/api/v1/pharmacie/parametres",
+        "corps": {
+          "catalogueVoiesId": "${catalogue voies}",
+          "catalogueUnitesId": "${catalogue unités}"
+        },
+        "entetes": {
+          "If-Match": "\"0\""
+        }
+      }
+    ],
+    "la liste des antimicrobiens": {
+      "methode": "GET",
+      "chemin": "/api/v1/pharmacie/antimicrobiens"
+    },
+    "la lecture de PIP-TAZO": {
+      "methode": "GET",
+      "chemin": "/api/v1/pharmacie/antimicrobiens/${PIP-TAZO}"
+    },
+    "la nouvelle abréviation de PIP-TAZO sur la version lue": {
+      "methode": "PUT",
+      "chemin": "/api/v1/pharmacie/antimicrobiens/${PIP-TAZO}",
+      "corps": {
+        "libelles": {
+          "fr-CA": "Pipé-tazo"
+        },
+        "abreviation": "P/T",
+        "codeAtc": "J01CR05"
+      },
+      "entetes": {
+        "If-Match": "\"0\""
+      }
+    },
+    "la nouvelle abréviation de PIP-TAZO sans version lue": {
+      "methode": "PUT",
+      "chemin": "/api/v1/pharmacie/antimicrobiens/${PIP-TAZO}",
+      "corps": {
+        "libelles": {
+          "fr-CA": "Pipé-tazo"
+        },
+        "abreviation": "P/T",
+        "codeAtc": "J01CR05"
+      }
+    },
+    "l'ajout d'un antimicrobien sans libellé français": {
+      "methode": "POST",
+      "chemin": "/api/v1/pharmacie/antimicrobiens",
+      "corps": {
+        "code": "PIP",
+        "libelles": {
+          "en-CA": "P"
+        },
+        "abreviation": "P",
+        "codeAtc": "J01CR05"
+      }
+    },
+    "l'ajout d'un antimicrobien au code ATC incomplet": {
+      "methode": "POST",
+      "chemin": "/api/v1/pharmacie/antimicrobiens",
+      "corps": {
+        "code": "PIP",
+        "libelles": {
+          "fr-CA": "P"
+        },
+        "abreviation": "P",
+        "codeAtc": "J01"
+      }
+    },
+    "la DDD IV de 14 g dès aujourd'hui": {
+      "methode": "POST",
+      "chemin": "/api/v1/pharmacie/antimicrobiens/${PIP-TAZO}/ddd",
+      "corps": {
+        "voie": "IV",
+        "quantite": 14,
+        "unite": "G",
+        "effetDu": "${aujourdhui}"
+      }
+    },
+    "la DDD IV de 16 g dès aujourd'hui": {
+      "methode": "POST",
+      "chemin": "/api/v1/pharmacie/antimicrobiens/${PIP-TAZO}/ddd",
+      "corps": {
+        "voie": "IV",
+        "quantite": 16,
+        "unite": "G",
+        "effetDu": "${aujourdhui}"
+      }
+    },
+    "la DDD IV révisée à 12,5 g dans un an": {
+      "methode": "POST",
+      "chemin": "/api/v1/pharmacie/antimicrobiens/${PIP-TAZO}/ddd",
+      "corps": {
+        "voie": "IV",
+        "quantite": 12.5,
+        "unite": "G",
+        "effetDu": "${aujourdhui+365}"
+      }
+    },
+    "la DDD IV de 14 g d'hier": {
+      "methode": "POST",
+      "chemin": "/api/v1/pharmacie/antimicrobiens/${PIP-TAZO}/ddd",
+      "corps": {
+        "voie": "IV",
+        "quantite": 14,
+        "unite": "G",
+        "effetDu": "${aujourdhui-1}"
+      }
+    },
+    "la mise sous surveillance dès aujourd'hui": {
+      "methode": "POST",
+      "chemin": "/api/v1/pharmacie/antimicrobiens/${PIP-TAZO}/surveillance",
+      "corps": {
+        "effetDu": "${aujourdhui}"
+      }
+    },
+    "la mise sous surveillance dans 3 jours": {
+      "methode": "POST",
+      "chemin": "/api/v1/pharmacie/antimicrobiens/${PIP-TAZO}/surveillance",
+      "corps": {
+        "effetDu": "${aujourdhui+3}"
+      }
+    },
+    "le retrait de la surveillance dans 5 jours": {
+      "methode": "POST",
+      "chemin": "/api/v1/pharmacie/antimicrobiens/${PIP-TAZO}/surveillance/retrait",
+      "corps": {
+        "effetDu": "${aujourdhui+5}"
+      }
+    },
+    "le retrait de la surveillance aujourd'hui": {
+      "methode": "POST",
+      "chemin": "/api/v1/pharmacie/antimicrobiens/${PIP-TAZO}/surveillance/retrait",
+      "corps": {
+        "effetDu": "${aujourdhui}"
+      }
+    },
+    "une autre abréviation de PIP-TAZO sur la version lue": {
+      "methode": "PUT",
+      "chemin": "/api/v1/pharmacie/antimicrobiens/${PIP-TAZO}",
+      "corps": {
+        "libelles": {
+          "fr-CA": "Pipéracilline-tazobactam"
+        },
+        "abreviation": "PTZ",
+        "codeAtc": "J01CR05"
+      },
+      "entetes": {
+        "If-Match": "\"0\""
+      }
+    },
+    "la nouvelle abréviation de PIP-TAZO sur la version relue": {
+      "methode": "PUT",
+      "chemin": "/api/v1/pharmacie/antimicrobiens/${PIP-TAZO}",
+      "corps": {
+        "libelles": {
+          "fr-CA": "Pipé-tazo"
+        },
+        "abreviation": "P/T",
+        "codeAtc": "J01CR05"
+      },
+      "entetes": {
+        "If-Match": "\"1\""
+      }
+    },
+    "la nouvelle abréviation de PIP-TAZO sur une étiquette faible": {
+      "methode": "PUT",
+      "chemin": "/api/v1/pharmacie/antimicrobiens/${PIP-TAZO}",
+      "corps": {
+        "libelles": {
+          "fr-CA": "Pipé-tazo"
+        },
+        "abreviation": "P/T",
+        "codeAtc": "J01CR05"
+      },
+      "entetes": {
+        "If-Match": "W/\"0\""
+      }
+    }
+  }
+}

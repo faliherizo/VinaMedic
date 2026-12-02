@@ -1,0 +1,43 @@
+{
+  "_description": "Ligne du temps de l'usager (VM-08 : EF-12). Fenêtre du 1er au 14 novembre 2026 ; usager admis le 30 octobre ; hémoculture prélevée le 3 novembre, préliminaire reçue le 3 au soir à Toronto (le 4 en UTC), finale le 5 ; CRP mesurée le 6. Valeurs fictives.",
+  "culture": {
+    "prelevement": "2026-11-03T08:00",
+    "receptionPreliminaire": "2026-11-04T03:30:00Z",
+    "receptionFinale": "2026-11-05T15:00:00Z"
+  },
+  "crp": {
+    "libelles": {
+      "fr-CA": "Protéine C réactive",
+      "en-CA": "C-reactive protein"
+    },
+    "valeur": "<5",
+    "unite": "mg/L",
+    "prelevement": "2026-11-06T07:00",
+    "reception": "2026-11-06T15:00:00Z"
+  },
+  "requetes": {
+    "l'activation de la microbiologie du tenant": {
+      "methode": "POST",
+      "chemin": "/api/v1/plateforme/locataires/${locataire}/modules",
+      "corps": {
+        "inactifs": []
+      }
+    },
+    "la ligne du temps de l'usager du 1er au 14 novembre 2026": {
+      "methode": "GET",
+      "chemin": "/api/v1/patients/${usager}/ligne-temps?du=2026-11-01&au=2026-11-14"
+    },
+    "la ligne du temps de l'usager sur une fenêtre inversée": {
+      "methode": "GET",
+      "chemin": "/api/v1/patients/${usager}/ligne-temps?du=2026-11-14&au=2026-11-01"
+    },
+    "la ligne du temps de l'usager sur plus de 92 jours": {
+      "methode": "GET",
+      "chemin": "/api/v1/patients/${usager}/ligne-temps?du=2026-01-01&au=2026-04-03"
+    },
+    "la ligne du temps de l'usager à partir d'une date mal formée": {
+      "methode": "GET",
+      "chemin": "/api/v1/patients/${usager}/ligne-temps?du=2026-13-01"
+    }
+  }
+}

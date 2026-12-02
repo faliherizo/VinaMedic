@@ -1,0 +1,53 @@
+{
+  "_description": "Consommation des antimicrobiens (VM-07 : EF-08, EF-26). Requêtes sur le jeu de référence de la fiche (§ 9 : du 1er au 10 juillet 2026, unités A et B, 22 jours-présence, 17 administrations), dont les valeurs attendues ont été calculées à la main.",
+  "requetes": {
+    "les indicateurs de juillet 2026 par unité": {
+      "methode": "GET",
+      "chemin": "/api/v1/consommation/indicateurs?du=2026-07-01&au=2026-07-10&regrouperPar=UNITE"
+    },
+    "les indicateurs de juillet 2026 par molécule": {
+      "methode": "GET",
+      "chemin": "/api/v1/consommation/indicateurs?du=2026-07-01&au=2026-07-10&regrouperPar=MOLECULE"
+    },
+    "les indicateurs de l'amoxicilline de juillet 2026 par voie": {
+      "methode": "GET",
+      "chemin": "/api/v1/consommation/indicateurs?du=2026-07-01&au=2026-07-10&molecule=AMOX&regrouperPar=MOLECULE&regrouperPar=VOIE"
+    },
+    "les indicateurs de juillet 2026 de la classe J01D": {
+      "methode": "GET",
+      "chemin": "/api/v1/consommation/indicateurs?du=2026-07-01&au=2026-07-10&classeAtc=J01D"
+    },
+    "les indicateurs de juillet 2026 de l'unité A": {
+      "methode": "GET",
+      "chemin": "/api/v1/consommation/indicateurs?du=2026-07-01&au=2026-07-10&unite=${unité A}"
+    },
+    "les indicateurs de juillet 2026": {
+      "methode": "GET",
+      "chemin": "/api/v1/consommation/indicateurs?du=2026-07-01&au=2026-07-10"
+    },
+    "les indicateurs de l'amoxicilline orale de juillet 2026 par unité": {
+      "methode": "GET",
+      "chemin": "/api/v1/consommation/indicateurs?du=2026-07-01&au=2026-07-10&molecule=AMOX&voie=PO&regrouperPar=UNITE"
+    },
+    "les indicateurs de plus d'un an": {
+      "methode": "GET",
+      "chemin": "/api/v1/consommation/indicateurs?du=2025-01-01&au=2026-07-10"
+    },
+    "les indicateurs d'une période inversée": {
+      "methode": "GET",
+      "chemin": "/api/v1/consommation/indicateurs?du=2026-07-10&au=2026-07-01"
+    },
+    "les indicateurs sans date de début": {
+      "methode": "GET",
+      "chemin": "/api/v1/consommation/indicateurs?au=2026-07-10"
+    },
+    "les antibiotiques de l'usager P2 avant et pendant l'infection du 6 juillet 2026": {
+      "methode": "GET",
+      "chemin": "/api/v1/patients/${usager P2}/antibiotiques-infection?episodeLe=2026-07-06&joursAvant=5&joursPendant=3"
+    },
+    "les antibiotiques de l'usager P2 sur une fenêtre de 400 jours": {
+      "methode": "GET",
+      "chemin": "/api/v1/patients/${usager P2}/antibiotiques-infection?episodeLe=2026-07-06&joursAvant=400&joursPendant=3"
+    }
+  }
+}

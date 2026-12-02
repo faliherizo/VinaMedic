@@ -1,0 +1,325 @@
+{
+  "_description": "Antibiogrammes reçus de Softmic (VM-05 : EF-22, EF-18). Configuration du tenant par l'API (aucun code Softmic dans le logiciel) ; messages ORU^R01 de référence partagés avec les essais d'intégration (src/test/resources/hl7/softmic) : hémoculture L-1 de l'usager H-123, isolat SARM préliminaire, final puis corrigé ; isolat ERV au final.",
+  "requetes": {
+    "la configuration de Softmic": [
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/types-identifiant",
+        "corps": {
+          "code": "DOSSIER",
+          "libelles": {
+            "fr-CA": "Dossier"
+          },
+          "portee": "INSTALLATION",
+          "algorithmeValidation": "AUCUNE",
+          "sensibilite": "MODEREE",
+          "caracteresVisibles": 2,
+          "estUnique": true,
+          "exigeMotifDemasquage": false
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/installations",
+        "corps": {
+          "code": "HULL",
+          "nom": "Hôpital de Hull",
+          "activeDu": "2020-01-01"
+        },
+        "retenir": "installation HULL"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/integration/connecteurs",
+        "corps": {
+          "code": "SOFTMIC-HULL",
+          "nom": "Softmic Hull",
+          "systemeSource": "SIL-P",
+          "installationId": "${installation HULL}",
+          "typeDossier": "DOSSIER"
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues",
+        "corps": {
+          "code": "type-specimen",
+          "libelles": {
+            "fr-CA": "Spécimens"
+          }
+        },
+        "retenir": "spécimens"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues",
+        "corps": {
+          "code": "organisme",
+          "libelles": {
+            "fr-CA": "Organismes"
+          }
+        },
+        "retenir": "organismes"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${spécimens}/valeurs",
+        "corps": {
+          "code": "HEMOC",
+          "libelles": {
+            "fr-CA": "HEMOC"
+          },
+          "ordre": 1,
+          "effetDu": "2020-01-01"
+        },
+        "retenir": "valeur HEMOC"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${spécimens}/correspondances",
+        "corps": {
+          "systemeSource": "SIL-P",
+          "codeSource": "BC",
+          "valeurId": "${valeur HEMOC}",
+          "effetDu": "2020-01-01"
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${organismes}/valeurs",
+        "corps": {
+          "code": "SARM",
+          "libelles": {
+            "fr-CA": "SARM"
+          },
+          "ordre": 1,
+          "effetDu": "2020-01-01"
+        },
+        "retenir": "valeur SARM"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${organismes}/correspondances",
+        "corps": {
+          "systemeSource": "SIL-P",
+          "codeSource": "MRSA",
+          "valeurId": "${valeur SARM}",
+          "effetDu": "2020-01-01"
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${organismes}/valeurs",
+        "corps": {
+          "code": "ERV",
+          "libelles": {
+            "fr-CA": "ERV"
+          },
+          "ordre": 1,
+          "effetDu": "2020-01-01"
+        },
+        "retenir": "valeur ERV"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${organismes}/correspondances",
+        "corps": {
+          "systemeSource": "SIL-P",
+          "codeSource": "VRE",
+          "valeurId": "${valeur ERV}",
+          "effetDu": "2020-01-01"
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/laboratoire/parametres",
+        "corps": {
+          "catalogueSpecimensId": "${spécimens}",
+          "catalogueOrganismesId": "${organismes}",
+          "codesObservationOrganisme": [
+            "11475-1"
+          ]
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues",
+        "corps": {
+          "code": "antibiotique",
+          "libelles": {
+            "fr-CA": "Antibiotiques"
+          }
+        },
+        "retenir": "antibiotiques"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/pharmacie/antimicrobiens",
+        "corps": {
+          "code": "PIP-TAZO",
+          "libelles": {
+            "fr-CA": "PIP-TAZO"
+          },
+          "abreviation": "P/T",
+          "codeAtc": "J01CR05"
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${antibiotiques}/valeurs",
+        "corps": {
+          "code": "PIP-TAZO",
+          "libelles": {
+            "fr-CA": "PIP-TAZO"
+          },
+          "ordre": 1,
+          "effetDu": "2020-01-01"
+        },
+        "retenir": "valeur PIP-TAZO"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${antibiotiques}/correspondances",
+        "corps": {
+          "systemeSource": "SIL-P",
+          "codeSource": "PTZ",
+          "valeurId": "${valeur PIP-TAZO}",
+          "effetDu": "2020-01-01"
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/pharmacie/antimicrobiens",
+        "corps": {
+          "code": "VANCO",
+          "libelles": {
+            "fr-CA": "VANCO"
+          },
+          "abreviation": "VANCO",
+          "codeAtc": "J01XA01"
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${antibiotiques}/valeurs",
+        "corps": {
+          "code": "VANCO",
+          "libelles": {
+            "fr-CA": "VANCO"
+          },
+          "ordre": 1,
+          "effetDu": "2020-01-01"
+        },
+        "retenir": "valeur VANCO"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${antibiotiques}/correspondances",
+        "corps": {
+          "systemeSource": "SIL-P",
+          "codeSource": "VAN",
+          "valeurId": "${valeur VANCO}",
+          "effetDu": "2020-01-01"
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/pharmacie/antimicrobiens",
+        "corps": {
+          "code": "MERO",
+          "libelles": {
+            "fr-CA": "MERO"
+          },
+          "abreviation": "MERO",
+          "codeAtc": "J01DH02"
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${antibiotiques}/valeurs",
+        "corps": {
+          "code": "MERO",
+          "libelles": {
+            "fr-CA": "MERO"
+          },
+          "ordre": 1,
+          "effetDu": "2020-01-01"
+        },
+        "retenir": "valeur MERO"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${antibiotiques}/correspondances",
+        "corps": {
+          "systemeSource": "SIL-P",
+          "codeSource": "MEM",
+          "valeurId": "${valeur MERO}",
+          "effetDu": "2020-01-01"
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/designations",
+        "corps": {
+          "role": "microbiologie.antibiotiques",
+          "catalogueId": "${antibiotiques}"
+        }
+      }
+    ],
+    "l'activation de la microbiologie du tenant": {
+      "methode": "POST",
+      "chemin": "/api/v1/plateforme/locataires/${locataire}/modules",
+      "corps": {
+        "inactifs": []
+      }
+    },
+    "la culture préliminaire SFT-0001": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/connecteurs/SOFTMIC-HULL/messages",
+      "fichier": "/hl7/softmic/01-culture-preliminaire.hl7"
+    },
+    "la culture finale": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/connecteurs/SOFTMIC-HULL/messages",
+      "fichier": "/hl7/softmic/02-culture-finale.hl7"
+    },
+    "la correction": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/connecteurs/SOFTMIC-HULL/messages",
+      "fichier": "/hl7/softmic/03-correction.hl7"
+    },
+    "le message d'un antibiotique sans correspondance": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/connecteurs/SOFTMIC-HULL/messages",
+      "fichier": "/hl7/softmic/05-antibiotique-sans-correspondance.hl7"
+    },
+    "la correspondance du code XYZ vers VANCO": {
+      "methode": "POST",
+      "chemin": "/api/v1/referentiels/catalogues/${antibiotiques}/correspondances",
+      "corps": {
+        "systemeSource": "SIL-P",
+        "codeSource": "XYZ",
+        "valeurId": "${valeur VANCO}",
+        "effetDu": "2020-01-01"
+      }
+    },
+    "la recherche de l'usager H-123": {
+      "methode": "POST",
+      "chemin": "/api/v1/patients/recherches",
+      "corps": {
+        "identifiant": {
+          "codeType": "DOSSIER",
+          "valeur": "H-123"
+        }
+      },
+      "retenir": {
+        "nom": "usager",
+        "chemin": "$.elements[0].id"
+      }
+    },
+    "les antibiogrammes de l'usager": {
+      "methode": "GET",
+      "chemin": "/api/v1/patients/${usager}/antibiogrammes"
+    }
+  }
+}
