@@ -79,8 +79,9 @@ public class ConfigurationMicrobiologie {
 
     @Bean
     ExporterAntibiogrammeCumuleGestionnaire exporterAntibiogrammeCumuleGestionnaire(CalculerAntibiogrammeCumuleGestionnaire calcul,
+                                                                                    LireOptionsCumulGestionnaire options,
                                                                                     List<ExportAntibiogrammeCumule> formats) {
-        return new ExporterAntibiogrammeCumuleGestionnaire(calcul, formats);
+        return new ExporterAntibiogrammeCumuleGestionnaire(calcul, options, formats);
     }
 
     @Bean

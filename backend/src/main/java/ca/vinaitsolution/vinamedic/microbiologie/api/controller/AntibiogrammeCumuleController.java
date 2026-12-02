@@ -13,7 +13,11 @@ import ca.vinaitsolution.vinamedic.microbiologie.application.requete.gestionnair
 import ca.vinaitsolution.vinamedic.microbiologie.application.requete.gestionnaire.ExporterAntibiogrammeCumuleGestionnaire;
 import ca.vinaitsolution.vinamedic.microbiologie.application.requete.gestionnaire.LireOptionsCumulGestionnaire;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -27,6 +31,9 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/api/v1/microbiologie/antibiogrammes-cumules")
 public class AntibiogrammeCumuleController {
+
+    private static final String PROBLEME = "application/problem+json";
+    private static final String XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
     private final ContexteLocataire contexte;
     private final CalculerAntibiogrammeCumuleGestionnaire calcul;
@@ -43,6 +50,10 @@ public class AntibiogrammeCumuleController {
 
     @GetMapping
     @Operation(operationId = "calculerAntibiogrammeCumule", summary = "Premier isolat par usager et période (CLSI M39), seuil du tenant")
+    @ApiResponse(responseCode = "200", description = "Antibiogramme cumulé de la période et du périmètre")
+    @ApiResponse(responseCode = "400", description = "Filtre invalide, nommé dans erreurs[].champ (RFC 9457)",
+            content = @Content(mediaType = PROBLEME, schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "403", description = "Permission microbiologie.cumul.lire requise")
     public AntibiogrammeCumuleReponse calculer(@ParameterObject @ModelAttribute FiltresCumulDemande demande) {
         return CumulMappeur.antibiogramme(calcul.traiter(new CalculerAntibiogrammeCumuleRequete(contexte.locataireId(),
                 FiltresCumulTraducteur.filtres(demande))));
@@ -50,6 +61,13 @@ public class AntibiogrammeCumuleController {
 
     @GetMapping("/export")
     @Operation(operationId = "exporterAntibiogrammeCumule", summary = "Même calcul, en fichier CSV ou XLSX (format=csv|xlsx)")
+    @ApiResponse(responseCode = "200", description = "Fichier joint (Content-Disposition) : période, périmètre, seuil et version des "
+            + "paramètres, puis le tableau (VM-14b)", content = {
+                @Content(mediaType = "text/csv", schema = @Schema(type = "string", format = "binary")),
+                @Content(mediaType = XLSX, schema = @Schema(type = "string", format = "binary"))})
+    @ApiResponse(responseCode = "400", description = "Filtre ou format invalide, nommé dans erreurs[].champ (RFC 9457)",
+            content = @Content(mediaType = PROBLEME, schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "403", description = "Permission microbiologie.cumul.exporter requise")
     public ResponseEntity<byte[]> exporter(@ParameterObject @ModelAttribute FiltresCumulDemande demande,
                                            @RequestParam(required = false) String format) {
         return CumulMappeur.fichier(export.traiter(new ExporterAntibiogrammeCumuleRequete(contexte.locataireId(),
@@ -58,6 +76,8 @@ public class AntibiogrammeCumuleController {
 
     @GetMapping("/options")
     @Operation(operationId = "lireOptionsAntibiogrammeCumule")
+    @ApiResponse(responseCode = "200", description = "Valeurs proposées aux filtres")
+    @ApiResponse(responseCode = "403", description = "Permission microbiologie.lire requise")
     public OptionsCumulReponse options() {
         return CumulMappeur.options(options.traiter(new LireOptionsCumulRequete(contexte.locataireId())));
     }

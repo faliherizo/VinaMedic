@@ -1,9 +1,9 @@
 package ca.vinaitsolution.vinamedic.rapport.infrastructure;
 
+import ca.vinaitsolution.vinamedic.commun.infrastructure.export.EcritureFichier;
 import ca.vinaitsolution.vinamedic.rapport.application.port.ExportRapport;
 import ca.vinaitsolution.vinamedic.rapport.application.vue.FichierRapportVue;
 import ca.vinaitsolution.vinamedic.rapport.application.vue.TableauRapportVue;
-import ca.vinaitsolution.vinamedic.rapport.infrastructure.export.EcritureFichier;
 import ca.vinaitsolution.vinamedic.rapport.infrastructure.export.adaptateur.ExportCsvAdaptateur;
 import ca.vinaitsolution.vinamedic.rapport.infrastructure.export.adaptateur.ExportPdfAdaptateur;
 import ca.vinaitsolution.vinamedic.rapport.infrastructure.export.adaptateur.ExportXlsxAdaptateur;

@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinamedic.rapport.infrastructure.export.adaptateur;
 
+import ca.vinaitsolution.vinamedic.commun.infrastructure.export.EcritureFichier;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.pdf.ArchivagePdf;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.pdf.DocumentPdf;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.pdf.PolicesPdf;
@@ -8,9 +9,8 @@ import ca.vinaitsolution.vinamedic.commun.infrastructure.pdf.StructurePdf;
 import ca.vinaitsolution.vinamedic.rapport.application.port.ExportRapport;
 import ca.vinaitsolution.vinamedic.rapport.application.vue.FichierRapportVue;
 import ca.vinaitsolution.vinamedic.rapport.application.vue.TableauRapportVue;
-import org.apache.pdfbox.pdmodel.PDDocument;
-import ca.vinaitsolution.vinamedic.rapport.infrastructure.export.EcritureFichier;
 import ca.vinaitsolution.vinamedic.rapport.infrastructure.export.EntetesRapport;
+import org.apache.pdfbox.pdmodel.PDDocument;
 import org.springframework.context.MessageSource;
 
 import java.time.ZoneId;

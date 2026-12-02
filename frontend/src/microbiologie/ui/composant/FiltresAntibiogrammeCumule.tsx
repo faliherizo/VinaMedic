@@ -1,4 +1,4 @@
-import { useId, type SyntheticEvent } from "react";
+import { useId, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { libelleTraduit } from "../../../commun/domaine/regle/libelleTraduit";
@@ -7,6 +7,7 @@ import { ChampFormulaire } from "../../../commun/ui/composant/ChampFormulaire";
 import { useOptionsCumul } from "../../application/cas-utilisation/useAntibiogrammeCumule";
 import type { FiltreMultiple, FiltresCumul, OptionsCumul } from "../../domaine/modele/AntibiogrammeCumule";
 import { FILTRES_MULTIPLES, filtresDesParametres } from "../../domaine/regle/filtresCumul";
+import { SEUIL_RECHERCHE, correspondALaRecherche } from "../../domaine/regle/rechercheOptions";
 
 interface Option {
   readonly valeur: string;
@@ -40,21 +41,44 @@ interface ProprietesCases {
   readonly erreur: unknown;
 }
 
+/**
+ * Recherche dans une longue liste de cases (VM-14b) : les cases qui ne correspondent pas sont masquées, jamais décochées — une case
+ * cochée et masquée reste soumise. Le nombre de valeurs affichées est annoncé sans déplacer le focus.
+ */
+function RechercheCases({ nom, saisie, affichees, total, onSaisir }: { readonly nom: FiltreMultiple; readonly saisie: string;
+  readonly affichees: number; readonly total: number; readonly onSaisir: (saisie: string) => void; }) {
+  const { t } = useTranslation();
+  const id = useId();
+  return (
+    <div className="champ recherche-cases">
+      <label htmlFor={id}>{t("microbiologie.cumul.filtres.rechercher", { filtre: t(`microbiologie.cumul.filtres.${nom}`) })}</label>
+      <input id={id} type="search" value={saisie} onChange={(evenement) => { onSaisir(evenement.target.value); }}
+        aria-describedby={`${id}-nombre`} />
+      <p id={`${id}-nombre`} role="status">{t("microbiologie.cumul.filtres.affichees", { count: affichees, total })}</p>
+    </div>
+  );
+}
+
 /** Choix multiples d'un filtre : cases à cocher natives de 44 px ; l'erreur de l'API pour ce paramètre est reliée au groupe. */
 function CasesFiltre({ nom, options, choisies, erreur }: ProprietesCases) {
   const { t } = useTranslation();
   const id = useId();
+  const [saisie, setSaisie] = useState("");
   const code = erreur instanceof ErreurApi ? erreur.erreurDuChamp(nom) : undefined;
+  const visibles = new Set(options.filter((option) => correspondALaRecherche(option.libelle, saisie)).map((option) => option.valeur));
   return (
     <fieldset className="champ-formulaire" aria-describedby={code === undefined ? undefined : `${id}-erreur`}>
       <legend>{t(`microbiologie.cumul.filtres.${nom}`)}</legend>
       {code !== undefined && (
         <p id={`${id}-erreur`} className="erreur-champ">{t(`commun.erreur.${code}`, { defaultValue: t("commun.erreur.commun.validation.invalide") })}</p>
       )}
+      {options.length >= SEUIL_RECHERCHE && (
+        <RechercheCases nom={nom} saisie={saisie} affichees={visibles.size} total={options.length} onSaisir={setSaisie} />
+      )}
       {options.length === 0 ? <p>{t("microbiologie.cumul.filtres.aucuneOption")}</p> : (
         <div className="cases-filtre">
           {options.map((option) => (
-            <label key={option.valeur} className="case">
+            <label key={option.valeur} className="case" hidden={!visibles.has(option.valeur)}>
               <input type="checkbox" name={nom} value={option.valeur} defaultChecked={choisies.includes(option.valeur)} />
               {option.libelle}
             </label>

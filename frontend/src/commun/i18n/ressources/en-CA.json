@@ -1155,7 +1155,10 @@
         "antimicrobien": "Antibiotics",
         "classeAtc": "ATC classes",
         "aucuneOption": "No value available.",
-        "calculer": "Calculate the cumulative antibiogram"
+        "calculer": "Calculate the cumulative antibiogram",
+        "rechercher": "Search: {{filtre}}",
+        "affichees_one": "{{count}} of {{total}} shown",
+        "affichees_other": "{{count}} of {{total}} shown"
       },
       "refus": {
         "titre": "The calculation was refused: correct the scope.",
