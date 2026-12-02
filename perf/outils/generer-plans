@@ -992,6 +992,43 @@ VM14 = plan("VM-14 — antibiogramme cumulé : calcul d'une année (premier isol
 ])
 
 
+# VM-15, ADR 0055 : rapports composés à la lecture par les sources publiées, sur le jeu volume. Les lectrices exécutent le rapport
+# préconfiguré de volume (rapport volume-vm15-001 : consommation d'octobre 2026 par antimicrobien), puis des rapports ad hoc des
+# quatre types sur la même période ; un fil exporte en CSV, XLSX et PDF/A ; le superutilisateur revoit le modèle sur la version lue
+# (ETag → If-Match, un seul fil : 204).
+RAPPORT = "/api/v1/rapport"
+OCTOBRE_RAPPORT = '"du": "2026-10-01", "au": "2026-10-31"'
+
+VM15 = plan("VM-15 — rapports : préconfiguré, ad hoc des quatre types, exports CSV / XLSX / PDF, révision d'un modèle", [
+    groupe("Pharmaciennes et gestionnaire du programme (rapports en temps réel)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/rapport/types", RAPPORT + "/types", "200")
+           + requete("GET /api/v1/rapport/modeles", RAPPORT + "/modeles", "200", enfants=extraire("modeleRapport", "$[0].id"))
+           + requete("GET /api/v1/rapport/modeles/{id}/execution", RAPPORT + "/modeles/${modeleRapport}/execution", "200",
+                     enfants=contenu_attendu('"lignes"'))
+           + requete("POST /api/v1/rapport/executions", RAPPORT + "/executions", "200",
+                     '{"type": "CONSOMMATION", "regroupement": "UNITE", "filtres": {"classesAtc": ["J01"]}, ' + OCTOBRE_RAPPORT + '}')
+           + requete("POST /api/v1/rapport/executions", RAPPORT + "/executions", "200",
+                     '{"type": "INTERVENTIONS", "filtres": {}, "joursGlissants": 30}')
+           + requete("POST /api/v1/rapport/executions", RAPPORT + "/executions", "200",
+                     '{"type": "ALERTES", "filtres": {}, "joursGlissants": 30}')
+           + requete("POST /api/v1/rapport/executions", RAPPORT + "/executions", "200",
+                     '{"type": "RESISTANCE", "filtres": {}, "du": "2026-01-01", "au": "2026-10-31"}')),
+    groupe("Exports des rapports", "${__P(fils_export,2)}", "${__P(duree,120)}",
+           requete("POST /api/v1/rapport/exports", RAPPORT + "/exports?format=csv", "200",
+                   '{"type": "CONSOMMATION", "regroupement": "MOLECULE", "filtres": {}, ' + OCTOBRE_RAPPORT + '}')
+           + requete("POST /api/v1/rapport/exports", RAPPORT + "/exports?format=xlsx", "200",
+                     '{"type": "CONSOMMATION", "regroupement": "MOLECULE", "filtres": {}, ' + OCTOBRE_RAPPORT + '}')
+           + requete("POST /api/v1/rapport/exports", RAPPORT + "/exports?format=pdf", "200",
+                     '{"type": "CONSOMMATION", "regroupement": "MOLECULE", "filtres": {}, ' + OCTOBRE_RAPPORT + '}')),
+    groupe("Superutilisateur (révision du rapport préconfiguré)", "1", "${__P(duree,120)}",
+           attente("2000")
+           + requete("GET /api/v1/rapport/modeles", RAPPORT + "/modeles", "200",
+                     enfants=extraire("modeleRevu", "$[0].id") + extraire("versionRapport", "$[0].version"))
+           + requete("PUT /api/v1/rapport/modeles/{id}", RAPPORT + "/modeles/${modeleRevu}", "204",
+                     '{"libelles": {"fr-CA": "Consommation d\'octobre (mesure)"}, "type": "CONSOMMATION", "regroupement": "MOLECULE", '
+                     '"filtres": {}, ' + OCTOBRE_RAPPORT + '}', entete("If-Match", '"${versionRapport}"'))),
+])
+
 # VM-07 : consommation calculée à la lecture (ADR 0047) sur le jeu « volume » : octobre 2026 entier (60 000 administrations de
 # pharmacie volume-002, 2 000 séjours de parcours volume-001), ventilé par unité puis par molécule ; valeurs proposées aux
 # filtres ; conversions du tenant. L'administrateur ajoute une conversion propre au tir (paire inédite : 201, jamais 409).
@@ -1069,6 +1106,7 @@ if __name__ == "__main__":
     (PLANS / "vm12.jmx").write_text(VM12, encoding="utf-8")
     (PLANS / "vm13.jmx").write_text(VM13, encoding="utf-8")
     (PLANS / "vm14.jmx").write_text(VM14, encoding="utf-8")
+    (PLANS / "vm15.jmx").write_text(VM15, encoding="utf-8")
     (PLANS / "vm07.jmx").write_text(VM07, encoding="utf-8")
     (PLANS / "vm08.jmx").write_text(VM08, encoding="utf-8")
     (PLANS / "vm04.jmx").write_text(VM04, encoding="utf-8")

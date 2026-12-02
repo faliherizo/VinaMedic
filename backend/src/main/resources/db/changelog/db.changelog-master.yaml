@@ -45,6 +45,9 @@ databaseChangeLog:
       file: intervention/intervention.changelog.yaml
       relativeToChangelogFile: true
   - include:
+      file: rapport/rapport.changelog.yaml
+      relativeToChangelogFile: true
+  - include:
       file: configuration/configuration.changelog.yaml
       relativeToChangelogFile: true
   - include:

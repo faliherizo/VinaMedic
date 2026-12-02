@@ -50,6 +50,7 @@ import vm05 from "../donnees/vm05-antibiogrammes.json" with { type: "json" };
 import vm10 from "../donnees/vm10-alertes.json" with { type: "json" };
 import vm12 from "../donnees/vm12-interventions.json" with { type: "json" };
 import vm13 from "../donnees/vm13-notes.json" with { type: "json" };
+import vm15 from "../donnees/vm15-rapports.json" with { type: "json" };
 import vm14 from "../donnees/vm14-antibiogramme-cumule.json" with { type: "json" };
 import vm07 from "../donnees/vm07-consommation.json" with { type: "json" };
 import vm08 from "../donnees/vm08-ligne-du-temps.json" with { type: "json" };
@@ -905,4 +906,18 @@ export const VM13 = {
   tenant: texte(vm13.tenant, "tenant"),
   attendus: Object.fromEntries(Object.entries(vm13.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
     Readonly<Record<keyof typeof vm13.attendus, string>>,
+};
+
+/** VM-15 — rapports : même tenant que VM-12 (catalogues d'intervention), rapports préconfigurés de démonstration. */
+valeursAuGabarit(vm15.intervention.gabaritRecommandation);
+exiger(vm15.tenant === vm12.tenant, "VM-15 : tenant identique à VM-12 (catalogues et rapports préconfigurés de démonstration)");
+exiger(/^[A-Z0-9][A-Z0-9_.-]{0,39}$/.test(vm15.attendus.codeModele), "VM-15 : code du rapport préconfiguré conforme");
+exiger(ECRANS.some((ecran) => ecran.chemin === vm15.attendus.ecranRapports && ecran.titre === vm15.attendus.titreRapports)
+  && ECRANS.some((ecran) => ecran.chemin === vm15.attendus.ecranModeles && ecran.titre === vm15.attendus.titreModeles),
+  "VM-15 : les deux écrans figurent dans ecrans.json avec le même titre");
+export const VM15 = {
+  ...vm15,
+  tenant: texte(vm15.tenant, "tenant"),
+  attendus: Object.fromEntries(Object.entries(vm15.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
+    Readonly<Record<keyof typeof vm15.attendus, string>>,
 };

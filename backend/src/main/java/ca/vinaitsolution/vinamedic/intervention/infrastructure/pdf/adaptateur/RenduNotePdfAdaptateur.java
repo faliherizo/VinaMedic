@@ -1,33 +1,25 @@
 package ca.vinaitsolution.vinamedic.intervention.infrastructure.pdf.adaptateur;
 
 import ca.vinaitsolution.vinamedic.commun.infrastructure.codebarre.Code128;
+import ca.vinaitsolution.vinamedic.commun.infrastructure.pdf.ArchivagePdf;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.pdf.Coupure;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.pdf.PolicesPdf;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.pdf.StructurePdf;
 import ca.vinaitsolution.vinamedic.intervention.application.port.RenduNotePdf;
 import ca.vinaitsolution.vinamedic.intervention.application.vue.DocumentNoteVue;
-import org.apache.pdfbox.cos.COSArray;
 import org.apache.pdfbox.cos.COSName;
-import org.apache.pdfbox.cos.COSString;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.documentinterchange.logicalstructure.PDStructureElement;
-import org.apache.pdfbox.pdmodel.graphics.color.PDOutputIntent;
-import org.bouncycastle.crypto.digests.SHA256Digest;
 import org.springframework.context.MessageSource;
 
-import java.awt.color.ColorSpace;
-import java.awt.color.ICC_Profile;
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -50,7 +42,6 @@ public final class RenduNotePdfAdaptateur implements RenduNotePdf {
     static final float INTERLIGNE = 1.35f;
     static final float MODULE = 0.9f;
     static final float HAUTEUR_BARRES = 26;
-    static final String SRGB = "sRGB IEC61966-2.1";
     private static final DateTimeFormatter INSTANT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     private final MessageSource messages;
@@ -89,7 +80,7 @@ public final class RenduNotePdfAdaptateur implements RenduNotePdf {
         try (PDDocument pdf = new PDDocument(); ByteArrayOutputStream sortie = new ByteArrayOutputStream()) {
             String titre = document.typeDocument().libelle();
             StructurePdf structure = StructurePdf.preparer(pdf, titre, document.edition().langue());
-            archivable(pdf, titre + "|" + document.edition().produitLe());
+            ArchivagePdf.appliquer(pdf, titre + "|" + document.edition().produitLe());
             Redacteur redacteur = new Redacteur(pdf, PolicesPdf.charger(pdf, polices.normale(), polices.grasse()), structure);
             redacteur.nouvellePage();
             redacteur.ecrire("H1", titre, true, TITRE);
@@ -128,25 +119,6 @@ public final class RenduNotePdfAdaptateur implements RenduNotePdf {
 
     private String texte(String cle, Locale langue, Object... arguments) {
         return messages.getMessage(PREFIXE + cle, arguments, langue);
-    }
-
-    /** PDF/A-2b : intention de sortie sRGB et identifiant de fichier stable pour le même contenu et la même édition. */
-    private static void archivable(PDDocument pdf, String graine) throws IOException {
-        PDOutputIntent intention = new PDOutputIntent(pdf, new ByteArrayInputStream(ICC_Profile.getInstance(ColorSpace.CS_sRGB).getData()));
-        intention.setInfo(SRGB);
-        intention.setOutputCondition(SRGB);
-        intention.setOutputConditionIdentifier(SRGB);
-        intention.setRegistryName("http://www.color.org");
-        pdf.getDocumentCatalog().addOutputIntent(intention);
-        byte[] octets = graine.getBytes(StandardCharsets.UTF_8);
-        SHA256Digest sha256 = new SHA256Digest();
-        sha256.update(octets, 0, octets.length);
-        byte[] empreinte = new byte[sha256.getDigestSize()];
-        sha256.doFinal(empreinte, 0);
-        COSArray identifiant = new COSArray();
-        identifiant.add(new COSString(Arrays.copyOf(empreinte, 16)));
-        identifiant.add(new COSString(Arrays.copyOf(empreinte, 16)));
-        pdf.getDocument().getTrailer().setItem(COSName.ID, identifiant);
     }
 
     /** Mise en page d'une colonne de texte, pages ajoutées au besoin, chaque bloc balisé dans l'ordre de lecture. */

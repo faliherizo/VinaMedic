@@ -59,6 +59,7 @@ le faut, ce que la décision devient ici. Les nouvelles décisions de VinaMedic 
 | [0052](0052-interventions-historique-en-ajout-seul-alerte-traitee-par-port-publie.md) | Interventions (module `intervention`) : historique en ajout seul dont l'état courant n'est qu'une projection, correction par entrée motivée ; types et résultats = catalogues désignés ; alerte close « traitée » par le port de commande publié `TraitementAlertes` de `decision`, dans l'unité de travail de l'intervention ; piste d'audit au journal de preuve | Accepté |
 | [0053](0053-listes-de-travail-composees-a-la-lecture.md) | Listes de travail composées à la lecture (séjours en cours de la portée ∪ ajoutés − retirés) ; seules les décisions du pharmacien sont conservées ; transfert du suivi journalisé dans la transaction | Accepté |
 | [0054](0054-notes-evolutives-scellees-pdfa.md) | Notes évolutives : versions et signatures en ajout seul, signature après ressaisie du mot de passe, empreinte SHA-256 scellée Ed25519, PDF/A-2b balisé avec Code 128 | Accepté |
+| [0055](0055-rapports-composes-par-sources-publiees.md) | Rapports composés à la lecture par des sources publiées (une stratégie par type), modèles préconfigurés à période fixe ou glissante, exports CSV / XLSX / PDF-A sans troncature | Accepté |
 
 **Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
 aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à
