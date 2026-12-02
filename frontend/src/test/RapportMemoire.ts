@@ -1,5 +1,6 @@
 import type { RapportGateway } from "../rapport/application/port/RapportGateway";
-import type { CriteresRapport, FormatExport, ModeleRapport, SaisieModeleRapport, TableauRapport, TypeRapport } from "../rapport/domaine/modele/Rapport";
+import type { CriteresRapport, FormatExport, ModeleRapport, SaisieModeleRapport, TableauRapport, TypeRapport, ValeurFiltre }
+  from "../rapport/domaine/modele/Rapport";
 import type { FichierTelecharge } from "../commun/domaine/modele/FichierTelecharge";
 import { ErreurApi, type ConflitVersion } from "../commun/domaine/erreur/ErreursApi";
 import { parCode } from "../rapport/domaine/regle/modeles";
@@ -33,6 +34,17 @@ export const CORRELATIONS: TableauRapport = { type: "CORRELATION",
   lignes: [["Hôpital Nord", "2026-T1", "410.5", "12.5", "3.2", "9800"], ["Hôpital Nord", "2026-T2", "385", "", "2.9", "9650"]],
   syntheses: [{ code: "consommation-resistance", valeur: "0.82", points: 12 }, { code: "consommation-evenements", valeur: null, points: 2 }] };
 
+/** Valeurs proposées aux filtres de la doublure ; un filtre absent n'est connu d'aucune dimension (400 sur `filtre`). */
+export const VALEURS: Readonly<Record<string, readonly ValeurFiltre[]>> = {
+  installations: [{ valeur: "11111111-1111-4111-8111-111111111111", libelles: { "fr-CA": "Hôpital Nord" } }],
+  unites: [], molecules: [], classesAtc: [], antimicrobiens: [], evenements: [],
+  regles: [{ valeur: "DUREE", libelles: { "fr-CA": "Durée de traitement" } }, { valeur: "DOSE", libelles: { "fr-CA": "Dose" } }],
+  organismes: [{ valeur: "22222222-2222-4222-8222-222222222222", libelles: { "fr-CA": "Escherichia coli", "en-CA": "Escherichia coli" } }],
+  types: [["DESESCALADE", "Désescalade"], ["ARRET", "Arrêt du traitement"], ["VOIE", "Changement de voie"], ["DOSE", "Ajustement de dose"],
+    ["DUREE", "Durée"], ["CONSULTATION", "Consultation"], ["ALLERGIE", "Allergie"], ["DOSAGE", "Dosage sérique"], ["INTERACTION", "Interaction"]]
+    .map(([valeur, libelle]) => ({ valeur: valeur ?? "", libelles: { "fr-CA": libelle ?? "" } })),
+};
+
 function invalide(champ: string, code: string): Promise<never> {
   return Promise.reject(new ErreurApi(400, "commun.validation.invalide", [{ champ, code }]));
 }
@@ -46,6 +58,8 @@ export class RapportMemoire implements RapportGateway {
   tableaux: Readonly<Record<string, TableauRapport>> = { INTERVENTIONS, CONSOMMATION, CORRELATION: CORRELATIONS };
   executions: CriteresRapport[] = [];
   exports: { readonly criteres: CriteresRapport; readonly format: FormatExport }[] = [];
+  exportsModele: { readonly id: string; readonly format: FormatExport }[] = [];
+  valeurs: Readonly<Record<string, readonly ValeurFiltre[]>> = VALEURS;
   estEnPanne = false;
   /** Seul l'export échoue (ex. rapport trop volumineux). */
   estExportEnPanne = false;
@@ -75,6 +89,11 @@ export class RapportMemoire implements RapportGateway {
     return Promise.resolve({ nom: `rapport-${criteres.type.toLowerCase()}.${format}`, contenu: new Blob(["rapport"]) });
   }
 
+  listerValeursFiltre(filtre: string): Promise<readonly ValeurFiltre[]> {
+    const valeurs = this.valeurs[filtre];
+    return valeurs === undefined ? invalide("filtre", "rapport.filtre.inconnu") : Promise.resolve(valeurs);
+  }
+
   listerModeles(): Promise<readonly ModeleRapport[]> {
     return this.estEnPanne ? Promise.reject(new ErreurApi(500, "commun.erreur-interne")) : Promise.resolve(parCode(this.modeles));
   }
@@ -90,6 +109,9 @@ export class RapportMemoire implements RapportGateway {
   modifierModele(id: string, saisie: SaisieModeleRapport, version: number): Promise<void> {
     const modele = this.modeles.find((candidat) => candidat.id === id);
     if (modele === undefined) return Promise.reject(new ErreurApi(404, "rapport.modele.introuvable"));
+    if ((saisie.filtres["organismes"] ?? []).some((organisme) => !UUID.test(organisme))) {
+      return invalide("organismes", "microbiologie.cumul.organisme-invalide");
+    }
     if (modele.version !== version) return Promise.reject(new ErreurApi(409, "commun.conflit.modification-concurrente", [], AUTRUI));
     if (RapportMemoire.estPeriodeInvalide(saisie)) return invalide("periode", "rapport.periode.invalide");
     this.modeles = this.modeles.map((candidat) => (candidat.id === id ? { ...candidat, ...saisie, code: modele.code, version: version + 1 }
@@ -110,5 +132,12 @@ export class RapportMemoire implements RapportGateway {
     const modele = this.modeles.find((candidat) => candidat.id === id);
     if (modele === undefined) return Promise.reject(new ErreurApi(404, "rapport.modele.introuvable"));
     return Promise.resolve(this.tableaux[modele.type] ?? INTERVENTIONS);
+  }
+
+  exporterModele(id: string, format: FormatExport): Promise<FichierTelecharge> {
+    const modele = this.modeles.find((candidat) => candidat.id === id);
+    if (modele === undefined) return Promise.reject(new ErreurApi(404, "rapport.modele.introuvable"));
+    this.exportsModele.push({ id, format });
+    return Promise.resolve({ nom: `rapport-${modele.code.toLowerCase()}.${format}`, contenu: new Blob(["rapport"]) });
   }
 }

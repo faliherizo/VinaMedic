@@ -3497,15 +3497,15 @@
       "CORRELATION": "Corrélations consommation, résistance et événements"
     },
     "filtre": {
-      "installations": "Installations (identifiants)",
-      "unites": "Unités de soins (identifiants)",
-      "molecules": "Antimicrobiens (codes)",
-      "classesAtc": "Classes ATC (ex. J01D)",
-      "regles": "Règles de dépistage (codes)",
-      "types": "Types d'intervention (codes)",
-      "organismes": "Organismes (identifiants)",
-      "antimicrobiens": "Antimicrobiens testés (codes)",
-      "evenements": "Organismes événements, ex. C. difficile (identifiants)"
+      "installations": "Installations",
+      "unites": "Unités de soins",
+      "molecules": "Antimicrobiens administrés",
+      "classesAtc": "Classes ATC",
+      "regles": "Règles de dépistage",
+      "types": "Types d'intervention",
+      "organismes": "Organismes",
+      "antimicrobiens": "Antimicrobiens testés",
+      "evenements": "Organismes événements (ex. C. difficile)"
     },
     "regroupement": {
       "MOLECULE": "Par antimicrobien",
@@ -3563,8 +3563,11 @@
       "au": "Au",
       "regroupement": "Regroupement",
       "filtres": "Filtres",
-      "aideValeurs": "Plusieurs valeurs : séparez-les par des virgules. Vide : aucun filtre.",
-      "produire": "Produire le rapport"
+      "produire": "Produire le rapport",
+      "rechercher": "Rechercher : {{filtre}}",
+      "affichees_one": "{{count}} sur {{total}} affichée",
+      "affichees_other": "{{count}} sur {{total}} affichées",
+      "aucuneValeur": "Aucune valeur n'est encore proposée pour ce filtre."
     },
     "preconfigures": {
       "titre": "Rapports préconfigurés",
@@ -3578,7 +3581,8 @@
       "nombre_other": "{{count}} lignes."
     },
     "graphique": {
-      "titre": "{{mesure}} — les plus grandes valeurs"
+      "titre": "{{mesure}} — les plus grandes valeurs",
+      "mesure": "Mesure tracée"
     },
     "tableau": "Rapport : {{type}}",
     "tiret": "—",

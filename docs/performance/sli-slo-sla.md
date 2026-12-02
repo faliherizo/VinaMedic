@@ -199,6 +199,8 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `PUT /api/v1/rapport/modeles/{id}` | E1 | 500 ms | à mesurer (plan `vm15`) — écriture conditionnelle sur la version lue (If-Match) |
 | `POST /api/v1/rapport/executions` | T1 | 5 s | à mesurer (plan `vm15`) — rapport ad hoc en temps réel (classe « rapport ad hoc ») : calcul de la source par son port publié, période ≤ 366 jours, ≤ 2 000 lignes (VM-15, ADR 0055) ; type `CORRELATION` mesuré par le plan `vm16` : ≤ 12 tranches × ≤ 10 niveaux × 2 calculs d'antibiogramme cumulé (VM-16, ADR 0056) |
 | `GET /api/v1/rapport/modeles/{id}/execution` | T1 | 5 s | à mesurer (plan `vm15`) — rapport préconfiguré, période résolue au jour ; mêmes bornes que l'ad hoc |
+| `GET /api/v1/rapport/filtres/{filtre}/valeurs` | L2 | 300 ms | à mesurer (plan `vm15`) — valeurs proposées à un filtre : référentiel du tenant lu par le port publié de la dimension (installations, unités, molécules, classes ATC, organismes, règles, types d'intervention), libellés par langue (VM-15b) |
+| `GET /api/v1/rapport/modeles/{id}/export` | T1 | 5 s | à mesurer (plan `vm15`) — rapport préconfiguré exporté, période résolue par le serveur au jour de l'export ; mêmes bornes et formats que l'export ad hoc (VM-15b) |
 | `POST /api/v1/rapport/exports` | T1 | 5 s | à mesurer (plan `vm15`) — même calcul rendu en CSV, XLSX ou PDF/A-2b balisé (EF-06) |
 | `GET /api/v1/laboratoire/parametres` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `POST /api/v1/laboratoire/parametres` | E1 | 500 ms | à mesurer (fin de semaine) |

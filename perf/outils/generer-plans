@@ -994,14 +994,17 @@ VM14 = plan("VM-14 — antibiogramme cumulé : calcul d'une année (premier isol
 
 # VM-15, ADR 0055 : rapports composés à la lecture par les sources publiées, sur le jeu volume. Les lectrices exécutent le rapport
 # préconfiguré de volume (rapport volume-vm15-001 : consommation d'octobre 2026 par antimicrobien), puis des rapports ad hoc des
-# quatre types sur la même période ; un fil exporte en CSV, XLSX et PDF/A ; le superutilisateur revoit le modèle sur la version lue
+# quatre types sur la même période, après avoir lu les valeurs proposées aux filtres (VM-15b) ; un fil exporte en CSV, XLSX et PDF/A,
+# puis le rapport préconfiguré par son identifiant (VM-15b) ; le superutilisateur revoit le modèle sur la version lue
 # (ETag → If-Match, un seul fil : 204).
 RAPPORT = "/api/v1/rapport"
 OCTOBRE_RAPPORT = '"du": "2026-10-01", "au": "2026-10-31"'
 
-VM15 = plan("VM-15 — rapports : préconfiguré, ad hoc des quatre types, exports CSV / XLSX / PDF, révision d'un modèle", [
+VM15 = plan("VM-15 — rapports : valeurs des filtres, préconfiguré, ad hoc des quatre types, exports CSV / XLSX / PDF, révision d'un modèle", [
     groupe("Pharmaciennes et gestionnaire du programme (rapports en temps réel)", "${__P(fils,10)}", "${__P(duree,120)}",
            requete("GET /api/v1/rapport/types", RAPPORT + "/types", "200")
+           + requete("GET /api/v1/rapport/filtres/{filtre}/valeurs", RAPPORT + "/filtres/molecules/valeurs", "200")
+           + requete("GET /api/v1/rapport/filtres/{filtre}/valeurs", RAPPORT + "/filtres/unites/valeurs", "200")
            + requete("GET /api/v1/rapport/modeles", RAPPORT + "/modeles", "200", enfants=extraire("modeleRapport", "$[0].id"))
            + requete("GET /api/v1/rapport/modeles/{id}/execution", RAPPORT + "/modeles/${modeleRapport}/execution", "200",
                      enfants=contenu_attendu('"lignes"'))
@@ -1019,7 +1022,9 @@ VM15 = plan("VM-15 — rapports : préconfiguré, ad hoc des quatre types, expor
            + requete("POST /api/v1/rapport/exports", RAPPORT + "/exports?format=xlsx", "200",
                      '{"type": "CONSOMMATION", "regroupement": "MOLECULE", "filtres": {}, ' + OCTOBRE_RAPPORT + '}')
            + requete("POST /api/v1/rapport/exports", RAPPORT + "/exports?format=pdf", "200",
-                     '{"type": "CONSOMMATION", "regroupement": "MOLECULE", "filtres": {}, ' + OCTOBRE_RAPPORT + '}')),
+                     '{"type": "CONSOMMATION", "regroupement": "MOLECULE", "filtres": {}, ' + OCTOBRE_RAPPORT + '}')
+           + requete("GET /api/v1/rapport/modeles", RAPPORT + "/modeles", "200", enfants=extraire("modeleExporte", "$[0].id"))
+           + requete("GET /api/v1/rapport/modeles/{id}/export", RAPPORT + "/modeles/${modeleExporte}/export?format=xlsx", "200")),
     groupe("Superutilisateur (révision du rapport préconfiguré)", "1", "${__P(duree,120)}",
            attente("2000")
            + requete("GET /api/v1/rapport/modeles", RAPPORT + "/modeles", "200",

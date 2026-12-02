@@ -9,7 +9,6 @@ import { useExecutionModele, useModelesRapport, useRapport, useTypesRapport } fr
 import type { CriteresRapport, ModeleRapport } from "../../domaine/modele/Rapport";
 import { criteresDepuisUrl, erreursDesCriteres, parametresDesCriteres, trenteDerniersJours, type ErreurCriteres }
   from "../../domaine/regle/criteres";
-import { criteresDuModele } from "../../domaine/regle/modeles";
 import { ChampCritere } from "../composant/ChampCritere";
 import { FormulaireRapport } from "../composant/FormulaireRapport";
 import { ResultatsRapport } from "../composant/ResultatsRapport";
@@ -47,13 +46,13 @@ function ChoixModele({ modeles, choisi, onExecuter }: { readonly modeles: readon
   );
 }
 
+/** Rapport préconfiguré : exécuté et exporté par son identifiant, le serveur résolvant seul sa période au jour (VM-15b). */
 function ResultatsModele({ modele }: { readonly modele: ModeleRapport }) {
-  const [aujourdhui] = useState(() => new Date());
-  return <ResultatsRapport requete={useExecutionModele(modele.id)} criteres={criteresDuModele(modele, aujourdhui)} />;
+  return <ResultatsRapport requete={useExecutionModele(modele.id)} source={{ modele: modele.id }} />;
 }
 
 function ResultatsAdHoc({ criteres }: { readonly criteres: CriteresRapport }) {
-  return <ResultatsRapport requete={useRapport(criteres, true)} criteres={criteres} />;
+  return <ResultatsRapport requete={useRapport(criteres, true)} source={{ criteres }} />;
 }
 
 /** Critères ad hoc portés par l'adresse : refus prévus par l'écran seulement après une demande (un type présent). */

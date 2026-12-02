@@ -9,18 +9,25 @@ export interface Barre {
 }
 
 export interface Graphique {
-  /** Code de la colonne mesurée : la première colonne numérique. */
+  /** Code de la colonne mesurée : celle choisie, sinon la première colonne numérique. */
   readonly mesure: string;
   readonly barres: readonly Barre[];
   readonly maximum: number;
 }
 
+/** Mesures que le graphique peut tracer : les colonnes numériques, dans l'ordre du tableau (VM-15b). */
+export function mesuresDu(tableau: TableauRapport): readonly string[] {
+  return tableau.colonnes.filter((colonne) => colonne.nature === "NOMBRE").map((colonne) => colonne.code);
+}
+
 /**
- * Barres du rapport (EF-07) : la première mesure, libellée par les colonnes texte de la ligne ; les plus grandes d'abord, au plus 15.
- * Aucun graphique sans mesure ni valeur calculable.
+ * Barres du rapport (EF-07) : la mesure choisie (VM-15b), sinon la première, libellée par les colonnes texte de la ligne ; les plus
+ * grandes d'abord, au plus 15. Aucun graphique sans mesure ni valeur calculable.
  */
-export function graphiqueDu(tableau: TableauRapport): Graphique | null {
-  const mesure = tableau.colonnes.findIndex((colonne) => colonne.nature === "NOMBRE");
+export function graphiqueDu(tableau: TableauRapport, choisie = ""): Graphique | null {
+  const numeriques = mesuresDu(tableau);
+  const code = numeriques.includes(choisie) ? choisie : numeriques[0];
+  const mesure = tableau.colonnes.findIndex((colonne) => colonne.code === code);
   const colonneMesuree = tableau.colonnes[mesure];
   if (colonneMesuree === undefined) return null;
   const textes = tableau.colonnes.flatMap((colonne, rang) => (colonne.nature === "TEXTE" ? [rang] : []));

@@ -2,7 +2,7 @@
 
 | Exigences couvertes | Jeu de données | Étapes |
 |---|---|---|
-| EF-04 (DV-2.3), EF-05 (DV-2.4), EF-06 (DV-2.5), EF-07 (DV-2.6) ; EF-03 — story [VM-15](../../../docs/stories/VM-15.md), [ADR 0055](../../../docs/adr/0055-rapports-composes-par-sources-publiees.md) ; EF-27 (DV-2.26) — story [VM-16](../../../docs/stories/VM-16.md), [ADR 0056](../../../docs/adr/0056-correlations-par-niveau-et-periode.md) | [`rapports.json`](../resources/donnees/rapports.json) | `EtapesRapports`, `EtapesCommunes` |
+| EF-04 (DV-2.3), EF-05 (DV-2.4), EF-06 (DV-2.5), EF-07 (DV-2.6) ; EF-03 — stories [VM-15](../../../docs/stories/VM-15.md) et [VM-15b](../../../docs/stories/VM-15b.md), [ADR 0055](../../../docs/adr/0055-rapports-composes-par-sources-publiees.md) ; EF-27 (DV-2.26) — story [VM-16](../../../docs/stories/VM-16.md), [ADR 0056](../../../docs/adr/0056-correlations-par-niveau-et-periode.md) | [`rapports.json`](../resources/donnees/rapports.json) | `EtapesRapports`, `EtapesCommunes` |
 
 **Ce que le client attend.** L'équipe d'antibiogouvernance obtient en temps réel les rapports dont elle a besoin : consommation,
 alertes du dépistage, interventions et leur suivi (total, acceptées, refusées, en attente), profils de résistance. Elle combine
@@ -82,6 +82,33 @@ Fonctionnalité: Rapports préconfigurés et ad hoc, filtres combinés, exports
     Et la réponse est refusée avec le code « rapport.periode.invalide »
 ```
 
+## Valeurs proposées aux filtres (EF-04, VM-15b)
+
+Les filtres se choisissent parmi les référentiels du tenant (types d'intervention, règles, lieux, molécules, organismes), libellés
+dans chaque langue, plutôt que par saisie de codes.
+
+```gherkin
+  Scénario: EF-04 — le filtre des types d'intervention propose les types en vigueur, libellés
+    Quand « pharmacienne ATB » consulte les valeurs proposées au filtre « types »
+    Alors la réponse a le statut 200
+    Et le champ « $ » compte 2 éléments
+    Et le champ « $[?(@.valeur == 'DESESCALADE')].libelles['fr-CA'] » vaut « ["Désescalade"] »
+    Et la réponse ne contient pas « ANCIEN »
+
+  Scénario: EF-04 — la superutilisatrice qui compose un rapport préconfiguré lit aussi les valeurs proposées
+    Quand « superutilisatrice » consulte les valeurs proposées au filtre « types »
+    Alors la réponse a le statut 200
+
+  Scénario: EF-04 — un filtre qu'aucun rapport n'admet est refusé en nommant le filtre
+    Quand « pharmacienne ATB » consulte les valeurs proposées au filtre « patients »
+    Alors la réponse a le statut 400
+    Et l'erreur nomme le champ « filtre » avec le code « rapport.filtre.inconnu »
+
+  Scénario: EF-04 — sans permission sur les rapports, aucune valeur n'est proposée (403)
+    Quand « conseillère PCI » consulte les valeurs proposées au filtre « types »
+    Alors la réponse a le statut 403
+```
+
 ## Rapports préconfigurés (EF-05, EF-03)
 
 ```gherkin
@@ -138,6 +165,25 @@ Fonctionnalité: Rapports préconfigurés et ad hoc, filtres combinés, exports
     Quand « pharmacienne ATB » exporte le rapport « interventions de la semaine » en « docx »
     Alors la réponse a le statut 400
     Et la réponse est refusée avec le code « rapport.format.inconnu »
+
+  Scénario: EF-06 — un rapport préconfiguré s'exporte par son identifiant, sa période résolue par le serveur (VM-15b)
+    Étant donné cette semaine, deux désescalades dont une acceptée, et un arrêt refusé
+    Et le rapport préconfiguré du jeu, enregistré par la superutilisatrice
+    Quand « pharmacienne ATB » exporte le rapport préconfiguré en « csv »
+    Alors la réponse a le statut 200
+    Et le fichier exporté est une pièce jointe « csv » de type « text/csv »
+    Et le fichier exporté contient « Désescalade;Acceptée;1 »
+
+  Scénario: EF-06 — le rapport préconfiguré d'un organisme ne s'exporte pas pour un autre (404)
+    Étant donné le rapport préconfiguré du jeu, enregistré par la superutilisatrice
+    Quand un autre organisme exporte le rapport préconfiguré en « pdf »
+    Alors la réponse a le statut 404
+    Et la réponse est refusée avec le code « rapport.modele.introuvable »
+
+  Scénario: EF-06 — exporter un rapport préconfiguré demande la permission d'exécuter (403)
+    Étant donné le rapport préconfiguré du jeu, enregistré par la superutilisatrice
+    Quand « superutilisatrice » exporte le rapport préconfiguré en « csv »
+    Alors la réponse a le statut 403
 
   Scénario: EF-05 — sans la permission d'exécuter, aucun rapport n'est produit (403)
     Quand « conseillère PCI » produit le rapport « interventions de la semaine »

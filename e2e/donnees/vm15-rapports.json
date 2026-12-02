@@ -2,9 +2,10 @@
   "libelles": {
     "suite": "VM-15 — rapports préconfigurés et ad hoc, graphique, exports",
     "preconfigure": "un rapport préconfiguré de l'organisme s'exécute et montre son tableau (CA-4)",
-    "adHoc": "un rapport ad hoc des interventions filtré par type montre graphique et tableau, critères dans l'adresse (CA-2, CA-3, CA-6)",
+    "adHoc": "un rapport ad hoc des interventions filtré par type coché montre graphique et tableau, critères dans l'adresse (CA-2, CA-3, CA-6, VM-15b)",
     "export": "le rapport affiché s'exporte en CSV, nommé par le serveur (CA-5)",
-    "modeles": "l'écran des rapports préconfigurés liste ceux de l'organisme et ouvre la création en modale conforme (CA-4)"
+    "modeles": "l'écran des rapports préconfigurés liste ceux de l'organisme et ouvre la création en modale conforme (CA-4)",
+    "exportModele": "un rapport préconfiguré s'exporte par son identifiant, sa période résolue par le serveur (VM-15b)"
   },
   "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
   "intervention": {
@@ -22,14 +23,14 @@
     "executer": "Exécuter le rapport",
     "champType": "Type de rapport",
     "typeInterventions": "Interventions et leur suivi",
-    "champTypes": "Types d'intervention (codes)",
-    "filtreTypes": "DESESCALADE",
+    "champTypes": "Types d'intervention",
     "produire": "Produire le rapport",
     "libelleType": "Désescalade",
     "graphique": "Nombre — les plus grandes valeurs",
     "exportCsv": "Exporter en CSV",
     "fichierCsv": "^rapport-interventions-\\d{4}-\\d{2}-\\d{2}\\.csv$",
     "nouveauModele": "Nouveau rapport préconfiguré",
-    "titreCreation": "Nouveau rapport préconfiguré"
+    "titreCreation": "Nouveau rapport préconfiguré",
+    "fichierCsvModele": "^rapport-interventions-\\d{4}-\\d{2}-\\d{2}\\.csv$"
   }
 }

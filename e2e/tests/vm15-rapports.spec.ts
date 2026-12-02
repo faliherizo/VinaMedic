@@ -17,7 +17,7 @@ async function desescaladeDuTir(request: APIRequestContext): Promise<void> {
 async function composerRapportDesDesescalades(page: Page) {
   await page.goto(ATTENDUS.ecranRapports);
   await page.getByLabel(ATTENDUS.champType).selectOption({ label: ATTENDUS.typeInterventions });
-  await page.getByLabel(ATTENDUS.champTypes).fill(ATTENDUS.filtreTypes);
+  await page.getByRole("group", { name: ATTENDUS.champTypes }).getByRole("checkbox", { name: ATTENDUS.libelleType }).check();
   await page.getByRole("button", { name: ATTENDUS.produire }).click();
 }
 
@@ -65,6 +65,23 @@ test.describe(LIBELLES.suite, () => {
 
     // Assert
     expect((await telechargement).suggestedFilename()).toMatch(new RegExp(ATTENDUS.fichierCsv));
+    await verifierConformite(page);
+  });
+
+  test(LIBELLES.exportModele, async ({ page, request }) => {
+    // Arrange
+    await desescaladeDuTir(request);
+    await page.goto(ATTENDUS.ecranRapports);
+    await page.getByLabel(ATTENDUS.champModele).selectOption({ label: ATTENDUS.libelleModele });
+    await page.getByRole("button", { name: ATTENDUS.executer }).click();
+    await expect(page.getByRole("table")).toBeVisible();
+    const telechargement = page.waitForEvent("download");
+
+    // Act
+    await page.getByRole("button", { name: ATTENDUS.exportCsv }).click();
+
+    // Assert
+    expect((await telechargement).suggestedFilename()).toMatch(new RegExp(ATTENDUS.fichierCsvModele));
     await verifierConformite(page);
   });
 

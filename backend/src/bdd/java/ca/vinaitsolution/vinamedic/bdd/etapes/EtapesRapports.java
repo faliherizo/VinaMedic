@@ -184,6 +184,22 @@ public class EtapesRapports {
                 Jetons.porteur(UUID.randomUUID(), "rapport.executer"));
     }
 
+    @Quand("{texte} consulte les valeurs proposées au filtre {texte}")
+    public void consulterLesValeurs(String profil, String filtre) {
+        executer(get(RAPPORT + "/filtres/" + filtre + "/valeurs"), jeton(profil));
+    }
+
+    @Quand("{texte} exporte le rapport préconfiguré en {texte}")
+    public void exporterModele(String profil, String format) {
+        executer(get(MODELES + "/" + monde.identifiant("modele") + "/export").param("format", format), jeton(profil));
+    }
+
+    @Quand("un autre organisme exporte le rapport préconfiguré en {texte}")
+    public void unAutreOrganismeExporte(String format) {
+        executer(get(MODELES + "/" + monde.identifiant("modele") + "/export").param("format", format),
+                Jetons.porteur(UUID.randomUUID(), "rapport.executer"));
+    }
+
     @Alors("le rapport compte la ligne {texte}")
     public void leRapportCompteLaLigne(String ligne) {
         List<String> lignes = JsonPath.<List<List<String>>>read(monde.derniere().corps(), "$.lignes").stream()

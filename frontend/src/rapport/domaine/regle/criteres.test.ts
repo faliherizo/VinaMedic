@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CriteresRapport } from "../modele/Rapport";
-import { criteresDepuisUrl, erreursDesCriteres, filtresAdmis, parametresDesCriteres, trenteDerniersJours, valeursSaisies } from "./criteres";
+import { criteresDepuisUrl, erreursDesCriteres, filtresAdmis, parametresDesCriteres, trenteDerniersJours, valeursCochees } from "./criteres";
 
 const PAR_DEFAUT = { du: "2026-05-17", au: "2026-06-15" };
 const CRITERES: CriteresRapport = { type: "INTERVENTIONS", du: "2026-06-01", au: "2026-06-30", filtres: { types: ["DESESCALADE", "ARRET"] },
@@ -15,9 +15,9 @@ describe("critères d'un rapport (VM-15, EF-04)", () => {
     expect(periode).toEqual(PAR_DEFAUT);
   });
 
-  it("lit plusieurs valeurs séparées par des virgules ou des sauts de ligne, sans blancs ni doublons", () => {
+  it("retient les valeurs cochées textuelles, sans blancs ni doublons", () => {
     // Act
-    const valeurs = valeursSaisies(" J01D, J01C\nJ01D ,, ");
+    const valeurs = valeursCochees([" J01D", "J01C", "J01D ", "", new Blob()]);
 
     // Assert
     expect(valeurs).toEqual(["J01D", "J01C"]);

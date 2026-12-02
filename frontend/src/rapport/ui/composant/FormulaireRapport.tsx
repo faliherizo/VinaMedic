@@ -1,7 +1,8 @@
 import { useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { CriteresRapport, TypeRapport } from "../../domaine/modele/Rapport";
-import { filtresAdmis, valeursSaisies } from "../../domaine/regle/criteres";
+import { filtresAdmis, valeursCochees } from "../../domaine/regle/criteres";
+import { CasesValeursFiltre } from "./CasesValeursFiltre";
 import { ChampCritere } from "./ChampCritere";
 
 interface Proprietes {
@@ -18,12 +19,12 @@ function texte(formulaire: FormData, nom: string): string {
 }
 
 function criteresSaisis(formulaire: FormData, type: TypeRapport | undefined): CriteresRapport {
-  const filtres = Object.fromEntries((type?.filtres ?? []).map((nom) => [nom, valeursSaisies(texte(formulaire, `filtre-${nom}`))]));
+  const filtres = Object.fromEntries((type?.filtres ?? []).map((nom) => [nom, valeursCochees(formulaire.getAll(`filtre-${nom}`))]));
   return { type: type?.type ?? "", du: texte(formulaire, "du"), au: texte(formulaire, "au"), regroupement: texte(formulaire, "regroupement"),
     filtres: filtresAdmis(filtres, type?.filtres ?? []) };
 }
 
-/** Filtres admis par le type choisi : valeurs multiples séparées par des virgules (EF-04). */
+/** Filtres admis par le type choisi : valeurs multiples cochées parmi le référentiel du tenant (EF-04, VM-15b). */
 function FiltresDuType({ type, criteres, messages }: { readonly type: TypeRapport; readonly criteres: CriteresRapport;
   readonly messages: Readonly<Record<string, string>> }) {
   const { t } = useTranslation();
@@ -32,10 +33,8 @@ function FiltresDuType({ type, criteres, messages }: { readonly type: TypeRappor
       <legend>{t("rapport.formulaire.filtres")}</legend>
       {messages["filtres"] !== undefined && <p className="erreur-champ">{messages["filtres"]}</p>}
       {type.filtres.map((nom) => (
-        <ChampCritere key={nom} libelle={t(`rapport.filtre.${nom}`)} message={messages[nom]} aide={t("rapport.formulaire.aideValeurs")}>
-          {(attributs) => <input {...attributs} name={`filtre-${nom}`} type="text"
-            defaultValue={(criteres.type === type.type ? criteres.filtres[nom] ?? [] : []).join(", ")} />}
-        </ChampCritere>
+        <CasesValeursFiltre key={nom} nom={nom} message={messages[nom]}
+          choisies={criteres.type === type.type ? criteres.filtres[nom] ?? [] : []} />
       ))}
     </fieldset>
   );

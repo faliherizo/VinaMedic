@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { ChampFormulaire, valeurDuChamp } from "../../../commun/ui/composant/ChampFormulaire";
 import { ModaleDialogue } from "../../../commun/ui/composant/ModaleDialogue";
 import { useEcrireModeleRapport } from "../../application/cas-utilisation/useRapports";
 import type { ModeleRapport, SaisieModeleRapport, TypeRapport } from "../../domaine/modele/Rapport";
-import { filtresAdmis, valeursSaisies } from "../../domaine/regle/criteres";
+import { filtresAdmis, valeursCochees } from "../../domaine/regle/criteres";
 import { estGlissante, libellesSaisis, periodeSaisie, typeChoisi } from "../../domaine/regle/modeles";
+import { CasesValeursFiltre } from "../composant/CasesValeursFiltre";
 import { ChampCritere } from "../composant/ChampCritere";
 import { MessageServeur } from "../composant/MessageServeur";
 
@@ -18,7 +20,7 @@ interface Proprietes {
 }
 
 function saisie(formulaire: FormData, code: string, type: TypeRapport): SaisieModeleRapport {
-  const filtres = Object.fromEntries(type.filtres.map((nom) => [nom, valeursSaisies(valeurDuChamp(formulaire, `filtre-${nom}`))]));
+  const filtres = Object.fromEntries(type.filtres.map((nom) => [nom, valeursCochees(formulaire.getAll(`filtre-${nom}`))]));
   return { code, libelles: libellesSaisis(valeurDuChamp(formulaire, "libelles"), valeurDuChamp(formulaire, "libelleEn")),
     type: type.type, filtres: filtresAdmis(filtres, type.filtres), regroupement: valeurDuChamp(formulaire, "regroupement"),
     periode: periodeSaisie(valeurDuChamp(formulaire, "joursGlissants"), valeurDuChamp(formulaire, "du"), valeurDuChamp(formulaire, "au")) };
@@ -34,6 +36,10 @@ function periodeInitiale(modele: ModeleRapport | null): { readonly jours: string
 function CriteresDuType({ type, modele, erreur }: { readonly type: TypeRapport; readonly modele: ModeleRapport | null; readonly erreur: unknown }) {
   const { t } = useTranslation();
   const memeType = modele?.type === type.type;
+  const messageDuChamp = (nom: string) => {
+    const code = erreur instanceof ErreurApi ? erreur.erreurDuChamp(nom) : undefined;
+    return code === undefined ? undefined : t(`commun.erreur.${code}`, { defaultValue: t("rapport.erreur.critereRefuse") });
+  };
   return (
     <>
       <MessageServeur erreur={erreur} champ="regroupement" />
@@ -45,8 +51,8 @@ function CriteresDuType({ type, modele, erreur }: { readonly type: TypeRapport; 
           </select>
         )}
       </ChampCritere>
-      {type.filtres.map((nom) => <ChampFormulaire key={nom} libelle={t(`rapport.filtre.${nom}`)} nom={`filtre-${nom}`} erreur={erreur}
-        aide={t("rapport.formulaire.aideValeurs")} valeurInitiale={(memeType ? modele.filtres[nom] ?? [] : []).join(", ")} />)}
+      {type.filtres.map((nom) => <CasesValeursFiltre key={nom} nom={nom} message={messageDuChamp(nom)}
+        choisies={memeType ? modele.filtres[nom] ?? [] : []} />)}
     </>
   );
 }

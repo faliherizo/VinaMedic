@@ -33,7 +33,8 @@ async function creer(code: string) {
   await rendu.utilisateur.type(within(modale()).getByLabelText("Code"), code);
   await rendu.utilisateur.type(within(modale()).getByLabelText("Libellé (français)"), "Alertes du mois");
   await rendu.utilisateur.selectOptions(within(modale()).getByLabelText("Type de rapport"), "ALERTES");
-  await rendu.utilisateur.type(within(modale()).getByLabelText("Règles de dépistage (codes)"), "DUREE, DOSE");
+  await rendu.utilisateur.click(await within(modale()).findByRole("checkbox", { name: "Durée de traitement" }));
+  await rendu.utilisateur.click(within(modale()).getByRole("checkbox", { name: "Dose" }));
   await rendu.utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer" }));
   return rendu;
 }
@@ -94,7 +95,7 @@ describe("rapports préconfigurés (VM-15, EF-05)", () => {
     // Arrange
     const { utilisateur, rapport } = rendre();
     await utilisateur.click(await screen.findByRole("button", { name: "Modifier le rapport INTERVENTIONS-7J" }));
-    expect(within(modale()).getByLabelText("Types d'intervention (codes)")).toHaveValue("ARRET");
+    expect(await within(modale()).findByRole("checkbox", { name: "Arrêt du traitement" })).toBeChecked();
     await utilisateur.clear(within(modale()).getByLabelText("Derniers jours (période glissante)"));
     await utilisateur.type(within(modale()).getByLabelText("Du"), "2026-04-01");
     await utilisateur.type(within(modale()).getByLabelText("Au"), "2026-06-30");
@@ -108,11 +109,27 @@ describe("rapports préconfigurés (VM-15, EF-05)", () => {
       libelles: { "fr-CA": "Interventions", "en-CA": "Interventions EN" } });
   });
 
+  it("garde cochée une valeur retirée du référentiel et nomme sous son filtre le refus du serveur (VM-15b)", async () => {
+    // Arrange
+    const resistance: ModeleRapport = { ...MODELE, code: "R1", type: "RESISTANCE", filtres: { organismes: ["pas-un-uuid"] },
+      regroupement: "ORGANISME_ANTIMICROBIEN" };
+    const { utilisateur } = rendre(new RapportMemoire([resistance]));
+    await utilisateur.click(await screen.findByRole("button", { name: "Modifier le rapport R1" }));
+    await within(modale()).findByRole("checkbox", { name: "pas-un-uuid", checked: true });
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer" }));
+
+    // Assert
+    expect(await within(modale()).findByRole("group", { name: "Organismes", description: "Identifiant d'organisme invalide." }))
+      .toBeInTheDocument();
+  });
+
   it("rouvre une période fixe dans ses dates et un autre type sans ses filtres", async () => {
     // Arrange
     const { utilisateur } = rendre();
     await utilisateur.click(await screen.findByRole("button", { name: "Modifier le rapport T1" }));
-    expect(within(modale()).getByLabelText("Types d'intervention (codes)")).toHaveValue("");
+    expect(await within(modale()).findByRole("checkbox", { name: "Arrêt du traitement" })).not.toBeChecked();
 
     // Act
     await utilisateur.selectOptions(within(modale()).getByLabelText("Type de rapport"), "RESISTANCE");
@@ -120,7 +137,7 @@ describe("rapports préconfigurés (VM-15, EF-05)", () => {
     // Assert
     expect(within(modale()).getByLabelText("Du")).toHaveValue("2026-01-01");
     expect(within(modale()).getByLabelText("Derniers jours (période glissante)")).toHaveValue(null);
-    expect(within(modale()).getByLabelText("Organismes (identifiants)")).toHaveValue("");
+    expect(await within(modale()).findByRole("checkbox", { name: "Escherichia coli" })).not.toBeChecked();
     expect(within(modale()).getByLabelText("Libellé (anglais)")).toHaveValue("");
   });
 

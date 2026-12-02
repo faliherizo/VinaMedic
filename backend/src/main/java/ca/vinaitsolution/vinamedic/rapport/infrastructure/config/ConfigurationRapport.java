@@ -8,11 +8,14 @@ import ca.vinaitsolution.vinamedic.rapport.application.commande.gestionnaire.Mod
 import ca.vinaitsolution.vinamedic.rapport.application.port.ExportRapport;
 import ca.vinaitsolution.vinamedic.rapport.application.port.ModeleRapportLecture;
 import ca.vinaitsolution.vinamedic.rapport.application.port.SourceRapport;
+import ca.vinaitsolution.vinamedic.rapport.application.port.ValeursDimension;
 import ca.vinaitsolution.vinamedic.rapport.application.requete.gestionnaire.ExecuterModeleRapportGestionnaire;
 import ca.vinaitsolution.vinamedic.rapport.application.requete.gestionnaire.ExecuterRapportGestionnaire;
+import ca.vinaitsolution.vinamedic.rapport.application.requete.gestionnaire.ExporterModeleRapportGestionnaire;
 import ca.vinaitsolution.vinamedic.rapport.application.requete.gestionnaire.ExporterRapportGestionnaire;
 import ca.vinaitsolution.vinamedic.rapport.application.requete.gestionnaire.ListerModelesRapportGestionnaire;
 import ca.vinaitsolution.vinamedic.rapport.application.requete.gestionnaire.ListerTypesRapportGestionnaire;
+import ca.vinaitsolution.vinamedic.rapport.application.requete.gestionnaire.ListerValeursFiltreGestionnaire;
 import ca.vinaitsolution.vinamedic.rapport.application.service.RegistreSources;
 import ca.vinaitsolution.vinamedic.rapport.domaine.port.ModeleRapportRepository;
 import ca.vinaitsolution.vinamedic.rapport.infrastructure.export.adaptateur.ExportPdfAdaptateur;
@@ -90,5 +93,16 @@ public class ConfigurationRapport {
     ExporterRapportGestionnaire exporterRapportGestionnaire(ExecuterRapportGestionnaire execution, List<ExportRapport> formats,
                                                             Horloge horloge) {
         return new ExporterRapportGestionnaire(execution, formats, horloge);
+    }
+
+    @Bean
+    ExporterModeleRapportGestionnaire exporterModeleRapportGestionnaire(ModeleRapportRepository modeles,
+                                                                        ExporterRapportGestionnaire exportation) {
+        return new ExporterModeleRapportGestionnaire(modeles, exportation);
+    }
+
+    @Bean
+    ListerValeursFiltreGestionnaire listerValeursFiltreGestionnaire(List<ValeursDimension> dimensions) {
+        return new ListerValeursFiltreGestionnaire(dimensions);
     }
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { TableauRapport } from "../modele/Rapport";
-import { BARRES_MAXIMALES, graphiqueDu, proportion } from "./graphique";
+import { BARRES_MAXIMALES, graphiqueDu, mesuresDu, proportion } from "./graphique";
 
 const COLONNES = [{ code: "type", nature: "TEXTE" }, { code: "resultat", nature: "TEXTE" }, { code: "nombre", nature: "NOMBRE" }] as const;
 
@@ -29,6 +29,41 @@ describe("graphique d'un rapport (VM-15, EF-07)", () => {
     // Assert
     expect(graphique?.barres).toHaveLength(BARRES_MAXIMALES);
     expect(graphique?.barres[0]).toEqual({ libelle: "R — 19", valeur: 19 });
+  });
+
+  it("propose les colonnes numériques comme mesures, dans l'ordre du tableau (VM-15b)", () => {
+    // Arrange
+    const tableau: TableauRapport = { type: "CORRELATION", colonnes: [{ code: "niveau", nature: "TEXTE" }, { code: "dotPour1000", nature: "NOMBRE" },
+      { code: "pourcentageResistant", nature: "NOMBRE" }], lignes: [], syntheses: [] };
+
+    // Act
+    const mesures = mesuresDu(tableau);
+
+    // Assert
+    expect(mesures).toEqual(["dotPour1000", "pourcentageResistant"]);
+  });
+
+  it("trace la mesure choisie plutôt que la première (VM-15b)", () => {
+    // Arrange
+    const tableau: TableauRapport = { type: "CORRELATION", colonnes: [{ code: "niveau", nature: "TEXTE" }, { code: "dotPour1000", nature: "NOMBRE" },
+      { code: "pourcentageResistant", nature: "NOMBRE" }], lignes: [["Nord", "410.5", "12.5"], ["Sud", "385", ""]], syntheses: [] };
+
+    // Act
+    const graphique = graphiqueDu(tableau, "pourcentageResistant");
+
+    // Assert
+    expect(graphique).toEqual({ mesure: "pourcentageResistant", maximum: 12.5, barres: [{ libelle: "Nord", valeur: 12.5 }] });
+  });
+
+  it("revient à la première mesure quand la mesure choisie n'est pas une colonne numérique", () => {
+    // Arrange
+    const tableau: TableauRapport = { type: "INTERVENTIONS", colonnes: COLONNES, lignes: [["A", "B", "2"]], syntheses: [] };
+
+    // Act
+    const graphique = graphiqueDu(tableau, "type");
+
+    // Assert
+    expect(graphique?.mesure).toBe("nombre");
   });
 
   it("ne trace rien sans mesure", () => {

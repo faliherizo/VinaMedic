@@ -29,6 +29,11 @@ const ETATS: readonly (readonly [string, () => Promise<{ container: HTMLElement 
     return rendu; }],
   ["corrélations", async () => { const rendu = rendre("/rapports?type=CORRELATION&du=2026-01-01&au=2026-06-30"); await screen.findByRole("table");
     return rendu; }],
+  ["filtre recherché, mesure choisie", async () => {
+    const rendu = rendre("/rapports?type=CORRELATION&du=2026-01-01&au=2026-06-30");
+    await rendu.utilisateur.selectOptions(await screen.findByLabelText("Mesure tracée"), "joursPresence");
+    return rendu;
+  }],
   ["rapport préconfiguré exécuté", async () => { const rendu = rendre("/rapports?modele=modele-1"); await screen.findByRole("table");
     return rendu; }],
   ["export refusé", async () => {
@@ -61,7 +66,8 @@ describe("rapports (VM-15, EF-04 à EF-07)", () => {
     await utilisateur.type(screen.getByLabelText("Du"), "2026-06-01");
     await utilisateur.clear(screen.getByLabelText("Au"));
     await utilisateur.type(screen.getByLabelText("Au"), "2026-06-30");
-    await utilisateur.type(screen.getByLabelText("Types d'intervention (codes)"), "DESESCALADE, ARRET");
+    await utilisateur.click(await screen.findByRole("checkbox", { name: "Désescalade" }));
+    await utilisateur.click(screen.getByRole("checkbox", { name: "Arrêt du traitement" }));
 
     // Act
     await utilisateur.click(screen.getByRole("button", { name: "Produire le rapport" }));
@@ -144,7 +150,8 @@ describe("rapports (VM-15, EF-04 à EF-07)", () => {
 
     // Assert
     expect(await screen.findByText("Identifiant d'organisme invalide.")).toBeInTheDocument();
-    expect(screen.getByLabelText("Organismes (identifiants)")).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByRole("group", { name: "Organismes" })).toHaveAccessibleDescription("Identifiant d'organisme invalide.");
+    expect(await screen.findByRole("checkbox", { name: "pas-un-uuid" })).toBeChecked();
   });
 
   it("montre le tableau sans graphique quand aucune mesure n'est calculable", async () => {
@@ -195,7 +202,7 @@ describe("rapports (VM-15, EF-04 à EF-07)", () => {
     expect(rapport.exports[0]?.criteres.filtres).toEqual({ types: ["DESESCALADE", "ARRET"] });
   });
 
-  it("exécute un rapport préconfiguré et en exporte les critères résolus au jour", async () => {
+  it("exécute un rapport préconfiguré et l'exporte par son identifiant, la période résolue par le serveur (VM-15b)", async () => {
     // Arrange
     const { utilisateur, rapport, routeur } = rendre();
     await utilisateur.selectOptions(await screen.findByLabelText("Rapport préconfiguré"), "modele-1");
@@ -207,7 +214,8 @@ describe("rapports (VM-15, EF-04 à EF-07)", () => {
 
     // Assert
     expect(routeur.state.location.search).toBe("?modele=modele-1");
-    expect(rapport.exports[0]?.criteres).toMatchObject({ type: "CONSOMMATION", filtres: { classesAtc: ["J01D"] }, regroupement: "CLASSE_ATC" });
+    expect(rapport.exportsModele).toEqual([{ id: "modele-1", format: "xlsx" }]);
+    expect(rapport.exports).toEqual([]);
   });
 
   it("propose le libellé anglais d'un rapport préconfigué", async () => {
@@ -251,14 +259,82 @@ describe("rapports (VM-15, EF-04 à EF-07)", () => {
   it("change les filtres proposés avec le type choisi", async () => {
     // Arrange
     const { utilisateur } = rendre(INTERVENTIONS_JUIN);
-    const filtre = await screen.findByLabelText("Types d'intervention (codes)");
+    const filtre = await screen.findByRole("group", { name: "Types d'intervention" });
 
     // Act
     await utilisateur.selectOptions(screen.getByLabelText("Type de rapport"), "ALERTES");
 
     // Assert
     expect(filtre).not.toBeInTheDocument();
-    expect(screen.getByLabelText("Règles de dépistage (codes)")).toHaveValue("");
+    expect(await screen.findByRole("checkbox", { name: "Durée de traitement" })).not.toBeChecked();
     expect(screen.getByLabelText("Regroupement")).toHaveValue("REGLE");
+  });
+
+  it("recherche parmi les valeurs d'un long filtre en masquant les autres (VM-15b)", async () => {
+    // Arrange
+    const { utilisateur } = rendre(INTERVENTIONS_JUIN);
+    const recherche = await screen.findByLabelText("Rechercher : Types d'intervention");
+
+    // Act
+    await utilisateur.type(recherche, "dose");
+
+    // Assert
+    expect(screen.getByText("1 sur 9 affichée")).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Ajustement de dose" })).toBeVisible();
+    expect(screen.queryByRole("checkbox", { name: "Désescalade" })).not.toBeInTheDocument();
+  });
+
+  it("garde soumise une valeur cochée masquée par la recherche (VM-15b)", async () => {
+    // Arrange
+    const { utilisateur, rapport } = rendre(INTERVENTIONS_JUIN);
+    await utilisateur.type(await screen.findByLabelText("Rechercher : Types d'intervention"), "dose");
+    await utilisateur.click(screen.getByRole("checkbox", { name: "Ajustement de dose" }));
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Produire le rapport" }));
+
+    // Assert
+    await waitFor(() => { expect(rapport.executions.at(-1)?.filtres).toEqual({ types: ["DESESCALADE", "ARRET", "DOSE"] }); });
+  });
+
+  it("annonce les valeurs d'un filtre indisponibles (VM-15b)", async () => {
+    // Arrange
+    const rapport = new RapportMemoire();
+    rapport.valeurs = {};
+
+    // Act
+    rendre(INTERVENTIONS_JUIN, rapport);
+
+    // Assert
+    expect(await within(await screen.findByRole("group", { name: "Types d'intervention" })).findByRole("alert")).toBeInTheDocument();
+  });
+
+  it("dit qu'un filtre ne propose encore aucune valeur (VM-15b)", async () => {
+    // Act
+    rendre("/rapports?type=CONSOMMATION&du=2026-06-01&au=2026-06-30");
+
+    // Assert
+    expect(await within(await screen.findByRole("group", { name: "Unités de soins" })).findByText("Aucune valeur n'est encore proposée pour ce filtre."))
+      .toBeInTheDocument();
+  });
+
+  it("trace la mesure choisie parmi celles du tableau (VM-15b)", async () => {
+    // Arrange
+    const { utilisateur } = rendre("/rapports?type=CORRELATION&du=2026-01-01&au=2026-06-30");
+
+    // Act
+    await utilisateur.selectOptions(await screen.findByLabelText("Mesure tracée"), "pourcentageResistant");
+
+    // Assert
+    expect(screen.getByRole("figure", { name: "% résistant — les plus grandes valeurs" })).toBeInTheDocument();
+  });
+
+  it("ne propose pas de choix de mesure pour une seule colonne numérique", async () => {
+    // Act
+    rendre(INTERVENTIONS_JUIN);
+
+    // Assert
+    expect(await screen.findByRole("figure")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Mesure tracée")).not.toBeInTheDocument();
   });
 });
