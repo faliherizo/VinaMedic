@@ -61,3 +61,12 @@ export type SaisieModeleRapport = Omit<ModeleRapport, "id" | "version">;
 export type FormatExport = "csv" | "xlsx" | "pdf";
 
 export const FORMATS_EXPORT: readonly FormatExport[] = ["csv", "xlsx", "pdf"];
+
+/** Valeur proposée à un filtre (VM-15b) : celle envoyée au calcul, et ses libellés par langue. */
+export interface ValeurFiltre {
+  readonly valeur: string;
+  readonly libelles: Libelles;
+}
+
+/** Ce qu'un export reproduit : les critères d'un rapport ad hoc, ou un modèle que le serveur résout lui-même au jour (VM-15b). */
+export type SourceExport = { readonly criteres: CriteresRapport } | { readonly modele: string };

@@ -22,9 +22,10 @@ export function trenteDerniersJours(aujourdhui: Date): { readonly du: string; re
   return { du: jour(debut), au: jour(aujourdhui) };
 }
 
-/** Valeurs d'un filtre saisies en texte : séparées par des virgules ou des sauts de ligne, sans blancs ni doublons. */
-export function valeursSaisies(texte: string): readonly string[] {
-  return [...new Set(texte.split(/[,\n]/).map((valeur) => valeur.trim()).filter((valeur) => valeur !== ""))];
+/** Valeurs cochées d'un filtre (entrées du formulaire) : textes seulement, sans blancs ni doublons. */
+export function valeursCochees(entrees: readonly unknown[]): readonly string[] {
+  return [...new Set(entrees.filter((valeur): valeur is string => typeof valeur === "string").map((valeur) => valeur.trim())
+    .filter((valeur) => valeur !== ""))];
 }
 
 /** Critères portés par l'adresse de l'écran (EF-04) : `type`, `du`, `au`, `regroupement`, filtres répétés `f.<nom>=valeur`. */

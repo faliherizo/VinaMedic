@@ -1,7 +1,9 @@
-import type { ColonneRapport, CriteresRapport, ModeleRapport, PeriodeModele, SaisieModeleRapport, TableauRapport, TypeRapport }
+import type { ColonneRapport, CriteresRapport, ModeleRapport, PeriodeModele, SaisieModeleRapport, TableauRapport, TypeRapport,
+  ValeurFiltre }
   from "../../domaine/modele/Rapport";
 import { estGlissante } from "../../domaine/regle/modeles";
-import type { ExecutionRapportDto, ModeleRapportDemandeDto, ModeleRapportDto, TableauRapportDto, TypeRapportDto } from "../dto/RapportDto";
+import type { ExecutionRapportDto, ModeleRapportDemandeDto, ModeleRapportDto, TableauRapportDto, TypeRapportDto, ValeurFiltreDto }
+  from "../dto/RapportDto";
 
 export function versType(dto: TypeRapportDto): TypeRapport {
   return { type: dto.type, filtres: dto.filtres, regroupements: dto.regroupements };
@@ -39,4 +41,8 @@ function periode(dto: ModeleRapportDto): PeriodeModele {
 export function versModele(dto: ModeleRapportDto): ModeleRapport {
   return { id: dto.id, code: dto.code, libelles: dto.libelles, type: dto.type, filtres: dto.filtres, regroupement: dto.regroupement ?? "",
     periode: periode(dto), version: dto.version };
+}
+
+export function versValeurFiltre(dto: ValeurFiltreDto): ValeurFiltre {
+  return { valeur: dto.valeur, libelles: dto.libelles };
 }

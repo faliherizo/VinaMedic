@@ -1,5 +1,5 @@
 import type { Libelles } from "../../../commun/domaine/modele/Libelles";
-import type { CriteresRapport, ModeleRapport, PeriodeModele, TypeRapport } from "../modele/Rapport";
+import type { ModeleRapport, PeriodeModele, TypeRapport } from "../modele/Rapport";
 
 /** Libellés saisis : le français toujours, l'anglais s'il est renseigné. */
 export function libellesSaisis(francais: string, anglais: string): Libelles {
@@ -18,16 +18,6 @@ export function estGlissante(periode: PeriodeModele): periode is { readonly jour
 /** Modèles triés par code, comme les rend le serveur. */
 export function parCode(modeles: readonly ModeleRapport[]): readonly ModeleRapport[] {
   return [...modeles].sort((un, autre) => un.code.localeCompare(autre.code));
-}
-
-/** Critères équivalents d'un modèle au jour donné (période glissante résolue, aujourd'hui compris), pour l'exporter. */
-export function criteresDuModele(modele: ModeleRapport, aujourdhui: Date): CriteresRapport {
-  const periode = modele.periode;
-  if (!estGlissante(periode)) return { type: modele.type, du: periode.du, au: periode.au, filtres: modele.filtres, regroupement: modele.regroupement };
-  const debut = new Date(aujourdhui);
-  debut.setUTCDate(debut.getUTCDate() - (periode.joursGlissants - 1));
-  return { type: modele.type, du: debut.toISOString().slice(0, 10), au: aujourdhui.toISOString().slice(0, 10), filtres: modele.filtres,
-    regroupement: modele.regroupement };
 }
 
 /** Type sans filtre ni regroupement : celui d'un catalogue vide. */

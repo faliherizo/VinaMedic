@@ -1,9 +1,10 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
 import type { RapportGateway } from "../../application/port/RapportGateway";
-import type { CriteresRapport, FormatExport, ModeleRapport, SaisieModeleRapport, TableauRapport, TypeRapport } from "../../domaine/modele/Rapport";
-import type { ModeleRapportDto, TableauRapportDto, TypeRapportDto } from "../dto/RapportDto";
-import { depuisCriteres, depuisSaisie, versModele, versTableau, versType } from "../mappeur/mappeurRapport";
+import type { CriteresRapport, FormatExport, ModeleRapport, SaisieModeleRapport, TableauRapport, TypeRapport, ValeurFiltre }
+  from "../../domaine/modele/Rapport";
+import type { ModeleRapportDto, TableauRapportDto, TypeRapportDto, ValeurFiltreDto } from "../dto/RapportDto";
+import { depuisCriteres, depuisSaisie, versModele, versTableau, versType, versValeurFiltre } from "../mappeur/mappeurRapport";
 
 const RAPPORT = "/api/v1/rapport";
 const MODELES = `${RAPPORT}/modeles`;
@@ -23,6 +24,10 @@ export class RapportGatewayHttp implements RapportGateway {
     return this.http.telecharger(`${RAPPORT}/exports?format=${encodeURIComponent(format)}`, depuisCriteres(criteres));
   }
 
+  async listerValeursFiltre(filtre: string): Promise<readonly ValeurFiltre[]> {
+    return (await this.http.lire<readonly ValeurFiltreDto[]>(`${RAPPORT}/filtres/${encodeURIComponent(filtre)}/valeurs`)).map(versValeurFiltre);
+  }
+
   async listerModeles(): Promise<readonly ModeleRapport[]> {
     return (await this.http.lire<readonly ModeleRapportDto[]>(MODELES)).map(versModele);
   }
@@ -37,5 +42,9 @@ export class RapportGatewayHttp implements RapportGateway {
 
   async executerModele(id: string): Promise<TableauRapport> {
     return versTableau(await this.http.lire<TableauRapportDto>(`${MODELES}/${encodeURIComponent(id)}/execution`));
+  }
+
+  exporterModele(id: string, format: FormatExport): Promise<FichierTelecharge> {
+    return this.http.telecharger(`${MODELES}/${encodeURIComponent(id)}/export?format=${encodeURIComponent(format)}`);
   }
 }

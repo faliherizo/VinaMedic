@@ -24,10 +24,11 @@ public class ReglesAccesRapport implements ReglesAcces {
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
-        autorisations.requestMatchers(HttpMethod.GET, RAPPORT + "/types", RAPPORT + "/modeles").hasAnyAuthority(EXECUTER, ADMINISTRER)
+        autorisations.requestMatchers(HttpMethod.GET, RAPPORT + "/types", RAPPORT + "/modeles", RAPPORT + "/filtres/*/valeurs")
+                .hasAnyAuthority(EXECUTER, ADMINISTRER)
                 .requestMatchers(HttpMethod.POST, RAPPORT + "/modeles").hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.PUT, RAPPORT + "/modeles/*").hasAuthority(ADMINISTRER)
-                .requestMatchers(HttpMethod.GET, RAPPORT + "/modeles/*/execution").hasAuthority(EXECUTER)
+                .requestMatchers(HttpMethod.GET, RAPPORT + "/modeles/*/execution", RAPPORT + "/modeles/*/export").hasAuthority(EXECUTER)
                 .requestMatchers(HttpMethod.POST, RAPPORT + "/executions", RAPPORT + "/exports").hasAuthority(EXECUTER);
     }
 }

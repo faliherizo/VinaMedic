@@ -7,7 +7,7 @@ import { ChampFormulaire } from "../../../commun/ui/composant/ChampFormulaire";
 import { useOptionsCumul } from "../../application/cas-utilisation/useAntibiogrammeCumule";
 import type { FiltreMultiple, FiltresCumul, OptionsCumul } from "../../domaine/modele/AntibiogrammeCumule";
 import { FILTRES_MULTIPLES, filtresDesParametres } from "../../domaine/regle/filtresCumul";
-import { SEUIL_RECHERCHE, correspondALaRecherche } from "../../domaine/regle/rechercheOptions";
+import { SEUIL_RECHERCHE, correspondALaRecherche } from "../../../commun/domaine/regle/rechercheOptions";
 
 interface Option {
   readonly valeur: string;

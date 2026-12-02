@@ -3497,15 +3497,15 @@
       "CORRELATION": "Use, resistance and event correlations"
     },
     "filtre": {
-      "installations": "Facilities (identifiers)",
-      "unites": "Care units (identifiers)",
-      "molecules": "Antimicrobials (codes)",
-      "classesAtc": "ATC classes (e.g. J01D)",
-      "regles": "Screening rules (codes)",
-      "types": "Intervention types (codes)",
-      "organismes": "Organisms (identifiers)",
-      "antimicrobiens": "Tested antimicrobials (codes)",
-      "evenements": "Event organisms, e.g. C. difficile (identifiers)"
+      "installations": "Facilities",
+      "unites": "Care units",
+      "molecules": "Administered antimicrobials",
+      "classesAtc": "ATC classes",
+      "regles": "Screening rules",
+      "types": "Intervention types",
+      "organismes": "Organisms",
+      "antimicrobiens": "Tested antimicrobials",
+      "evenements": "Event organisms (e.g. C. difficile)"
     },
     "regroupement": {
       "MOLECULE": "By antimicrobial",
@@ -3563,8 +3563,11 @@
       "au": "To",
       "regroupement": "Grouping",
       "filtres": "Filters",
-      "aideValeurs": "Several values: separate them with commas. Empty: no filter.",
-      "produire": "Produce the report"
+      "produire": "Produce the report",
+      "rechercher": "Search: {{filtre}}",
+      "affichees_one": "{{count}} of {{total}} shown",
+      "affichees_other": "{{count}} of {{total}} shown",
+      "aucuneValeur": "No value is offered for this filter yet."
     },
     "preconfigures": {
       "titre": "Preset reports",
@@ -3578,7 +3581,8 @@
       "nombre_other": "{{count}} rows."
     },
     "graphique": {
-      "titre": "{{mesure}} — largest values"
+      "titre": "{{mesure}} — largest values",
+      "mesure": "Plotted measure"
     },
     "tableau": "Report: {{type}}",
     "tiret": "—",

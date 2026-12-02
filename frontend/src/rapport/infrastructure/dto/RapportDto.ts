@@ -31,3 +31,8 @@ export interface ModeleRapportDto extends ModeleRapportDemandeDto {
   readonly id: string;
   readonly version: number;
 }
+
+export interface ValeurFiltreDto {
+  readonly valeur: string;
+  readonly libelles: Readonly<Record<string, string>>;
+}

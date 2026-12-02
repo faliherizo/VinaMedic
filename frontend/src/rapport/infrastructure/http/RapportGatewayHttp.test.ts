@@ -52,6 +52,29 @@ describe("RapportGatewayHttp (VM-15)", () => {
     expect(http.appels).toEqual([{ chemin: "/api/v1/rapport/exports?format=xlsx", corps: { ...DEMANDE, regroupement: "TYPE_RESULTAT" } }]);
   });
 
+  it("lit les valeurs proposées à un filtre, son nom encodé dans le chemin (VM-15b)", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ "/api/v1/rapport/filtres/classes%20Atc/valeurs": () => [{ valeur: "J01D",
+      libelles: { "fr-CA": "J01D" } }] });
+
+    // Act
+    const valeurs = await new RapportGatewayHttp(http).listerValeursFiltre("classes Atc");
+
+    // Assert
+    expect(valeurs).toEqual([{ valeur: "J01D", libelles: { "fr-CA": "J01D" } }]);
+  });
+
+  it("exporte un modèle par son identifiant, sans critères dans le corps (VM-15b)", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ "/api/v1/rapport/modeles/m%2F1/export?format=pdf": () => "contenu" });
+
+    // Act
+    await new RapportGatewayHttp(http).exporterModele("m/1", "pdf");
+
+    // Assert
+    expect(http.appels).toEqual([{ chemin: "/api/v1/rapport/modeles/m%2F1/export?format=pdf", corps: undefined }]);
+  });
+
   it("lit les modèles, période glissante ou fixe", async () => {
     // Arrange
     const http = new ClientHttpFactice({ "/api/v1/rapport/modeles": () => [GLISSANT,
