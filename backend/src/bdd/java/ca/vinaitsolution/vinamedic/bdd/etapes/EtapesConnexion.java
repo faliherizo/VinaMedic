@@ -312,6 +312,13 @@ public class EtapesConnexion {
                 corps().put("code", code).put("motDePasse", ressaisi))).corps(), "$.codesSecours");
     }
 
+    @Quand("elle ressaisit un mauvais mot de passe {int} fois pour enrôler son second facteur")
+    public void desRessaisiesFausses(int fois) {
+        for (int rang = 0; rang < fois; rang++) {
+            appeler(session, "POST", SECOND_FACTEUR + "/enrolement", corps().put("motDePasse", JEU.texte("/motsDePasse/mauvais")));
+        }
+    }
+
     @Quand("elle répond au défi avec {texte}")
     public void elleRepondAuDefi(String cas) {
         String code = "un code de secours".equals(cas) ? codesSecours.getFirst() : JEU.texte("/codeSecondFacteurFaux");

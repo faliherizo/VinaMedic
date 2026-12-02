@@ -180,6 +180,22 @@ run "annuaires_limites_aux_reseaux_declares" {
   }
 }
 
+run "reseau_de_la_plateforme_transmis_a_l_api" {
+  command = plan
+  assert {
+    condition     = contains([for e in local.environnement_api : "${e.name}=${e.value}"], "VINAMEDIC_RESEAU_PLATEFORME=${var.cidr_vpc}")
+    error_message = "L'API connaît le réseau de la plateforme pour refuser un réseau d'annuaire qui le recouvre (SSRF, VM-06b)."
+  }
+}
+
+run "mandataires_de_confiance_declares_a_l_api" {
+  command = plan
+  assert {
+    condition     = length([for e in local.environnement_api : e if e.name == "VINAMEDIC_MANDATAIRES_INTERNES" && e.value != ""]) == 1
+    error_message = "L'API ne démarre pas hors développement sans mandataires de confiance déclarés (VM-06b, ADR 0058)."
+  }
+}
+
 run "reseau_d_annuaire_trop_large_refuse" {
   command = plan
   variables {

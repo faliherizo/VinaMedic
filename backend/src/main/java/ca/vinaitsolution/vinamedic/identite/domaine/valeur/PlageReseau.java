@@ -54,6 +54,15 @@ public final class PlageReseau {
         return new PlageReseau(adresse, prefixe);
     }
 
+    /**
+     * Les deux plages ont-elles une adresse en commun (VM-06b) ? Deux blocs CIDR se recouvrent si et seulement si leurs réseaux sont
+     * égaux au plus court des deux préfixes ; deux familles différentes ne se recouvrent jamais.
+     */
+    public boolean chevauche(PlageReseau autre) {
+        int commun = Math.min(prefixe, autre.prefixe);
+        return reseau.length == autre.reseau.length && Arrays.equals(masquer(reseau, commun), masquer(autre.reseau, commun));
+    }
+
     /** L'adresse est-elle dans cette plage ? Une adresse d'une autre famille (IPv4 contre IPv6) n'y est jamais. */
     public boolean contient(AdresseReseau adresse) {
         byte[] octets = adresse.octets();

@@ -15,6 +15,7 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 /**
  * VM-02b, ADR 0044, sur l'application réelle et un PostgreSQL 17 réel : un contexte {@code demo} hors des profils local et perf fait
  * échouer le démarrage avant que Liquibase ne touche la base — une base vierge le reste, sans même la table de suivi des migrations.
+ * VM-06b, ADR 0058 : de même sans mandataires de confiance déclarés.
  */
 class GardeDemarrageIntegrationTest {
 
@@ -46,13 +47,33 @@ class GardeDemarrageIntegrationTest {
         String motDePasse = IntegrationPostgres.POSTGRES.getPassword();
         String[] arguments = {"--spring.datasource.url=" + url(), "--spring.datasource.username=" + utilisateur,
             "--spring.datasource.password=" + motDePasse, "--spring.liquibase.user=" + utilisateur,
-            "--spring.liquibase.password=" + motDePasse, "--spring.liquibase.contexts=demo"};
+            "--spring.liquibase.password=" + motDePasse, "--spring.liquibase.contexts=demo",
+            "--VINAMEDIC_MANDATAIRES_INTERNES=10[.]20[.]0[.][0-9]+"};
 
         // Act
         Throwable refus = catchThrowable(() -> application.run(arguments));
 
         // Assert
         assertThat(refus).rootCause().isInstanceOf(IllegalStateException.class).hasMessageContaining("« demo » refusé");
+        assertThat(proprietaire(url()).sql("SELECT count(*) FROM information_schema.tables WHERE table_schema NOT IN "
+                + "('pg_catalog', 'information_schema')").query(Long.class).single()).isZero();
+    }
+
+    @Test
+    void doitRefuserLeDemarrageSansMandatairesDeConfianceAvantToutMigration() {
+        // Arrange
+        SpringApplicationBuilder application = new SpringApplicationBuilder(VinaMedicApplication.class).web(WebApplicationType.NONE);
+        String utilisateur = IntegrationPostgres.POSTGRES.getUsername();
+        String motDePasse = IntegrationPostgres.POSTGRES.getPassword();
+        String[] arguments = {"--spring.datasource.url=" + url(), "--spring.datasource.username=" + utilisateur,
+            "--spring.datasource.password=" + motDePasse, "--spring.liquibase.user=" + utilisateur,
+            "--spring.liquibase.password=" + motDePasse, "--spring.liquibase.contexts=production"};
+
+        // Act
+        Throwable refus = catchThrowable(() -> application.run(arguments));
+
+        // Assert
+        assertThat(refus).rootCause().isInstanceOf(IllegalStateException.class).hasMessageContaining("VINAMEDIC_MANDATAIRES_INTERNES");
         assertThat(proprietaire(url()).sql("SELECT count(*) FROM information_schema.tables WHERE table_schema NOT IN "
                 + "('pg_catalog', 'information_schema')").query(Long.class).single()).isZero();
     }

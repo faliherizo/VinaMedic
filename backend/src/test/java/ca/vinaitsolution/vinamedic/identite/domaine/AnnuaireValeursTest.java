@@ -305,4 +305,25 @@ class AnnuaireValeursTest {
         // Act & Assert
         assertThatNullPointerException().isThrownBy(() -> new CorrespondanceGroupeId(null));
     }
+
+    @ParameterizedTest(name = "{0} et {1} se recouvrent")
+    @CsvSource({"10.40.0.0/16, 10.40.3.0/24", "10.40.3.0/24, 10.40.0.0/16", "10.0.0.0/8, 10.40.0.0/16", "127.0.0.0/8, 127.0.0.1/32",
+        "::1/128, ::1/128", "fd00:ec2::/32, fd00:ec2::254/128"})
+    void doitReconnaitreDeuxPlagesQuiSeRecouvrent(String une, String autre) {
+        // Act
+        boolean chevauche = PlageReseau.lire(une).chevauche(PlageReseau.lire(autre));
+
+        // Assert
+        assertThat(chevauche).isTrue();
+    }
+
+    @ParameterizedTest(name = "{0} et {1} sont disjointes")
+    @CsvSource({"10.40.0.0/16, 10.41.0.0/16", "10.20.0.0/24, 10.20.1.0/24", "127.0.0.0/8, ::1/128", "10.40.0.0/16, 2001:db8::/32"})
+    void doitReconnaitreDeuxPlagesDisjointes(String une, String autre) {
+        // Act
+        boolean chevauche = PlageReseau.lire(une).chevauche(PlageReseau.lire(autre));
+
+        // Assert
+        assertThat(chevauche).isFalse();
+    }
 }

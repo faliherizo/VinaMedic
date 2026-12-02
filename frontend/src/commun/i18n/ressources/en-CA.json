@@ -534,7 +534,8 @@
       "pharmacie.reprise.deja-en-vigueur": "The DDD is already in effect: correct it instead of cancelling it.",
       "pharmacie.reprise.pas-encore-en-vigueur": "The DDD has not taken effect yet: cancel it, then define it again.",
       "pharmacie.reprise.aucun-retrait-programme": "No scheduled surveillance withdrawal to cancel.",
-      "pharmacie.reprise.motif-invalide": "The reason must be 10 to 500 characters long."
+      "pharmacie.reprise.motif-invalide": "The reason must be 10 to 500 characters long.",
+      "identite.reauthentification.debit-depasse": "Too many password re-entries: try again in a few minutes."
     },
     "liste": {
       "filtrer": "Filter the list",

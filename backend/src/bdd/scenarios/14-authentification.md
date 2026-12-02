@@ -2,7 +2,7 @@
 
 | Exigences couvertes | Jeu de données | Étapes |
 |---|---|---|
-| EF-30 (DV-4.3, DV-4.5), EF-31 (DV-4.4), EF-32 (DV-4.6, DV-4.7), EF-33 (DV-4.17) — stories [VM-02](../../../docs/stories/VM-02.md), [VM-02b](../../../docs/stories/VM-02b.md), [VM-06](../../../docs/stories/VM-06.md) ; ADR [0039](../../../docs/adr/0039-session-locale-signee-par-la-plateforme.md), [0044](../../../docs/adr/0044-connexion-locale-nat-duree-absolue-garde-demarrage.md) | [`connexion.json`](../resources/donnees/connexion.json) | `EtapesConnexion`, `EtapesCommunes` |
+| EF-30 (DV-4.3, DV-4.5), EF-31 (DV-4.4), EF-32 (DV-4.6, DV-4.7), EF-33 (DV-4.17) — stories [VM-02](../../../docs/stories/VM-02.md), [VM-02b](../../../docs/stories/VM-02b.md), [VM-06](../../../docs/stories/VM-06.md), [VM-06b](../../../docs/stories/VM-06b.md) ; ADR [0039](../../../docs/adr/0039-session-locale-signee-par-la-plateforme.md), [0044](../../../docs/adr/0044-connexion-locale-nat-duree-absolue-garde-demarrage.md), [0058](../../../docs/adr/0058-durcissement-annuaire-avant-production.md) | [`connexion.json`](../resources/donnees/connexion.json) | `EtapesConnexion`, `EtapesCommunes` |
 
 **Ce que le client attend.** Chaque personne ouvre une session soit par un compte local de l'organisme, soit par l'Active
 Directory en LDAPS (EF-30) ; ses droits sont ceux des rôles rattachés à ses groupes, et la retirer d'un groupe AD les lui retire
@@ -210,4 +210,23 @@ Fonctionnalité: Authentification locale ou par l'annuaire, politique de mot de 
     Quand elle répond au défi avec « un code faux »
     Alors la réponse a le statut 401
     Et le champ « $.code » vaut « identite.second-facteur.code-invalide »
+```
+
+## Ressaisie du mot de passe limitée et comptée (EF-33, EF-30)
+
+```gherkin
+  Scénario: EF-33 — une session ouverte n'éprouve pas le mot de passe sans limite : les ressaisies sont bornées
+    Étant donné une personne de l'Active Directory, membre d'un groupe rattaché à un rôle de lecture
+    Et elle ouvre une session par l'annuaire avec « son mot de passe »
+    Quand elle ressaisit un mauvais mot de passe 11 fois pour enrôler son second facteur
+    Alors la réponse a le statut 429
+    Et le champ « $.code » vaut « identite.reauthentification.debit-depasse »
+
+  Scénario: EF-30 — une ressaisie fausse compte comme un échec de connexion : le délai progressif s'applique
+    Étant donné une personne de l'Active Directory, membre d'un groupe rattaché à un rôle de lecture
+    Et elle ouvre une session par l'annuaire avec « son mot de passe »
+    Et elle ressaisit un mauvais mot de passe 5 fois pour enrôler son second facteur
+    Quand elle ouvre une session par l'annuaire avec « son mot de passe »
+    Alors la réponse a le statut 401
+    Et le champ « $.code » vaut « identite.connexion.refusee »
 ```

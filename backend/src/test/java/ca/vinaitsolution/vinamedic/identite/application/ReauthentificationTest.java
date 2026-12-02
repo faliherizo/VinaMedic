@@ -1,12 +1,17 @@
 package ca.vinaitsolution.vinamedic.identite.application;
 
-import ca.vinaitsolution.vinamedic.identite.domaine.valeur.Reauthentification;
+import ca.vinaitsolution.vinamedic.commun.domaine.exception.DebitDepasse;
 import ca.vinaitsolution.vinamedic.identite.application.commande.ReauthentifierCommande;
+import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.ReauthentifierGestionnaire;
+import ca.vinaitsolution.vinamedic.identite.domaine.entite.CompteAnnuaire;
+import ca.vinaitsolution.vinamedic.identite.domaine.entite.Utilisateur;
 import ca.vinaitsolution.vinamedic.identite.domaine.exception.EnrolementRequis;
 import ca.vinaitsolution.vinamedic.identite.domaine.exception.ReauthentificationRefusee;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.CleDebit;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.EvenementAcces;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.MethodeAuthentification;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.MotDePasse;
+import ca.vinaitsolution.vinamedic.identite.domaine.valeur.Reauthentification;
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.SujetUtilisateur;
 import org.junit.jupiter.api.Test;
 
@@ -18,7 +23,10 @@ import static ca.vinaitsolution.vinamedic.identite.application.AnnuaireBanc.TENA
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
-/** Ré-authentification avant l'enrôlement (ASVS V3.7.1, ADR 0045) : plage interne exigée, puis le mot de passe de la méthode de session. */
+/**
+ * Ré-authentification avant l'enrôlement (ASVS V3.7.1, ADR 0045) : plage interne exigée, puis le mot de passe de la méthode de session ;
+ * ressaisies limitées par personne et échecs comptés sur le compte, délai progressif compris (VM-06b, ADR 0058).
+ */
 class ReauthentificationTest {
 
     private final AnnuaireBanc banc = new AnnuaireBanc();
@@ -106,5 +114,91 @@ class ReauthentificationTest {
         // Assert
         assertThat(refus).isInstanceOf(EnrolementRequis.class);
         assertThat(banc.hachage.factices()).isZero();
+    }
+
+    private ReauthentifierCommande annuaire(String motDePasse) {
+        return new ReauthentifierCommande(TENANT, new SujetUtilisateur("jtremblay"), AnnuaireBanc.preuve(motDePasse, INTERNE));
+    }
+
+    @Test
+    void doitCompterLEchecDuCompteLocal() {
+        // Arrange
+        Utilisateur utilisateur = banc.compteLocal("mlocale");
+
+        // Act
+        catchThrowable(() -> banc.reauthentification().traiter(locale("Mauvais-2026")));
+
+        // Assert
+        assertThat(banc.locale.charger(TENANT, utilisateur.id()).orElseThrow().etat().echecs()).isEqualTo(1);
+    }
+
+    @Test
+    void doitRefuserLeBonMotDePasseLocalPendantLeDelaiImposeParDesRessaisiesFausses() {
+        // Arrange
+        banc.compteLocal("mlocale");
+        catchThrowable(() -> banc.reauthentification().traiter(locale("Mauvais-2026")));
+        catchThrowable(() -> banc.reauthentification().traiter(locale("Mauvais-2027")));
+        catchThrowable(() -> banc.reauthentification().traiter(locale("Mauvais-2028")));
+
+        // Act
+        Throwable refus = catchThrowable(() -> banc.reauthentification().traiter(locale(BON)));
+
+        // Assert
+        assertThat(refus).isInstanceOf(ReauthentificationRefusee.class);
+    }
+
+    @Test
+    void doitCompterLEchecDuCompteDAnnuaire() {
+        // Arrange
+        Utilisateur utilisateur = banc.enrolable("jtremblay");
+
+        // Act
+        catchThrowable(() -> banc.reauthentification().traiter(annuaire("Mauvais-2026")));
+
+        // Assert
+        assertThat(banc.comptes.charger(TENANT, utilisateur.id()).orElseThrow().etat().echecs()).isEqualTo(1);
+    }
+
+    @Test
+    void doitNeRienCompterPourUnCompteDAnnuaireEnDelaiDAttente() {
+        // Arrange
+        Utilisateur utilisateur = banc.enrolable("jtremblay");
+        CompteAnnuaire compte = banc.comptes.charger(TENANT, utilisateur.id()).orElseThrow();
+        compte.enregistrerEchec(banc.horloge.maintenant());
+        compte.enregistrerEchec(banc.horloge.maintenant());
+        compte.enregistrerEchec(banc.horloge.maintenant());
+        compte.enregistrerEchec(banc.horloge.maintenant());
+        compte.enregistrerEchec(banc.horloge.maintenant());
+        compte.enregistrerEchec(banc.horloge.maintenant());
+        banc.comptes.enregistrer(compte);
+
+        // Act
+        catchThrowable(() -> banc.reauthentification().traiter(annuaire(BON)));
+
+        // Assert
+        assertThat(banc.comptes.charger(TENANT, utilisateur.id()).orElseThrow().etat().echecs()).isEqualTo(6);
+        assertThat(banc.ad.liaisons()).isZero();
+    }
+
+    @Test
+    void doitNeRienCompterSansCompte() {
+        // Act
+        Throwable refus = catchThrowable(() -> banc.reauthentification().traiter(locale("Mauvais-2026")));
+
+        // Assert
+        assertThat(refus).isInstanceOf(ReauthentificationRefusee.class);
+    }
+
+    @Test
+    void doitRefuserAuDelaDuQuotaDeRessaisiesDeLaPersonneAvantToutCalcul() {
+        // Arrange
+        banc.compteLocal("mlocale");
+        banc.debit.epuiser(new CleDebit(CleDebit.Portee.REAUTHENTIFICATION, TENANT.valeur() + "/mlocale"));
+
+        // Act
+        Throwable refus = catchThrowable(() -> banc.reauthentification().traiter(locale(BON)));
+
+        // Assert
+        assertThat(refus).isInstanceOf(DebitDepasse.class).hasMessage(ReauthentifierGestionnaire.DEBIT_DEPASSE);
     }
 }
