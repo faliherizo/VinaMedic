@@ -148,11 +148,11 @@ python3 scripts/construire_matrice_tracabilite.py               # régénère la
 | Contrat de port | suite partagée exécutée contre chaque implémentation (doublure **et** adaptateur réel) |
 
 **Cadence des tests lourds (poste partagé : ne pas saturer la machine).**
-- **BDD côté API à chaque changement** (consigne du 28 nov. 2026) : chaque story ajoute ses scénarios d'acceptation dans
-  `backend/src/bdd/scenarios/` (un scénario par critère EF, refus compris) ; ils tournent dans `mvn verify` (`ScenariosBddTest`)
-  et leur nombre figure au bilan.
-- **E2E à la fin seulement** : la spec e2e d'une story est écrite et compilée (`tsc`, `lint`) avec elle, mais Playwright n'est
-  joué qu'à la fin d'une vague de stories, sur `develop` fusionné (specs des stories de la vague + `ecrans.spec.ts`, 4 largeurs).
+- **Pendant une série de stories** (consigne du 1er déc. 2026) : stories traitées une à une ; pour chacune, compilation, Checkstyle,
+  ArchUnit et essais ciblés seulement (unitaires, intégration, scénarios BDD de la story dans `backend/src/bdd/scenarios/`, un par
+  critère EF, refus compris ; Vitest du module touché). La spec e2e est écrite et compilée (`tsc`, `lint`) avec la story.
+- **À la fin de la série** : `mvn verify -Dopenapi.regenerer=true` complet, `npm run verifier`, e2e des specs de la série
+  + `ecrans.spec.ts` aux 4 largeurs ; puis correctifs un à un, chacun rejoué.
 - **Suite E2E complète** (`npm test`, toutes spécifications × 4 largeurs) : **seulement en fin de semaine ou de nuit**, jamais
   à chaque changement ; la signaler comme non exécutée dans le bilan d'une story.
 - **Mutation (PIT, Stryker)** et tirs JMeter : même règle — en fin de semaine ou de nuit, ou sur demande explicite.

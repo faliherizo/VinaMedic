@@ -22,7 +22,7 @@ public final class NotesSql {
      * Sérialise les créations d'un tenant (modèles) ou d'une intervention (notes) jusqu'à la fin de la transaction, pour que la borne
      * comptée ensuite soit vraie en concurrence.
      */
-    public static final String VERROU = "SELECT pg_advisory_xact_lock(hashtextextended(:cle, 0))";
+    public static final String VERROU = "SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(:cle, 0))";
 
     public static final String MODELES = "SELECT count(*) FROM intervention.modele_note WHERE locataire_id = :locataire";
 

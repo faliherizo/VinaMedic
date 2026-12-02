@@ -28,6 +28,12 @@ public record DonneesInterventionEssai(JdbcClient proprietaire, UUID locataire) 
                 new Valeur("REFUSEE", "Refusée", 2, false)));
     }
 
+    /** VM-13 : types de document NOTE-ATB (en vigueur) et ANCIEN (retiré), désignés pour {@code intervention.types-documents}. */
+    public void typesDocuments() {
+        catalogue("intervention.types-documents", List.of(new Valeur("NOTE-ATB", "Note d'antibiogouvernance", 1, false),
+                new Valeur("ANCIEN", "Ancien", 2, true)));
+    }
+
     private void catalogue(String role, List<Valeur> valeurs) {
         UUID catalogue = UUID.randomUUID();
         proprietaire.sql("INSERT INTO referentiel.catalogue (locataire_id, id, code, libelles) VALUES (?, ?, ?, "

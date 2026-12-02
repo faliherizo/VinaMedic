@@ -3268,6 +3268,66 @@
         "tags" : [ "suivi-intervention-controller" ]
       }
     },
+    "/api/v1/intervention/interventions/{id}/notes" : {
+      "get" : {
+        "operationId" : "listerNotesIntervention",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/NoteResumeReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Notes d'une intervention (au plus 20, la plus récente d'abord)",
+        "tags" : [ "notes-controller" ]
+      },
+      "post" : {
+        "operationId" : "genererNote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GenerationNoteDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Générer une note d'un modèle pour l'intervention",
+        "tags" : [ "redaction-note-controller" ]
+      }
+    },
     "/api/v1/intervention/interventions/{id}/suivis" : {
       "post" : {
         "operationId" : "suivreIntervention",
@@ -3305,6 +3365,287 @@
         },
         "summary" : "Ajouter un suivi daté (If-Match)",
         "tags" : [ "suivi-intervention-controller" ]
+      }
+    },
+    "/api/v1/intervention/modeles-notes" : {
+      "get" : {
+        "operationId" : "listerModelesNotes",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ModeleNoteReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modèles de note du tenant, par code (au plus 200)",
+        "tags" : [ "modeles-notes-controller" ]
+      },
+      "post" : {
+        "operationId" : "creerModeleNote",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ModeleNoteDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Créer un modèle de note",
+        "tags" : [ "modeles-notes-controller" ]
+      }
+    },
+    "/api/v1/intervention/modeles-notes/{id}" : {
+      "put" : {
+        "operationId" : "modifierModeleNote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ModeleNoteDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifier un modèle de note (If-Match)",
+        "tags" : [ "modification-modele-note-controller" ]
+      }
+    },
+    "/api/v1/intervention/notes/{id}" : {
+      "get" : {
+        "operationId" : "lireNote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NoteReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Une note, ses versions et signatures, et sa version courante (ETag)",
+        "tags" : [ "notes-controller" ]
+      },
+      "put" : {
+        "operationId" : "modifierNote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ModificationNoteDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ajouter une version au texte de la note (If-Match)",
+        "tags" : [ "redaction-note-controller" ]
+      }
+    },
+    "/api/v1/intervention/notes/{id}/pdf" : {
+      "get" : {
+        "operationId" : "telechargerNotePdf",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "PDF/A de la note (divulgation consignée)",
+        "tags" : [ "impression-note-controller" ]
+      }
+    },
+    "/api/v1/intervention/notes/{id}/signature" : {
+      "post" : {
+        "operationId" : "signerNote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SignatureNoteDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Signer la version courante après ressaisie du mot de passe (If-Match)",
+        "tags" : [ "signature-note-controller" ]
+      }
+    },
+    "/api/v1/intervention/notes/{id}/verification" : {
+      "get" : {
+        "operationId" : "verifierNote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VerificationNoteReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Vérifier la dernière signature (empreinte recalculée, sceau)",
+        "tags" : [ "notes-controller" ]
+      }
+    },
+    "/api/v1/intervention/parametres-notes" : {
+      "get" : {
+        "operationId" : "lireParametresNotes",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParametresNotesReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Paramètres des notes (type d'identifiant imprimé comme NAM)",
+        "tags" : [ "parametres-notes-controller" ]
+      },
+      "put" : {
+        "operationId" : "definirParametresNotes",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ParametresNotesDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Désigner le type d'identifiant imprimé comme NAM",
+        "tags" : [ "parametres-notes-controller" ]
       }
     },
     "/api/v1/laboratoire/parametres" : {
@@ -8987,6 +9328,14 @@
           }
         }
       },
+      "GenerationNoteDemande" : {
+        "type" : "object",
+        "properties" : {
+          "modeleId" : {
+            "type" : "string"
+          }
+        }
+      },
       "IdentifiantCreeReponse" : {
         "type" : "object",
         "properties" : {
@@ -9754,6 +10103,60 @@
           }
         }
       },
+      "ModeleNoteDemande" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "corps" : {
+            "type" : "string"
+          },
+          "estActif" : {
+            "type" : "boolean"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "typeDocument" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ModeleNoteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "corps" : {
+            "type" : "string"
+          },
+          "estActif" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "typeDocument" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "ModesConnexionReponse" : {
         "type" : "object",
         "properties" : {
@@ -9790,6 +10193,14 @@
             "additionalProperties" : {
               "type" : "string"
             }
+          }
+        }
+      },
+      "ModificationNoteDemande" : {
+        "type" : "object",
+        "properties" : {
+          "contenu" : {
+            "type" : "string"
           }
         }
       },
@@ -9973,6 +10384,80 @@
           },
           "motif" : {
             "type" : "string"
+          }
+        }
+      },
+      "NoteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "etat" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "interventionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "modeleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "patientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "signatures" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SignatureNoteReponse"
+            }
+          },
+          "typeDocument" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "versions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/VersionNoteReponse"
+            }
+          }
+        }
+      },
+      "NoteResumeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "etat" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "modeleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "modifieeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "typeDocument" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "versionCourante" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -11674,6 +12159,24 @@
           }
         }
       },
+      "ParametresNotesDemande" : {
+        "type" : "object",
+        "properties" : {
+          "typeAssuranceMaladie" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "ParametresNotesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "typeAssuranceMaladie" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "ParametresOrganisationReponse" : {
         "type" : "object",
         "properties" : {
@@ -12700,6 +13203,42 @@
           }
         }
       },
+      "SignatureNoteDemande" : {
+        "type" : "object",
+        "properties" : {
+          "motDePasse" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SignatureNoteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "algorithme" : {
+            "type" : "string"
+          },
+          "cle" : {
+            "type" : "string"
+          },
+          "empreinte" : {
+            "type" : "string"
+          },
+          "le" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "signataire" : {
+            "type" : "string"
+          },
+          "signataireNom" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "StrategieDepistageReponse" : {
         "type" : "object",
         "properties" : {
@@ -13247,6 +13786,17 @@
           }
         }
       },
+      "VerificationNoteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "signature" : {
+            "$ref" : "#/components/schemas/SignatureNoteReponse"
+          },
+          "statut" : {
+            "type" : "string"
+          }
+        }
+      },
       "VersionAntibiogrammeReponse" : {
         "type" : "object",
         "properties" : {
@@ -13321,6 +13871,28 @@
           },
           "entree" : {
             "$ref" : "#/components/schemas/EntreeJournalReponse"
+          }
+        }
+      },
+      "VersionNoteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "contenu" : {
+            "type" : "string"
+          },
+          "le" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "no" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "par" : {
+            "type" : "string"
+          },
+          "parNom" : {
+            "type" : "string"
           }
         }
       },

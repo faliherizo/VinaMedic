@@ -67,7 +67,9 @@
     "consommation": "Consommation des antimicrobiens",
     "listesTravail": "Listes de travail",
     "antibioprophylaxie": "Antibioprophylaxie chirurgicale",
-    "interventions": "Interventions"
+    "interventions": "Interventions",
+    "modelesNotes": "Modèles de note",
+    "notesIntervention": "Notes évolutives"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -490,7 +492,27 @@
       "intervention.correction.sans-effet": "Corrigez au moins une valeur : type, résultat ou recommandation.",
       "intervention.historique.complet": "Cette intervention a atteint le nombre maximal d'entrées.",
       "decision.alerte.traitement-interdit": "Clore une alerte par une intervention exige aussi la permission de traiter les alertes.",
-      "intervention.alerte.deja-traitee": "Une intervention répond déjà à cette alerte."
+      "intervention.alerte.deja-traitee": "Une intervention répond déjà à cette alerte.",
+      "intervention.modele.code-invalide": "Code invalide : majuscules, chiffres, « _ », « . » ou « - », 1 à 40 caractères.",
+      "intervention.modele.libelles-invalides": "Le libellé en français est requis ; chaque libellé compte 1 à 120 caractères.",
+      "intervention.modele.corps-invalide": "Le texte préétabli est requis (au plus 8 000 caractères).",
+      "intervention.modele.variable-inconnue": "Le texte cite une variable inconnue : seules {{type}}, {{recommandation}}, {{resultat}} et {{date}} sont admises.",
+      "intervention.modele.type-document-inconnu": "Ce code n'est pas un type de document en vigueur du catalogue désigné.",
+      "intervention.modele.introuvable": "Modèle de note introuvable.",
+      "intervention.modele.inactif": "Ce modèle est désactivé : aucune note ne s'en génère plus.",
+      "intervention.modele.code-existant": "Un autre modèle porte déjà ce code.",
+      "intervention.modele.limite-atteinte": "Nombre maximal de modèles atteint (200).",
+      "intervention.note.types-documents-non-designes": "Désignez d'abord le catalogue des types de document (rôle intervention.types-documents).",
+      "intervention.note.contenu-invalide": "Le texte de la note est requis (au plus 8 000 caractères).",
+      "intervention.note.sans-effet": "Le texte est identique à la version courante.",
+      "intervention.note.modele-inconnu": "Choisissez un modèle de note de votre organisme.",
+      "intervention.note.introuvable": "Note introuvable.",
+      "intervention.note.deja-signee": "La version courante de la note est déjà signée.",
+      "intervention.note.versions-completes": "Nombre maximal de versions atteint pour cette note (50).",
+      "intervention.note.limite-atteinte": "Nombre maximal de notes atteint pour cette intervention (20).",
+      "intervention.note.signature-refusee": "Mot de passe refusé : la note n'est pas signée.",
+      "intervention.note.reauthentification-indisponible": "Votre session ne permet pas de ressaisir un mot de passe (connexion externe ou hors du réseau de l'organisme) : la signature est impossible.",
+      "intervention.parametres-notes.type-invalide": "Type d'identifiant invalide."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -2413,6 +2435,33 @@
         "Les types et les résultats viennent des catalogues de votre organisation.",
         "Sans résultat, l'intervention est « en attente de réponse »."
       ]
+    },
+    "notesIntervention": {
+      "titre": "Notes évolutives",
+      "objet": "Rédiger, signer et déposer au dossier la note évolutive d'une intervention.",
+      "etapes": [
+        "Choisissez « Générer une note » et un modèle de votre organisme : la note reprend son texte et ses suggestions, complétés par l'intervention.",
+        "Ouvrez la note pour reprendre le texte : chaque enregistrement ajoute une version.",
+        "Signez en ressaisissant votre mot de passe, puis téléchargez le PDF pour le dossier de l'usager."
+      ],
+      "notions": [
+        "La signature lie votre identité, le texte, l'heure et la version ; une modification ultérieure crée une version non signée.",
+        "La vérification dit si le texte signé est resté intact depuis sa signature.",
+        "Le PDF porte le numéro de dossier, le numéro d'admission et le type de document avec leurs codes à barres ; le télécharger est consigné au journal de preuve."
+      ]
+    },
+    "modelesNotes": {
+      "titre": "Modèles de note",
+      "objet": "Préparer les notes évolutives de votre organisme et le NAM qu'elles impriment.",
+      "etapes": [
+        "Choisissez « Nouveau modèle » : code, libellés, code du type de document et texte préétabli.",
+        "Glissez dans le texte les variables {{type}}, {{recommandation}}, {{resultat}} et {{date}} : elles se remplissent avec l'intervention.",
+        "Désignez le type d'identifiant imprimé comme numéro d'assurance maladie."
+      ],
+      "notions": [
+        "Un modèle désactivé ne génère plus de note ; les notes déjà générées restent.",
+        "Le type de document est une valeur du catalogue désigné pour les types de document ; son code est imprimé avec un code à barres."
+      ]
     }
   },
   "vitrine": {
@@ -3198,7 +3247,8 @@
     "actions": {
       "historique": "Historique — {{contexte}}",
       "suivre": "Ajouter un suivi — {{contexte}}",
-      "corriger": "Corriger — {{contexte}}"
+      "corriger": "Corriger — {{contexte}}",
+      "notes": "Notes évolutives — {{contexte}}"
     },
     "filtres": {
       "titre": "Filtrer les interventions",
@@ -3260,6 +3310,98 @@
     "usager": {
       "titre": "Interventions",
       "lien": "Interventions de l'usager"
+    },
+    "notes": {
+      "titre": "Notes évolutives de l'intervention",
+      "explication": "Générez une note d'un modèle de votre organisme, reprenez-la, signez-la en ressaisissant votre mot de passe, puis téléchargez-la en PDF pour le dossier de l'usager.",
+      "retour": "Retour aux interventions",
+      "generer": "Générer une note",
+      "aucune": "Aucune note pour cette intervention.",
+      "nombre_one": "{{count}} note.",
+      "nombre_other": "{{count}} notes.",
+      "tableau": "Notes de l'intervention",
+      "colonnes": {
+        "typeDocument": "Type de document",
+        "etat": "État",
+        "version": "Version",
+        "modifieeLe": "Modifiée le",
+        "actions": "Actions"
+      },
+      "etat": {
+        "BROUILLON": "Brouillon (non signée)",
+        "SIGNEE": "Signée"
+      },
+      "ouvrir": "Ouvrir la note {{type}}, version {{version}}",
+      "generation": {
+        "titre": "Générer une note",
+        "explication": "La note reprend le texte et les suggestions du modèle, complétés par l'intervention ; vous pourrez la reprendre avant de la signer.",
+        "modele": "Modèle de note",
+        "choisir": "Choisissez un modèle",
+        "confirmer": "Générer"
+      },
+      "note": {
+        "titre": "Note {{type}}"
+      },
+      "signatures": "Signatures de la note",
+      "signee": "Signée par {{signataire}} le {{le}} (version {{version}})",
+      "verification": {
+        "INTACTE": "Intègre : signée par {{signataire}} le {{le}} (version {{version}}), contenu inchangé depuis.",
+        "ALTEREE": "Altérée : le contenu signé (version {{version}}) a été modifié hors de VinaMedic depuis sa signature par {{signataire}}.",
+        "NON_SIGNEE": "Jamais signée."
+      },
+      "redaction": {
+        "texte": "Texte de la note (version {{version}})",
+        "enregistrer": "Enregistrer une nouvelle version"
+      },
+      "signature": {
+        "titre": "Signer",
+        "explication": "Votre signature lie votre identité, le texte, l'heure et la version. Toute modification ultérieure crée une version non signée.",
+        "motDePasse": "Votre mot de passe",
+        "signer": "Signer la version {{version}}"
+      },
+      "pdf": "Télécharger le PDF"
+    },
+    "modeles": {
+      "titre": "Modèles de note",
+      "explication": "Les modèles portent le texte préétabli et les suggestions d'antibiogouvernance de votre organisme ; les variables {{type}}, {{recommandation}}, {{resultat}} et {{date}} se remplissent avec l'intervention.",
+      "nouveau": "Nouveau modèle",
+      "nombre_one": "{{count}} modèle.",
+      "nombre_other": "{{count}} modèles.",
+      "tableau": "Modèles de note de l'organisme",
+      "colonnes": {
+        "code": "Code",
+        "libelle": "Libellé",
+        "typeDocument": "Type de document",
+        "etat": "État",
+        "actions": "Actions"
+      },
+      "actif": "Actif",
+      "inactif": "Désactivé",
+      "modifier": "Modifier le modèle {{code}}",
+      "creation": "Nouveau modèle de note",
+      "modification": "Modifier le modèle {{code}}",
+      "champs": {
+        "code": "Code",
+        "libelleFr": "Libellé (français)",
+        "libelleEn": "Libellé (anglais)",
+        "typeDocument": "Code du type de document",
+        "corps": "Texte préétabli",
+        "estActif": "Modèle actif"
+      },
+      "aide": {
+        "code": "Majuscules, chiffres, « _ », « . » ou « - » ; il ne change plus ensuite.",
+        "typeDocument": "Code d'une valeur du catalogue des types de document, imprimé avec son code à barres.",
+        "corps": "Variables admises : {{type}}, {{recommandation}}, {{resultat}}, {{date}}."
+      },
+      "enregistrer": "Enregistrer",
+      "parametres": {
+        "titre": "Numéro d'assurance maladie imprimé",
+        "explication": "Choisissez le type d'identifiant dont la valeur est imprimée comme NAM sur les notes.",
+        "typeNam": "Type d'identifiant imprimé comme NAM",
+        "aucun": "Aucun (pas de NAM imprimé)",
+        "enregistrer": "Enregistrer le paramètre",
+        "enregistre": "Paramètre enregistré."
+      }
     }
   }
 }

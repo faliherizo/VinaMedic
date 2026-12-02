@@ -35,6 +35,8 @@ import { PageReglesDepistage } from "../../decision/ui/page/PageReglesDepistage"
 import { PageAntibioprophylaxie } from "../../decision/ui/page/PageAntibioprophylaxie";
 import { PageChirurgiesUsager } from "../../decision/ui/page/PageChirurgiesUsager";
 import { PageInterventions } from "../../intervention/ui/page/PageInterventions";
+import { PageModelesNotes } from "../../intervention/ui/page/PageModelesNotes";
+import { PageNotesIntervention } from "../../intervention/ui/page/PageNotesIntervention";
 import { LienInterventionsUsager } from "../../intervention/ui/composant/LienInterventionsUsager";
 import { SectionAdministrations } from "../../pharmacie/ui/composant/SectionAdministrations";
 import { SectionAntibiogrammes } from "../../microbiologie/ui/composant/SectionAntibiogrammes";
@@ -88,6 +90,7 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/administration/migration", libelle: "migration", permission: "integration.migrer" }] },
   { cle: "configuration", liens: [{ chemin: "/administration/catalogues", libelle: "catalogues", permission: "referentiel.lire" },
     { chemin: "/administration/types-identifiant", libelle: "typesIdentifiant", permission: "referentiel.lire" },
+    { chemin: "/administration/modeles-notes", libelle: "modelesNotes", permission: "intervention.modele.administrer" },
     { chemin: "/administration/antimicrobiens", libelle: "antimicrobiens", permission: "pharmacie.lire" },
     { chemin: "/administration/regles-depistage", libelle: "reglesDepistage",
       permissions: ["decision.regles.administrer", "decision.regles.approuver"] },
@@ -166,6 +169,13 @@ function Alertes() {
   const permissions = usePermissions();
   return <PageAlertes peutTraiter={permissions?.has("decision.alertes.traiter") === true}
     peutIntervenir={permissions?.has("intervention.creer") === true && permissions.has("decision.alertes.traiter")} />;
+}
+
+/** Notes d'une intervention (VM-13) : rédiger, signer et imprimer selon les permissions de la personne. */
+function NotesIntervention() {
+  const permissions = usePermissions();
+  return <PageNotesIntervention peutRediger={permissions?.has("intervention.note.rediger") === true}
+    peutSigner={permissions?.has("intervention.note.signer") === true} peutImprimer={permissions?.has("intervention.note.imprimer") === true} />;
 }
 
 /** Interventions (VM-12) : consignation avec `intervention.creer`, suivi et correction avec `intervention.modifier`. */
@@ -350,6 +360,9 @@ export const routes: RouteObject[] = [
       { path: "/antibiogouvernance/antibioprophylaxie", element: <PageAntibioprophylaxie />,
         handle: reperes("antibiogouvernance", "antibioprophylaxie") },
       { path: "/antibiogouvernance/interventions", element: <Interventions />, handle: reperes("antibiogouvernance", "interventions") },
+      { path: "/antibiogouvernance/interventions/:id/notes", element: <NotesIntervention />,
+        handle: reperes("antibiogouvernance", "notesIntervention") },
+      { path: "/administration/modeles-notes", element: <PageModelesNotes />, handle: reperes("configuration", "modelesNotes") },
       { path: "/administration/acces", element: <PageAcces />, handle: reperes("administration", "acces") },
       { path: "/administration/annuaire", element: <Annuaire />, handle: reperes("administration", "annuaire") },
       { path: "/compte/second-facteur", element: <PageSecondFacteur />, handle: reperes("compte", "secondFacteur") },

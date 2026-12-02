@@ -193,6 +193,11 @@
       "nom": "Listes de travail",
       "chemin": "/listes-travail",
       "titre": "Listes de travail"
+    },
+    {
+      "nom": "Modèles de note",
+      "chemin": "/administration/modeles-notes",
+      "titre": "Modèles de note"
     }
   ]
 }

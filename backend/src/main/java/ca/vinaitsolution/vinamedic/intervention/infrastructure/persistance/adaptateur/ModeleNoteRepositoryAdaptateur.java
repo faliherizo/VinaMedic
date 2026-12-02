@@ -48,7 +48,7 @@ public class ModeleNoteRepositoryAdaptateur implements ModeleNoteRepository {
     public void ajouter(ModeleNote modele) {
         LocataireId locataire = modele.identite().locataire();
         outils.portee().appliquer(locataire);
-        outils.jdbc().sql(NotesSql.VERROU).param("cle", "modeles-notes:" + locataire.valeur()).query().singleValue();
+        outils.jdbc().sql(NotesSql.VERROU).param("cle", "modeles-notes:" + locataire.valeur()).query(Integer.class).single();
         long modeles = outils.jdbc().sql(NotesSql.MODELES).param("locataire", locataire.valeur()).query(Long.class).single();
         if (modeles >= ModeleNote.MODELES_MAXIMAUX) {
             throw new ModelesComplets();

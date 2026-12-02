@@ -67,7 +67,9 @@
     "consommation": "Antimicrobial use",
     "listesTravail": "Work lists",
     "antibioprophylaxie": "Surgical prophylaxis",
-    "interventions": "Interventions"
+    "interventions": "Interventions",
+    "modelesNotes": "Note templates",
+    "notesIntervention": "Progress notes"
   },
   "commun": {
     "chargement": "Loading…",
@@ -490,7 +492,27 @@
       "intervention.correction.sans-effet": "Correct at least one value: type, outcome or recommendation.",
       "intervention.historique.complet": "This intervention has reached the maximum number of entries.",
       "decision.alerte.traitement-interdit": "Closing an alert with an intervention also requires the permission to handle alerts.",
-      "intervention.alerte.deja-traitee": "An intervention already answers this alert."
+      "intervention.alerte.deja-traitee": "An intervention already answers this alert.",
+      "intervention.modele.code-invalide": "Invalid code: capital letters, digits, \"_\", \".\" or \"-\", 1 to 40 characters.",
+      "intervention.modele.libelles-invalides": "The French label is required; each label has 1 to 120 characters.",
+      "intervention.modele.corps-invalide": "The preset text is required (at most 8,000 characters).",
+      "intervention.modele.variable-inconnue": "The text cites an unknown variable: only {{type}}, {{recommandation}}, {{resultat}} and {{date}} are allowed.",
+      "intervention.modele.type-document-inconnu": "This code is not a current document type of the designated catalogue.",
+      "intervention.modele.introuvable": "Note template not found.",
+      "intervention.modele.inactif": "This template is deactivated: no note can be generated from it.",
+      "intervention.modele.code-existant": "Another template already has this code.",
+      "intervention.modele.limite-atteinte": "Maximum number of templates reached (200).",
+      "intervention.note.types-documents-non-designes": "First designate the document type catalogue (role intervention.types-documents).",
+      "intervention.note.contenu-invalide": "The note text is required (at most 8,000 characters).",
+      "intervention.note.sans-effet": "The text is identical to the current version.",
+      "intervention.note.modele-inconnu": "Choose one of your organization's note templates.",
+      "intervention.note.introuvable": "Note not found.",
+      "intervention.note.deja-signee": "The current version of the note is already signed.",
+      "intervention.note.versions-completes": "Maximum number of versions reached for this note (50).",
+      "intervention.note.limite-atteinte": "Maximum number of notes reached for this intervention (20).",
+      "intervention.note.signature-refusee": "Password refused: the note is not signed.",
+      "intervention.note.reauthentification-indisponible": "Your session cannot re-enter a password (external sign-in or outside the organization's network): signing is not possible.",
+      "intervention.parametres-notes.type-invalide": "Invalid identifier type."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -2413,6 +2435,33 @@
         "Types and outcomes come from your organization's catalogues.",
         "Without an outcome, the intervention is \"awaiting response\"."
       ]
+    },
+    "notesIntervention": {
+      "titre": "Progress notes",
+      "objet": "Write, sign and file the progress note of an intervention in the patient's chart.",
+      "etapes": [
+        "Choose \"Generate a note\" and one of your organization's templates: the note takes its text and suggestions, completed with the intervention.",
+        "Open the note to revise the text: each save adds a version.",
+        "Sign by re-entering your password, then download the PDF for the patient's chart."
+      ],
+      "notions": [
+        "The signature binds your identity, the text, the time and the version; a later change creates an unsigned version.",
+        "The verification states whether the signed text is still intact since it was signed.",
+        "The PDF carries the chart number, the admission number and the document type with their barcodes; downloading it is recorded in the evidence log."
+      ]
+    },
+    "modelesNotes": {
+      "titre": "Note templates",
+      "objet": "Prepare your organization's progress notes and the health insurance number they print.",
+      "etapes": [
+        "Choose \"New template\": code, labels, document type code and preset text.",
+        "Insert the variables {{type}}, {{recommandation}}, {{resultat}} and {{date}} in the text: they are filled in from the intervention.",
+        "Designate the identifier type printed as the health insurance number."
+      ],
+      "notions": [
+        "A deactivated template no longer generates notes; notes already generated remain.",
+        "The document type is a value of the catalogue designated for document types; its code is printed with a barcode."
+      ]
     }
   },
   "vitrine": {
@@ -3198,7 +3247,8 @@
     "actions": {
       "historique": "History — {{contexte}}",
       "suivre": "Add a follow-up — {{contexte}}",
-      "corriger": "Correct — {{contexte}}"
+      "corriger": "Correct — {{contexte}}",
+      "notes": "Progress notes — {{contexte}}"
     },
     "filtres": {
       "titre": "Filter interventions",
@@ -3260,6 +3310,98 @@
     "usager": {
       "titre": "Interventions",
       "lien": "Patient's interventions"
+    },
+    "notes": {
+      "titre": "Progress notes for the intervention",
+      "explication": "Generate a note from one of your organization's templates, revise it, sign it by re-entering your password, then download it as a PDF for the patient's chart.",
+      "retour": "Back to interventions",
+      "generer": "Generate a note",
+      "aucune": "No note for this intervention.",
+      "nombre_one": "{{count}} note.",
+      "nombre_other": "{{count}} notes.",
+      "tableau": "Notes for the intervention",
+      "colonnes": {
+        "typeDocument": "Document type",
+        "etat": "Status",
+        "version": "Version",
+        "modifieeLe": "Modified on",
+        "actions": "Actions"
+      },
+      "etat": {
+        "BROUILLON": "Draft (unsigned)",
+        "SIGNEE": "Signed"
+      },
+      "ouvrir": "Open note {{type}}, version {{version}}",
+      "generation": {
+        "titre": "Generate a note",
+        "explication": "The note takes the template's text and suggestions, completed with the intervention; you can revise it before signing.",
+        "modele": "Note template",
+        "choisir": "Choose a template",
+        "confirmer": "Generate"
+      },
+      "note": {
+        "titre": "Note {{type}}"
+      },
+      "signatures": "Signatures of the note",
+      "signee": "Signed by {{signataire}} on {{le}} (version {{version}})",
+      "verification": {
+        "INTACTE": "Intact: signed by {{signataire}} on {{le}} (version {{version}}), content unchanged since.",
+        "ALTEREE": "Altered: the signed content (version {{version}}) was changed outside VinaMedic after {{signataire}} signed it.",
+        "NON_SIGNEE": "Never signed."
+      },
+      "redaction": {
+        "texte": "Note text (version {{version}})",
+        "enregistrer": "Save a new version"
+      },
+      "signature": {
+        "titre": "Sign",
+        "explication": "Your signature binds your identity, the text, the time and the version. Any later change creates an unsigned version.",
+        "motDePasse": "Your password",
+        "signer": "Sign version {{version}}"
+      },
+      "pdf": "Download the PDF"
+    },
+    "modeles": {
+      "titre": "Note templates",
+      "explication": "Templates hold your organization's preset text and stewardship suggestions; the variables {{type}}, {{recommandation}}, {{resultat}} and {{date}} are filled in from the intervention.",
+      "nouveau": "New template",
+      "nombre_one": "{{count}} template.",
+      "nombre_other": "{{count}} templates.",
+      "tableau": "Your organization's note templates",
+      "colonnes": {
+        "code": "Code",
+        "libelle": "Label",
+        "typeDocument": "Document type",
+        "etat": "Status",
+        "actions": "Actions"
+      },
+      "actif": "Active",
+      "inactif": "Deactivated",
+      "modifier": "Edit template {{code}}",
+      "creation": "New note template",
+      "modification": "Edit template {{code}}",
+      "champs": {
+        "code": "Code",
+        "libelleFr": "Label (French)",
+        "libelleEn": "Label (English)",
+        "typeDocument": "Document type code",
+        "corps": "Preset text",
+        "estActif": "Active template"
+      },
+      "aide": {
+        "code": "Capital letters, digits, \"_\", \".\" or \"-\"; it cannot change afterwards.",
+        "typeDocument": "Code of a value of the document type catalogue, printed with its barcode.",
+        "corps": "Allowed variables: {{type}}, {{recommandation}}, {{resultat}}, {{date}}."
+      },
+      "enregistrer": "Save",
+      "parametres": {
+        "titre": "Printed health insurance number",
+        "explication": "Choose the identifier type whose value is printed as the health insurance number on notes.",
+        "typeNam": "Identifier type printed as the health insurance number",
+        "aucun": "None (no number printed)",
+        "enregistrer": "Save the setting",
+        "enregistre": "Setting saved."
+      }
     }
   }
 }

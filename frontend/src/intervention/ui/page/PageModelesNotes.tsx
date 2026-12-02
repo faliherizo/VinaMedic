@@ -1,0 +1,89 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
+import { ChampSelection } from "../../../commun/ui/composant/ChampSelection";
+import { valeurDuChamp } from "../../../commun/ui/composant/ChampFormulaire";
+import { useEcrireNote, useModelesNotes, useTypeAssuranceMaladie, useTypesIdentifiant } from "../../application/cas-utilisation/useNotes";
+import type { ModeleNote } from "../../domaine/modele/Note";
+import { libelleEnLangue } from "../../domaine/regle/notes";
+import { ModaleModeleNote } from "../modale/ModaleModeleNote";
+
+/** Type d'identifiant imprimé comme NAM sur les notes (EF-16) ; aucun : la note s'imprime sans NAM. */
+function ParametresNotes() {
+  const { t, i18n } = useTranslation();
+  const types = useTypesIdentifiant();
+  const designe = useTypeAssuranceMaladie();
+  const designation = useEcrireNote((gateway, formulaire: FormData) => {
+    const type = valeurDuChamp(formulaire, "typeAssuranceMaladie");
+    return gateway.designerTypeAssuranceMaladie(type === "" ? null : type);
+  });
+  return (
+    <section aria-labelledby="parametres-notes-titre">
+      <h2 id="parametres-notes-titre">{t("intervention.modeles.parametres.titre")}</h2>
+      <p>{t("intervention.modeles.parametres.explication")}</p>
+      {types.isError && <AlerteErreur erreur={types.error} />}
+      {designation.isError && <AlerteErreur erreur={designation.error} />}
+      <p role="status">{designation.isSuccess ? t("intervention.modeles.parametres.enregistre") : ""}</p>
+      {types.isSuccess && designe.isSuccess && (
+        <form noValidate onSubmit={(evenement) => { evenement.preventDefault(); designation.mutate(new FormData(evenement.currentTarget)); }}>
+          <ChampSelection libelle={t("intervention.modeles.parametres.typeNam")} nom="typeAssuranceMaladie" erreur={designation.error}
+            optionVide={t("intervention.modeles.parametres.aucun")} valeurInitiale={designe.data ?? ""}
+            options={types.data.map((type) => ({ valeur: type.id, libelle: libelleEnLangue(type.libelles, i18n.language, type.code) }))} />
+          <button type="submit" disabled={designation.isPending}>{t("intervention.modeles.parametres.enregistrer")}</button>
+        </form>
+      )}
+    </section>
+  );
+}
+
+function TableauModeles({ modeles, onModifier }: { readonly modeles: readonly ModeleNote[]; readonly onModifier: (modele: ModeleNote) => void }) {
+  const { t, i18n } = useTranslation();
+  return (
+    <table>
+      <caption>{t("intervention.modeles.tableau")}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{t("intervention.modeles.colonnes.code")}</th><th scope="col">{t("intervention.modeles.colonnes.libelle")}</th>
+          <th scope="col">{t("intervention.modeles.colonnes.typeDocument")}</th><th scope="col">{t("intervention.modeles.colonnes.etat")}</th>
+          <th scope="col">{t("intervention.modeles.colonnes.actions")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {modeles.map((modele) => (
+          <tr key={modele.id}>
+            <td>{modele.code}</td>
+            <td>{libelleEnLangue(modele.libelles, i18n.language, modele.code)}</td>
+            <td>{modele.typeDocument}</td>
+            <td>{modele.estActif ? t("intervention.modeles.actif") : t("intervention.modeles.inactif")}</td>
+            <td><button type="button" onClick={() => onModifier(modele)}>{t("intervention.modeles.modifier", { code: modele.code })}</button></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+/**
+ * Modèles de note du tenant (VM-13, EF-14) : liste par code, création et modification en modale native (version lue), et type
+ * d'identifiant imprimé comme NAM (EF-16).
+ */
+export function PageModelesNotes() {
+  const { t } = useTranslation();
+  const modeles = useModelesNotes();
+  const [ouvert, setOuvert] = useState<{ readonly modele: ModeleNote | null } | null>(null);
+  return (
+    <main>
+      <h1>{t("intervention.modeles.titre")}</h1>
+      <p>{t("intervention.modeles.explication")}</p>
+      <div className="actions">
+        <button type="button" onClick={() => setOuvert({ modele: null })}>{t("intervention.modeles.nouveau")}</button>
+      </div>
+      <p role="status">{modeles.isPending ? t("commun.chargement")
+        : t("intervention.modeles.nombre", { count: modeles.data?.length ?? 0 })}</p>
+      {modeles.isError && <AlerteErreur erreur={modeles.error} />}
+      {modeles.isSuccess && modeles.data.length > 0 && <TableauModeles modeles={modeles.data} onModifier={(modele) => setOuvert({ modele })} />}
+      <ParametresNotes />
+      {ouvert !== null && <ModaleModeleNote modele={ouvert.modele} onFermer={() => setOuvert(null)} />}
+    </main>
+  );
+}

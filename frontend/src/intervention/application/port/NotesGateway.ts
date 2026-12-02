@@ -1,0 +1,23 @@
+import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
+import type { ModeleNote, Note, NoteResume, SaisieModeleNote, TypeIdentifiantNote, VerificationNote } from "../../domaine/modele/Note";
+
+/**
+ * Notes évolutives (VM-13, EF-14 à EF-16) : modèles du tenant, notes d'une intervention, versions (If-Match), signature après
+ * ressaisie du mot de passe, vérification de l'intégrité, PDF (divulgation consignée par le serveur).
+ */
+export interface NotesGateway {
+  listerModeles(): Promise<readonly ModeleNote[]>;
+  creerModele(saisie: SaisieModeleNote): Promise<void>;
+  modifierModele(id: string, saisie: SaisieModeleNote, version: number): Promise<void>;
+  /** Types d'identifiant du tenant (référentiel), parmi lesquels désigner celui imprimé comme NAM. */
+  listerTypesIdentifiant(): Promise<readonly TypeIdentifiantNote[]>;
+  lireTypeAssuranceMaladie(): Promise<string | null>;
+  designerTypeAssuranceMaladie(type: string | null): Promise<void>;
+  listerNotes(intervention: string): Promise<readonly NoteResume[]>;
+  generer(intervention: string, modele: string): Promise<void>;
+  lireNote(id: string): Promise<Note>;
+  modifier(id: string, contenu: string, version: number): Promise<void>;
+  signer(id: string, motDePasse: string, version: number): Promise<void>;
+  verifier(id: string): Promise<VerificationNote>;
+  telechargerPdf(id: string): Promise<FichierTelecharge>;
+}

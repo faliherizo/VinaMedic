@@ -1,0 +1,120 @@
+# 10 — Notes évolutives par modèles, PDF/A, codes à barres, signature électronique
+
+| Exigences couvertes | Jeu de données | Étapes |
+|---|---|---|
+| EF-14 (DV-2.13), EF-15 (DV-2.14), EF-16 (DV-2.15) ; EF-03, EF-34 — story [VM-13](../../../docs/stories/VM-13.md), [ADR 0054](../../../docs/adr/0054-notes-evolutives-scellees-pdfa.md) | [`notes.json`](../resources/donnees/notes.json) | `EtapesNotes`, `EtapesCommunes` |
+
+**Ce que le client attend.** La pharmacienne ATB rédige ses notes évolutives à partir de **modèles préétablis** que son
+organisme configure (suggestions d'antibiogouvernance comprises), les **modifie**, puis les **signe** : la signature lie son
+identité (mot de passe ressaisi), le contenu, l'heure et la version, et **toute modification ultérieure** se voit. La note
+s'**imprime en PDF** avec le contenu minimal du dossier (numéros et **codes à barres** normalisés) ; imprimer divulgue le NAM et le
+numéro de dossier : c'est consigné au journal de preuve.
+
+**Préparation.** Tenant neuf par scénario ; catalogues des types et résultats d'intervention, et des types de document
+(`NOTE-ATB`) désignés ; un usager et une intervention consignée ; la pharmacienne a un compte local (mot de passe du jeu) et
+travaille depuis le réseau de l'organisme.
+
+```gherkin
+# language: fr
+Fonctionnalité: Notes évolutives par modèles, PDF/A, codes à barres, signature électronique
+
+  Contexte:
+    Étant donné une intervention consignée pour un usager, avec les types de document désignés par l'organisme
+    Et « pharmacienne ATB » a un compte local et travaille depuis le réseau de l'organisme
+```
+
+## Modèles préétablis (EF-14)
+
+```gherkin
+  Scénario: EF-14 — l'organisme crée un modèle préétabli portant ses suggestions
+    Quand « pharmacienne ATB » crée le modèle de note du jeu
+    Alors la réponse a le statut 201
+    Et le modèle « REVISION-ATB » est listé
+
+  Scénario: EF-14 — un modèle qui cite une variable inconnue est refusé en nommant le champ
+    Quand « pharmacienne ATB » crée un modèle de note dont le corps cite une variable inconnue
+    Alors la réponse a le statut 400
+    Et le champ « $.erreurs[0].champ » vaut « corps »
+
+  Scénario: EF-14 — aucune note ne se génère d'un modèle désactivé
+    Étant donné le modèle de note du jeu, désactivé
+    Quand « pharmacienne ATB » génère une note du modèle pour l'intervention
+    Alors la réponse a le statut 422
+    Et la réponse est refusée avec le code « intervention.modele.inactif »
+```
+
+## Note générée, modifiée, versions (EF-14, EF-03)
+
+```gherkin
+  Scénario: EF-14 — la note générée reprend les données de l'intervention et les suggestions du modèle
+    Étant donné le modèle de note du jeu
+    Quand « pharmacienne ATB » génère une note du modèle pour l'intervention
+    Alors la réponse a le statut 201
+    Et la note contient la recommandation de l'intervention et la suggestion du modèle
+
+  Scénario: EF-14 — chaque modification ajoute une version ; aucune n'est écrasée
+    Étant donné une note générée du modèle
+    Quand « pharmacienne ATB » modifie la note sur la version lue
+    Alors la réponse a le statut 204
+    Et la note compte 2 versions et est « BROUILLON »
+
+  Scénario: EF-03 — une modification sur une version dépassée est refusée (409)
+    Étant donné une note générée du modèle
+    Et « pharmacienne ATB » modifie la note sur la version lue
+    Quand « pharmacienne ATB » modifie la note sur la version initiale
+    Alors la réponse a le statut 409
+```
+
+## Signature électronique (EF-15)
+
+```gherkin
+  Scénario: EF-15 — la signature après ressaisie du mot de passe scelle la version ; la vérification nomme le signataire
+    Étant donné une note générée du modèle
+    Quand « pharmacienne ATB » signe la note avec son mot de passe
+    Alors la réponse a le statut 204
+    Et la vérification de la note est « INTACTE », signée à la version 1
+    Et le journal de preuve consigne « NOTE_SIGNEE » pour la note
+
+  Scénario: EF-15 — un mot de passe faux ne signe rien (403)
+    Étant donné une note générée du modèle
+    Quand « pharmacienne ATB » signe la note avec un mot de passe faux
+    Alors la réponse a le statut 403
+    Et la réponse est refusée avec le code « intervention.note.signature-refusee »
+    Et la vérification de la note est « NON_SIGNEE »
+
+  Scénario: EF-15 — modifier après signature ramène la note au brouillon ; la signature reste attachée à sa version
+    Étant donné une note générée du modèle, signée
+    Quand « pharmacienne ATB » modifie la note sur la version lue
+    Alors la réponse a le statut 204
+    Et la note compte 2 versions et est « BROUILLON »
+    Et la vérification de la note est « INTACTE », signée à la version 1
+
+  Scénario: EF-15 — une altération du contenu signé faite hors de VinaMedic est détectée
+    Étant donné une note générée du modèle, signée
+    Et le contenu signé est modifié directement en base
+    Quand « conseillère PCI » vérifie la note
+    Alors la réponse a le statut 200
+    Et la vérification de la note est « ALTEREE »
+```
+
+## Impression PDF/A, contenu minimal, accès (EF-16, EF-34)
+
+```gherkin
+  Scénario: EF-16 — la note s'imprime en PDF ; la divulgation est consignée au journal de preuve
+    Étant donné une note générée du modèle, signée
+    Quand « pharmacienne ATB » télécharge le PDF de la note
+    Alors la réponse a le statut 200
+    Et le document est un PDF
+    Et le journal de preuve consigne « NOTE_IMPRIMEE » pour la note
+
+  Scénario: EF-16 — sans la permission d'imprimer, aucun PDF n'est produit ni consigné (403)
+    Étant donné une note générée du modèle
+    Quand « conseillère PCI » télécharge le PDF de la note
+    Alors la réponse a le statut 403
+    Et le journal de preuve ne consigne pas « NOTE_IMPRIMEE »
+
+  Scénario: Une note d'un autre tenant est introuvable (404)
+    Étant donné une note générée du modèle
+    Quand « pharmacienne ATB » d'un autre tenant ouvre la note
+    Alors la réponse a le statut 404
+```

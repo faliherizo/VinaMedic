@@ -946,6 +946,30 @@ VM12 = plan("VM-12 — interventions : liste paginée et filtrée, fiche et hist
 ])
 
 
+# VM-13, ADR 0054 : notes évolutives. Chaque itération consigne une intervention pour un usager du jeu (recherche st13), en
+# génère une note du modèle de volume (volume-vm13-001), la reprend sur la version 0 qu'elle vient d'écrire, la relit, la vérifie
+# et la télécharge en PDF (divulgation consignée). La signature n'est pas tirée (compte local à mot de passe absent du jeu).
+VM13 = plan("VM-13 — notes évolutives : génération d'un modèle, version, lecture, vérification, PDF/A", [
+    groupe("Pharmaciens ATB (rédaction et impression)", "${__P(fils_ecriture,4)}", "${__P(duree,120)}",
+           csv("Recherches", "st13-recherches.csv")
+           + requete("GET /api/v1/intervention/modeles-notes", "/api/v1/intervention/modeles-notes", "200",
+                     enfants=extraire("modele", "$[0].id"))
+           + requete("POST /api/v1/patients/recherches", PATIENTS + "/recherches", "200",
+                     '{"nom": "${prefixe}", "taille": 1, "tri": "nom"}', extraire("usager", "$.elements[0].id"))
+           + requete("POST /api/v1/intervention/interventions", INTERVENTIONS, "201",
+                     '{"patientId": "${usager}", "type": "DESESCALADE", "recommandation": "Note de mesure (tir ${__P(tir)})"}',
+                     extraire("consignee", "$.id"))
+           + requete("POST /api/v1/intervention/interventions/{id}/notes", INTERVENTIONS + "/${consignee}/notes", "201",
+                     '{"modeleId": "${modele}"}', extraire_entete("note", "Location"))
+           + requete("GET /api/v1/intervention/interventions/{id}/notes", INTERVENTIONS + "/${consignee}/notes", "200")
+           + requete("PUT /api/v1/intervention/notes/{id}", "${note}", "204", '{"contenu": "Note reprise (tir ${__P(tir)})"}',
+                     entete("If-Match", '"0"'))
+           + requete("GET /api/v1/intervention/notes/{id}", "${note}", "200")
+           + requete("GET /api/v1/intervention/notes/{id}/verification", "${note}/verification", "200")
+           + requete("GET /api/v1/intervention/notes/{id}/pdf", "${note}/pdf", "200")),
+])
+
+
 # VM-14, ADR 0046 : antibiogramme cumulé calculé à la lecture (une requête agrégée), sur une année du jeu volume ; export CSV et XLSX
 # du même calcul ; paramètres lus (ETag) puis redéfinis sur la version lue (If-Match, un seul administrateur : 204).
 VM14 = plan("VM-14 — antibiogramme cumulé : calcul d'une année (premier isolat, seuil), options, export CSV / XLSX, paramètres", [
@@ -1043,6 +1067,7 @@ if __name__ == "__main__":
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")
     (PLANS / "vm11.jmx").write_text(VM11, encoding="utf-8")
     (PLANS / "vm12.jmx").write_text(VM12, encoding="utf-8")
+    (PLANS / "vm13.jmx").write_text(VM13, encoding="utf-8")
     (PLANS / "vm14.jmx").write_text(VM14, encoding="utf-8")
     (PLANS / "vm07.jmx").write_text(VM07, encoding="utf-8")
     (PLANS / "vm08.jmx").write_text(VM08, encoding="utf-8")

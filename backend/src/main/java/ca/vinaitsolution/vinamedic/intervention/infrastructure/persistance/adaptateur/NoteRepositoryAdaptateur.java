@@ -51,7 +51,7 @@ public class NoteRepositoryAdaptateur implements NoteRepository {
     public void ajouter(NoteEvolutive note) {
         LocataireId locataire = note.identite().locataire();
         outils.portee().appliquer(locataire);
-        outils.jdbc().sql(NotesSql.VERROU).param("cle", "notes:" + note.identite().intervention().valeur()).query().singleValue();
+        outils.jdbc().sql(NotesSql.VERROU).param("cle", "notes:" + note.identite().intervention().valeur()).query(Integer.class).single();
         long notes = outils.jdbc().sql(NotesSql.NOTES).param("locataire", locataire.valeur())
                 .param("intervention", note.identite().intervention().valeur()).query(Long.class).single();
         if (notes >= NoteEvolutive.NOTES_PAR_INTERVENTION) {

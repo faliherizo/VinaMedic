@@ -11,6 +11,7 @@ import { useSuiviGateway } from "../suivi/application/cas-utilisation/useSuiviGa
 import { useListesTravailGateway } from "../suivi/application/cas-utilisation/useListesTravailGateway";
 import { useDecisionGateway } from "../decision/application/cas-utilisation/useDecisionGateway";
 import { useInterventionGateway } from "../intervention/application/cas-utilisation/useInterventionGateway";
+import { useNotesGateway } from "../intervention/application/cas-utilisation/useNotesGateway";
 import { useParcoursGateway } from "../parcours/application/cas-utilisation/useParcoursGateway";
 import { useConfigurationGateway } from "../configuration/application/cas-utilisation/useConfigurationGateway";
 import { useAuditGateway } from "../audit/application/cas-utilisation/useAuditGateway";
@@ -33,7 +34,7 @@ import { useSession } from "../commun/application/cas-utilisation/useSession";
 describe("contextes de composition", () => {
   it.each([["session", useSession], ["patients", usePatientGateway], ["types d'identifiant", useTypesIdentifiantGateway],
     ["organisation", useOrganisationGateway], ["catalogues", useCataloguesGateway], ["accès", useAccesGateway],
-    ["intégration", useIntegrationGateway], ["laboratoire", useLaboratoireGateway], ["pharmacie", usePharmacieGateway], ["parcours", useParcoursGateway], ["microbiologie", useMicrobiologieGateway], ["consommation", useConsommationGateway], ["suivi", useSuiviGateway], ["listes de travail", useListesTravailGateway], ["décision", useDecisionGateway], ["intervention", useInterventionGateway], ["audit", useAuditGateway], ["configuration", useConfigurationGateway],
+    ["intégration", useIntegrationGateway], ["laboratoire", useLaboratoireGateway], ["pharmacie", usePharmacieGateway], ["parcours", useParcoursGateway], ["microbiologie", useMicrobiologieGateway], ["consommation", useConsommationGateway], ["suivi", useSuiviGateway], ["listes de travail", useListesTravailGateway], ["décision", useDecisionGateway], ["intervention", useInterventionGateway], ["notes", useNotesGateway], ["audit", useAuditGateway], ["configuration", useConfigurationGateway],
     ["notification", useNotificationGateway], ["retention", useRetentionGateway], ["portabilite", usePortabiliteGateway], ["plateforme", usePlateformeGateway], ["incident", useIncidentGateway],
     ["connexion", useConnexionGateway], ["connexion locale", useConnexionLocaleGateway], ["fournisseur d'identité", useFournisseurIdentite],
     ["connexion par l'annuaire", useConnexionAnnuaireGateway], ["second facteur", useSecondFacteurGateway], ["annuaire", useAnnuaireGateway]])(

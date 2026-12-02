@@ -34,12 +34,14 @@ public final class ScellementEd25519Adaptateur implements ScellementNotes {
 
     private final Ed25519PrivateKeyParameters privee;
     private final String cleCourante;
+    private final String publiqueCourante;
     private final Map<String, Ed25519PublicKeyParameters> publiques;
 
     private ScellementEd25519Adaptateur(Ed25519PrivateKeyParameters privee, Stream<Ed25519PublicKeyParameters> retirees) {
         this.privee = privee;
         Ed25519PublicKeyParameters publique = privee.generatePublicKey();
         this.cleCourante = identifiant(publique);
+        this.publiqueCourante = Base64.getEncoder().encodeToString(publique.getEncoded());
         this.publiques = Stream.concat(Stream.of(publique), retirees)
                 .collect(Collectors.toUnmodifiableMap(ScellementEd25519Adaptateur::identifiant, Function.identity(), (une, autre) -> une));
     }
@@ -86,6 +88,11 @@ public final class ScellementEd25519Adaptateur implements ScellementNotes {
     /** Identifiant de la clé courante (16 caractères hexadécimaux). */
     public String cleCourante() {
         return cleCourante;
+    }
+
+    /** Clé publique courante (32 octets, Base64) : à déclarer parmi les clés retirées après une rotation. */
+    public String publiqueCourante() {
+        return publiqueCourante;
     }
 
     private static String empreinte(String formeCanonique) {

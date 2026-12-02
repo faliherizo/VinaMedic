@@ -1,0 +1,26 @@
+{
+  "_description": "Notes évolutives par modèles, PDF/A, codes à barres, signature électronique (VM-13 : EF-14, EF-15, EF-16 ; DV-2.13 à DV-2.15). Profils de la matrice des opérations par rôle ; type de document = valeur du catalogue désigné (NOTE-ATB). Données fictives ; le mot de passe est celui d'un compte local d'essai.",
+  "profils": {
+    "pharmacienne ATB": ["intervention.lire", "intervention.creer", "intervention.modifier", "intervention.modele.administrer", "intervention.note.rediger", "intervention.note.signer", "intervention.note.imprimer"],
+    "conseillère PCI": ["intervention.lire"]
+  },
+  "modele": {
+    "code": "REVISION-ATB",
+    "libelle": "Révision de l'antibiothérapie",
+    "typeDocument": "NOTE-ATB",
+    "corps": "Révision du {{date}} — intervention : {{type}}. Recommandation : {{recommandation}}. Suggestion : réévaluer le spectre à 48-72 h selon les cultures.",
+    "corpsInvalide": "Bonjour {{patient}}"
+  },
+  "intervention": {
+    "type": "DESESCALADE",
+    "recommandation": "Passer à la ceftriaxone au vu de l'antibiogramme"
+  },
+  "note": {
+    "contenuRevu": "Révision : ceftriaxone 2 g IV die ; passage per os à réévaluer à 72 h.",
+    "contenuFalsifie": "Texte modifié hors de VinaMedic"
+  },
+  "signature": {
+    "motDePasse": "Hopital-2026",
+    "motDePasseFaux": "Mauvais-2026"
+  }
+}
