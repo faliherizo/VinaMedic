@@ -1,4 +1,5 @@
 import type { NotesGateway } from "../intervention/application/port/NotesGateway";
+import type { ValeurProposee } from "../intervention/domaine/modele/Intervention";
 import type { ModeleNote, Note, NoteResume, SaisieModeleNote, TypeIdentifiantNote, VerificationNote } from "../intervention/domaine/modele/Note";
 import type { FichierTelecharge } from "../commun/domaine/modele/FichierTelecharge";
 import { ErreurApi, type ConflitVersion } from "../commun/domaine/erreur/ErreursApi";
@@ -21,6 +22,10 @@ export class NotesMemoire implements NotesGateway {
   notes: Note[];
   typesIdentifiant: TypeIdentifiantNote[] = [{ id: "type-nam", code: "NAM", libelles: { "fr-CA": "Assurance maladie" } }];
   typeAssuranceMaladie: string | null = null;
+  typesDocuments: ValeurProposee[] = [{ code: "NOTE-ATB", libelles: { "fr-CA": "Note d'antibiogouvernance", "en-CA": "Stewardship note" },
+    estEnVigueur: true }, { code: "ANCIEN", libelles: { "fr-CA": "Ancienne note" }, estEnVigueur: false }];
+  /** Seule la liste des types de document échoue. */
+  estTypesDocumentsEnPanne = false;
   /** La vérification constatera une altération du contenu signé. */
   estAlteree = false;
   estEnPanne = false;
@@ -41,6 +46,10 @@ export class NotesMemoire implements NotesGateway {
 
   listerModeles(): Promise<readonly ModeleNote[]> {
     return this.estEnPanne ? Promise.reject(new ErreurApi(500, "commun.erreur-interne")) : Promise.resolve(this.modeles);
+  }
+
+  listerTypesDocuments(): Promise<readonly ValeurProposee[]> {
+    return this.estTypesDocumentsEnPanne ? Promise.reject(new ErreurApi(500, "commun.erreur-interne")) : Promise.resolve(this.typesDocuments);
   }
 
   creerModele(saisie: SaisieModeleNote): Promise<void> {

@@ -94,7 +94,8 @@ test.describe(LIBELLES.suite, () => {
     await page.getByRole("button", { name: ATTENDUS.nouveauModele }).click();
 
     // Assert
-    await expect(page.getByRole("dialog", { name: ATTENDUS.titreCreation })).toBeVisible();
+    const creation = page.getByRole("dialog", { name: ATTENDUS.titreCreation });
+    await expect(creation.getByLabel(ATTENDUS.champTypeDocument).getByRole("option", { name: ATTENDUS.typeDocumentPropose })).toBeAttached();
     await verifierConformite(page);
   });
 });

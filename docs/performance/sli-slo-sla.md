@@ -177,6 +177,7 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `POST /api/v1/intervention/interventions/{id}/suivis` | E1 | 500 ms | à mesurer (plan `vm12`, groupe d'écriture, fin de semaine) — sur la version 0 que le fil vient d'écrire (If-Match) — écriture conditionnelle de la projection et entrée ajoutée |
 | `POST /api/v1/intervention/interventions/{id}/corrections` | E1 | 500 ms | à mesurer (plan `vm12`, groupe d'écriture, fin de semaine) — sur la version 1 laissée par le suivi (If-Match) — entrée motivée, même écriture |
 | `GET /api/v1/intervention/modeles-notes` | L2 | 300 ms | à mesurer (plan `vm13`, fin de semaine) — modèles de note du tenant (≤ 200), par code (VM-13) |
+| `GET /api/v1/intervention/types-documents` | L2 | 300 ms | à mesurer (plan `vm13`) — types de document du catalogue désigné, par ordre puis code (référentiel borné), proposés à la saisie d'un modèle (VM-13b) |
 | `POST /api/v1/intervention/modeles-notes` | E1 | 500 ms | à mesurer (plan `vm13`, groupe d'écriture) — validation du corps (variables fermées) et du type de document au catalogue désigné, borne de 200 sous verrou du tenant |
 | `PUT /api/v1/intervention/modeles-notes/{id}` | E1 | 500 ms | à mesurer (plan `vm13`) — écriture conditionnelle sur la version lue (If-Match) |
 | `GET /api/v1/intervention/parametres-notes` | L1 | 150 ms | à mesurer (plan `vm13`) — type d'identifiant imprimé comme NAM |
@@ -185,7 +186,7 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `POST /api/v1/intervention/interventions/{id}/notes` | E1 | 500 ms | à mesurer (plan `vm13`, groupe d'écriture) — rendu du modèle avec l'intervention habillée, version 1 et piste d'audit dans une transaction (VM-13, ADR 0054) |
 | `GET /api/v1/intervention/notes/{id}` | L1 | 150 ms | à mesurer (plan `vm13`) — note, versions (≤ 50) et signatures, auteurs nommés, ETag |
 | `PUT /api/v1/intervention/notes/{id}` | E1 | 500 ms | à mesurer (plan `vm13`, groupe d'écriture) — version ajoutée sur la version lue (If-Match) |
-| `POST /api/v1/intervention/notes/{id}/signature` | E1 | 800 ms | à mesurer (hors plan `vm13` : le jeu volume n'a pas de compte local à mot de passe ; dette VM-13) — comprend la vérification Argon2id du mot de passe ressaisi (≈ 300 ms, ADR 0039) puis SHA-256 et Ed25519 (ADR 0054) |
+| `POST /api/v1/intervention/notes/{id}/signature` | E1 | 800 ms | à mesurer (plan `vm13`, compte local du jeu volume, VM-13b) — comprend la vérification Argon2id du mot de passe ressaisi (≈ 300 ms, ADR 0039) puis SHA-256 et Ed25519 (ADR 0054) |
 | `GET /api/v1/intervention/notes/{id}/verification` | L1 | 150 ms | à mesurer (plan `vm13`) — empreinte recalculée sur la version signée et contrôle du sceau |
 | `GET /api/v1/intervention/notes/{id}/pdf` | T1 | 2 s | à mesurer (plan `vm13`) — consignation de la divulgation, lecture de l'usager et de l'admission, rendu PDF/A-2b balisé avec trois Code 128 (VM-13) |
 | `GET /api/v1/microbiologie/antibiogrammes-cumules` | T1 | 2 s | requête relevée à 994 ms sur le volume (1 373 ms avec filtre d'unité, VM-14b) ; tir `vm14` à mesurer (fin de semaine) — antibiogramme cumulé d'une année du jeu volume : une requête agrégée (premier isolat, interprétation retenue, comptes), seuil et libellés en vigueur (VM-14, ADR 0046) |

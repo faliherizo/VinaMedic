@@ -2,7 +2,7 @@
 
 | Exigences couvertes | Jeu de données | Étapes |
 |---|---|---|
-| EF-14 (DV-2.13), EF-15 (DV-2.14), EF-16 (DV-2.15) ; EF-03, EF-34 — story [VM-13](../../../docs/stories/VM-13.md), [ADR 0054](../../../docs/adr/0054-notes-evolutives-scellees-pdfa.md) | [`notes.json`](../resources/donnees/notes.json) | `EtapesNotes`, `EtapesCommunes` |
+| EF-14 (DV-2.13), EF-15 (DV-2.14), EF-16 (DV-2.15) ; EF-03, EF-34 — stories [VM-13](../../../docs/stories/VM-13.md) et [VM-13b](../../../docs/stories/VM-13b.md), [ADR 0054](../../../docs/adr/0054-notes-evolutives-scellees-pdfa.md) | [`notes.json`](../resources/donnees/notes.json) | `EtapesNotes`, `EtapesCommunes` |
 
 **Ce que le client attend.** La pharmacienne ATB rédige ses notes évolutives à partir de **modèles préétablis** que son
 organisme configure (suggestions d'antibiogouvernance comprises), les **modifie**, puis les **signe** : la signature lie son
@@ -30,6 +30,18 @@ Fonctionnalité: Notes évolutives par modèles, PDF/A, codes à barres, signatu
     Quand « pharmacienne ATB » crée le modèle de note du jeu
     Alors la réponse a le statut 201
     Et le modèle « REVISION-ATB » est listé
+
+  Scénario: EF-14 — les types de document de l'organisme sont proposés à la saisie d'un modèle, retirés compris (VM-13b)
+    Quand « pharmacienne ATB » consulte les types de document proposés aux modèles
+    Alors la réponse a le statut 200
+    Et le champ « $[0].code » vaut « NOTE-ATB »
+    Et le champ « $[0].estEnVigueur » vaut « true »
+    Et le champ « $[1].code » vaut « ANCIEN »
+    Et le champ « $[1].estEnVigueur » vaut « false »
+
+  Scénario: EF-14 — sans lecture des interventions ni administration des modèles, aucun type de document n'est proposé (403)
+    Quand « signataire sans lecture » consulte les types de document proposés aux modèles
+    Alors la réponse a le statut 403
 
   Scénario: EF-14 — un modèle qui cite une variable inconnue est refusé en nommant le champ
     Quand « pharmacienne ATB » crée un modèle de note dont le corps cite une variable inconnue

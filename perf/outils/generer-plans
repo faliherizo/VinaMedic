@@ -947,13 +947,15 @@ VM12 = plan("VM-12 — interventions : liste paginée et filtrée, fiche et hist
 
 
 # VM-13, ADR 0054 : notes évolutives. Chaque itération consigne une intervention pour un usager du jeu (recherche st13), en
-# génère une note du modèle de volume (volume-vm13-001), la reprend sur la version 0 qu'elle vient d'écrire, la relit, la vérifie
-# et la télécharge en PDF (divulgation consignée). La signature n'est pas tirée (compte local à mot de passe absent du jeu).
-VM13 = plan("VM-13 — notes évolutives : génération d'un modèle, version, lecture, vérification, PDF/A", [
+# génère une note du modèle de volume (volume-vm13-001), la reprend sur la version 0 qu'elle vient d'écrire, la relit, la signe sur
+# la version 1 (ressaisie du mot de passe de démonstration du compte local du jeu, identite volume-vm13b-signature : Argon2id, puis
+# SHA-256 et Ed25519), la vérifie et la télécharge en PDF (divulgation consignée).
+VM13 = plan("VM-13 — notes évolutives : génération d'un modèle, version, lecture, signature, vérification, PDF/A", [
     groupe("Pharmaciens ATB (rédaction et impression)", "${__P(fils_ecriture,4)}", "${__P(duree,120)}",
            csv("Recherches", "st13-recherches.csv")
            + requete("GET /api/v1/intervention/modeles-notes", "/api/v1/intervention/modeles-notes", "200",
                      enfants=extraire("modele", "$[0].id"))
+           + requete("GET /api/v1/intervention/types-documents", "/api/v1/intervention/types-documents", "200")
            + requete("POST /api/v1/patients/recherches", PATIENTS + "/recherches", "200",
                      '{"nom": "${prefixe}", "taille": 1, "tri": "nom"}', extraire("usager", "$.elements[0].id"))
            + requete("POST /api/v1/intervention/interventions", INTERVENTIONS, "201",
@@ -965,6 +967,8 @@ VM13 = plan("VM-13 — notes évolutives : génération d'un modèle, version, l
            + requete("PUT /api/v1/intervention/notes/{id}", "${note}", "204", '{"contenu": "Note reprise (tir ${__P(tir)})"}',
                      entete("If-Match", '"0"'))
            + requete("GET /api/v1/intervention/notes/{id}", "${note}", "200")
+           + requete("POST /api/v1/intervention/notes/{id}/signature", "${note}/signature", "204",
+                     '{"motDePasse": "Demo-VinaMedic-2026!"}', entete("If-Match", '"1"'))
            + requete("GET /api/v1/intervention/notes/{id}/verification", "${note}/verification", "200")
            + requete("GET /api/v1/intervention/notes/{id}/pdf", "${note}/pdf", "200")),
 ])

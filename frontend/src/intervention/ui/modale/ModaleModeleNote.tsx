@@ -2,9 +2,10 @@ import { useTranslation } from "react-i18next";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { ChampFormulaire, valeurDuChamp } from "../../../commun/ui/composant/ChampFormulaire";
 import { ModaleDialogue } from "../../../commun/ui/composant/ModaleDialogue";
-import { useEcrireNote } from "../../application/cas-utilisation/useNotes";
+import { ChampSelection } from "../../../commun/ui/composant/ChampSelection";
+import { useEcrireNote, useTypesDocuments } from "../../application/cas-utilisation/useNotes";
 import type { ModeleNote, SaisieModeleNote } from "../../domaine/modele/Note";
-import { libellesSaisis } from "../../domaine/regle/notes";
+import { libellesSaisis, typesDocumentProposes } from "../../domaine/regle/notes";
 import { ChampTexteLong } from "../composant/ChampTexteLong";
 
 interface Proprietes {
@@ -27,7 +28,29 @@ function valeursInitiales(modele: ModeleNote | null): Omit<SaisieModeleNote, "li
 }
 
 /**
- * Création ou modification d'un modèle de note (EF-14) : libellés, type de document (code du catalogue désigné), corps préétabli
+ * Type de document (VM-13b) : liste des valeurs du catalogue désigné par l'organisme, au lieu d'un code saisi ; le type actuel d'un
+ * modèle, s'il a été retiré, reste proposé et marqué comme tel. Sans catalogue désigné, l'organisme est invité à en désigner un.
+ */
+function ChoixTypeDocument({ actuel, erreur }: { readonly actuel: string; readonly erreur: unknown }) {
+  const { t, i18n } = useTranslation();
+  const types = useTypesDocuments();
+  if (types.isPending) return <p role="status">{t("commun.chargement")}</p>;
+  if (types.isError) return <AlerteErreur erreur={types.error} />;
+  const proposes = typesDocumentProposes(types.data, actuel, i18n.language);
+  return (
+    <>
+      {proposes.length === 0 && <p>{t("intervention.modeles.aide.aucunTypeDocument")}</p>}
+      <ChampSelection libelle={t("intervention.modeles.champs.typeDocument")} nom="typeDocument" erreur={erreur}
+        optionVide={t("intervention.modeles.champs.choisirTypeDocument")} valeurInitiale={actuel}
+        options={proposes.map((type) => ({ valeur: type.code, libelle: type.estRetire
+          ? t("intervention.modeles.typeDocumentRetire", { libelle: type.libelle, code: type.code })
+          : t("intervention.modeles.typeDocument", { libelle: type.libelle, code: type.code }) }))} />
+    </>
+  );
+}
+
+/**
+ * Création ou modification d'un modèle de note (EF-14) : libellés, type de document (liste du catalogue désigné), corps préétabli
  * avec ses suggestions et ses variables, activation. Chaque champ refusé par le serveur est nommé sous le champ.
  */
 export function ModaleModeleNote({ modele, onFermer }: Proprietes) {
@@ -50,8 +73,7 @@ export function ModaleModeleNote({ modele, onFermer }: Proprietes) {
           valeurInitiale={initiales.fr} />
         <ChampFormulaire libelle={t("intervention.modeles.champs.libelleEn")} nom="libelleEn" erreur={ecriture.error}
           valeurInitiale={initiales.en} />
-        <ChampFormulaire libelle={t("intervention.modeles.champs.typeDocument")} nom="typeDocument" erreur={ecriture.error}
-          aide={t("intervention.modeles.aide.typeDocument")} valeurInitiale={initiales.typeDocument} />
+        <ChoixTypeDocument actuel={initiales.typeDocument} erreur={ecriture.error} />
         <ChampTexteLong libelle={t("intervention.modeles.champs.corps")} nom="corps" erreur={ecriture.error}
           aide={t("intervention.modeles.aide.corps")} valeurInitiale={initiales.corps} lignes={8} />
         <div className="champ case">

@@ -31,7 +31,7 @@ async function creer(corps: string) {
   await utilisateur.click(await screen.findByRole("button", { name: "Nouveau modèle" }));
   await utilisateur.type(within(modale()).getByLabelText("Code"), "SUIVI");
   await utilisateur.type(within(modale()).getByLabelText("Libellé (français)"), "Suivi");
-  await utilisateur.type(within(modale()).getByLabelText("Code du type de document"), "NOTE-ATB");
+  await utilisateur.selectOptions(await within(modale()).findByLabelText("Type de document"), "NOTE-ATB");
   await utilisateur.type(within(modale()).getByLabelText("Texte préétabli"), corps.replaceAll("{", "{{"));
   await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer" }));
   return { utilisateur, ...rendu };
@@ -45,6 +45,14 @@ const ETATS: readonly (readonly [string, () => Promise<{ container: HTMLElement 
     const utilisateur = userEvent.setup();
     const rendu = rendre();
     await utilisateur.click(await screen.findByRole("button", { name: "Modifier le modèle REVISION" }));
+    await within(modale()).findByLabelText("Type de document");
+    return rendu;
+  }],
+  ["type de document retiré", async () => {
+    const utilisateur = userEvent.setup();
+    const rendu = rendre(new NotesMemoire([{ ...MODELE, typeDocument: "ANCIEN" }]));
+    await utilisateur.click(await screen.findByRole("button", { name: "Modifier le modèle REVISION" }));
+    await within(modale()).findByLabelText("Type de document");
     return rendu;
   }],
 ];
@@ -77,7 +85,7 @@ describe("modèles de note (VM-13, EF-14, EF-16)", () => {
 
     // Assert
     expect(await screen.findByRole("cell", { name: "SUIVI" })).toBeInTheDocument();
-    expect(notes.modeles[0]).toMatchObject({ code: "SUIVI", libelles: { "fr-CA": "Suivi" }, estActif: true });
+    expect(notes.modeles[0]).toMatchObject({ code: "SUIVI", libelles: { "fr-CA": "Suivi" }, typeDocument: "NOTE-ATB", estActif: true });
   });
 
   it("nomme une variable inconnue sous le texte préétabli", async () => {
@@ -93,6 +101,7 @@ describe("modèles de note (VM-13, EF-14, EF-16)", () => {
     const utilisateur = userEvent.setup();
     const { notes } = rendre();
     await utilisateur.click(await screen.findByRole("button", { name: "Modifier le modèle REVISION" }));
+    await within(modale()).findByLabelText("Type de document");
     await utilisateur.click(within(modale()).getByLabelText("Modèle actif"));
 
     // Act
@@ -100,7 +109,8 @@ describe("modèles de note (VM-13, EF-14, EF-16)", () => {
 
     // Assert
     expect(await screen.findByRole("cell", { name: "Désactivé" })).toBeInTheDocument();
-    expect(notes.modeles[0]).toMatchObject({ code: "REVISION", estActif: false, version: 1, libelles: { "en-CA": "Review" } });
+    expect(notes.modeles[0]).toMatchObject({ code: "REVISION", estActif: false, version: 1, libelles: { "en-CA": "Review" },
+      typeDocument: "NOTE-ATB" });
   });
 
   it("désigne le type d'identifiant imprimé comme NAM", async () => {
@@ -156,5 +166,60 @@ describe("modèles de note (VM-13, EF-14, EF-16)", () => {
     // Assert
     expect(within(modale()).getByLabelText("Libellé (français)")).toHaveValue("");
     expect(within(modale()).getByLabelText("Libellé (anglais)")).toHaveValue("");
+  });
+
+  it("propose les types de document en vigueur, libellés dans la langue de la personne (VM-13b)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendre(undefined, "en-CA");
+
+    // Act
+    await utilisateur.click(await screen.findByRole("button", { name: "New template" }));
+
+    // Assert
+    const liste = await within(modale()).findByLabelText("Document type");
+    expect(within(liste).getAllByRole("option").map((option) => option.textContent)).toEqual(["Choose a document type",
+      "Stewardship note (NOTE-ATB)"]);
+  });
+
+  it("garde proposé et choisi le type retiré d'un modèle existant (VM-13b)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendre(new NotesMemoire([{ ...MODELE, typeDocument: "ANCIEN" }]));
+
+    // Act
+    await utilisateur.click(await screen.findByRole("button", { name: "Modifier le modèle REVISION" }));
+
+    // Assert
+    expect(await within(modale()).findByRole("option", { name: "Ancienne note (ANCIEN) — retiré du catalogue", selected: true }))
+      .toBeInTheDocument();
+  });
+
+  it("invite à désigner le catalogue quand aucun type de document n'est proposé (VM-13b)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const notes = new NotesMemoire();
+    notes.typesDocuments = [];
+    rendre(notes);
+
+    // Act
+    await utilisateur.click(await screen.findByRole("button", { name: "Nouveau modèle" }));
+
+    // Assert
+    expect(await within(modale()).findByText(/désignez le catalogue des types de document/)).toBeInTheDocument();
+  });
+
+  it("annonce des types de document indisponibles dans la modale (VM-13b)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const notes = new NotesMemoire();
+    notes.estTypesDocumentsEnPanne = true;
+    rendre(notes);
+
+    // Act
+    await utilisateur.click(await screen.findByRole("button", { name: "Nouveau modèle" }));
+
+    // Assert
+    expect(await within(modale()).findByRole("alert")).toBeInTheDocument();
   });
 });

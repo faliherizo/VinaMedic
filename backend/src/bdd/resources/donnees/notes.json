@@ -1,8 +1,21 @@
 {
   "_description": "Notes évolutives par modèles, PDF/A, codes à barres, signature électronique (VM-13 : EF-14, EF-15, EF-16 ; DV-2.13 à DV-2.15). Profils de la matrice des opérations par rôle ; type de document = valeur du catalogue désigné (NOTE-ATB). Données fictives ; le mot de passe est celui d'un compte local d'essai.",
   "profils": {
-    "pharmacienne ATB": ["intervention.lire", "intervention.creer", "intervention.modifier", "intervention.modele.administrer", "intervention.note.rediger", "intervention.note.signer", "intervention.note.imprimer"],
-    "conseillère PCI": ["intervention.lire"]
+    "pharmacienne ATB": [
+      "intervention.lire",
+      "intervention.creer",
+      "intervention.modifier",
+      "intervention.modele.administrer",
+      "intervention.note.rediger",
+      "intervention.note.signer",
+      "intervention.note.imprimer"
+    ],
+    "conseillère PCI": [
+      "intervention.lire"
+    ],
+    "signataire sans lecture": [
+      "intervention.note.signer"
+    ]
   },
   "modele": {
     "code": "REVISION-ATB",

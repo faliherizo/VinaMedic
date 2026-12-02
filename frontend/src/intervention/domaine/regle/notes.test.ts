@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { instantLisible, libelleEnLangue, libellesSaisis, modelesActifs, versionCourante } from "./notes";
+import { instantLisible, libelleEnLangue, libellesSaisis, modelesActifs, typesDocumentProposes, versionCourante } from "./notes";
 
 describe("règles des notes (VM-13)", () => {
   it("prend le libellé de la langue, sinon le français, sinon le code", () => {
@@ -49,5 +49,33 @@ describe("règles des notes (VM-13)", () => {
     // Act & Assert
     expect(() => versionCourante({ id: "n", interventionId: "i", typeDocument: "T", etat: "BROUILLON", signatures: [], version: 0,
       versions: [] })).toThrow("Note sans version");
+  });
+
+  const TYPES = [{ code: "NOTE-ATB", libelles: { "fr-CA": "Note" }, estEnVigueur: true },
+    { code: "ANCIEN", libelles: { "fr-CA": "Ancienne" }, estEnVigueur: false }];
+
+  it.each([["", ["NOTE-ATB"]], ["NOTE-ATB", ["NOTE-ATB"]]])("ne propose que les types en vigueur pour le type actuel « %s »",
+    (actuel, attendus) => {
+      // Act
+      const proposes = typesDocumentProposes(TYPES, actuel, "fr-CA");
+
+      // Assert
+      expect(proposes.map((type) => type.code)).toEqual(attendus);
+    });
+
+  it("ajoute le type retiré du modèle, libellé et marqué", () => {
+    // Act
+    const proposes = typesDocumentProposes(TYPES, "ANCIEN", "fr-CA");
+
+    // Assert
+    expect(proposes.at(-1)).toEqual({ code: "ANCIEN", libelle: "Ancienne", estRetire: true });
+  });
+
+  it("ajoute sous son code le type inconnu du catalogue", () => {
+    // Act
+    const proposes = typesDocumentProposes(TYPES, "DISPARU", "fr-CA");
+
+    // Assert
+    expect(proposes.at(-1)).toEqual({ code: "DISPARU", libelle: "DISPARU", estRetire: true });
   });
 });

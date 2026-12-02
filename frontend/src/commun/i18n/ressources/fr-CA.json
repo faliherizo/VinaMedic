@@ -2480,7 +2480,7 @@
       "titre": "Modèles de note",
       "objet": "Préparer les notes évolutives de votre organisme et le NAM qu'elles impriment.",
       "etapes": [
-        "Choisissez « Nouveau modèle » : code, libellés, code du type de document et texte préétabli.",
+        "Choisissez « Nouveau modèle » : code, libellés, type de document choisi dans la liste et texte préétabli.",
         "Glissez dans le texte les variables {{type}}, {{recommandation}}, {{resultat}} et {{date}} : elles se remplissent avec l'intervention.",
         "Désignez le type d'identifiant imprimé comme numéro d'assurance maladie."
       ],
@@ -3466,14 +3466,15 @@
         "code": "Code",
         "libelleFr": "Libellé (français)",
         "libelleEn": "Libellé (anglais)",
-        "typeDocument": "Code du type de document",
+        "typeDocument": "Type de document",
         "corps": "Texte préétabli",
-        "estActif": "Modèle actif"
+        "estActif": "Modèle actif",
+        "choisirTypeDocument": "Choisir un type de document"
       },
       "aide": {
         "code": "Majuscules, chiffres, « _ », « . » ou « - » ; il ne change plus ensuite.",
-        "typeDocument": "Code d'une valeur du catalogue des types de document, imprimé avec son code à barres.",
-        "corps": "Variables admises : {{type}}, {{recommandation}}, {{resultat}}, {{date}}."
+        "corps": "Variables admises : {{type}}, {{recommandation}}, {{resultat}}, {{date}}.",
+        "aucunTypeDocument": "Aucun type de document n'est encore proposé : désignez le catalogue des types de document de l'organisme dans le référentiel."
       },
       "enregistrer": "Enregistrer",
       "parametres": {
@@ -3483,7 +3484,9 @@
         "aucun": "Aucun (pas de NAM imprimé)",
         "enregistrer": "Enregistrer le paramètre",
         "enregistre": "Paramètre enregistré."
-      }
+      },
+      "typeDocument": "{{libelle}} ({{code}})",
+      "typeDocumentRetire": "{{libelle}} ({{code}}) — retiré du catalogue"
     }
   },
   "rapport": {

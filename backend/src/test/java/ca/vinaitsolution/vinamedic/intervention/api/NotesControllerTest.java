@@ -19,6 +19,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -120,6 +121,26 @@ class NotesControllerTest extends IntegrationPostgres {
         lire(lectrice, MODELES).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].code").value("REVISION")).andExpect(jsonPath("$[0].estActif").value(false))
                 .andExpect(jsonPath("$[0].libelles.fr-CA").value("Révision brève"));
+    }
+
+    @Test
+    void doitProposerLesTypesDeDocumentDuCatalogueDesigneParOrdreAvecLeurEtat() throws Exception {
+        // Act
+        ResultActions types = lire(lectrice, "/api/v1/intervention/types-documents");
+
+        // Assert
+        types.andExpect(status().isOk()).andExpect(jsonPath("$[*].code", contains("NOTE-ATB", "ANCIEN")))
+                .andExpect(jsonPath("$[0].libelles.fr-CA").value("Note d'antibiogouvernance"))
+                .andExpect(jsonPath("$[0].estEnVigueur").value(true)).andExpect(jsonPath("$[1].estEnVigueur").value(false));
+    }
+
+    @Test
+    void doitRefuserLesTypesDeDocumentSansPermissionDeLectureNiDAdministration() throws Exception {
+        // Act
+        ResultActions types = lire(Jetons.porteur(locataire, "intervention.note.signer"), "/api/v1/intervention/types-documents");
+
+        // Assert
+        types.andExpect(status().isForbidden());
     }
 
     @Test

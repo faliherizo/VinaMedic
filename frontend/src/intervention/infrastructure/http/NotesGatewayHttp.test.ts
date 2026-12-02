@@ -22,6 +22,18 @@ describe("NotesGatewayHttp (VM-13)", () => {
     expect(modeles).toEqual([MODELE]);
   });
 
+  it("lit les types de document proposés (VM-13b)", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ "/api/v1/intervention/types-documents": () => [{ code: "NOTE-ATB", libelles: { "fr-CA": "Note" },
+      estEnVigueur: true }] });
+
+    // Act
+    const types = await new NotesGatewayHttp(http).listerTypesDocuments();
+
+    // Assert
+    expect(types).toEqual([{ code: "NOTE-ATB", libelles: { "fr-CA": "Note" }, estEnVigueur: true }]);
+  });
+
   it("crée puis modifie un modèle sur sa version lue", async () => {
     // Arrange
     const http = new ClientHttpFactice({ "/api/v1/intervention/modeles-notes": () => undefined,

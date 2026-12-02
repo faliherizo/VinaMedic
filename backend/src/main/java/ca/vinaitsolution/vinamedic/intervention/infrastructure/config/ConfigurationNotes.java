@@ -23,6 +23,7 @@ import ca.vinaitsolution.vinamedic.intervention.application.requete.gestionnaire
 import ca.vinaitsolution.vinamedic.intervention.application.requete.gestionnaire.LireParametresNotesGestionnaire;
 import ca.vinaitsolution.vinamedic.intervention.application.requete.gestionnaire.ListerModelesNotesGestionnaire;
 import ca.vinaitsolution.vinamedic.intervention.application.requete.gestionnaire.ListerNotesGestionnaire;
+import ca.vinaitsolution.vinamedic.intervention.application.requete.gestionnaire.ListerTypesDocumentsGestionnaire;
 import ca.vinaitsolution.vinamedic.intervention.application.requete.gestionnaire.VerifierNoteGestionnaire;
 import ca.vinaitsolution.vinamedic.intervention.application.service.EcrituresNotes;
 import ca.vinaitsolution.vinamedic.intervention.application.service.Habillage;
@@ -96,6 +97,11 @@ public class ConfigurationNotes {
     @Bean
     ListerModelesNotesGestionnaire listerModelesNotesGestionnaire(ModeleNoteLecture lecture) {
         return new ListerModelesNotesGestionnaire(lecture);
+    }
+
+    @Bean
+    ListerTypesDocumentsGestionnaire listerTypesDocumentsGestionnaire(TypesDocuments typesDocuments) {
+        return new ListerTypesDocumentsGestionnaire(typesDocuments);
     }
 
     @Bean
