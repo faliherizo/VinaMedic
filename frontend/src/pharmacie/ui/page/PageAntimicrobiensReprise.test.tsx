@@ -203,6 +203,19 @@ describe("PageAntimicrobiens — reprise motivée d'une saisie (VM-01-R)", () =>
     expect(entree.closest("li")).toHaveTextContent("par une personne qui n'a plus de compte");
   });
 
+  it("annonce un journal des reprises illisible sans fermer la reprise", async () => {
+    // Arrange
+    const pharmacie = new PharmacieMemoire([PIP_TAZO, VANCO]);
+    pharmacie.estJournalRepriseEnPanne = true;
+
+    // Act
+    await ouvrir("PIP-TAZO", pharmacie);
+
+    // Assert
+    expect(await within(modale()).findByRole("alert")).toBeInTheDocument();
+    expect(modale()).toBeInTheDocument();
+  });
+
   it("dit que le journal est vide", async () => {
     // Act
     await ouvrir();

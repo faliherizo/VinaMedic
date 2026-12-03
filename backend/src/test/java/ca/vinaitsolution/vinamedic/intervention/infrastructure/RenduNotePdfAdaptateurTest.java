@@ -17,15 +17,18 @@ import org.springframework.core.io.ClassPathResource;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * PDF d'une note (EF-16, ADR 0054) relu par PDFBox : contenu minimal et libellés traduits, PDF/A-2b (intention sRGB, XMP pdfaid,
@@ -141,5 +144,34 @@ class RenduNotePdfAdaptateurTest {
         assertThat(relu.pages()).isGreaterThan(1);
         assertThat(relu.texte()).contains("N° d'admission : Non renseigné", "Sexe : Non renseigné", "page 2 de " + relu.pages());
         assertThat(relu.barresPremierePage()).isEqualTo(barres("NOTE-ATB"));
+    }
+
+    @Test
+    void doitSignalerUnePoliceIllisiblePlutotQueProduireUnPdfIncomplet() {
+        // Arrange
+        RenduNotePdfAdaptateur sansPolice = new RenduNotePdfAdaptateur(messages(), new RenduNotePdfAdaptateur.Polices(new byte[] {1, 2, 3},
+                new byte[] {1, 2, 3}), ZoneId.of("America/Toronto"));
+        DocumentNoteVue document = document("fr-CA", "Note", Optional.empty());
+
+        // Act & Assert
+        assertThatThrownBy(() -> sansPolice.produire(document)).isInstanceOf(UncheckedIOException.class);
+    }
+
+    @Test
+    void doitPorterSurLaPageSuivanteUnCodeABarresQuiNeTientPlusEnBasDePage() {
+        // Arrange
+        String titreDeVingtNeufLignes = String.join(" ", Collections.nCopies(29, "M".repeat(20)));
+        DocumentNoteVue modele = document("fr-CA", "Note", Optional.empty());
+        DocumentNoteVue document = new DocumentNoteVue(modele.usager(), new DocumentNoteVue.TypeDocument("NOTE-ATB", titreDeVingtNeufLignes),
+                "Note", Optional.empty(), modele.edition());
+
+        // Act
+        byte[] octets = rendu.produire(document);
+
+        // Assert
+        Relu relu = relire(octets);
+        assertThat(relu.pages()).isEqualTo(2);
+        assertThat(relu.barresPremierePage()).isZero();
+        assertThat(relu.texte()).contains("N° de dossier : D-0042", "Type de document : NOTE-ATB");
     }
 }

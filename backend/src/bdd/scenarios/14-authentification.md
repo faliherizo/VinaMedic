@@ -81,7 +81,7 @@ Fonctionnalité: Authentification locale ou par l'annuaire, politique de mot de 
     Quand la politique de mot de passe de l'organisation est demandée au-delà du quota par minute
     Alors la réponse a le statut 429
     Et le champ « $.code » vaut « identite.connexion.debit-depasse »
-    Et l'en-tête « Retry-After » vaut « 60 »
+    Et l'en-tête « Retry-After » annonce un délai d'au plus 60 secondes
 ```
 
 ## Politique de mot de passe et réinitialisation en libre-service (EF-32)

@@ -19,10 +19,6 @@ public enum VariableNote {
         this.nom = nom;
     }
 
-    public String nom() {
-        return nom;
-    }
-
     public static Optional<VariableNote> parNom(String nom) {
         return Arrays.stream(values()).filter(variable -> variable.nom.equals(nom)).findFirst();
     }

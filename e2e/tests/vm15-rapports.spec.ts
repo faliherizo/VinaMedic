@@ -88,7 +88,7 @@ test.describe(LIBELLES.suite, () => {
   test(LIBELLES.modeles, async ({ page }) => {
     // Arrange
     await page.goto(ATTENDUS.ecranModeles);
-    await expect(page.getByRole("cell", { name: ATTENDUS.codeModele })).toBeVisible();
+    await expect(page.getByRole("cell", { name: ATTENDUS.codeModele, exact: true })).toBeVisible();
     await verifierConformite(page);
 
     // Act
