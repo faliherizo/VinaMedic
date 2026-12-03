@@ -11,6 +11,15 @@ Tout part du [dossier d'analyse](SQCN-SRI-2026-5126-01_Dossier_Analyse/README.md
 [la validation de l'appel d'offres](SQCN-SRI-2026-5126-01_Dossier_Analyse/01_analyse/03_validation_appel_offres.md) — deux
 critères bloquants (DV-1.2, DV-4.1) décident de la soumission.
 
+## Série de stories de dette close (2 décembre 2026)
+
+Fusionnées dans develop : VM-BDD, VM-01-R (ADR 0057), VM-06b (ADR 0058), VM-14b, VM-15b, VM-16b (ADR 0059), VM-13b. Vérification
+de fin de série passée : `mvn verify` (6 179 essais, portes JaCoCo par classe et agrégée), `npm run verifier` (1 622 essais,
+100 % lignes ; construit désormais le livrable), e2e de la série et `ecrans.spec.ts` aux 4 largeurs (572 essais) dans la pile
+conteneurisée. **Bloquée** : VM-13c (dépôt au dossier, Q-06 ; ICP, Q-08) — en attente des réponses du client. **Non joués** :
+suite e2e complète, PIT/Stryker, tirs JMeter (cadence : fin de semaine ou nuit). Rejouer les e2e de signature plus de deux fois en
+15 min épuise la borne des ressaisies (10 par personne) : redémarrer l'API de la pile entre deux rejeux.
+
 ## Ce qui est fait (27 novembre 2026)
 
 | Bloc | État |
