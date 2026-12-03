@@ -20,6 +20,11 @@ fait cacheter l'**empreinte** de la note par l'organisation du tenant chez VinaS
 ancres ; PDF PAdES horodaté ; VinaSign en panne : 503. Les scelleurs et les signataires CMS du PDF sont des registres (une stratégie
 de plus = un bean). **À signaler à VinaSign** : le contrat OpenAPI v1 décrit mal `POST /api/v1/empreintes/signature` (collision des
 schémas `Demande`/`Signature`) ; le CMS d'empreinte porte `signing-time` (PAdES strict). **Non éprouvé** : tir contre un VinaSign réel.
+Vérification de fin de série : `mvn verify` (6 394 essais, lignes 99,91 %, branches 97,49 %, portes par classe), `npm run verifier`
+(1 655 essais), e2e `vm13e`, `vm13d` et `ecrans.spec.ts` aux 4 largeurs (480/480). **Correctif de fin de série** (dette VM-10) : la
+réservation de la boîte du dépistage dépassait la taille du lot (sous-requête `FOR UPDATE SKIP LOCKED` réévaluée par le plan ; 12
+réservés pour 10) et pouvait laisser un usager au passage suivant sous concurrence ; lot en CTE `MATERIALIZED`, cas ajouté au contrat
+`BoiteDepistageContrat` (doublure et PostgreSQL). **Non joués** : suite e2e complète, PIT/Stryker, tirs JMeter.
 
 ## Série VM-13c / VM-13d close (2 décembre 2026) — bâtie sans les réponses du client
 

@@ -55,7 +55,7 @@ Voir l'ADR 0062.
 | BDD | `10-notes-evolutives.md` (+1 scénario) — suite 289/289 | vert |
 | Architecture | `ArchitectureTest`, `ResidenceTest`, `ConventionsTestsTest`, Checkstyle | vert |
 | Client | Vitest du module `intervention` (125, dont 2 comportements et 2 états axe VinaSign), parité i18n | vert |
-| E2E | `vm13e-vinasign.spec.ts` écrite, `tsc` et lint verts ; jouée à la vérification de fin de série | à jouer |
+| E2E | `vm13e-vinasign.spec.ts`, avec `vm13d-signature` et `ecrans.spec.ts` aux 4 largeurs, pile conteneurisée (2 workers) : 480/480 | vert |
 
 Couverture des classes nouvelles ou modifiées (essais unitaires seuls) : 100 % des lignes pour `ClientVinaSign`, `JetonsVinaSign`,
 `RegistreVinaSign`, `VerificateurCmsVinaSign`, `ScellementVinaSignAdaptateur`, `SignataireCmsVinaSign`, `SignataireCmsEtablissement`,
