@@ -22,6 +22,45 @@ describe("NotesGatewayHttp (VM-13)", () => {
     expect(modeles).toEqual([MODELE]);
   });
 
+  it("lit la stratégie de dépôt et la tient pour « aucun » chez un serveur qui l'ignore (VM-13c)", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ "/api/v1/intervention/parametres-notes": () => ({ typeAssuranceMaladie: null }) });
+    const avecHl7 = new ClientHttpFactice({ "/api/v1/intervention/parametres-notes": () => ({ typeAssuranceMaladie: null,
+      strategieDepot: "HL7_MDM", destinationDepot: { hote: "moteur", port: 2575, estTls: true } }) });
+
+    // Act
+    const parametres = await new NotesGatewayHttp(http).lireParametresDepot();
+
+    // Assert
+    expect(parametres).toEqual({ strategie: "AUCUN", destination: null });
+    expect(await new NotesGatewayHttp(avecHl7).lireParametresDepot()).toEqual({ strategie: "HL7_MDM",
+      destination: { hote: "moteur", port: 2575, estTls: true } });
+  });
+
+  it("définit la stratégie, lit les dépôts filtrés et ceux d'une note, rejoue un échec (VM-13c)", async () => {
+    // Arrange
+    const depot = { id: "d 1", noteId: "n-1", version: 1, versionRemplacee: null, strategie: "HL7_MDM", statut: "ECHEC", tentatives: 5,
+      motif: "delai-depasse", creeLe: "2026-12-02T15:00:00Z", traiteLe: null };
+    const http = new ClientHttpFactice({
+      "PUT /api/v1/intervention/parametres-notes/depot": () => undefined,
+      "/api/v1/intervention/depots?page=2&taille=20&statut=ECHEC": () => ({ elements: [depot], page: 2, totalPages: 2, total: 21 }),
+      "/api/v1/intervention/depots?page=1&taille=20": () => ({ elements: [], page: 1, totalPages: 1, total: 0 }),
+      "/api/v1/intervention/notes/n-1/depots": () => [depot],
+      "/api/v1/intervention/depots/d%201/rejeu": () => undefined });
+    const gateway = new NotesGatewayHttp(http);
+
+    // Act
+    await gateway.definirDepot({ strategie: "RECUPERATION", hote: "", port: "", estTls: false });
+
+    // Assert
+    expect(http.appels[0]?.corps).toEqual({ strategie: "RECUPERATION", hote: null, port: null, estTls: false });
+    expect(await gateway.listerDepots(2, "ECHEC")).toEqual({ elements: [depot], page: 2, totalPages: 2, total: 21 });
+    expect((await gateway.listerDepots(1, null)).total).toBe(0);
+    expect(await gateway.depotsDeNote("n-1")).toEqual([depot]);
+    await gateway.rejouerDepot("d 1");
+    expect(http.appels.at(-1)?.chemin).toBe("/api/v1/intervention/depots/d%201/rejeu");
+  });
+
   it("lit les types de document proposés (VM-13b)", async () => {
     // Arrange
     const http = new ClientHttpFactice({ "/api/v1/intervention/types-documents": () => [{ code: "NOTE-ATB", libelles: { "fr-CA": "Note" },

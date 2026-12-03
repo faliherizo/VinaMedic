@@ -200,6 +200,11 @@
       "titre": "Modèles de note"
     },
     {
+      "nom": "Dépôt des notes au dossier",
+      "chemin": "/administration/depots-notes",
+      "titre": "Dépôt des notes au dossier de l'usager"
+    },
+    {
       "nom": "Rapports",
       "chemin": "/rapports",
       "titre": "Rapports"

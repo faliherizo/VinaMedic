@@ -29,11 +29,14 @@ public final class NotesSql {
     public static final String NOTES = "SELECT count(*) FROM intervention.note WHERE locataire_id = :locataire "
             + "AND intervention_id = :intervention";
 
-    public static final String PARAMETRES = "SELECT type_assurance_maladie FROM intervention.parametres_notes "
-            + "WHERE locataire_id = :locataire";
+    public static final String PARAMETRES = "SELECT type_assurance_maladie, strategie_depot, destination_hote, destination_port, "
+            + "destination_tls FROM intervention.parametres_notes WHERE locataire_id = :locataire";
 
-    public static final String ENREGISTRER_PARAMETRES = "INSERT INTO intervention.parametres_notes (locataire_id, type_assurance_maladie) "
-            + "VALUES (:locataire, :type) ON CONFLICT (locataire_id) DO UPDATE SET type_assurance_maladie = EXCLUDED.type_assurance_maladie";
+    public static final String ENREGISTRER_PARAMETRES = "INSERT INTO intervention.parametres_notes (locataire_id, type_assurance_maladie, "
+            + "strategie_depot, destination_hote, destination_port, destination_tls) VALUES (:locataire, :type, :strategie, :hote, :port, "
+            + ":tls) ON CONFLICT (locataire_id) DO UPDATE SET type_assurance_maladie = EXCLUDED.type_assurance_maladie, "
+            + "strategie_depot = EXCLUDED.strategie_depot, destination_hote = EXCLUDED.destination_hote, "
+            + "destination_port = EXCLUDED.destination_port, destination_tls = EXCLUDED.destination_tls";
 
     private NotesSql() {
     }

@@ -27,6 +27,13 @@ vinamedic:
   notification:
     adresse-application: https://vinamedic.exemple.test
     expedition-active: false
+  # VM-13c : les essais déclenchent l'envoi des dépôts eux-mêmes ; boucle locale permise (moteur d'interface simulé).
+  notes:
+    depots:
+      envoi-actif: false
+      reseaux-permis: 127.0.0.0/8
+      delai-connexion: PT2S
+      delai-accuse: PT2S
   # VM-02 : toutes les requêtes MockMvc partagent l'origine 127.0.0.1 ; chaque essai a son organisation, dont le quota est bas pour
   # que ConnexionLocaleControllerTest atteigne le 429.
   connexion-locale:

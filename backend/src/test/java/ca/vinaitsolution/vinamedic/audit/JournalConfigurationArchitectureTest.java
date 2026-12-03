@@ -41,7 +41,9 @@ class JournalConfigurationArchitectureTest {
             "AjouterPlageGestionnaire", "RetirerPlageGestionnaire",
             "DefinirParametresCumulGestionnaire", "DefinirConversionUniteGestionnaire",
             // VM-01-R (ADR 0057) : reprises motivées du référentiel des antimicrobiens.
-            "AnnulerDddGestionnaire", "CorrigerDddGestionnaire", "AnnulerRetraitGestionnaire");
+            "AnnulerDddGestionnaire", "CorrigerDddGestionnaire", "AnnulerRetraitGestionnaire",
+            // VM-13c (ADR 0060) : stratégie de dépôt des notes au dossier de l'usager.
+            "DefinirDepotNotesGestionnaire");
 
     private static final List<String> MODULES_CLINIQUES = List.of(".patient.", ".parcours.");
 

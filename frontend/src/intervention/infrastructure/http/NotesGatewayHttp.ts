@@ -1,12 +1,14 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
 import type { NotesGateway } from "../../application/port/NotesGateway";
-import type { ValeurProposee } from "../../domaine/modele/Intervention";
+import type { Depot, ParametresDepot, SaisieDepot, StatutDepot } from "../../domaine/modele/Depot";
+import type { PageDe, ValeurProposee } from "../../domaine/modele/Intervention";
+import { demandeDepot } from "../../domaine/regle/depots";
 import type { ModeleNote, Note, NoteResume, SaisieModeleNote, TypeIdentifiantNote, VerificationNote } from "../../domaine/modele/Note";
-import type { ModeleNoteDto, NoteDto, NoteResumeDto, ParametresNotesDto, VerificationNoteDto } from "../dto/NoteDto";
+import type { DepotDto, ModeleNoteDto, NoteDto, NoteResumeDto, PageDepotsDto, ParametresNotesDto, VerificationNoteDto } from "../dto/NoteDto";
 import type { ValeurProposeeDto } from "../dto/InterventionDto";
 import { versValeurProposee } from "../mappeur/mappeurIntervention";
-import { versModele, versNote, versResume, versVerification } from "../mappeur/mappeurNote";
+import { versDepot, versModele, versNote, versParametresDepot, versResume, versVerification } from "../mappeur/mappeurNote";
 
 const BASE = "/api/v1/intervention";
 const MODELES = `${BASE}/modeles-notes`;
@@ -45,6 +47,28 @@ export class NotesGatewayHttp implements NotesGateway {
 
   async designerTypeAssuranceMaladie(type: string | null): Promise<void> {
     await this.http.remplacer<unknown>(PARAMETRES, { typeAssuranceMaladie: type });
+  }
+
+  async lireParametresDepot(): Promise<ParametresDepot> {
+    return versParametresDepot(await this.http.lire<ParametresNotesDto>(PARAMETRES));
+  }
+
+  async definirDepot(saisie: SaisieDepot): Promise<void> {
+    await this.http.remplacer<unknown>(`${PARAMETRES}/depot`, demandeDepot(saisie));
+  }
+
+  async listerDepots(page: number, statut: StatutDepot | null): Promise<PageDe<Depot>> {
+    const filtre = statut === null ? "" : `&statut=${statut}`;
+    const lue = await this.http.lire<PageDepotsDto>(`${BASE}/depots?page=${String(page)}&taille=20${filtre}`);
+    return { ...lue, elements: lue.elements.map(versDepot) };
+  }
+
+  async depotsDeNote(id: string): Promise<readonly Depot[]> {
+    return (await this.http.lire<DepotDto[]>(note(id, "/depots"))).map(versDepot);
+  }
+
+  async rejouerDepot(id: string): Promise<void> {
+    await this.http.envoyer<unknown>(`${BASE}/depots/${encodeURIComponent(id)}/rejeu`, {});
   }
 
   async listerNotes(intervention: string): Promise<readonly NoteResume[]> {

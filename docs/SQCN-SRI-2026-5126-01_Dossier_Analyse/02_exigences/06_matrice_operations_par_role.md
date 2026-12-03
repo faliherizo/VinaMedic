@@ -20,6 +20,8 @@ matrice est le **gabarit d'amorçage** d'un nouvel organisme, modifiable ensuite
 | `referentiel.gerer` (terminologie, antibiotiques, DDD, organismes) | — | — | — | — | ✅ | — | — | — |
 | `regle.gerer` (aide à la décision, seuils) | — | ✅ | — | — | ✅ | — | — | — |
 | `modele_note.gerer` | — | — | — | — | ✅ | — | — | — |
+| `intervention.depot.administrer` (stratégie de dépôt des notes au dossier, rejeu d'un dépôt en échec — VM-13c) | — | — | — | — | ✅ | ✅ | — | — |
+| `intervention.depot.recuperer` (compte de service du système de dossier de l'établissement — VM-13c) | — | — | — | — | — | — | — | — |
 | `utilisateur.gerer` / `role.gerer` | — | — | — | — | — | ✅ | — | — |
 | `audit.lire` | — | — | — | — | — | ✅ | — | — |
 | `organisme.gerer` / `module.activer` | — | — | — | — | — | — | — | ✅ |

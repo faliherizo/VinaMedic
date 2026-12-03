@@ -35,6 +35,7 @@ import { PageReglesDepistage } from "../../decision/ui/page/PageReglesDepistage"
 import { PageAntibioprophylaxie } from "../../decision/ui/page/PageAntibioprophylaxie";
 import { PageChirurgiesUsager } from "../../decision/ui/page/PageChirurgiesUsager";
 import { PageInterventions } from "../../intervention/ui/page/PageInterventions";
+import { PageDepotsNotes } from "../../intervention/ui/page/PageDepotsNotes";
 import { PageModelesNotes } from "../../intervention/ui/page/PageModelesNotes";
 import { PageNotesIntervention } from "../../intervention/ui/page/PageNotesIntervention";
 import { PageRapports } from "../../rapport/ui/page/PageRapports";
@@ -90,7 +91,8 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/rapports", libelle: "rapports", permission: "rapport.executer" }] },
   { cle: "interoperabilite", liens: [{ chemin: "/administration/integration", libelle: "integration", permission: "integration.lire" },
     { chemin: "/administration/laboratoire", libelle: "laboratoire", permission: "laboratoire.lire" },
-    { chemin: "/administration/migration", libelle: "migration", permission: "integration.migrer" }] },
+    { chemin: "/administration/migration", libelle: "migration", permission: "integration.migrer" },
+    { chemin: "/administration/depots-notes", libelle: "depotsNotes", permission: "intervention.depot.administrer" }] },
   { cle: "configuration", liens: [{ chemin: "/administration/catalogues", libelle: "catalogues", permission: "referentiel.lire" },
     { chemin: "/administration/types-identifiant", libelle: "typesIdentifiant", permission: "referentiel.lire" },
     { chemin: "/administration/modeles-notes", libelle: "modelesNotes", permission: "intervention.modele.administrer" },
@@ -371,6 +373,7 @@ export const routes: RouteObject[] = [
       { path: "/antibiogouvernance/interventions/:id/notes", element: <NotesIntervention />,
         handle: reperes("antibiogouvernance", "notesIntervention") },
       { path: "/administration/modeles-notes", element: <PageModelesNotes />, handle: reperes("configuration", "modelesNotes") },
+      { path: "/administration/depots-notes", element: <PageDepotsNotes />, handle: reperes("interoperabilite", "depotsNotes") },
       { path: "/rapports", element: <PageRapports />, handle: reperes("antibiogouvernance", "rapports") },
       { path: "/administration/modeles-rapport", element: <PageModelesRapport />, handle: reperes("configuration", "modelesRapport") },
       { path: "/administration/acces", element: <PageAcces />, handle: reperes("administration", "acces") },

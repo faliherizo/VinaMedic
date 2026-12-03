@@ -51,6 +51,7 @@ import vm05 from "../donnees/vm05-antibiogrammes.json" with { type: "json" };
 import vm10 from "../donnees/vm10-alertes.json" with { type: "json" };
 import vm12 from "../donnees/vm12-interventions.json" with { type: "json" };
 import vm13 from "../donnees/vm13-notes.json" with { type: "json" };
+import vm13c from "../donnees/vm13c-depots.json" with { type: "json" };
 import vm15 from "../donnees/vm15-rapports.json" with { type: "json" };
 import vm16 from "../donnees/vm16-correlations.json" with { type: "json" };
 import vm14 from "../donnees/vm14-antibiogramme-cumule.json" with { type: "json" };
@@ -916,6 +917,13 @@ export const VM13 = {
   tenant: texte(vm13.tenant, "tenant"),
   attendus: Object.fromEntries(Object.entries(vm13.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
     Readonly<Record<keyof typeof vm13.attendus, string>>,
+};
+
+/** VM-13c — dépôt des notes au dossier de l'usager : stratégie du tenant de démonstration, administrée avec les interfaces. */
+export const VM13C = {
+  ...vm13c,
+  attendus: Object.fromEntries(Object.entries(vm13c.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
+    Readonly<Record<keyof typeof vm13c.attendus, string>>,
 };
 
 /** VM-15 — rapports : même tenant que VM-12 (catalogues d'intervention), rapports préconfigurés de démonstration. */

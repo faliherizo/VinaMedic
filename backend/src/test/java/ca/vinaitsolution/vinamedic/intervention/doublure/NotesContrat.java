@@ -1,33 +1,47 @@
 package ca.vinaitsolution.vinamedic.intervention.doublure;
 
+import ca.vinaitsolution.vinamedic.commun.application.pagination.Page;
+import ca.vinaitsolution.vinamedic.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ModificationConcurrente;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Modification;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.VersionAgregat;
+import ca.vinaitsolution.vinamedic.intervention.application.critere.CriteresDepots;
+import ca.vinaitsolution.vinamedic.intervention.application.port.DepotNoteLecture;
 import ca.vinaitsolution.vinamedic.intervention.application.port.ModeleNoteLecture;
 import ca.vinaitsolution.vinamedic.intervention.application.port.NoteLecture;
+import ca.vinaitsolution.vinamedic.intervention.application.vue.DepotVue;
 import ca.vinaitsolution.vinamedic.intervention.application.vue.ModeleNoteVue;
 import ca.vinaitsolution.vinamedic.intervention.application.vue.NoteResumeVue;
 import ca.vinaitsolution.vinamedic.intervention.application.vue.NoteVue;
+import ca.vinaitsolution.vinamedic.intervention.domaine.entite.DepotNote;
 import ca.vinaitsolution.vinamedic.intervention.domaine.entite.ModeleNote;
 import ca.vinaitsolution.vinamedic.intervention.domaine.entite.NoteEvolutive;
+import ca.vinaitsolution.vinamedic.intervention.domaine.exception.DepotIntrouvable;
 import ca.vinaitsolution.vinamedic.intervention.domaine.exception.ModeleDejaExistant;
 import ca.vinaitsolution.vinamedic.intervention.domaine.exception.ModeleNoteIntrouvable;
 import ca.vinaitsolution.vinamedic.intervention.domaine.exception.ModelesComplets;
 import ca.vinaitsolution.vinamedic.intervention.domaine.exception.NoteIntrouvable;
 import ca.vinaitsolution.vinamedic.intervention.domaine.exception.NotesCompletes;
+import ca.vinaitsolution.vinamedic.intervention.domaine.port.DepotNoteRepository;
 import ca.vinaitsolution.vinamedic.intervention.domaine.port.ModeleNoteRepository;
 import ca.vinaitsolution.vinamedic.intervention.domaine.port.NoteRepository;
 import ca.vinaitsolution.vinamedic.intervention.domaine.port.ParametresNotesRepository;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.ContenuNote;
+import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.DepotId;
+import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.DestinationMllp;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.EtatNote;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.InterventionId;
+import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.NoteId;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.ParametresNotes;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.PatientRef;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.SignatureNote;
+import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.StatutDepotDossier;
+import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.StrategieDepotDossier;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.VersionNote;
 import org.junit.jupiter.api.Test;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -42,6 +56,7 @@ import static ca.vinaitsolution.vinamedic.intervention.doublure.NotesFabrique.mo
 import static ca.vinaitsolution.vinamedic.intervention.doublure.NotesFabrique.note;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 /**
  * Contrat des ports des notes (VM-13), exécuté contre la doublure et contre Spring Data JPA / SQL sur PostgreSQL réel (LSP) : relue à
@@ -58,6 +73,10 @@ public interface NotesContrat {
     ModeleNoteLecture lectureModeles();
 
     NoteLecture lectureNotes();
+
+    DepotNoteRepository depots();
+
+    DepotNoteLecture lectureDepots();
 
     /** Une intervention du tenant à laquelle rattacher des notes, et son usager. */
     Rattachement intervention(LocataireId locataire);
@@ -263,5 +282,122 @@ public interface NotesContrat {
         parametres().enregistrer(locataire, ParametresNotes.AUCUN);
         assertThat(parametres().lire(locataire)).isEqualTo(ParametresNotes.AUCUN);
         assertThat(parametres().lire(tenant())).isEqualTo(ParametresNotes.AUCUN);
+    }
+
+    private DepotNote depot(NoteEvolutive note, int version, StrategieDepotDossier strategie, int secondes) {
+        return DepotNote.creer(new DepotNote.Identite(new DepotId(UUID.randomUUID()), note.identite().locataire(), note.identite().id(),
+                new DepotNote.Versions(version, version > 1 ? Optional.of(version - 1) : Optional.empty()), strategie,
+                Instant.parse("2026-12-02T15:00:00Z").plusSeconds(secondes)));
+    }
+
+    @Test
+    default void doitRelireUnDepotALIdentiqueEtLeTaireAUnAutreTenant() {
+        // Arrange
+        LocataireId locataire = tenant();
+        NoteEvolutive note = noteAjoutee(locataire, intervention(locataire), 0);
+        DepotNote depot = depot(note, 1, StrategieDepotDossier.HL7_MDM, 0);
+
+        // Act
+        depots().ajouter(depot);
+
+        // Assert
+        DepotNote relu = depots().charger(locataire, depot.identite().id());
+        assertThat(relu.identite()).isEqualTo(depot.identite());
+        assertThat(relu.suivi()).isEqualTo(DepotNote.Suivi.INITIAL);
+        assertThatThrownBy(() -> depots().charger(tenant(), depot.identite().id())).isInstanceOf(DepotIntrouvable.class);
+    }
+
+    @Test
+    default void doitMettreAJourLeSuiviEtRetrouverLeDernierDepotDUneNote() {
+        // Arrange
+        LocataireId locataire = tenant();
+        NoteEvolutive note = noteAjoutee(locataire, intervention(locataire), 0);
+        DepotNote original = depot(note, 1, StrategieDepotDossier.HL7_MDM, 0);
+        DepotNote remplacement = depot(note, 2, StrategieDepotDossier.HL7_MDM, 10);
+        depots().ajouter(original);
+        depots().ajouter(remplacement);
+        original.deposer("CTRL-1", Instant.parse("2026-12-02T15:05:00Z"));
+
+        // Act
+        depots().mettreAJour(original);
+
+        // Assert
+        assertThat(depots().charger(locataire, original.identite().id()).suivi()).isEqualTo(original.suivi());
+        assertThat(depots().dernier(locataire, note.identite().id())).hasValueSatisfying(dernier ->
+                assertThat(dernier.identite().versions().deposee()).isEqualTo(2));
+        assertThat(depots().dernier(locataire, new NoteId(UUID.randomUUID()))).isEmpty();
+        assertThatThrownBy(() -> depots().mettreAJour(depot(note, 3, StrategieDepotDossier.HL7_MDM, 0)))
+                .isInstanceOf(DepotIntrouvable.class);
+    }
+
+    @Test
+    default void doitProposerALEnvoiLesSeulsDepotsHl7EnAttenteLesPlusAnciensDAbord() {
+        // Arrange
+        LocataireId locataire = tenant();
+        Rattachement rattachement = intervention(locataire);
+        NoteEvolutive premiere = noteAjoutee(locataire, rattachement, 0);
+        NoteEvolutive seconde = noteAjoutee(locataire, rattachement, 1);
+        DepotNote recent = depot(premiere, 1, StrategieDepotDossier.HL7_MDM, 30);
+        DepotNote ancien = depot(seconde, 1, StrategieDepotDossier.HL7_MDM, 10);
+        DepotNote aRecuperer = depot(premiere, 2, StrategieDepotDossier.RECUPERATION, 5);
+        DepotNote depose = depot(seconde, 2, StrategieDepotDossier.HL7_MDM, 1);
+        List.of(recent, ancien, aRecuperer, depose).forEach(depots()::ajouter);
+        depose.deposer("CTRL", Instant.parse("2026-12-02T15:05:00Z"));
+        depots().mettreAJour(depose);
+
+        // Act
+        List<DepotNote> aEnvoyer = depots().aEnvoyer(locataire, 10);
+
+        // Assert
+        assertThat(aEnvoyer).extracting(depot -> depot.identite().id()).containsExactly(ancien.identite().id(), recent.identite().id());
+        assertThat(depots().aEnvoyer(locataire, 1)).hasSize(1);
+        assertThat(depots().aEnvoyer(tenant(), 10)).isEmpty();
+    }
+
+    @Test
+    default void doitListerLesDepotsFiltresPagineesEtCeuxDUneNote() {
+        // Arrange
+        LocataireId locataire = tenant();
+        NoteEvolutive note = noteAjoutee(locataire, intervention(locataire), 0);
+        DepotNote premier = depot(note, 1, StrategieDepotDossier.RECUPERATION, 0);
+        DepotNote second = depot(note, 2, StrategieDepotDossier.RECUPERATION, 10);
+        depots().ajouter(second);
+        depots().ajouter(premier);
+        premier.accuser(Instant.parse("2026-12-02T15:05:00Z"));
+        depots().mettreAJour(premier);
+
+        // Act
+        Page<DepotVue> enAttente = lectureDepots().lister(locataire, new CriteresDepots(Optional.of(StatutDepotDossier.EN_ATTENTE),
+                Optional.of(StrategieDepotDossier.RECUPERATION)), new Pagination(1, 20));
+
+        // Assert
+        assertThat(enAttente.elements()).extracting(DepotVue::version).containsExactly(2);
+        assertThat(enAttente.elements().getFirst().remplacee()).contains(1);
+        assertThat(lectureDepots().lister(locataire, new CriteresDepots(Optional.empty(), Optional.empty()), new Pagination(2, 1)))
+                .satisfies(page -> {
+                    assertThat(page.total()).isEqualTo(2);
+                    assertThat(page.elements()).extracting(DepotVue::version).containsExactly(2);
+                });
+        assertThat(lectureDepots().parNote(locataire, note.identite().id())).extracting(DepotVue::version, vue -> vue.etat().statut())
+                .containsExactly(tuple(1, "DEPOSE"), tuple(2, "EN_ATTENTE"));
+        assertThat(lectureDepots().parNote(tenant(), note.identite().id())).isEmpty();
+    }
+
+    @Test
+    default void doitEnregistrerEtRelireLaStrategieDeDepotEtSaDestination() {
+        // Arrange
+        LocataireId locataire = tenant();
+        ParametresNotes hl7 = new ParametresNotes(Optional.empty(), new ParametresNotes.Depot(StrategieDepotDossier.HL7_MDM,
+                Optional.of(new DestinationMllp("moteur.cisss.qc.ca", 2575, true))));
+
+        // Act
+        parametres().enregistrer(locataire, hl7);
+
+        // Assert
+        assertThat(parametres().lire(locataire)).isEqualTo(hl7);
+        ParametresNotes recuperation = new ParametresNotes(Optional.empty(), new ParametresNotes.Depot(StrategieDepotDossier.RECUPERATION,
+                Optional.empty()));
+        parametres().enregistrer(locataire, recuperation);
+        assertThat(parametres().lire(locataire)).isEqualTo(recuperation);
     }
 }

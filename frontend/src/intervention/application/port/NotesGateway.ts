@@ -1,5 +1,6 @@
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
-import type { ValeurProposee } from "../../domaine/modele/Intervention";
+import type { Depot, ParametresDepot, SaisieDepot, StatutDepot } from "../../domaine/modele/Depot";
+import type { PageDe, ValeurProposee } from "../../domaine/modele/Intervention";
 import type { ModeleNote, Note, NoteResume, SaisieModeleNote, TypeIdentifiantNote, VerificationNote } from "../../domaine/modele/Note";
 
 /**
@@ -23,4 +24,10 @@ export interface NotesGateway {
   signer(id: string, motDePasse: string, version: number): Promise<void>;
   verifier(id: string): Promise<VerificationNote>;
   telechargerPdf(id: string): Promise<FichierTelecharge>;
+  /** Dépôt au dossier de l'usager (VM-13c) : stratégie du tenant, dépôts paginés (filtre de statut), dépôts d'une note, rejeu. */
+  lireParametresDepot(): Promise<ParametresDepot>;
+  definirDepot(saisie: SaisieDepot): Promise<void>;
+  listerDepots(page: number, statut: StatutDepot | null): Promise<PageDe<Depot>>;
+  depotsDeNote(id: string): Promise<readonly Depot[]>;
+  rejouerDepot(id: string): Promise<void>;
 }

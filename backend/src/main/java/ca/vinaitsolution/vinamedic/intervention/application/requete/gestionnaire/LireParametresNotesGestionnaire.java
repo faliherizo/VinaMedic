@@ -4,8 +4,9 @@ import ca.vinaitsolution.vinamedic.commun.application.annotation.ReferentielBorn
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.intervention.application.vue.ParametresNotesVue;
 import ca.vinaitsolution.vinamedic.intervention.domaine.port.ParametresNotesRepository;
+import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.ParametresNotes;
 
-/** Paramètres des notes du tenant (type d'identifiant imprimé comme NAM). */
+/** Paramètres des notes du tenant (type d'identifiant imprimé comme NAM, stratégie de dépôt). */
 public class LireParametresNotesGestionnaire {
 
     private final ParametresNotesRepository parametres;
@@ -16,6 +17,7 @@ public class LireParametresNotesGestionnaire {
 
     @ReferentielBorne
     public ParametresNotesVue traiter(LocataireId locataire) {
-        return new ParametresNotesVue(parametres.lire(locataire).typeAssuranceMaladie());
+        ParametresNotes lus = parametres.lire(locataire);
+        return new ParametresNotesVue(lus.typeAssuranceMaladie(), lus.depot().strategie().name(), lus.depot().destination());
     }
 }

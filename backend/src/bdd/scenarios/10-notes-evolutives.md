@@ -2,7 +2,7 @@
 
 | Exigences couvertes | Jeu de données | Étapes |
 |---|---|---|
-| EF-14 (DV-2.13), EF-15 (DV-2.14), EF-16 (DV-2.15) ; EF-03, EF-34 — stories [VM-13](../../../docs/stories/VM-13.md) et [VM-13b](../../../docs/stories/VM-13b.md), [ADR 0054](../../../docs/adr/0054-notes-evolutives-scellees-pdfa.md) | [`notes.json`](../resources/donnees/notes.json) | `EtapesNotes`, `EtapesCommunes` |
+| EF-14 (DV-2.13), EF-15 (DV-2.14), EF-16 (DV-2.15) ; EF-03, EF-34 — stories [VM-13](../../../docs/stories/VM-13.md), [VM-13b](../../../docs/stories/VM-13b.md) et [VM-13c](../../../docs/stories/VM-13c.md), [ADR 0054](../../../docs/adr/0054-notes-evolutives-scellees-pdfa.md) | [`notes.json`](../resources/donnees/notes.json) | `EtapesNotes`, `EtapesCommunes` |
 
 **Ce que le client attend.** La pharmacienne ATB rédige ses notes évolutives à partir de **modèles préétablis** que son
 organisme configure (suggestions d'antibiogouvernance comprises), les **modifie**, puis les **signe** : la signature lie son
@@ -130,3 +130,50 @@ Fonctionnalité: Notes évolutives par modèles, PDF/A, codes à barres, signatu
     Quand « pharmacienne ATB » d'un autre tenant ouvre la note
     Alors la réponse a le statut 404
 ```
+
+## Dépôt au dossier de l'usager (EF-14, DV-2.13 ; VM-13c, ADR 0060)
+
+L'organisme choisit comment ses notes signées rejoignent le dossier de l'usager : envoi HL7 MDM à son moteur d'interface (prouvé
+contre un moteur simulé par `DepotsNotesControllerTest`), ou récupération par son système de dossier, qui accuse réception. Une note
+n'est déposée qu'une fois signée ; chaque remise du document est une divulgation consignée.
+
+```gherkin
+  Scénario: EF-14 — une note signée est proposée au système du dossier de l'usager, qui la récupère et en accuse réception
+    Étant donné l'organisme dépose ses notes signées par « RECUPERATION »
+    Et une note générée du modèle, signée
+    Quand « système du dossier de l'usager » consulte les dépôts en attente
+    Alors la réponse a le statut 200
+    Et le champ « $.total » vaut « 1 »
+    Et le champ « $.elements[0].version » vaut « 1 »
+    Et le champ « $.elements[0].strategie » vaut « RECUPERATION »
+
+  Scénario: EF-14 — la remise du document au dossier est consignée au journal de preuve ; l'accusé dépose la note une seule fois
+    Étant donné l'organisme dépose ses notes signées par « RECUPERATION »
+    Et une note générée du modèle, signée
+    Et « système du dossier de l'usager » consulte les dépôts en attente
+    Quand « système du dossier de l'usager » récupère le document du dépôt
+    Alors la réponse a le statut 200
+    Et le document est un PDF
+    Et le journal de preuve consigne « NOTE_DEPOSEE » pour la note
+    Et « système du dossier de l'usager » accuse la récupération du dépôt
+    Et la réponse a le statut 204
+    Et « système du dossier de l'usager » accuse la récupération du dépôt
+    Et la réponse a le statut 409
+    Et le champ « $.code » vaut « intervention.depot.non-recuperable »
+
+  Scénario: EF-14 — sans stratégie de dépôt, une note signée n'est pas déposée automatiquement
+    Étant donné une note générée du modèle, signée
+    Quand « système du dossier de l'usager » consulte les dépôts en attente
+    Alors la réponse a le statut 200
+    Et le champ « $.total » vaut « 0 »
+
+  Scénario: EF-14 — le dépôt HL7 exige l'hôte et le port du moteur d'interface, refus nommé sur son champ
+    Quand « pilote des interfaces » choisit la stratégie de dépôt « HL7_MDM »
+    Alors la réponse a le statut 400
+    Et le champ « $.erreurs[0].champ » vaut « destinationDepot »
+
+  Scénario: EF-14 — la stratégie de dépôt relève de l'administration des interfaces, pas de la rédaction (403)
+    Quand « pharmacienne ATB » choisit la stratégie de dépôt « RECUPERATION »
+    Alors la réponse a le statut 403
+```
+

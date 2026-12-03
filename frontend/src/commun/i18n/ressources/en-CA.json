@@ -71,7 +71,8 @@
     "modelesNotes": "Note templates",
     "notesIntervention": "Progress notes",
     "rapports": "Reports",
-    "modelesRapport": "Preset reports"
+    "modelesRapport": "Preset reports",
+    "depotsNotes": "Note deposit to the record"
   },
   "commun": {
     "chargement": "Loading…",
@@ -535,7 +536,14 @@
       "pharmacie.reprise.pas-encore-en-vigueur": "The DDD has not taken effect yet: cancel it, then define it again.",
       "pharmacie.reprise.aucun-retrait-programme": "No scheduled surveillance withdrawal to cancel.",
       "pharmacie.reprise.motif-invalide": "The reason must be 10 to 500 characters long.",
-      "identite.reauthentification.debit-depasse": "Too many password re-entries: try again in a few minutes."
+      "identite.reauthentification.debit-depasse": "Too many password re-entries: try again in a few minutes.",
+      "intervention.depot.introuvable": "Deposit not found.",
+      "intervention.depot.non-rejouable": "Only a failed deposit can be replayed.",
+      "intervention.depot.non-recuperable": "This deposit cannot be retrieved: it was already acknowledged, or it is sent by HL7.",
+      "intervention.depot.destination-invalide": "Invalid interface engine host (letters, digits, dots, hyphens) or port (1 to 65,535).",
+      "intervention.depot.destination-requise": "HL7 deposit requires the host and port of the facility's interface engine.",
+      "intervention.depot.strategie-inconnue": "Choose one of the offered deposit strategies.",
+      "intervention.depot.filtre-invalide": "Unknown filter value."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -2515,6 +2523,19 @@
         "A rolling period is computed on the day the report runs.",
         "If someone changed the report in the meantime, yours is refused and names its author."
       ]
+    },
+    "depotsNotes": {
+      "titre": "Note deposit to the record",
+      "objet": "Get signed progress notes into the patient record.",
+      "etapes": [
+        "Choose the strategy agreed with the facility: HL7 to its interface engine, or retrieval by its record system.",
+        "For HL7, enter the engine host and port; operations declare the reachable networks.",
+        "Follow the deposits; replay a failed deposit once its cause is fixed."
+      ],
+      "notions": [
+        "Only a signed note is deposited; a new signature deposits a replacement of the previous version.",
+        "Each handover of the document to the record is logged in the evidence journal."
+      ]
     }
   },
   "vitrine": {
@@ -3487,6 +3508,77 @@
       },
       "typeDocument": "{{libelle}} ({{code}})",
       "typeDocumentRetire": "{{libelle}} ({{code}}) — removed from the catalogue"
+    },
+    "depots": {
+      "titre": "Deposit of notes to the patient record",
+      "explication": "Choose how signed progress notes reach the patient record, then follow each deposit.",
+      "strategie": {
+        "titre": "Organization strategy",
+        "libelle": "Deposit strategy",
+        "AUCUN": "No automatic deposit",
+        "HL7_MDM": "HL7 MDM sent to the interface engine",
+        "RECUPERATION": "Retrieval by the record system",
+        "explication": {
+          "AUCUN": "Signed notes are printed or downloaded as PDF/A to be filed by hand.",
+          "HL7_MDM": "Each signed note is sent to the facility's interface engine, which acknowledges it; a failure is retried, then reported here.",
+          "RECUPERATION": "The facility's record system retrieves each signed note through the API, then acknowledges it."
+        },
+        "enregistrer": "Save strategy",
+        "enregistree": "Strategy saved."
+      },
+      "destination": {
+        "titre": "Facility interface engine",
+        "hote": "Host",
+        "aideHote": "Name or address of the engine, reachable through the facility link.",
+        "port": "Port",
+        "tls": "Encrypt the connection (TLS)"
+      },
+      "liste": {
+        "titre": "Deposits",
+        "filtre": "Status",
+        "tous": "All",
+        "tableau": "Note deposits, oldest first",
+        "nombre_one": "{{count}} deposit.",
+        "nombre_other": "{{count}} deposits."
+      },
+      "colonnes": {
+        "version": "Version",
+        "remplacement": "Kind",
+        "strategie": "Strategy",
+        "statut": "Status",
+        "tentatives": "Attempts",
+        "motif": "Last reason",
+        "cree": "Created",
+        "traite": "Processed",
+        "actions": "Actions"
+      },
+      "version": "Version {{version}}",
+      "original": "Original",
+      "remplace": "Replaces version {{version}}",
+      "statut": {
+        "EN_ATTENTE": "Pending",
+        "DEPOSE": "Deposited",
+        "ECHEC": "Failed"
+      },
+      "motif": {
+        "destination-non-permise": "Engine outside permitted networks",
+        "connexion-impossible": "Connection impossible",
+        "delai-depasse": "Acknowledgement timed out",
+        "accuse-illisible": "Unreadable acknowledgement",
+        "document-trop-volumineux": "Document too large",
+        "destination-absente": "No interface engine declared",
+        "accuse-AE": "Refused by the engine (error)",
+        "accuse-AR": "Rejected by the engine",
+        "accuse-CE": "Refused by the engine (error)",
+        "accuse-CR": "Rejected by the engine"
+      },
+      "rejouer": "Replay the deposit of version {{version}}",
+      "note": {
+        "titre": "Deposits to the patient record",
+        "EN_ATTENTE": "Version {{version}}: deposit pending ({{tentatives}} attempt(s)).",
+        "DEPOSE": "Version {{version}}: deposited to the record on {{le}}.",
+        "ECHEC": "Version {{version}}: deposit failed — {{motif}}."
+      }
     }
   },
   "rapport": {

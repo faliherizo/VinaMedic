@@ -68,6 +68,15 @@ vinamedic:
     signature:
       cle-privee: ${VINAMEDIC_NOTES_CLE_SIGNATURE:}
       cles-retirees: ${VINAMEDIC_NOTES_CLES_RETIREES:}
+    # VM-13c (ADR 0060) : dépôt des notes signées au dossier de l'usager. Réseaux des moteurs d'interface joints par le tunnel de
+    # l'exploitation (CIDR, séparés par des virgules) ; aucun : aucun envoi HL7 ne part (refus par défaut, SSRF).
+    depots:
+      envoi-actif: ${VINAMEDIC_DEPOTS_ENVOI_ACTIF:true}
+      intervalle: ${VINAMEDIC_DEPOTS_INTERVALLE:PT1M}
+      reseaux-permis: ${VINAMEDIC_DEPOTS_RESEAUX_PERMIS:}
+      delai-connexion: ${VINAMEDIC_DEPOTS_DELAI_CONNEXION:PT5S}
+      delai-accuse: ${VINAMEDIC_DEPOTS_DELAI_ACCUSE:PT15S}
+      octets-maximum: ${VINAMEDIC_DEPOTS_OCTETS_MAXIMUM:5242880}
   integration:
     reception:
       # VM-04b : attente maximale du verrou d'une trace MSH-10 tenue par une réception concurrente ; au-delà, refus temporaire

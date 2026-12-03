@@ -1,0 +1,19 @@
+{
+  "libelles": {
+    "suite": "VM-13c — dépôt des notes signées au dossier de l'usager",
+    "strategie": "l'administration des interfaces choisit la récupération par le système du dossier sur un écran conforme (CA-1)",
+    "hl7": "le dépôt HL7 exige l'hôte et le port du moteur d'interface, refus nommé sous le champ (CA-1)"
+  },
+  "attendus": {
+    "ecran": "/administration/depots-notes",
+    "titre": "Dépôt des notes au dossier de l'usager",
+    "champStrategie": "Stratégie de dépôt",
+    "recuperation": "RECUPERATION",
+    "hl7": "HL7_MDM",
+    "aucun": "AUCUN",
+    "enregistrer": "Enregistrer la stratégie",
+    "enregistree": "Stratégie enregistrée.",
+    "champHote": "Hôte",
+    "explicationRecuperation": "Le système du dossier de l'établissement récupère chaque note signée par l'API"
+  }
+}

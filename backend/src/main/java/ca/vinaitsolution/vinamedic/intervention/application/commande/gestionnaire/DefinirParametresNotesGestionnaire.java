@@ -8,7 +8,10 @@ import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.ParametresNotes;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Désigne le type d'identifiant imprimé comme NAM (EF-16) ; un identifiant mal formé est refusé sur son champ (400). */
+/**
+ * Désigne le type d'identifiant imprimé comme NAM (EF-16) ; un identifiant mal formé est refusé sur son champ (400). La stratégie de
+ * dépôt du tenant (VM-13c) est conservée.
+ */
 public class DefinirParametresNotesGestionnaire {
 
     public static final String TYPE_INVALIDE = "intervention.parametres-notes.type-invalide";
@@ -21,7 +24,7 @@ public class DefinirParametresNotesGestionnaire {
 
     public void traiter(DefinirParametresNotesCommande commande) {
         Optional<UUID> type = commande.typeAssuranceMaladie().map(DefinirParametresNotesGestionnaire::uuid);
-        parametres.enregistrer(commande.locataire(), new ParametresNotes(type));
+        parametres.enregistrer(commande.locataire(), new ParametresNotes(type, parametres.lire(commande.locataire()).depot()));
     }
 
     private static UUID uuid(String saisi) {

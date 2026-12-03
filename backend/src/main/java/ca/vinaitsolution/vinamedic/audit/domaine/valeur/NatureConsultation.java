@@ -22,5 +22,7 @@ public enum NatureConsultation {
     /** Version d'une note signée après ré-authentification (VM-13, EF-15) ; l'élément est la note. */
     NOTE_SIGNEE,
     /** PDF d'une note produit : NAM et dossier divulgués (VM-13, EF-16) ; l'élément est la note. */
-    NOTE_IMPRIMEE
+    NOTE_IMPRIMEE,
+    /** PDF d'une note remis au dossier de l'usager, par HL7 ou récupération (VM-13c, ADR 0060) ; l'élément est la note. */
+    NOTE_DEPOSEE
 }

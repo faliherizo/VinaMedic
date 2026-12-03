@@ -39,6 +39,7 @@ public class EtapesNotes {
     private static final JeuDeDonnees JEU = JeuDeDonnees.charger("notes");
     private static final String MODELES = "/api/v1/intervention/modeles-notes";
     private static final String NOTES = "/api/v1/intervention/notes";
+    private static final String DEPOTS = "/api/v1/intervention/depots";
     private final Monde monde;
     private final MockMvc mvc;
     private final HachageMotDePasse hachage;
@@ -136,6 +137,36 @@ public class EtapesNotes {
                 hachage.hacher(new MotDePasse(JEU.texte("/signature/motDePasse"))).valeur()).update();
         base.sql("INSERT INTO identite.plage_reseau_interne (locataire_id, id, plage, libelle) VALUES (?, ?, '127.0.0.0/8', 'Réseau local')")
                 .params(monde.locataire(), UUID.randomUUID()).update();
+    }
+
+    @Étantdonné("l'organisme dépose ses notes signées par {texte}")
+    public void laStrategieDeDepot(String strategie) {
+        choisirLaStrategie("pilote des interfaces", strategie);
+        assertThat(monde.derniere().statut()).as(monde.derniere().corps()).isEqualTo(204);
+    }
+
+    @Quand("{texte} choisit la stratégie de dépôt {texte}")
+    public void choisirLaStrategie(String profil, String strategie) {
+        envoyer(put("/api/v1/intervention/parametres-notes/depot"), jeton(profil), null,
+                JsonNodeFactory.instance.objectNode().put("strategie", strategie));
+    }
+
+    @Quand("{texte} consulte les dépôts en attente")
+    public void consulterLesDepots(String profil) {
+        executer(get(DEPOTS + "?statut=EN_ATTENTE"), jeton(profil), null);
+        if (monde.derniere().statut() == 200 && !JsonPath.<List<Object>>read(monde.derniere().corps(), "$.elements").isEmpty()) {
+            monde.retenir("depot", JsonPath.read(monde.derniere().corps(), "$.elements[0].id"));
+        }
+    }
+
+    @Quand("{texte} récupère le document du dépôt")
+    public void recupererLeDocument(String profil) {
+        executer(get(DEPOTS + "/" + monde.identifiant("depot") + "/document"), jeton(profil), null);
+    }
+
+    @Quand("{texte} accuse la récupération du dépôt")
+    public void accuserLaRecuperation(String profil) {
+        executer(post(DEPOTS + "/" + monde.identifiant("depot") + "/accuse"), jeton(profil), null);
     }
 
     @Quand("{texte} consulte les types de document proposés aux modèles")
