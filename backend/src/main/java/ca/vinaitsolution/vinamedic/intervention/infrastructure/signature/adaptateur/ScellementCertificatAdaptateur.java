@@ -6,11 +6,11 @@ import ca.vinaitsolution.vinamedic.intervention.application.port.CertificatsEtab
 import ca.vinaitsolution.vinamedic.intervention.application.vue.CertificatVue;
 import ca.vinaitsolution.vinamedic.intervention.domaine.exception.CertificatInvalide;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.Scelle;
+import ca.vinaitsolution.vinamedic.intervention.infrastructure.signature.Empreintes;
 import ca.vinaitsolution.vinamedic.intervention.infrastructure.signature.MagasinCertificats;
 
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
-import java.security.MessageDigest;
 import java.security.PublicKey;
 import java.security.Signature;
 import java.security.cert.X509Certificate;
@@ -46,8 +46,7 @@ public final class ScellementCertificatAdaptateur implements CertificatsEtabliss
             Signature signataire = Signature.getInstance(algorithme);
             signataire.initSign(courant.cle());
             signataire.update(empreinte.getBytes(StandardCharsets.US_ASCII));
-            return new Scelle(empreinte, Base64.getEncoder().encodeToString(signataire.sign()), algorithme,
-                    MagasinCertificats.identifiant(courant.certificat()));
+            return new Scelle(empreinte, Base64.getEncoder().encodeToString(signataire.sign()), algorithme, courant.identifiant());
         } catch (GeneralSecurityException impossible) {
             throw new IllegalStateException("Signature par le certificat impossible", impossible);
         }
@@ -71,9 +70,9 @@ public final class ScellementCertificatAdaptateur implements CertificatsEtabliss
 
     @Override
     public Optional<CertificatVue> courant(LocataireId locataire) {
-        return magasin.courant(locataire).map(MagasinCertificats.Courant::certificat).map(certificat -> new CertificatVue(
-                certificat.getSubjectX500Principal().getName(), certificat.getIssuerX500Principal().getName(),
-                certificat.getNotBefore().toInstant(), certificat.getNotAfter().toInstant(), MagasinCertificats.identifiant(certificat)));
+        return magasin.courant(locataire).map(courant -> new CertificatVue(courant.certificat().getSubjectX500Principal().getName(),
+                courant.certificat().getIssuerX500Principal().getName(), courant.certificat().getNotBefore().toInstant(),
+                courant.certificat().getNotAfter().toInstant(), courant.identifiant()));
     }
 
     /** Certificat courant du tenant, s'il est valide maintenant. */
@@ -89,10 +88,6 @@ public final class ScellementCertificatAdaptateur implements CertificatsEtabliss
     }
 
     private static String empreinte(String formeCanonique) {
-        try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(formeCanonique.getBytes(StandardCharsets.UTF_8)));
-        } catch (GeneralSecurityException impossible) {
-            throw new IllegalStateException("SHA-256 indisponible", impossible);
-        }
+        return HexFormat.of().formatHex(Empreintes.sha256(formeCanonique.getBytes(StandardCharsets.UTF_8)));
     }
 }

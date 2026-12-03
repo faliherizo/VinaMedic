@@ -3100,6 +3100,127 @@
         "tags" : [ "interventions-controller" ]
       }
     },
+    "/api/v1/intervention/depots" : {
+      "get" : {
+        "operationId" : "listerDepots",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "statut",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "strategie",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseDepotReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Dépôts des notes, filtrés par statut et stratégie, les plus anciens d'abord",
+        "tags" : [ "depots-controller" ]
+      }
+    },
+    "/api/v1/intervention/depots/{id}/accuse" : {
+      "post" : {
+        "operationId" : "accuserDepot",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Accuser la récupération d'un dépôt",
+        "tags" : [ "operations-depot-controller" ]
+      }
+    },
+    "/api/v1/intervention/depots/{id}/document" : {
+      "get" : {
+        "operationId" : "recupererDocumentDepot",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "PDF/A de la version déposée (divulgation consignée)",
+        "tags" : [ "operations-depot-controller" ]
+      }
+    },
+    "/api/v1/intervention/depots/{id}/rejeu" : {
+      "post" : {
+        "operationId" : "rejouerDepot",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Rejouer un dépôt en échec",
+        "tags" : [ "operations-depot-controller" ]
+      }
+    },
     "/api/v1/intervention/interventions" : {
       "get" : {
         "operationId" : "listerInterventions",
@@ -3513,6 +3634,37 @@
         "tags" : [ "redaction-note-controller" ]
       }
     },
+    "/api/v1/intervention/notes/{id}/depots" : {
+      "get" : {
+        "operationId" : "listerDepotsNote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/DepotReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Dépôts d'une note, par version déposée",
+        "tags" : [ "depots-controller" ]
+      }
+    },
     "/api/v1/intervention/notes/{id}/pdf" : {
       "get" : {
         "operationId" : "telechargerNotePdf",
@@ -3624,7 +3776,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Paramètres des notes (type d'identifiant imprimé comme NAM)",
+        "summary" : "Paramètres des notes (NAM imprimé, stratégie de dépôt)",
         "tags" : [ "parametres-notes-controller" ]
       },
       "put" : {
@@ -3646,6 +3798,50 @@
         },
         "summary" : "Désigner le type d'identifiant imprimé comme NAM",
         "tags" : [ "parametres-notes-controller" ]
+      }
+    },
+    "/api/v1/intervention/parametres-notes/depot" : {
+      "put" : {
+        "operationId" : "definirDepotNotes",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DepotNotesDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Choisir la stratégie de dépôt des notes signées au dossier de l'usager",
+        "tags" : [ "depot-notes-controller" ]
+      }
+    },
+    "/api/v1/intervention/parametres-notes/signature" : {
+      "put" : {
+        "operationId" : "definirSignatureNotes",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SignatureNotesDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Choisir qui scelle les notes signées : plateforme ou établissement",
+        "tags" : [ "signature-parametres-controller" ]
       }
     },
     "/api/v1/intervention/types-documents" : {
@@ -8506,6 +8702,28 @@
           }
         }
       },
+      "CertificatReponse" : {
+        "type" : "object",
+        "properties" : {
+          "emetteur" : {
+            "type" : "string"
+          },
+          "empreinte" : {
+            "type" : "string"
+          },
+          "sujet" : {
+            "type" : "string"
+          },
+          "valideAu" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "valideDu" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
       "ChampDemande" : {
         "type" : "object",
         "properties" : {
@@ -9143,6 +9361,66 @@
           }
         }
       },
+      "DepotNotesDemande" : {
+        "type" : "object",
+        "properties" : {
+          "estTls" : {
+            "type" : "boolean"
+          },
+          "hote" : {
+            "type" : "string"
+          },
+          "port" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "strategie" : {
+            "type" : "string"
+          }
+        }
+      },
+      "DepotReponse" : {
+        "type" : "object",
+        "properties" : {
+          "creeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "motif" : {
+            "type" : "string"
+          },
+          "noteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "statut" : {
+            "type" : "string"
+          },
+          "strategie" : {
+            "type" : "string"
+          },
+          "tentatives" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "traiteLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "versionRemplacee" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "DesignationCatalogueDemande" : {
         "type" : "object",
         "properties" : {
@@ -9248,6 +9526,21 @@
             "items" : {
               "type" : "string"
             }
+          }
+        }
+      },
+      "DestinationDepotReponse" : {
+        "type" : "object",
+        "properties" : {
+          "estTls" : {
+            "type" : "boolean"
+          },
+          "hote" : {
+            "type" : "string"
+          },
+          "port" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -12016,6 +12309,33 @@
           }
         }
       },
+      "PageReponseDepotReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DepotReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseDestinataireSuiviReponse" : {
         "type" : "object",
         "properties" : {
@@ -12881,6 +13201,18 @@
       "ParametresNotesReponse" : {
         "type" : "object",
         "properties" : {
+          "certificatEtablissement" : {
+            "$ref" : "#/components/schemas/CertificatReponse"
+          },
+          "destinationDepot" : {
+            "$ref" : "#/components/schemas/DestinationDepotReponse"
+          },
+          "strategieDepot" : {
+            "type" : "string"
+          },
+          "strategieSignature" : {
+            "type" : "string"
+          },
           "typeAssuranceMaladie" : {
             "type" : "string",
             "format" : "uuid"
@@ -13981,6 +14313,14 @@
           "version" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "SignatureNotesDemande" : {
+        "type" : "object",
+        "properties" : {
+          "strategie" : {
+            "type" : "string"
           }
         }
       },

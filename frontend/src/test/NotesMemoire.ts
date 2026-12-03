@@ -30,6 +30,7 @@ export class NotesMemoire implements NotesGateway {
     estEnVigueur: true }, { code: "ANCIEN", libelles: { "fr-CA": "Ancienne note" }, estEnVigueur: false }];
   parametresDepot: ParametresDepot = { strategie: "AUCUN", destination: null };
   parametresSignature: ParametresSignature = { strategie: "PLATEFORME", certificat: null };
+  estSignatureEnPanne = false;
   depots: Depot[] = [];
   /** Seule la lecture des dépôts échoue. */
   estDepotsEnPanne = false;
@@ -86,7 +87,7 @@ export class NotesMemoire implements NotesGateway {
   }
 
   lireParametresSignature(): Promise<ParametresSignature> {
-    return Promise.resolve(this.parametresSignature);
+    return this.estSignatureEnPanne ? Promise.reject(new ErreurApi(500, "commun.erreur-interne")) : Promise.resolve(this.parametresSignature);
   }
 
   definirSignature(strategie: string): Promise<void> {
