@@ -1,6 +1,5 @@
 package ca.vinaitsolution.vinamedic.intervention.infrastructure.signature.adaptateur;
 
-import ca.vinaitsolution.vinamedic.intervention.application.port.ScellementNotes;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.Scelle;
 import ca.vinaitsolution.vinamedic.intervention.infrastructure.proprietes.ProprietesSignatureNotes;
 import org.bouncycastle.crypto.digests.SHA256Digest;
@@ -22,9 +21,9 @@ import java.util.stream.Stream;
 /**
  * Scellement des notes (ADR 0054) : empreinte SHA-256 de la forme canonique (UTF-8), sceau Ed25519 de cette empreinte par la clé de
  * la plateforme. L'identifiant d'une clé est le début de l'empreinte de sa clé publique : une note scellée par une clé retirée se
- * vérifie tant que cette clé publique reste déclarée.
+ * vérifie tant que cette clé publique reste déclarée. Choisi par {@link ScellementParStrategieAdaptateur} (stratégie {@code PLATEFORME}).
  */
-public final class ScellementEd25519Adaptateur implements ScellementNotes {
+public final class ScellementEd25519Adaptateur {
 
     public static final String ALGORITHME = "Ed25519";
     /** En-tête DER d'une clé privée Ed25519 PKCS#8 (RFC 8410), suivi des 32 octets de la graine. */
@@ -61,7 +60,6 @@ public final class ScellementEd25519Adaptateur implements ScellementNotes {
         return new ScellementEd25519Adaptateur(privee, proprietes.clesRetirees().stream().map(ScellementEd25519Adaptateur::publique));
     }
 
-    @Override
     public Scelle sceller(String formeCanonique) {
         String empreinte = empreinte(formeCanonique);
         Ed25519Signer signataire = new Ed25519Signer();
@@ -71,7 +69,6 @@ public final class ScellementEd25519Adaptateur implements ScellementNotes {
         return new Scelle(empreinte, Base64.getEncoder().encodeToString(signataire.generateSignature()), ALGORITHME, cleCourante);
     }
 
-    @Override
     public boolean estIntegre(String formeCanonique, Scelle scelle) {
         Optional<Ed25519PublicKeyParameters> publique = Optional.ofNullable(publiques.get(scelle.cle()))
                 .filter(cle -> ALGORITHME.equals(scelle.algorithme()));

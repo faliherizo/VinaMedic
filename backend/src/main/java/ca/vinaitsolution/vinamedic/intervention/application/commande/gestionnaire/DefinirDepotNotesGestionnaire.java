@@ -32,9 +32,8 @@ public class DefinirDepotNotesGestionnaire {
                 .findFirst().orElseThrow(() -> ValidationEchouee.surLeChamp("strategieDepot", STRATEGIE_INCONNUE));
         Optional<DestinationMllp> destination = strategie == StrategieDepotDossier.HL7_MDM ? Optional.of(destination(commande.destination()))
                 : Optional.empty();
-        ParametresNotes courants = parametres.lire(commande.locataire());
-        parametres.enregistrer(commande.locataire(), new ParametresNotes(courants.typeAssuranceMaladie(),
-                new ParametresNotes.Depot(strategie, destination)));
+        parametres.enregistrer(commande.locataire(), parametres.lire(commande.locataire())
+                .avecDepot(new ParametresNotes.Depot(strategie, destination)));
     }
 
     private static DestinationMllp destination(DefinirDepotNotesCommande.Destination saisie) {

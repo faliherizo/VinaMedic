@@ -151,6 +151,17 @@ public class EtapesNotes {
                 JsonNodeFactory.instance.objectNode().put("strategie", strategie));
     }
 
+    @Quand("{texte} choisit la stratégie de signature {texte}")
+    public void choisirLaSignature(String profil, String strategie) {
+        envoyer(put("/api/v1/intervention/parametres-notes/signature"), jeton(profil), null,
+                JsonNodeFactory.instance.objectNode().put("strategie", strategie));
+    }
+
+    @Et("la signature de la note est scellée par {texte}")
+    public void scellePar(String algorithme) {
+        assertThat(JsonPath.<String>read(verification(), "$.signature.algorithme")).isEqualTo(algorithme);
+    }
+
     @Quand("{texte} consulte les dépôts en attente")
     public void consulterLesDepots(String profil) {
         executer(get(DEPOTS + "?statut=EN_ATTENTE"), jeton(profil), null);

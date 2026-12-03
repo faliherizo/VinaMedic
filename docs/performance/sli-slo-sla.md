@@ -179,6 +179,7 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/intervention/modeles-notes` | L2 | 300 ms | à mesurer (plan `vm13`, fin de semaine) — modèles de note du tenant (≤ 200), par code (VM-13) |
 | `GET /api/v1/intervention/types-documents` | L2 | 300 ms | à mesurer (plan `vm13`) — types de document du catalogue désigné, par ordre puis code (référentiel borné), proposés à la saisie d'un modèle (VM-13b) |
 | `PUT /api/v1/intervention/parametres-notes/depot` | E1 | 500 ms | hors tir — stratégie de dépôt du tenant, écriture d'administration rare, journalisée (VM-13c, ADR 0060) |
+| `PUT /api/v1/intervention/parametres-notes/signature` | E1 | 500 ms | hors tir — stratégie de signature du tenant, écriture d'administration rare, journalisée (VM-13d, ADR 0061) |
 | `GET /api/v1/intervention/depots` | L2 | 300 ms | à mesurer (plan `vm13`) — dépôts du tenant, page indexée (tenant, création) pour les en attente ; interrogée par le système de dossier (VM-13c) |
 | `GET /api/v1/intervention/depots/{id}/document` | T1 | 5 s | à mesurer (plan `vm13`) — PDF/A de la version déposée, rendu à la demande, divulgation consignée d'abord (VM-13c) |
 | `POST /api/v1/intervention/depots/{id}/accuse` | E1 | 500 ms | à mesurer (plan `vm13`) — accusé de récupération sous verrou de ligne (VM-13c) |

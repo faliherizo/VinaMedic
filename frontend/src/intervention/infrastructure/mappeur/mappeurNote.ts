@@ -1,6 +1,7 @@
 import { STRATEGIES_DEPOT, type Depot, type ParametresDepot } from "../../domaine/modele/Depot";
 import type { EtatNote, ModeleNote, Note, NoteResume, SignatureNote, StatutVerification, VerificationNote } from "../../domaine/modele/Note";
 import type { DepotDto, ModeleNoteDto, NoteDto, NoteResumeDto, ParametresNotesDto, SignatureNoteDto, VerificationNoteDto } from "../dto/NoteDto";
+import { STRATEGIES_SIGNATURE, type ParametresSignature } from "../../domaine/modele/Signature";
 
 export function versModele(dto: ModeleNoteDto): ModeleNote {
   return { ...dto, libelles: { ...dto.libelles } };
@@ -30,6 +31,12 @@ export function versDepot(dto: DepotDto): Depot {
 }
 
 /** Stratégie lue ; un serveur antérieur à VM-13c (sans stratégie) vaut « aucun dépôt ». */
+/** Stratégie de signature (VM-13d) : inconnue ou absente, la plateforme scelle. */
+export function versParametresSignature(dto: ParametresNotesDto): ParametresSignature {
+  const strategie = STRATEGIES_SIGNATURE.find((candidate) => candidate === dto.strategieSignature) ?? "PLATEFORME";
+  return { strategie, certificat: dto.certificatEtablissement ?? null };
+}
+
 export function versParametresDepot(dto: ParametresNotesDto): ParametresDepot {
   const strategie = STRATEGIES_DEPOT.find((candidate) => candidate === dto.strategieDepot) ?? "AUCUN";
   return { strategie, destination: dto.destinationDepot ?? null };

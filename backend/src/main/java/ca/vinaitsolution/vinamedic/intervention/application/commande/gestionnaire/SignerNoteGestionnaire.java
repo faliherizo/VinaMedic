@@ -45,7 +45,7 @@ public class SignerNoteGestionnaire {
         }
         Instant maintenant = ecritures.maintenant();
         String formeCanonique = note.aSigner(commande.signataire(), maintenant);
-        note.signer(scellement.sceller(formeCanonique), commande.signataire(),
+        note.signer(scellement.sceller(commande.locataire(), formeCanonique), commande.signataire(),
                 new Modification(commande.versionLue(), commande.signataire(), maintenant));
         depots.enregistrerSignee(note);
         return note.revision().version();

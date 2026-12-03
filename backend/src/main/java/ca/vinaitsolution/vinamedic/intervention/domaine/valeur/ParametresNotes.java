@@ -8,9 +8,10 @@ import java.util.UUID;
 
 /**
  * Paramètres des notes du tenant (EF-16) : type d'identifiant dont la valeur est imprimée comme numéro d'assurance maladie (NAM),
- * vide : la note s'imprime sans NAM, ce que le PDF signale ; et dépôt au dossier de l'usager (VM-13c, ADR 0060).
+ * vide : la note s'imprime sans NAM, ce que le PDF signale ; dépôt au dossier de l'usager (VM-13c, ADR 0060) ; qui scelle les
+ * signatures (VM-13d, ADR 0061).
  */
-public record ParametresNotes(Optional<UUID> typeAssuranceMaladie, Depot depot) {
+public record ParametresNotes(Optional<UUID> typeAssuranceMaladie, Depot depot, StrategieSignature signature) {
 
     public static final ParametresNotes AUCUN = new ParametresNotes(Optional.empty());
 
@@ -32,10 +33,31 @@ public record ParametresNotes(Optional<UUID> typeAssuranceMaladie, Depot depot) 
     public ParametresNotes {
         Objects.requireNonNull(typeAssuranceMaladie, "typeAssuranceMaladie");
         Objects.requireNonNull(depot, "depot");
+        Objects.requireNonNull(signature, "signature");
     }
 
-    /** Sans dépôt automatique. */
+    /** Scellées par la plateforme. */
+    public ParametresNotes(Optional<UUID> typeAssuranceMaladie, Depot depot) {
+        this(typeAssuranceMaladie, depot, StrategieSignature.PLATEFORME);
+    }
+
+    /** Sans dépôt automatique, scellées par la plateforme. */
     public ParametresNotes(Optional<UUID> typeAssuranceMaladie) {
         this(typeAssuranceMaladie, Depot.AUCUN);
+    }
+
+    /** Les mêmes paramètres avec un autre type d'identifiant imprimé. */
+    public ParametresNotes avecTypeAssuranceMaladie(Optional<UUID> type) {
+        return new ParametresNotes(type, depot, signature);
+    }
+
+    /** Les mêmes paramètres avec une autre stratégie de dépôt. */
+    public ParametresNotes avecDepot(Depot autre) {
+        return new ParametresNotes(typeAssuranceMaladie, autre, signature);
+    }
+
+    /** Les mêmes paramètres avec une autre stratégie de signature. */
+    public ParametresNotes avecSignature(StrategieSignature autre) {
+        return new ParametresNotes(typeAssuranceMaladie, depot, autre);
     }
 }

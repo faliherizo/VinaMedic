@@ -3,8 +3,10 @@ import { useTranslation } from "react-i18next";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { ChampSelection } from "../../../commun/ui/composant/ChampSelection";
 import { valeurDuChamp } from "../../../commun/ui/composant/ChampFormulaire";
-import { useEcrireNote, useModelesNotes, useTypeAssuranceMaladie, useTypesIdentifiant } from "../../application/cas-utilisation/useNotes";
+import { useEcrireNote, useModelesNotes, useParametresSignature, useTypeAssuranceMaladie, useTypesIdentifiant }
+  from "../../application/cas-utilisation/useNotes";
 import type { ModeleNote } from "../../domaine/modele/Note";
+import { STRATEGIES_SIGNATURE, type CertificatEtablissement } from "../../domaine/modele/Signature";
 import { libelleEnLangue } from "../../domaine/regle/notes";
 import { ModaleModeleNote } from "../modale/ModaleModeleNote";
 
@@ -31,6 +33,54 @@ function ParametresNotes() {
             options={types.data.map((type) => ({ valeur: type.id, libelle: libelleEnLangue(type.libelles, i18n.language, type.code) }))} />
           <button type="submit" disabled={designation.isPending}>{t("intervention.modeles.parametres.enregistrer")}</button>
         </form>
+      )}
+    </section>
+  );
+}
+
+/** Certificat de l'établissement déclaré au coffre (VM-13d) : sujet, émetteur, validité, empreinte ; jamais la clé. */
+function FicheCertificat({ certificat }: { readonly certificat: CertificatEtablissement }) {
+  const { t, i18n } = useTranslation();
+  const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" });
+  return (
+    <dl>
+      <dt>{t("intervention.modeles.signature.sujet")}</dt><dd>{certificat.sujet}</dd>
+      <dt>{t("intervention.modeles.signature.emetteur")}</dt><dd>{certificat.emetteur}</dd>
+      <dt>{t("intervention.modeles.signature.validite")}</dt>
+      <dd>{t("intervention.modeles.signature.periode", { du: date.format(new Date(certificat.valideDu)),
+        au: date.format(new Date(certificat.valideAu)) })}</dd>
+      <dt>{t("intervention.modeles.signature.empreinte")}</dt><dd>{certificat.empreinte}</dd>
+    </dl>
+  );
+}
+
+/**
+ * Qui scelle les notes signées (VM-13d, ADR 0061) : la plateforme, ou le certificat de l'établissement remis au coffre de l'éditeur ;
+ * sans certificat déclaré, le serveur refuse ce choix (409), et la section le dit avant qu'on le tente.
+ */
+function SignatureNotes() {
+  const { t } = useTranslation();
+  const parametres = useParametresSignature();
+  const choix = useEcrireNote((gateway, formulaire: FormData) => gateway.definirSignature(valeurDuChamp(formulaire, "strategieSignature")));
+  return (
+    <section aria-labelledby="signature-notes-titre">
+      <h2 id="signature-notes-titre">{t("intervention.modeles.signature.titre")}</h2>
+      <p>{t("intervention.modeles.signature.explication")}</p>
+      {parametres.isError && <AlerteErreur erreur={parametres.error} />}
+      {choix.isError && <AlerteErreur erreur={choix.error} />}
+      <p role="status">{choix.isSuccess ? t("intervention.modeles.signature.enregistre") : ""}</p>
+      {parametres.isSuccess && (
+        <>
+          {parametres.data.certificat === null ? <p>{t("intervention.modeles.signature.aucunCertificat")}</p>
+            : <FicheCertificat certificat={parametres.data.certificat} />}
+          <form noValidate onSubmit={(evenement) => { evenement.preventDefault(); choix.mutate(new FormData(evenement.currentTarget)); }}>
+            <ChampSelection libelle={t("intervention.modeles.signature.strategie")} nom="strategieSignature" erreur={choix.error}
+              valeurInitiale={parametres.data.strategie}
+              options={STRATEGIES_SIGNATURE.map((strategie) => ({ valeur: strategie,
+                libelle: t(`intervention.modeles.signature.strategies.${strategie}`) }))} />
+            <button type="submit" disabled={choix.isPending}>{t("intervention.modeles.signature.enregistrer")}</button>
+          </form>
+        </>
       )}
     </section>
   );
@@ -65,7 +115,7 @@ function TableauModeles({ modeles, onModifier }: { readonly modeles: readonly Mo
 
 /**
  * Modèles de note du tenant (VM-13, EF-14) : liste par code, création et modification en modale native (version lue), et type
- * d'identifiant imprimé comme NAM (EF-16).
+ * d'identifiant imprimé comme NAM (EF-16), et qui scelle les notes signées (VM-13d).
  */
 export function PageModelesNotes() {
   const { t } = useTranslation();
@@ -83,6 +133,7 @@ export function PageModelesNotes() {
       {modeles.isError && <AlerteErreur erreur={modeles.error} />}
       {modeles.isSuccess && modeles.data.length > 0 && <TableauModeles modeles={modeles.data} onModifier={(modele) => setOuvert({ modele })} />}
       <ParametresNotes />
+      <SignatureNotes />
       {ouvert !== null && <ModaleModeleNote modele={ouvert.modele} onFermer={() => setOuvert(null)} />}
     </main>
   );

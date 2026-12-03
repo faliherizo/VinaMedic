@@ -543,7 +543,9 @@
       "intervention.depot.destination-invalide": "Hôte (lettres, chiffres, points, tirets) ou port (1 à 65 535) du moteur d'interface invalide.",
       "intervention.depot.destination-requise": "Le dépôt HL7 exige l'hôte et le port du moteur d'interface de l'établissement.",
       "intervention.depot.strategie-inconnue": "Choisissez une stratégie de dépôt proposée.",
-      "intervention.depot.filtre-invalide": "Valeur de filtre inconnue."
+      "intervention.depot.filtre-invalide": "Valeur de filtre inconnue.",
+      "intervention.note.certificat-invalide": "Aucun certificat valide de l'établissement n'est déclaré pour votre organisme : la note ne peut pas être scellée par l'établissement.",
+      "intervention.signature.strategie-inconnue": "Choisissez une stratégie de signature proposée."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -3507,7 +3509,24 @@
         "enregistre": "Paramètre enregistré."
       },
       "typeDocument": "{{libelle}} ({{code}})",
-      "typeDocumentRetire": "{{libelle}} ({{code}}) — retiré du catalogue"
+      "typeDocumentRetire": "{{libelle}} ({{code}}) — retiré du catalogue",
+      "signature": {
+        "titre": "Signature des notes",
+        "explication": "Choisissez qui scelle les notes signées : la plateforme VinaMedic, ou le certificat de votre établissement remis au coffre de l'éditeur. Avec le certificat, le PDF porte une signature vérifiable par tout lecteur PDF. Une note déjà signée se vérifie toujours sous la stratégie de sa signature.",
+        "strategie": "Qui scelle les notes signées",
+        "strategies": {
+          "PLATEFORME": "La plateforme VinaMedic",
+          "ETABLISSEMENT": "Le certificat de l'établissement"
+        },
+        "aucunCertificat": "Aucun certificat de l'établissement n'est déclaré pour votre organisme : seule la plateforme peut sceller les notes. Remettez le certificat à l'éditeur pour l'utiliser.",
+        "sujet": "Titulaire du certificat",
+        "emetteur": "Autorité émettrice",
+        "validite": "Validité",
+        "periode": "Du {{du}} au {{au}}",
+        "empreinte": "Empreinte",
+        "enregistrer": "Enregistrer la stratégie de signature",
+        "enregistre": "Stratégie de signature enregistrée."
+      }
     },
     "depots": {
       "titre": "Dépôt des notes au dossier de l'usager",

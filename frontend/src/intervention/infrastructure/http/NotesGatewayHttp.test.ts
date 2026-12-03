@@ -37,6 +37,34 @@ describe("NotesGatewayHttp (VM-13)", () => {
       destination: { hote: "moteur", port: 2575, estTls: true } });
   });
 
+  it("lit la stratégie de signature et le certificat, la plateforme chez un serveur qui l'ignore (VM-13d)", async () => {
+    // Arrange
+    const certificat = { sujet: "CN=CISSS", emetteur: "CN=AC", valideDu: "2026-01-01T00:00:00Z", valideAu: "2027-01-01T00:00:00Z",
+      empreinte: "0123456789abcdef0123456789abcdef" };
+    const ancien = new ClientHttpFactice({ "/api/v1/intervention/parametres-notes": () => ({ typeAssuranceMaladie: null }) });
+    const avecCertificat = new ClientHttpFactice({ "/api/v1/intervention/parametres-notes": () => ({ typeAssuranceMaladie: null,
+      strategieSignature: "ETABLISSEMENT", certificatEtablissement: certificat }) });
+
+    // Act
+    const parametres = await new NotesGatewayHttp(ancien).lireParametresSignature();
+
+    // Assert
+    expect(parametres).toEqual({ strategie: "PLATEFORME", certificat: null });
+    expect(await new NotesGatewayHttp(avecCertificat).lireParametresSignature()).toEqual({ strategie: "ETABLISSEMENT", certificat });
+  });
+
+  it("définit la stratégie de signature (VM-13d)", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ "PUT /api/v1/intervention/parametres-notes/signature": () => undefined });
+
+    // Act
+    await new NotesGatewayHttp(http).definirSignature("ETABLISSEMENT");
+
+    // Assert
+    expect(http.appels.at(-1)).toEqual({ chemin: "PUT /api/v1/intervention/parametres-notes/signature",
+      corps: { strategie: "ETABLISSEMENT" } });
+  });
+
   it("définit la stratégie, lit les dépôts filtrés et ceux d'une note, rejoue un échec (VM-13c)", async () => {
     // Arrange
     const depot = { id: "d 1", noteId: "n-1", version: 1, versionRemplacee: null, strategie: "HL7_MDM", statut: "ECHEC", tentatives: 5,

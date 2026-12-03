@@ -39,7 +39,10 @@ public class ParametresNotesController {
     public ParametresNotesReponse lire() {
         ParametresNotesVue vue = lecture.traiter(contexte.locataireId());
         return new ParametresNotesReponse(vue.typeAssuranceMaladie().orElse(null), vue.strategieDepot(), vue.destinationDepot()
-                .map(cible -> new ParametresNotesReponse.DestinationDepotReponse(cible.hote(), cible.port(), cible.estTls())).orElse(null));
+                .map(cible -> new ParametresNotesReponse.DestinationDepotReponse(cible.hote(), cible.port(), cible.estTls())).orElse(null),
+                vue.signature().strategie(), vue.signature().certificat().map(certificat -> new ParametresNotesReponse.CertificatReponse(
+                        certificat.sujet(), certificat.emetteur(), certificat.valideDu(), certificat.valideAu(), certificat.empreinte()))
+                .orElse(null));
     }
 
     @PutMapping(CHEMIN)

@@ -19,6 +19,7 @@ import ca.vinaitsolution.vinamedic.intervention.application.commande.gestionnair
 import ca.vinaitsolution.vinamedic.intervention.application.commande.gestionnaire.ModifierModeleNoteGestionnaire;
 import ca.vinaitsolution.vinamedic.intervention.application.commande.gestionnaire.ModifierNoteGestionnaire;
 import ca.vinaitsolution.vinamedic.intervention.application.commande.gestionnaire.SignerNoteGestionnaire;
+import ca.vinaitsolution.vinamedic.intervention.application.port.ScellementNotes;
 import ca.vinaitsolution.vinamedic.intervention.application.requete.LireNoteRequete;
 import ca.vinaitsolution.vinamedic.intervention.application.requete.ListerNotesRequete;
 import ca.vinaitsolution.vinamedic.intervention.application.requete.gestionnaire.LireNoteGestionnaire;
@@ -59,7 +60,10 @@ import ca.vinaitsolution.vinamedic.intervention.doublure.NotesMemoire;
 import ca.vinaitsolution.vinamedic.intervention.doublure.VoisinsIntervention;
 import ca.vinaitsolution.vinamedic.intervention.doublure.VoisinsNotes;
 import ca.vinaitsolution.vinamedic.intervention.infrastructure.proprietes.ProprietesSignatureNotes;
+import ca.vinaitsolution.vinamedic.intervention.infrastructure.signature.MagasinCertificats;
+import ca.vinaitsolution.vinamedic.intervention.infrastructure.signature.adaptateur.ScellementCertificatAdaptateur;
 import ca.vinaitsolution.vinamedic.intervention.infrastructure.signature.adaptateur.ScellementEd25519Adaptateur;
+import ca.vinaitsolution.vinamedic.intervention.infrastructure.signature.adaptateur.ScellementParStrategieAdaptateur;
 import ca.vinaitsolution.vinamedic.support.HorlogeReglable;
 import org.junit.jupiter.api.Test;
 
@@ -105,10 +109,11 @@ class NotesGestionnairesTest {
             interventions.lecture(), new Habillage(catalogues, annuaire), notes), ecritures, UUID::randomUUID);
     private final ModifierNoteGestionnaire modification = new ModifierNoteGestionnaire(ecritures);
     private final DepotsMemoire depots = new DepotsMemoire();
-    private final SignerNoteGestionnaire signature = new SignerNoteGestionnaire(ecritures, identite, scellement, new DepotsNotes(ecritures,
+    private final ScellementNotes scellementNotes = aiguilleur(scellement);
+    private final SignerNoteGestionnaire signature = new SignerNoteGestionnaire(ecritures, identite, scellementNotes, new DepotsNotes(ecritures,
             notes, depots, new DepotsNotes.Services(UUID::randomUUID, new VoisinsIntervention.Unite())));
     private final AssemblageNotePdf assemblage = new AssemblageNotePdf(new AssemblageNotePdf.Sources(interventions.lecture(), admissions,
-            patients), new AssemblageNotePdf.Notes(notes, types, habillageNotes), new AssemblageNotePdf.Edition(rendu, horloge, FUSEAU));
+            patients), new AssemblageNotePdf.Notes(notes, types, habillageNotes), new AssemblageNotePdf.Edition(rendu, (tenant, pdf) -> pdf, horloge, FUSEAU));
     private final ImprimerNoteGestionnaire impression = new ImprimerNoteGestionnaire(ecritures, publications, assemblage);
     private final Intervention intervention = InterventionFabrique.consignee(locataire);
 
@@ -117,6 +122,11 @@ class NotesGestionnairesTest {
         catalogues.designer(locataire);
         interventions.ajouter(intervention);
         annuaire.inscrire(locataire, PHARMACIENNE.sujet(), "Léa Roy");
+    }
+
+    /** Scellement par la plateforme (le tenant d'essai ne signe pas par un certificat d'établissement). */
+    private ScellementNotes aiguilleur(ScellementEd25519Adaptateur plateforme) {
+        return new ScellementParStrategieAdaptateur(plateforme, new ScellementCertificatAdaptateur(MagasinCertificats.lire(""), horloge), notes);
     }
 
     private static CreerModeleNoteCommande.SaisieModele saisie(String typeDocument, boolean estActif) {
@@ -199,7 +209,7 @@ class NotesGestionnairesTest {
         new DefinirParametresNotesGestionnaire(notes).traiter(new DefinirParametresNotesCommande(locataire, Optional.of(type.toString())));
 
         // Assert
-        assertThat(new LireParametresNotesGestionnaire(notes).traiter(locataire).typeAssuranceMaladie()).contains(type);
+        assertThat(new LireParametresNotesGestionnaire(notes, tenant -> Optional.empty()).traiter(locataire).typeAssuranceMaladie()).contains(type);
     }
 
     @Test
@@ -346,7 +356,7 @@ class NotesGestionnairesTest {
         signature.traiter(signer(note, "locale", "juste"));
 
         // Act
-        Optional<VerificationNoteVue> verification = new VerifierNoteGestionnaire(notes, scellement, habillageNotes)
+        Optional<VerificationNoteVue> verification = new VerifierNoteGestionnaire(notes, scellementNotes, habillageNotes)
                 .traiter(new LireNoteRequete(locataire, note));
 
         // Assert
@@ -364,7 +374,7 @@ class NotesGestionnairesTest {
         ScellementEd25519Adaptateur autreCle = ScellementEd25519Adaptateur.depuis(new ProprietesSignatureNotes("", List.of()));
 
         // Act
-        Optional<VerificationNoteVue> verification = new VerifierNoteGestionnaire(notes, autreCle, habillageNotes)
+        Optional<VerificationNoteVue> verification = new VerifierNoteGestionnaire(notes, aiguilleur(autreCle), habillageNotes)
                 .traiter(new LireNoteRequete(locataire, note));
 
         // Assert
@@ -374,7 +384,7 @@ class NotesGestionnairesTest {
     @Test
     void doitNeRienVerifierPourUneNoteInconnue() {
         // Act
-        Optional<VerificationNoteVue> verification = new VerifierNoteGestionnaire(notes, scellement, habillageNotes)
+        Optional<VerificationNoteVue> verification = new VerifierNoteGestionnaire(notes, scellementNotes, habillageNotes)
                 .traiter(new LireNoteRequete(locataire, new NoteId(UUID.randomUUID())));
 
         // Assert

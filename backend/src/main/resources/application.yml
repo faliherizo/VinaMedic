@@ -68,6 +68,9 @@ vinamedic:
     signature:
       cle-privee: ${VINAMEDIC_NOTES_CLE_SIGNATURE:}
       cles-retirees: ${VINAMEDIC_NOTES_CLES_RETIREES:}
+    # VM-13d (ADR 0061) : certificats des établissements (PKCS#12) qui scellent les notes des tenants qui l'ont choisi, au coffre :
+    # JSON {"<tenant>": {"pkcs12": "<Base64>", "motDePasse": "…", "retires": ["<certificat DER Base64>"]}} ; vide : aucun.
+    certificats: ${VINAMEDIC_NOTES_CERTIFICATS:}
     # VM-13c (ADR 0060) : dépôt des notes signées au dossier de l'usager. Réseaux des moteurs d'interface joints par le tunnel de
     # l'exploitation (CIDR, séparés par des virgules) ; aucun : aucun envoi HL7 ne part (refus par défaut, SSRF).
     depots:

@@ -1,0 +1,16 @@
+{
+  "libelles": {
+    "suite": "VM-13d — qui scelle les notes signées",
+    "sansCertificat": "sans certificat de l'établissement, le cachet est refusé et la plateforme continue de sceller, sur un écran conforme (CA-1, CA-3)"
+  },
+  "attendus": {
+    "ecran": "/administration/modeles-notes",
+    "titreSection": "Signature des notes",
+    "champStrategie": "Qui scelle les notes signées",
+    "etablissement": "ETABLISSEMENT",
+    "plateforme": "PLATEFORME",
+    "enregistrer": "Enregistrer la stratégie de signature",
+    "aucunCertificat": "Aucun certificat de l'établissement n'est déclaré pour votre organisme",
+    "refus": "Aucun certificat valide de l'établissement n'est déclaré pour votre organisme"
+  }
+}
