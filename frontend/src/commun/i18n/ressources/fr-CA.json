@@ -71,7 +71,8 @@
     "modelesNotes": "Modèles de note",
     "notesIntervention": "Notes évolutives",
     "rapports": "Rapports",
-    "modelesRapport": "Rapports préconfigurés"
+    "modelesRapport": "Rapports préconfigurés",
+    "depotsNotes": "Dépôt des notes au dossier"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -535,7 +536,14 @@
       "pharmacie.reprise.pas-encore-en-vigueur": "La DDD n'a pas encore pris effet : annulez-la, puis définissez-la de nouveau.",
       "pharmacie.reprise.aucun-retrait-programme": "Aucun retrait de surveillance programmé à annuler.",
       "pharmacie.reprise.motif-invalide": "Le motif doit compter de 10 à 500 caractères.",
-      "identite.reauthentification.debit-depasse": "Trop de ressaisies du mot de passe : réessayez dans quelques minutes."
+      "identite.reauthentification.debit-depasse": "Trop de ressaisies du mot de passe : réessayez dans quelques minutes.",
+      "intervention.depot.introuvable": "Dépôt introuvable.",
+      "intervention.depot.non-rejouable": "Seul un dépôt en échec se rejoue.",
+      "intervention.depot.non-recuperable": "Ce dépôt ne se récupère pas : il est déjà accusé, ou il part par HL7.",
+      "intervention.depot.destination-invalide": "Hôte (lettres, chiffres, points, tirets) ou port (1 à 65 535) du moteur d'interface invalide.",
+      "intervention.depot.destination-requise": "Le dépôt HL7 exige l'hôte et le port du moteur d'interface de l'établissement.",
+      "intervention.depot.strategie-inconnue": "Choisissez une stratégie de dépôt proposée.",
+      "intervention.depot.filtre-invalide": "Valeur de filtre inconnue."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -2515,6 +2523,19 @@
         "Une période glissante se calcule le jour de l'exécution.",
         "Si quelqu'un a modifié le rapport entre-temps, la vôtre est refusée et nomme son auteur."
       ]
+    },
+    "depotsNotes": {
+      "titre": "Dépôt des notes au dossier",
+      "objet": "Faire rejoindre le dossier de l'usager aux notes évolutives signées.",
+      "etapes": [
+        "Choisissez la stratégie convenue avec l'établissement : HL7 vers son moteur d'interface, ou récupération par son système de dossier.",
+        "Pour HL7, indiquez l'hôte et le port du moteur ; l'exploitation déclare les réseaux joignables.",
+        "Suivez les dépôts ; rejouez un dépôt en échec une fois la cause corrigée."
+      ],
+      "notions": [
+        "Seule une note signée est déposée ; une nouvelle signature dépose un remplacement de la version précédente.",
+        "Chaque remise du document au dossier est consignée au journal de preuve."
+      ]
     }
   },
   "vitrine": {
@@ -3487,6 +3508,77 @@
       },
       "typeDocument": "{{libelle}} ({{code}})",
       "typeDocumentRetire": "{{libelle}} ({{code}}) — retiré du catalogue"
+    },
+    "depots": {
+      "titre": "Dépôt des notes au dossier de l'usager",
+      "explication": "Choisissez comment les notes évolutives signées rejoignent le dossier de l'usager, puis suivez chaque dépôt.",
+      "strategie": {
+        "titre": "Stratégie de l'organisme",
+        "libelle": "Stratégie de dépôt",
+        "AUCUN": "Aucun dépôt automatique",
+        "HL7_MDM": "Envoi HL7 MDM au moteur d'interface",
+        "RECUPERATION": "Récupération par le système du dossier",
+        "explication": {
+          "AUCUN": "Les notes signées s'impriment ou se téléchargent en PDF/A pour être versées à la main.",
+          "HL7_MDM": "Chaque note signée part au moteur d'interface de l'établissement, qui accuse réception ; un échec est réessayé, puis signalé ici.",
+          "RECUPERATION": "Le système du dossier de l'établissement récupère chaque note signée par l'API, puis en accuse réception."
+        },
+        "enregistrer": "Enregistrer la stratégie",
+        "enregistree": "Stratégie enregistrée."
+      },
+      "destination": {
+        "titre": "Moteur d'interface de l'établissement",
+        "hote": "Hôte",
+        "aideHote": "Nom ou adresse du moteur, joignable par le lien de l'établissement.",
+        "port": "Port",
+        "tls": "Chiffrer la connexion (TLS)"
+      },
+      "liste": {
+        "titre": "Dépôts",
+        "filtre": "Statut",
+        "tous": "Tous",
+        "tableau": "Dépôts des notes, du plus ancien au plus récent",
+        "nombre_one": "{{count}} dépôt.",
+        "nombre_other": "{{count}} dépôts."
+      },
+      "colonnes": {
+        "version": "Version",
+        "remplacement": "Nature",
+        "strategie": "Stratégie",
+        "statut": "Statut",
+        "tentatives": "Tentatives",
+        "motif": "Dernier motif",
+        "cree": "Créé le",
+        "traite": "Traité le",
+        "actions": "Actions"
+      },
+      "version": "Version {{version}}",
+      "original": "Original",
+      "remplace": "Remplace la version {{version}}",
+      "statut": {
+        "EN_ATTENTE": "En attente",
+        "DEPOSE": "Déposé",
+        "ECHEC": "En échec"
+      },
+      "motif": {
+        "destination-non-permise": "Moteur hors des réseaux permis",
+        "connexion-impossible": "Connexion impossible",
+        "delai-depasse": "Délai d'accusé dépassé",
+        "accuse-illisible": "Accusé illisible",
+        "document-trop-volumineux": "Document trop volumineux",
+        "destination-absente": "Aucun moteur d'interface déclaré",
+        "accuse-AE": "Refusé par le moteur (erreur)",
+        "accuse-AR": "Rejeté par le moteur",
+        "accuse-CE": "Refusé par le moteur (erreur)",
+        "accuse-CR": "Rejeté par le moteur"
+      },
+      "rejouer": "Rejouer le dépôt de la version {{version}}",
+      "note": {
+        "titre": "Dépôts au dossier de l'usager",
+        "EN_ATTENTE": "Version {{version}} : dépôt en attente ({{tentatives}} tentative(s)).",
+        "DEPOSE": "Version {{version}} : déposée au dossier le {{le}}.",
+        "ECHEC": "Version {{version}} : dépôt en échec — {{motif}}."
+      }
     }
   },
   "rapport": {

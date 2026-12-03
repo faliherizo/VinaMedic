@@ -232,4 +232,30 @@ describe("notes évolutives d'une intervention (VM-13, EF-14 à EF-16)", () => {
     // Assert
     expect(screen.queryByRole("dialog")).toBeNull();
   });
+
+  it("dit en toutes lettres le dépôt de chaque version au dossier de l'usager (VM-13c)", async () => {
+    // Arrange
+    const notes = new NotesMemoire([MODELE, INACTIF], [NOTE]);
+    notes.depots = [{ id: "d-1", noteId: "note-1", version: 1, versionRemplacee: null, strategie: "HL7_MDM", statut: "ECHEC", tentatives: 5,
+      motif: "delai-depasse", creeLe: "2026-12-02T15:00:00Z", traiteLe: "2026-12-02T15:05:00Z" }];
+
+    // Act
+    await ouvrirLaNote({ notes });
+
+    // Assert
+    expect(await within(modale()).findByRole("list", { name: "Dépôts au dossier de l'usager" }))
+      .toHaveTextContent("Version 1 : dépôt en échec — Délai d'accusé dépassé.");
+  });
+
+  it("annonce des dépôts illisibles sans fermer la note (VM-13c)", async () => {
+    // Arrange
+    const notes = new NotesMemoire([MODELE, INACTIF], [NOTE]);
+    notes.estDepotsEnPanne = true;
+
+    // Act
+    await ouvrirLaNote({ notes });
+
+    // Assert
+    expect(await within(modale()).findByRole("alert")).toBeInTheDocument();
+  });
 });

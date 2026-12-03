@@ -45,4 +45,26 @@ export interface VerificationNoteDto {
 
 export interface ParametresNotesDto {
   readonly typeAssuranceMaladie: string | null;
+  readonly strategieDepot?: string;
+  readonly destinationDepot?: { readonly hote: string; readonly port: number; readonly estTls: boolean } | null;
+}
+
+export interface DepotDto {
+  readonly id: string;
+  readonly noteId: string;
+  readonly version: number;
+  readonly versionRemplacee: number | null;
+  readonly strategie: string;
+  readonly statut: string;
+  readonly tentatives: number;
+  readonly motif: string | null;
+  readonly creeLe: string;
+  readonly traiteLe: string | null;
+}
+
+export interface PageDepotsDto {
+  readonly elements: readonly DepotDto[];
+  readonly page: number;
+  readonly totalPages: number;
+  readonly total: number;
 }

@@ -1,5 +1,8 @@
 import type { NotesGateway } from "../intervention/application/port/NotesGateway";
-import type { ValeurProposee } from "../intervention/domaine/modele/Intervention";
+import { STRATEGIES_DEPOT, type Depot, type ParametresDepot, type SaisieDepot, type StatutDepot, type StrategieDepot }
+  from "../intervention/domaine/modele/Depot";
+import type { PageDe, ValeurProposee } from "../intervention/domaine/modele/Intervention";
+import { demandeDepot } from "../intervention/domaine/regle/depots";
 import type { ModeleNote, Note, NoteResume, SaisieModeleNote, TypeIdentifiantNote, VerificationNote } from "../intervention/domaine/modele/Note";
 import type { FichierTelecharge } from "../commun/domaine/modele/FichierTelecharge";
 import { ErreurApi, type ConflitVersion } from "../commun/domaine/erreur/ErreursApi";
@@ -24,6 +27,10 @@ export class NotesMemoire implements NotesGateway {
   typeAssuranceMaladie: string | null = null;
   typesDocuments: ValeurProposee[] = [{ code: "NOTE-ATB", libelles: { "fr-CA": "Note d'antibiogouvernance", "en-CA": "Stewardship note" },
     estEnVigueur: true }, { code: "ANCIEN", libelles: { "fr-CA": "Ancienne note" }, estEnVigueur: false }];
+  parametresDepot: ParametresDepot = { strategie: "AUCUN", destination: null };
+  depots: Depot[] = [];
+  /** Seule la lecture des dépôts échoue. */
+  estDepotsEnPanne = false;
   /** Seule la liste des types de document échoue. */
   estTypesDocumentsEnPanne = false;
   /** La vérification constatera une altération du contenu signé. */
@@ -46,6 +53,43 @@ export class NotesMemoire implements NotesGateway {
 
   listerModeles(): Promise<readonly ModeleNote[]> {
     return this.estEnPanne ? Promise.reject(new ErreurApi(500, "commun.erreur-interne")) : Promise.resolve(this.modeles);
+  }
+
+  lireParametresDepot(): Promise<ParametresDepot> {
+    return Promise.resolve(this.parametresDepot);
+  }
+
+  /** Mêmes refus que l'API : stratégie inconnue, HL7 sans hôte ou sans port (400 nommant le champ). */
+  definirDepot(saisie: SaisieDepot): Promise<void> {
+    const demande = demandeDepot(saisie);
+    if (!STRATEGIES_DEPOT.some((strategie) => strategie === demande.strategie)) return invalide("strategieDepot", "intervention.depot.strategie-inconnue");
+    if (demande.strategie === "HL7_MDM" && (demande.hote === null || demande.port === null)) {
+      return invalide("destinationDepot", "intervention.depot.destination-requise");
+    }
+    this.parametresDepot = { strategie: demande.strategie as StrategieDepot, destination: demande.hote === null || demande.port === null ? null
+      : { hote: demande.hote, port: demande.port, estTls: demande.estTls } };
+    return Promise.resolve();
+  }
+
+  listerDepots(page: number, statut: StatutDepot | null): Promise<PageDe<Depot>> {
+    if (this.estDepotsEnPanne) return Promise.reject(new ErreurApi(500, "commun.erreur-interne"));
+    const retenus = this.depots.filter((depot) => statut === null || depot.statut === statut);
+    return Promise.resolve({ elements: retenus.slice((page - 1) * 20, page * 20), page, total: retenus.length,
+      totalPages: Math.max(1, Math.ceil(retenus.length / 20)) });
+  }
+
+  depotsDeNote(id: string): Promise<readonly Depot[]> {
+    return this.estDepotsEnPanne ? Promise.reject(new ErreurApi(500, "commun.erreur-interne"))
+      : Promise.resolve(this.depots.filter((depot) => depot.noteId === id));
+  }
+
+  rejouerDepot(id: string): Promise<void> {
+    const depot = this.depots.find((candidat) => candidat.id === id);
+    if (depot === undefined) return Promise.reject(new ErreurApi(404, "intervention.depot.introuvable"));
+    if (depot.statut !== "ECHEC") return Promise.reject(new ErreurApi(409, "intervention.depot.non-rejouable"));
+    this.depots = this.depots.map((candidat) => (candidat.id === id ? { ...candidat, statut: "EN_ATTENTE", tentatives: 0, motif: null }
+      : candidat));
+    return Promise.resolve();
   }
 
   listerTypesDocuments(): Promise<readonly ValeurProposee[]> {

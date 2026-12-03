@@ -1,9 +1,11 @@
 package ca.vinaitsolution.vinamedic.intervention.infrastructure;
 
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.intervention.application.port.DepotNoteLecture;
 import ca.vinaitsolution.vinamedic.intervention.application.port.ModeleNoteLecture;
 import ca.vinaitsolution.vinamedic.intervention.application.port.NoteLecture;
 import ca.vinaitsolution.vinamedic.intervention.domaine.entite.Intervention;
+import ca.vinaitsolution.vinamedic.intervention.domaine.port.DepotNoteRepository;
 import ca.vinaitsolution.vinamedic.intervention.domaine.port.InterventionRepository;
 import ca.vinaitsolution.vinamedic.intervention.domaine.port.ModeleNoteRepository;
 import ca.vinaitsolution.vinamedic.intervention.domaine.port.NoteRepository;
@@ -64,5 +66,21 @@ class NotesAdaptateursTest extends IntegrationPostgres implements NotesContrat {
         Intervention intervention = InterventionFabrique.consignee(locataire);
         interventions.ajouter(intervention);
         return new Rattachement(intervention.id(), intervention.identite().patient());
+    }
+
+    @Autowired
+    private DepotNoteRepository depots;
+
+    @Autowired
+    private DepotNoteLecture lectureDepots;
+
+    @Override
+    public DepotNoteRepository depots() {
+        return depots;
+    }
+
+    @Override
+    public DepotNoteLecture lectureDepots() {
+        return lectureDepots;
     }
 }

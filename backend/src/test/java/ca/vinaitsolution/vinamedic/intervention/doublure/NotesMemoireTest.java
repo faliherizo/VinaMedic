@@ -1,8 +1,10 @@
 package ca.vinaitsolution.vinamedic.intervention.doublure;
 
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.intervention.application.port.DepotNoteLecture;
 import ca.vinaitsolution.vinamedic.intervention.application.port.ModeleNoteLecture;
 import ca.vinaitsolution.vinamedic.intervention.application.port.NoteLecture;
+import ca.vinaitsolution.vinamedic.intervention.domaine.port.DepotNoteRepository;
 import ca.vinaitsolution.vinamedic.intervention.domaine.port.ModeleNoteRepository;
 import ca.vinaitsolution.vinamedic.intervention.domaine.port.NoteRepository;
 import ca.vinaitsolution.vinamedic.intervention.domaine.port.ParametresNotesRepository;
@@ -44,5 +46,17 @@ class NotesMemoireTest implements NotesContrat {
     @Override
     public Rattachement intervention(LocataireId locataire) {
         return new Rattachement(new InterventionId(UUID.randomUUID()), new PatientRef(UUID.randomUUID()));
+    }
+
+    private final DepotsMemoire depots = new DepotsMemoire();
+
+    @Override
+    public DepotNoteRepository depots() {
+        return depots;
+    }
+
+    @Override
+    public DepotNoteLecture lectureDepots() {
+        return depots;
     }
 }

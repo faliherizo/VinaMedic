@@ -19,13 +19,13 @@ Exigences : **EF-14** (DV-2.13), **EF-15** (DV-2.14). Modules : `intervention`, 
   `ChoixTypeDocument` (liste native `ChampSelection`).
 - **OWASP** : lecture seule, tenant du jeton, référentiel borné ; aucune donnée personnelle.
 
-## 3. Hors périmètre, nommé : VM-13c
+## 3. Suites : VM-13c et VM-13d
 
-Bloqués par des **questions ouvertes au client**, sans réponse à ce jour ; rien n'est bâti sur une hypothèse :
-- **Dépôt au dossier de l'usager** (D-01, **Q-06**) : la cible (dossier local, DSQ, numérisation) et le moyen (HL7 MDM^T02, dépôt de
-  fichier) restent à confirmer. DV-2.13 est servi aujourd'hui par l'impression et la sauvegarde en PDF/A (« selon le besoin »).
-- **Signature par l'infrastructure à clés de l'établissement** (D-02, **Q-08**) : le sceau applicatif Ed25519 reste en place
-  (ADR 0054) ; un adaptateur ICP le remplacera derrière le même port si Q-08 l'exige.
+Q-06 et Q-08 restent sans réponse du client ; une [analyse métier](../analyse-metier/01-depot-et-signature-des-notes.md) en a tiré
+une solution qui sert toutes les réponses plausibles :
+- **Dépôt au dossier de l'usager** — [VM-13c](VM-13c.md), [ADR 0060](../adr/0060-depot-des-notes-par-strategie-du-tenant.md) :
+  stratégie du tenant (aucun, HL7 MDM, récupération).
+- **Signature par le certificat de l'établissement** — VM-13d, [ADR 0061](../adr/0061-signature-par-certificat-de-l-etablissement.md).
 
 ## 4. Essais
 

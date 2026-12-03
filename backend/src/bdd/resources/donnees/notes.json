@@ -15,6 +15,12 @@
     ],
     "signataire sans lecture": [
       "intervention.note.signer"
+    ],
+    "pilote des interfaces": [
+      "intervention.depot.administrer"
+    ],
+    "système du dossier de l'usager": [
+      "intervention.depot.recuperer"
     ]
   },
   "modele": {

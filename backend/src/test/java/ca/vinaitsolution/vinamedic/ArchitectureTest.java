@@ -105,7 +105,9 @@ class ArchitectureTest {
     // (ADR 0045, qui n'ouvre aucun port : connexion sortante vers les seuls réseaux permis) : aucun autre code n'ouvre de socket.
     @ArchTest
     static final ArchRule socketsConfinesAuTransportMllp = noClasses().that()
-            .resideOutsideOfPackages(RACINE + ".integration.infrastructure.mllp..", RACINE + ".identite.infrastructure.annuaire..")
+            .resideOutsideOfPackages(RACINE + ".integration.infrastructure.mllp..", RACINE + ".identite.infrastructure.annuaire..",
+                    // ADR 0060 : dépôt HL7 sortant vers le moteur d'interface (réseaux permis, TLS vérifié, délais, accusé borné).
+                    RACINE + ".intervention.infrastructure.dossier.adaptateur..")
             .should().dependOnClassesThat().resideInAPackage("javax.net..")
             .orShould().dependOnClassesThat().haveFullyQualifiedName("java.net.Socket")
             .orShould().dependOnClassesThat().haveFullyQualifiedName("java.net.ServerSocket");

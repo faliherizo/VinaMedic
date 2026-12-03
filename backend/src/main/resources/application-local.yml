@@ -17,6 +17,9 @@ vinamedic:
   notes:
     signature:
       cle-privee: MC4CAQAwBQYDK2VwBCIEIP7EtOVbNzLS8iYjw8ZtmU3eq3XH+iq/FsunAnkjXeQH
+    # VM-13c : un moteur d'interface de démonstration sur la machine ou dans la pile conteneurisée.
+    depots:
+      reseaux-permis: 127.0.0.0/8,172.16.0.0/12
   securite:
     jeton:
       # Secret HS256 de développement : jetons produits par outils/jeton-dev.sh.

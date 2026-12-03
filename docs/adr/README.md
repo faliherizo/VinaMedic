@@ -64,6 +64,8 @@ le faut, ce que la décision devient ici. Les nouvelles décisions de VinaMedic 
 | [0057](0057-reprise-du-referentiel-journalisee-dans-la-transaction.md) | Reprise du référentiel des antimicrobiens : DDD future annulée, DDD en vigueur corrigée, retrait programmé annulé — motivés, journalisés dans la même transaction, seule réécriture admise par le déclencheur de l'historique | Accepté |
 | [0058](0058-durcissement-annuaire-avant-production.md) | Durcissement de l'annuaire avant production : ressaisies du mot de passe limitées et comptées, démarrage refusé sans mandataires de confiance ni réseau de la plateforme, réseaux d'annuaire hors boucle locale, métadonnées et VPC, écart de temps nommé | Accepté |
 | [0059](0059-evenements-sans-culture-et-correlation-decalee.md) | Événements sans culture (toxines) : analyses d'événement et résultats positifs désignés par le tenant, comptés au premier événement par usager sur le périmètre des présences ; corrélation à décalage d'une période | Accepté |
+| [0060](0060-depot-des-notes-par-strategie-du-tenant.md) | Dépôt des notes signées au dossier de l'usager par stratégie du tenant : aucun, HL7 MDM^T02/T10 par MLLP (réseaux permis), récupération par l'API avec accusé ; boîte d'envoi rejouable | Accepté |
+| [0061](0061-signature-par-certificat-de-l-etablissement.md) | Signature des notes par le certificat de l'établissement (cachet ICP, PAdES) au choix du tenant, à côté du sceau de la plateforme | Accepté |
 
 **Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
 aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à

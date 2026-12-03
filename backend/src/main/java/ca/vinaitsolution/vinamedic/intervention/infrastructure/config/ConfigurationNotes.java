@@ -25,6 +25,8 @@ import ca.vinaitsolution.vinamedic.intervention.application.requete.gestionnaire
 import ca.vinaitsolution.vinamedic.intervention.application.requete.gestionnaire.ListerNotesGestionnaire;
 import ca.vinaitsolution.vinamedic.intervention.application.requete.gestionnaire.ListerTypesDocumentsGestionnaire;
 import ca.vinaitsolution.vinamedic.intervention.application.requete.gestionnaire.VerifierNoteGestionnaire;
+import ca.vinaitsolution.vinamedic.intervention.application.service.AssemblageNotePdf;
+import ca.vinaitsolution.vinamedic.intervention.application.service.DepotsNotes;
 import ca.vinaitsolution.vinamedic.intervention.application.service.EcrituresNotes;
 import ca.vinaitsolution.vinamedic.intervention.application.service.Habillage;
 import ca.vinaitsolution.vinamedic.intervention.application.service.HabillageNotes;
@@ -144,8 +146,9 @@ public class ConfigurationNotes {
     }
 
     @Bean
-    SignerNoteGestionnaire signerNoteGestionnaire(EcrituresNotes ecritures, VerificationIdentite identite, ScellementNotes scellement) {
-        return new SignerNoteGestionnaire(ecritures, identite, scellement);
+    SignerNoteGestionnaire signerNoteGestionnaire(EcrituresNotes ecritures, VerificationIdentite identite, ScellementNotes scellement,
+                                                  DepotsNotes depots) {
+        return new SignerNoteGestionnaire(ecritures, identite, scellement, depots);
     }
 
     @Bean
@@ -164,26 +167,31 @@ public class ConfigurationNotes {
     }
 
     @Bean
-    ImprimerNoteGestionnaire.Sources sourcesImpressionNote(InterventionLecture interventions, AdmissionsPatient admissions,
-                                                           DonneesNotePatient patients) {
-        return new ImprimerNoteGestionnaire.Sources(interventions, admissions, patients);
+    AssemblageNotePdf.Sources sourcesAssemblageNote(InterventionLecture interventions, AdmissionsPatient admissions,
+                                                    DonneesNotePatient patients) {
+        return new AssemblageNotePdf.Sources(interventions, admissions, patients);
     }
 
     @Bean
-    ImprimerNoteGestionnaire.Notes notesImpressionNote(EcrituresNotes ecritures, ParametresNotesRepository parametres,
-                                                       TypesDocuments typesDocuments, HabillageNotes habillage) {
-        return new ImprimerNoteGestionnaire.Notes(ecritures, parametres, typesDocuments, habillage);
+    AssemblageNotePdf.Notes notesAssemblageNote(ParametresNotesRepository parametres, TypesDocuments typesDocuments,
+                                                HabillageNotes habillage) {
+        return new AssemblageNotePdf.Notes(parametres, typesDocuments, habillage);
     }
 
     @Bean
-    ImprimerNoteGestionnaire.Edition editionImpressionNote(RenduNotePdf rendu, PublicateurEvenements publicateur, Horloge horloge,
-                                                           Clock horlogeSysteme) {
-        return new ImprimerNoteGestionnaire.Edition(rendu, publicateur, horloge, horlogeSysteme.getZone());
+    AssemblageNotePdf.Edition editionAssemblageNote(RenduNotePdf rendu, Horloge horloge, Clock horlogeSysteme) {
+        return new AssemblageNotePdf.Edition(rendu, horloge, horlogeSysteme.getZone());
     }
 
     @Bean
-    ImprimerNoteGestionnaire imprimerNoteGestionnaire(ImprimerNoteGestionnaire.Sources sources, ImprimerNoteGestionnaire.Notes notes,
-                                                      ImprimerNoteGestionnaire.Edition edition) {
-        return new ImprimerNoteGestionnaire(sources, notes, edition);
+    AssemblageNotePdf assemblageNotePdf(AssemblageNotePdf.Sources sources, AssemblageNotePdf.Notes notes,
+                                        AssemblageNotePdf.Edition edition) {
+        return new AssemblageNotePdf(sources, notes, edition);
+    }
+
+    @Bean
+    ImprimerNoteGestionnaire imprimerNoteGestionnaire(EcrituresNotes ecritures, PublicateurEvenements publicateur,
+                                                      AssemblageNotePdf assemblage) {
+        return new ImprimerNoteGestionnaire(ecritures, publicateur, assemblage);
     }
 }

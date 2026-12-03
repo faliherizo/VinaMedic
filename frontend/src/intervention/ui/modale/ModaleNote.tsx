@@ -4,7 +4,7 @@ import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { valeurDuChamp } from "../../../commun/ui/composant/ChampFormulaire";
 import { ModaleDialogue } from "../../../commun/ui/composant/ModaleDialogue";
 import { useEnregistrerFichier } from "../../../commun/ui/composant/useEnregistrerFichier";
-import { useEcrireNote, useNote, useVerificationNote } from "../../application/cas-utilisation/useNotes";
+import { useDepotsNote, useEcrireNote, useNote, useVerificationNote } from "../../application/cas-utilisation/useNotes";
 import { useNotesGateway } from "../../application/cas-utilisation/useNotesGateway";
 import type { Note, VerificationNote } from "../../domaine/modele/Note";
 import { instantLisible, versionCourante } from "../../domaine/regle/notes";
@@ -93,12 +93,31 @@ function Impression({ id }: { readonly id: string }) {
   );
 }
 
+/** Dépôts de la note au dossier de l'usager (VM-13c), version par version, en toutes lettres ; rien si aucun dépôt. */
+function DepotsDeLaNote({ id }: { readonly id: string }) {
+  const { t, i18n } = useTranslation();
+  const depots = useDepotsNote(id);
+  if (depots.isError) return <AlerteErreur erreur={depots.error} />;
+  if (!depots.isSuccess || depots.data.length === 0) return null;
+  return (
+    <ul aria-label={t("intervention.depots.note.titre")}>
+      {depots.data.map((depot) => (
+        <li key={depot.id}>{t(`intervention.depots.note.${depot.statut}`, { version: depot.version, tentatives: depot.tentatives,
+          le: depot.traiteLe === null ? "" : instantLisible(depot.traiteLe, i18n.language),
+          motif: depot.motif === null ? "" : t(`intervention.depots.motif.${depot.motif}`, { defaultValue: depot.motif }),
+          defaultValue: depot.statut })}</li>
+      ))}
+    </ul>
+  );
+}
+
 function Contenu({ note, droits }: { readonly note: Note; readonly droits: DroitsNote }) {
   const { t, i18n } = useTranslation();
   return (
     <>
       <p>{t(`intervention.notes.etat.${note.etat}`)}</p>
       <Verification id={note.id} />
+      <DepotsDeLaNote id={note.id} />
       {note.signatures.length > 0 && (
         <ul aria-label={t("intervention.notes.signatures")}>
           {note.signatures.map((signee) => <li key={signee.version}>{t("intervention.notes.signee", { signataire: signee.signataire,

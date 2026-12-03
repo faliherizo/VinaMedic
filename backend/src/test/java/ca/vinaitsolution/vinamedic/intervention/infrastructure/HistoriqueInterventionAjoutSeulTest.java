@@ -19,6 +19,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 /**
  * Historique des interventions en ajout seul, vérifié dans le catalogue PostgreSQL (ADR 0041, ADR 0052) : droits du rôle applicatif
  * limités ; hors portée plateforme et hors archivage, même le propriétaire ne réécrit ni ne supprime une entrée ou une intervention.
+ * Dépôts des notes (VM-13c) : jamais supprimés, seul leur suivi se met à jour.
  */
 class HistoriqueInterventionAjoutSeulTest extends IntegrationPostgres {
 
@@ -37,7 +38,8 @@ class HistoriqueInterventionAjoutSeulTest extends IntegrationPostgres {
     @ParameterizedTest(name = "{0} {1} : {2}")
     @CsvSource({"intervention.intervention,INSERT,true", "intervention.intervention,DELETE,false",
             "intervention.intervention,TRUNCATE,false", "intervention.entree,INSERT,true", "intervention.entree,UPDATE,false",
-            "intervention.entree,DELETE,false", "intervention.entree,TRUNCATE,false"})
+            "intervention.entree,DELETE,false", "intervention.entree,TRUNCATE,false", "intervention.depot_note,INSERT,true",
+            "intervention.depot_note,DELETE,false", "intervention.depot_note,TRUNCATE,false"})
     void doitLimiterLesDroitsDuRoleApplicatif(String table, String privilege, boolean attendu) {
         // Act
         Boolean accorde = proprietaire().sql(PRIVILEGE).param("role", ROLE_APPLICATION).param("table", table)
@@ -53,6 +55,18 @@ class HistoriqueInterventionAjoutSeulTest extends IntegrationPostgres {
     void doitLimiterLesColonnesModifiablesALaProjection(String colonne, boolean attendu) {
         // Act
         Boolean accorde = proprietaire().sql(COLONNE).param("role", ROLE_APPLICATION).param("table", "intervention.intervention")
+                .param("colonne", colonne).query(Boolean.class).single();
+
+        // Assert
+        assertThat(accorde).isEqualTo(attendu);
+    }
+
+    @ParameterizedTest(name = "depot_note.{0} : {1}")
+    @CsvSource({"note_id,false", "version_deposee,false", "strategie,false", "cree_le,false", "statut,true", "tentatives,true",
+            "motif,true", "controle,true", "traite_le,true"})
+    void doitLimiterLesColonnesModifiablesDUnDepotASonSuivi(String colonne, boolean attendu) {
+        // Act
+        Boolean accorde = proprietaire().sql(COLONNE).param("role", ROLE_APPLICATION).param("table", "intervention.depot_note")
                 .param("colonne", colonne).query(Boolean.class).single();
 
         // Assert
@@ -101,6 +115,6 @@ class HistoriqueInterventionAjoutSeulTest extends IntegrationPostgres {
         // Assert
         assertThat(sansRlsForcee).isEmpty();
         assertThat(proprietaire().sql("SELECT count(*)::int FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "
-                + "WHERE n.nspname = 'intervention' AND c.relkind = 'r'").query(Integer.class).single()).isEqualTo(7);
+                + "WHERE n.nspname = 'intervention' AND c.relkind = 'r'").query(Integer.class).single()).isEqualTo(8);
     }
 }

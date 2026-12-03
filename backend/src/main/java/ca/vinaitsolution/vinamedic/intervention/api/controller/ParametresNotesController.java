@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinamedic.intervention.api.dto.ParametresNotesReponse;
 import ca.vinaitsolution.vinamedic.intervention.application.commande.DefinirParametresNotesCommande;
 import ca.vinaitsolution.vinamedic.intervention.application.commande.gestionnaire.DefinirParametresNotesGestionnaire;
 import ca.vinaitsolution.vinamedic.intervention.application.requete.gestionnaire.LireParametresNotesGestionnaire;
+import ca.vinaitsolution.vinamedic.intervention.application.vue.ParametresNotesVue;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -34,9 +35,11 @@ public class ParametresNotesController {
     }
 
     @GetMapping(CHEMIN)
-    @Operation(operationId = "lireParametresNotes", summary = "Paramètres des notes (type d'identifiant imprimé comme NAM)")
+    @Operation(operationId = "lireParametresNotes", summary = "Paramètres des notes (NAM imprimé, stratégie de dépôt)")
     public ParametresNotesReponse lire() {
-        return new ParametresNotesReponse(lecture.traiter(contexte.locataireId()).typeAssuranceMaladie().orElse(null));
+        ParametresNotesVue vue = lecture.traiter(contexte.locataireId());
+        return new ParametresNotesReponse(vue.typeAssuranceMaladie().orElse(null), vue.strategieDepot(), vue.destinationDepot()
+                .map(cible -> new ParametresNotesReponse.DestinationDepotReponse(cible.hote(), cible.port(), cible.estTls())).orElse(null));
     }
 
     @PutMapping(CHEMIN)

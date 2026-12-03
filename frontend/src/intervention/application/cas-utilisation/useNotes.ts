@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
-import type { ValeurProposee } from "../../domaine/modele/Intervention";
+import type { Depot, ParametresDepot, StatutDepot } from "../../domaine/modele/Depot";
+import type { PageDe, ValeurProposee } from "../../domaine/modele/Intervention";
 import type { ModeleNote, Note, NoteResume, TypeIdentifiantNote, VerificationNote } from "../../domaine/modele/Note";
 import { clesNotes } from "../cle/clesNotes";
 import type { NotesGateway } from "../port/NotesGateway";
@@ -10,6 +11,27 @@ export function useModelesNotes(): UseQueryResult<readonly ModeleNote[]> {
   const gateway = useNotesGateway();
   const session = useSession();
   return useQuery({ queryKey: clesNotes.modeles(session.locataire()), queryFn: () => gateway.listerModeles() });
+}
+
+/** Stratégie de dépôt du tenant (VM-13c). */
+export function useParametresDepot(): UseQueryResult<ParametresDepot> {
+  const gateway = useNotesGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesNotes.parametresDepot(session.locataire()), queryFn: () => gateway.lireParametresDepot() });
+}
+
+/** Dépôts du tenant, paginés par le serveur, filtrés par statut (VM-13c). */
+export function useDepots(page: number, statut: StatutDepot | null): UseQueryResult<PageDe<Depot>> {
+  const gateway = useNotesGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesNotes.depots(session.locataire(), page, statut), queryFn: () => gateway.listerDepots(page, statut) });
+}
+
+/** Dépôts d'une note, par version déposée (VM-13c). */
+export function useDepotsNote(id: string): UseQueryResult<readonly Depot[]> {
+  const gateway = useNotesGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesNotes.depotsNote(session.locataire(), id), queryFn: () => gateway.depotsDeNote(id) });
 }
 
 /** Types de document proposés à la saisie d'un modèle (VM-13b). */

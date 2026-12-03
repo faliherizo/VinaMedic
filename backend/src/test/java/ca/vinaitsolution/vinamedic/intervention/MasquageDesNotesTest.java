@@ -8,6 +8,7 @@ import ca.vinaitsolution.vinamedic.intervention.api.dto.SignatureNoteDemande;
 import ca.vinaitsolution.vinamedic.intervention.application.commande.CreerModeleNoteCommande;
 import ca.vinaitsolution.vinamedic.intervention.application.commande.ModifierNoteCommande;
 import ca.vinaitsolution.vinamedic.intervention.application.commande.SignerNoteCommande;
+import ca.vinaitsolution.vinamedic.intervention.application.service.AssemblageNotePdf;
 import ca.vinaitsolution.vinamedic.intervention.application.vue.AuteurVue;
 import ca.vinaitsolution.vinamedic.intervention.application.vue.DocumentNoteVue;
 import ca.vinaitsolution.vinamedic.intervention.application.vue.NoteVue;
@@ -54,6 +55,8 @@ class MasquageDesNotesTest {
                 Arguments.of(usager(), "TREG48530215"),
                 Arguments.of(new DocumentNoteVue(usager(), new DocumentNoteVue.TypeDocument("NOTE-ATB", "Note"), TEXTE, Optional.empty(),
                         new DocumentNoteVue.Edition("fr-CA", LE, 1)), TEXTE),
+                Arguments.of(new AssemblageNotePdf.Produit(new DocumentNoteVue(usager(), new DocumentNoteVue.TypeDocument("NOTE-ATB", "Note"),
+                        TEXTE, Optional.empty(), new DocumentNoteVue.Edition("fr-CA", LE, 1)), new byte[] {1}), TEXTE),
                 Arguments.of(new VersionNoteJpa.Ligne(UUID.randomUUID(), UUID.randomUUID(), 1, TEXTE, "pharm", LE), TEXTE));
     }
 

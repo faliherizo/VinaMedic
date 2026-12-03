@@ -26,6 +26,8 @@ import ca.vinaitsolution.vinamedic.intervention.application.requete.gestionnaire
 import ca.vinaitsolution.vinamedic.intervention.application.requete.gestionnaire.ListerModelesNotesGestionnaire;
 import ca.vinaitsolution.vinamedic.intervention.application.requete.gestionnaire.ListerNotesGestionnaire;
 import ca.vinaitsolution.vinamedic.intervention.application.requete.gestionnaire.VerifierNoteGestionnaire;
+import ca.vinaitsolution.vinamedic.intervention.application.service.AssemblageNotePdf;
+import ca.vinaitsolution.vinamedic.intervention.application.service.DepotsNotes;
 import ca.vinaitsolution.vinamedic.intervention.application.service.EcrituresNotes;
 import ca.vinaitsolution.vinamedic.intervention.application.service.Habillage;
 import ca.vinaitsolution.vinamedic.intervention.application.service.HabillageNotes;
@@ -50,6 +52,7 @@ import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.InterventionId;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.ModeleNoteId;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.NoteId;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.ParametresNotes;
+import ca.vinaitsolution.vinamedic.intervention.doublure.DepotsMemoire;
 import ca.vinaitsolution.vinamedic.intervention.doublure.InterventionFabrique;
 import ca.vinaitsolution.vinamedic.intervention.doublure.InterventionsMemoire;
 import ca.vinaitsolution.vinamedic.intervention.doublure.NotesMemoire;
@@ -101,10 +104,12 @@ class NotesGestionnairesTest {
     private final GenererNoteGestionnaire generation = new GenererNoteGestionnaire(new GenererNoteGestionnaire.Lectures(
             interventions.lecture(), new Habillage(catalogues, annuaire), notes), ecritures, UUID::randomUUID);
     private final ModifierNoteGestionnaire modification = new ModifierNoteGestionnaire(ecritures);
-    private final SignerNoteGestionnaire signature = new SignerNoteGestionnaire(ecritures, identite, scellement);
-    private final ImprimerNoteGestionnaire impression = new ImprimerNoteGestionnaire(new ImprimerNoteGestionnaire.Sources(
-            interventions.lecture(), admissions, patients), new ImprimerNoteGestionnaire.Notes(ecritures, notes, types, habillageNotes),
-            new ImprimerNoteGestionnaire.Edition(rendu, publications, horloge, FUSEAU));
+    private final DepotsMemoire depots = new DepotsMemoire();
+    private final SignerNoteGestionnaire signature = new SignerNoteGestionnaire(ecritures, identite, scellement, new DepotsNotes(ecritures,
+            notes, depots, new DepotsNotes.Services(UUID::randomUUID, new VoisinsIntervention.Unite())));
+    private final AssemblageNotePdf assemblage = new AssemblageNotePdf(new AssemblageNotePdf.Sources(interventions.lecture(), admissions,
+            patients), new AssemblageNotePdf.Notes(notes, types, habillageNotes), new AssemblageNotePdf.Edition(rendu, horloge, FUSEAU));
+    private final ImprimerNoteGestionnaire impression = new ImprimerNoteGestionnaire(ecritures, publications, assemblage);
     private final Intervention intervention = InterventionFabrique.consignee(locataire);
 
     NotesGestionnairesTest() {
