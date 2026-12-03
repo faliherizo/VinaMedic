@@ -86,13 +86,14 @@ public final class DecisionEcritureSql {
 
     /**
      * Réservation d'un lot d'usagers dus : les lignes déjà verrouillées par une autre instance sont sautées ({@code SKIP LOCKED}),
-     * la réservation datée survit à la transaction courte qui la pose.
+     * la réservation datée survit à la transaction courte qui la pose. Le lot est une CTE {@code MATERIALIZED}, évaluée une seule
+     * fois : jointe en sous-requête, elle pouvait être réévaluée par le plan et réserver plus que le lot.
      */
-    public static final String RESERVER = "UPDATE decision.usager_a_depister u SET reserve_jusqua = :jusqua FROM ("
-            + "SELECT locataire_id, patient_id FROM decision.usager_a_depister WHERE locataire_id = :locataire "
-            + "AND prochain_essai <= :maintenant AND essais < :essaisMaximum "
+    public static final String RESERVER = "WITH dus AS MATERIALIZED (SELECT locataire_id, patient_id FROM decision.usager_a_depister "
+            + "WHERE locataire_id = :locataire AND prochain_essai <= :maintenant AND essais < :essaisMaximum "
             + "AND (reserve_jusqua IS NULL OR reserve_jusqua <= :maintenant) ORDER BY prochain_essai, patient_id LIMIT :lot "
-            + "FOR UPDATE SKIP LOCKED) AS dus WHERE u.locataire_id = dus.locataire_id AND u.patient_id = dus.patient_id "
+            + "FOR UPDATE SKIP LOCKED) UPDATE decision.usager_a_depister u SET reserve_jusqua = :jusqua FROM dus "
+            + "WHERE u.locataire_id = dus.locataire_id AND u.patient_id = dus.patient_id "
             + "RETURNING u.patient_id, u.cause, u.sequence, u.essais";
 
     /** Retrait d'un usager dépisté, s'il n'a pas été réinscrit entre-temps. */

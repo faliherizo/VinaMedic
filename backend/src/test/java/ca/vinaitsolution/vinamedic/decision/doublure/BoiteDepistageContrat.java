@@ -15,6 +15,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 import static ca.vinaitsolution.vinamedic.decision.doublure.DecisionFabrique.AUJOURDHUI;
 import static ca.vinaitsolution.vinamedic.decision.doublure.DecisionFabrique.MAINTENANT;
@@ -25,7 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Contrat de la boîte du dépistage (ADR 0048), exécuté contre la doublure et contre l'adaptateur SQL sur PostgreSQL réel (LSP) :
- * une inscription par usager, réservation datée et bornée au tenant, retrait conditionnel à la séquence, échecs comptés, repoussés
+ * une inscription par usager, réservation datée, bornée au tenant et à la taille du lot, retrait conditionnel à la séquence, échecs comptés, repoussés
  * puis écartés au-delà du maximum, inscriptions du passage quotidien en une écriture.
  */
 public interface BoiteDepistageContrat {
@@ -81,6 +82,27 @@ public interface BoiteDepistageContrat {
             assertThat(usager.essais()).isZero();
         });
         assertThat(boite().profondeur(locataire)).isEqualTo(1);
+    }
+
+    /** Usagers inscrits ensemble, dus à {@code MAINTENANT}. */
+    private void inscrire(LocataireId locataire, int nombre) {
+        IntStream.range(0, nombre).forEach(rang -> boite().inscrire(locataire, new PatientRef(UUID.randomUUID()), AUJOURDHUI, MAINTENANT));
+    }
+
+    @Test
+    default void doitBornerLaReservationALaTailleDuLotPuisReserverLeReste() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        inscrire(locataire, 12);
+        List<UsagerADepisterVue> premier = reserver(locataire, MAINTENANT, 5);
+
+        // Act
+        List<UsagerADepisterVue> second = reserver(locataire, MAINTENANT, 5);
+
+        // Assert
+        assertThat(premier).hasSize(10);
+        assertThat(second).hasSize(2).extracting(UsagerADepisterVue::patient)
+                .doesNotContainAnyElementsOf(premier.stream().map(UsagerADepisterVue::patient).toList());
     }
 
     @Test
