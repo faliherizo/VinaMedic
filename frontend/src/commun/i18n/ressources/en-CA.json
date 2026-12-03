@@ -545,7 +545,9 @@
       "intervention.depot.strategie-inconnue": "Choose one of the offered deposit strategies.",
       "intervention.depot.filtre-invalide": "Unknown filter value.",
       "intervention.note.certificat-invalide": "No valid institution certificate is declared for your organization: the note cannot be sealed by the institution.",
-      "intervention.signature.strategie-inconnue": "Choose one of the proposed signing strategies."
+      "intervention.signature.strategie-inconnue": "Choose one of the proposed signing strategies.",
+      "intervention.note.vinasign-indisponible": "VinaSign could not seal the note: it is not signed. Try again in a moment.",
+      "intervention.signature.vinasign-non-configure": "No VinaSign application is declared for your organization: the note cannot be sealed by VinaSign."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -3512,11 +3514,12 @@
       "typeDocumentRetire": "{{libelle}} ({{code}}) — removed from the catalogue",
       "signature": {
         "titre": "Note signing",
-        "explication": "Choose who seals signed notes: the VinaMedic platform, or your institution's certificate entrusted to the vendor's vault. With the certificate, the PDF carries a signature any PDF reader can verify. A note already signed is always verified under the strategy of its signature.",
+        "explication": "Choose who seals signed notes: the VinaMedic platform, your institution's certificate handed to the vendor's vault, or your organization's VinaSign seal, timestamped by an authority (only the note's fingerprint is sent). With the certificate or VinaSign, the PDF carries a signature any PDF reader can verify. A note already signed is always verified under the strategy of its signature.",
         "strategie": "Who seals signed notes",
         "strategies": {
           "PLATEFORME": "The VinaMedic platform",
-          "ETABLISSEMENT": "The institution's certificate"
+          "ETABLISSEMENT": "The institution's certificate",
+          "VINASIGN": "Your organization's VinaSign seal"
         },
         "aucunCertificat": "No institution certificate is declared for your organization: only the platform can seal notes. Provide the certificate to the vendor to use it.",
         "sujet": "Certificate holder",
@@ -3525,7 +3528,13 @@
         "periode": "From {{du}} to {{au}}",
         "empreinte": "Fingerprint",
         "enregistrer": "Save the signing strategy",
-        "enregistre": "Signing strategy saved."
+        "enregistre": "Signing strategy saved.",
+        "vinaSign": {
+          "titre": "VinaSign application",
+          "aucune": "No VinaSign application is declared for your organization: ask the vendor for one to have your notes sealed by VinaSign.",
+          "serveur": "VinaSign server",
+          "client": "Application identifier"
+        }
       }
     },
     "depots": {

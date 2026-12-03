@@ -6,11 +6,12 @@ import { ConfigurationMemoire, TOUTES_PERMISSIONS } from "../../../test/Configur
 import { NotesMemoire } from "../../../test/NotesMemoire";
 import { rendreRoute } from "../../../test/rendu";
 import type { ModeleNote } from "../../domaine/modele/Note";
-import type { CertificatEtablissement } from "../../domaine/modele/Signature";
+import type { ApplicationVinaSign, CertificatEtablissement } from "../../domaine/modele/Signature";
 
 const CHEMIN = "/administration/modeles-notes";
 const CERTIFICAT: CertificatEtablissement = { sujet: "CN=CISSS de la Côte-Nord", emetteur: "CN=AC Santé Québec",
   valideDu: "2026-01-15T12:00:00Z", valideAu: "2027-01-15T12:00:00Z", empreinte: "0123456789abcdef0123456789abcdef" };
+const APPLICATION: ApplicationVinaSign = { serveur: "https://vinasign.exemple", clientId: "vinamedic-cisss-cote-nord" };
 const MODELE: ModeleNote = { id: "modele-1", code: "REVISION", libelles: { "fr-CA": "Révision", "en-CA": "Review" }, typeDocument: "NOTE-ATB",
   corps: "Intervention : {{type}}.", estActif: true, version: 0 };
 
@@ -30,7 +31,13 @@ function modale(): HTMLElement {
 
 function avecCertificat(): NotesMemoire {
   const notes = new NotesMemoire([MODELE]);
-  notes.parametresSignature = { strategie: "PLATEFORME", certificat: CERTIFICAT };
+  notes.parametresSignature = { strategie: "PLATEFORME", certificat: CERTIFICAT, vinaSign: null };
+  return notes;
+}
+
+function avecVinaSign(): NotesMemoire {
+  const notes = new NotesMemoire([MODELE]);
+  notes.parametresSignature = { strategie: "PLATEFORME", certificat: null, vinaSign: APPLICATION };
   return notes;
 }
 
@@ -80,6 +87,16 @@ const ETATS: readonly (readonly [string, () => Promise<{ container: HTMLElement 
   ["cachet refusé sans certificat", async () => {
     const rendu = await choisirSignature(new NotesMemoire([MODELE]), "ETABLISSEMENT");
     await screen.findByText(/Aucun certificat valide de l'établissement/);
+    return rendu;
+  }],
+  ["signature avec application VinaSign", async () => {
+    const rendu = rendre(avecVinaSign());
+    await screen.findByText("vinamedic-cisss-cote-nord");
+    return rendu;
+  }],
+  ["VinaSign refusé sans application", async () => {
+    const rendu = await choisirSignature(new NotesMemoire([MODELE]), "VINASIGN");
+    await screen.findByText(/la note ne peut pas être cachetée par VinaSign/);
     return rendu;
   }],
 ];
@@ -298,5 +315,31 @@ describe("modèles de note (VM-13, EF-14, EF-16)", () => {
     const section = (await screen.findByRole("heading", { name: "Signature des notes" })).closest("section");
     expect(await within(section ?? document.body).findByRole("alert")).toBeInTheDocument();
     expect(screen.queryByLabelText("Qui scelle les notes signées")).not.toBeInTheDocument();
+  });
+
+  it("décrit l'application VinaSign déclarée, sans sa clé, et la fait sceller les notes (VM-13e)", async () => {
+    // Arrange
+    const notes = avecVinaSign();
+
+    // Act
+    await choisirSignature(notes, "VINASIGN");
+
+    // Assert
+    expect(await screen.findByText("Stratégie de signature enregistrée.")).toBeInTheDocument();
+    expect(screen.getByText("https://vinasign.exemple")).toBeInTheDocument();
+    expect(notes.parametresSignature.strategie).toBe("VINASIGN");
+  });
+
+  it("dit qu'aucune application VinaSign n'est déclarée et explique le refus (VM-13e)", async () => {
+    // Arrange
+    const notes = new NotesMemoire([MODELE]);
+
+    // Act
+    await choisirSignature(notes, "VINASIGN");
+
+    // Assert
+    expect(await screen.findByText(/la note ne peut pas être cachetée par VinaSign/)).toBeInTheDocument();
+    expect(screen.getByText(/demandez-la à l'éditeur pour faire cacheter vos notes par VinaSign/)).toBeInTheDocument();
+    expect(notes.parametresSignature.strategie).toBe("PLATEFORME");
   });
 });

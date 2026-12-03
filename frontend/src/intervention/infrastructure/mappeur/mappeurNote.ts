@@ -34,7 +34,7 @@ export function versDepot(dto: DepotDto): Depot {
 /** Stratégie de signature (VM-13d) : inconnue ou absente, la plateforme scelle. */
 export function versParametresSignature(dto: ParametresNotesDto): ParametresSignature {
   const strategie = STRATEGIES_SIGNATURE.find((candidate) => candidate === dto.strategieSignature) ?? "PLATEFORME";
-  return { strategie, certificat: dto.certificatEtablissement ?? null };
+  return { strategie, certificat: dto.certificatEtablissement ?? null, vinaSign: dto.vinaSign ?? null };
 }
 
 export function versParametresDepot(dto: ParametresNotesDto): ParametresDepot {

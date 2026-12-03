@@ -4,7 +4,9 @@ import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.ParametresNotes;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.Scelle;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.StrategieSignature;
+import ca.vinaitsolution.vinamedic.intervention.domaine.exception.CertificatInvalide;
 import ca.vinaitsolution.vinamedic.intervention.doublure.NotesMemoire;
+import ca.vinaitsolution.vinamedic.intervention.infrastructure.pdf.SignataireCmsEtablissement;
 import ca.vinaitsolution.vinamedic.intervention.infrastructure.pdf.adaptateur.CachetPdfAdaptateur;
 import ca.vinaitsolution.vinamedic.intervention.infrastructure.proprietes.ProprietesSignatureNotes;
 import ca.vinaitsolution.vinamedic.intervention.infrastructure.signature.adaptateur.ScellementCertificatAdaptateur;
@@ -37,6 +39,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -102,7 +105,11 @@ class SignatureParStrategieTest {
     }
 
     private ScellementParStrategieAdaptateur aiguilleur() {
-        return new ScellementParStrategieAdaptateur(plateforme, etablissement, parametres);
+        return new ScellementParStrategieAdaptateur(List.of(plateforme, etablissement), parametres);
+    }
+
+    private CachetPdfAdaptateur cachet(ScellementCertificatAdaptateur certificats, Instant instant) {
+        return new CachetPdfAdaptateur(List.of(new SignataireCmsEtablissement(certificats)), parametres, new HorlogeReglable(instant));
     }
 
     private void choisir(StrategieSignature strategie) {
@@ -152,7 +159,7 @@ class SignatureParStrategieTest {
     @Test
     void doitRendreLePdfTelQuelSousLaStrategiePlateforme() {
         // Act
-        byte[] rendu = new CachetPdfAdaptateur(etablissement, parametres, new HorlogeReglable(Instant.now())).apposer(LOCATAIRE, pdf);
+        byte[] rendu = cachet(etablissement, Instant.now()).apposer(LOCATAIRE, pdf);
 
         // Assert
         assertThat(rendu).isSameAs(pdf);
@@ -164,7 +171,7 @@ class SignatureParStrategieTest {
         choisir(StrategieSignature.ETABLISSEMENT);
 
         // Act
-        byte[] rendu = new CachetPdfAdaptateur(expire, parametres, new HorlogeReglable(Instant.now())).apposer(LOCATAIRE, pdf);
+        byte[] rendu = cachet(expire, Instant.now()).apposer(LOCATAIRE, pdf);
 
         // Assert
         assertThat(rendu).isSameAs(pdf);
@@ -177,7 +184,7 @@ class SignatureParStrategieTest {
         Instant instant = Instant.parse("2026-12-02T15:00:00Z");
 
         // Act
-        byte[] cachete = new CachetPdfAdaptateur(etablissement, parametres, new HorlogeReglable(instant)).apposer(LOCATAIRE, pdf);
+        byte[] cachete = cachet(etablissement, instant).apposer(LOCATAIRE, pdf);
 
         // Assert
         assertThat(cachete).startsWith(pdf);
@@ -194,9 +201,65 @@ class SignatureParStrategieTest {
     void doitArreterUnCachetPdfDontLaCleNeCorrespondPasAuCertificat() {
         // Arrange
         choisir(StrategieSignature.ETABLISSEMENT);
-        CachetPdfAdaptateur cachet = new CachetPdfAdaptateur(cleDiscordante, parametres, new HorlogeReglable(Instant.now()));
+        CachetPdfAdaptateur cachet = cachet(cleDiscordante, Instant.now());
 
         // Act & Assert
         assertThatThrownBy(() -> cachet.apposer(LOCATAIRE, pdf)).isInstanceOf(UncheckedIOException.class);
+    }
+
+    @Test
+    void doitRendreLePdfTelQuelSousUneStrategieSansSignataireCms() {
+        // Arrange
+        choisir(StrategieSignature.VINASIGN);
+
+        // Act
+        byte[] rendu = cachet(etablissement, Instant.now()).apposer(LOCATAIRE, pdf);
+
+        // Assert
+        assertThat(rendu).isSameAs(pdf);
+    }
+
+    @Test
+    void doitDireQuUnScelleQuAucunScelleurNeReconnaitNEstPasIntegre() {
+        // Arrange
+        Scelle scelle = aiguilleur().sceller(LOCATAIRE, FORME);
+
+        // Act
+        boolean estIntegre = aiguilleur().estIntegre(LOCATAIRE, FORME, new Scelle(scelle.empreinte(), scelle.sceau(), "MD5withRSA",
+                scelle.cle()));
+
+        // Assert
+        assertThat(estIntegre).isFalse();
+    }
+
+    @Test
+    void doitArreterUneSignatureSousUneStrategieSansScelleur() {
+        // Arrange
+        choisir(StrategieSignature.VINASIGN);
+
+        // Act & Assert
+        assertThatIllegalStateException().isThrownBy(() -> aiguilleur().sceller(LOCATAIRE, FORME));
+    }
+
+    @Test
+    void doitDireLaDisponibiliteParLeScelleurDeLaStrategie() {
+        // Act
+        aiguilleur().exigerDisponible(LOCATAIRE, StrategieSignature.ETABLISSEMENT);
+
+        // Assert
+        assertThatThrownBy(() -> aiguilleur().exigerDisponible(new LocataireId(UUID.randomUUID()), StrategieSignature.ETABLISSEMENT))
+                .isInstanceOf(CertificatInvalide.class);
+        assertThatCode(() -> aiguilleur().exigerDisponible(new LocataireId(UUID.randomUUID()), StrategieSignature.PLATEFORME))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
+    void doitArreterLeCachetDUnPdfIllisible() {
+        // Arrange
+        choisir(StrategieSignature.ETABLISSEMENT);
+        CachetPdfAdaptateur cachet = cachet(etablissement, Instant.now());
+
+        // Act & Assert
+        assertThatThrownBy(() -> cachet.apposer(LOCATAIRE, new byte[] {1, 2, 3})).isInstanceOf(UncheckedIOException.class);
     }
 }

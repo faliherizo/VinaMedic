@@ -37,20 +37,22 @@ describe("NotesGatewayHttp (VM-13)", () => {
       destination: { hote: "moteur", port: 2575, estTls: true } });
   });
 
-  it("lit la stratégie de signature et le certificat, la plateforme chez un serveur qui l'ignore (VM-13d)", async () => {
+  it("lit la stratégie de signature, le certificat et l'application VinaSign, la plateforme chez un serveur qui l'ignore (VM-13d, VM-13e)", async () => {
     // Arrange
     const certificat = { sujet: "CN=CISSS", emetteur: "CN=AC", valideDu: "2026-01-01T00:00:00Z", valideAu: "2027-01-01T00:00:00Z",
       empreinte: "0123456789abcdef0123456789abcdef" };
     const ancien = new ClientHttpFactice({ "/api/v1/intervention/parametres-notes": () => ({ typeAssuranceMaladie: null }) });
     const avecCertificat = new ClientHttpFactice({ "/api/v1/intervention/parametres-notes": () => ({ typeAssuranceMaladie: null,
-      strategieSignature: "ETABLISSEMENT", certificatEtablissement: certificat }) });
+      strategieSignature: "ETABLISSEMENT", certificatEtablissement: certificat,
+      vinaSign: { serveur: "https://vinasign.exemple", clientId: "vinamedic" } }) });
 
     // Act
     const parametres = await new NotesGatewayHttp(ancien).lireParametresSignature();
 
     // Assert
-    expect(parametres).toEqual({ strategie: "PLATEFORME", certificat: null });
-    expect(await new NotesGatewayHttp(avecCertificat).lireParametresSignature()).toEqual({ strategie: "ETABLISSEMENT", certificat });
+    expect(parametres).toEqual({ strategie: "PLATEFORME", certificat: null, vinaSign: null });
+    expect(await new NotesGatewayHttp(avecCertificat).lireParametresSignature()).toEqual({ strategie: "ETABLISSEMENT", certificat,
+      vinaSign: { serveur: "https://vinasign.exemple", clientId: "vinamedic" } });
   });
 
   it("définit la stratégie de signature (VM-13d)", async () => {

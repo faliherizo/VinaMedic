@@ -3776,7 +3776,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Paramètres des notes (NAM imprimé, stratégie de dépôt)",
+        "summary" : "Paramètres des notes (NAM imprimé, dépôt, signature)",
         "tags" : [ "parametres-notes-controller" ]
       },
       "put" : {
@@ -13216,6 +13216,9 @@
           "typeAssuranceMaladie" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "vinaSign" : {
+            "$ref" : "#/components/schemas/VinaSignReponse"
           }
         }
       },
@@ -15216,6 +15219,17 @@
           "typeSpecimenId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "VinaSignReponse" : {
+        "type" : "object",
+        "properties" : {
+          "clientId" : {
+            "type" : "string"
+          },
+          "serveur" : {
+            "type" : "string"
           }
         }
       },

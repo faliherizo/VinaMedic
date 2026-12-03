@@ -181,7 +181,7 @@ n'est déposée qu'une fois signée ; chaque remise du document est une divulgat
 
 Par défaut, la plateforme scelle les notes signées (Ed25519). L'organisme peut faire sceller ses notes par le **certificat de son
 établissement**, remis au coffre de l'éditeur : le PDF porte alors une signature PAdES vérifiable par tout lecteur PDF (prouvé avec un
-certificat généré par `SignatureEtablissementControllerTest`). Sans certificat déclaré, ce choix est refusé plutôt que de faire
+certificat généré par `SignatureCachetsControllerTest`). Sans certificat déclaré, ce choix est refusé plutôt que de faire
 échouer chaque signature ensuite.
 
 ```gherkin
@@ -200,4 +200,20 @@ certificat généré par `SignatureEtablissementControllerTest`). Sans certifica
   Scénario: EF-15 — le choix de la stratégie de signature relève de l'administration des notes (403)
     Quand « conseillère PCI » choisit la stratégie de signature « PLATEFORME »
     Alors la réponse a le statut 403
+```
+
+## Cachet VinaSign (EF-15, DV-2.14 ; VM-13e, ADR 0062)
+
+L'organisme peut aussi faire cacheter ses notes par **VinaSign**, la plateforme de signature de Vina IT Solution : seule l'empreinte de
+la note part, VinaSign rend un cachet horodaté que VinaMedic vérifie hors ligne, et le PDF porte une signature PAdES (prouvé contre une
+doublure de VinaSign par `SignatureCachetsControllerTest` et `VinaSignTest`). Sans application VinaSign déclarée pour l'organisme, ce
+choix est refusé.
+
+```gherkin
+  Scénario: EF-15 — sans application VinaSign déclarée, le cachet VinaSign est refusé et la plateforme scelle
+    Quand « pharmacienne ATB » choisit la stratégie de signature « VINASIGN »
+    Alors la réponse a le statut 409
+    Et le champ « $.code » vaut « intervention.signature.vinasign-non-configure »
+    Étant donné une note générée du modèle, signée
+    Alors la signature de la note est scellée par « Ed25519 »
 ```

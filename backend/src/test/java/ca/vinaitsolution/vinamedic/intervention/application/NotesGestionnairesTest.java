@@ -126,7 +126,8 @@ class NotesGestionnairesTest {
 
     /** Scellement par la plateforme (le tenant d'essai ne signe pas par un certificat d'établissement). */
     private ScellementNotes aiguilleur(ScellementEd25519Adaptateur plateforme) {
-        return new ScellementParStrategieAdaptateur(plateforme, new ScellementCertificatAdaptateur(MagasinCertificats.lire(""), horloge), notes);
+        return new ScellementParStrategieAdaptateur(List.of(plateforme, new ScellementCertificatAdaptateur(MagasinCertificats.lire(""), horloge)),
+                notes);
     }
 
     private static CreerModeleNoteCommande.SaisieModele saisie(String typeDocument, boolean estActif) {
@@ -209,7 +210,7 @@ class NotesGestionnairesTest {
         new DefinirParametresNotesGestionnaire(notes).traiter(new DefinirParametresNotesCommande(locataire, Optional.of(type.toString())));
 
         // Assert
-        assertThat(new LireParametresNotesGestionnaire(notes, tenant -> Optional.empty()).traiter(locataire).typeAssuranceMaladie()).contains(type);
+        assertThat(new LireParametresNotesGestionnaire(notes, tenant -> Optional.empty(), tenant -> Optional.empty()).traiter(locataire).typeAssuranceMaladie()).contains(type);
     }
 
     @Test

@@ -1,7 +1,10 @@
 package ca.vinaitsolution.vinamedic.intervention.infrastructure.signature.adaptateur;
 
+import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.Scelle;
+import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.StrategieSignature;
 import ca.vinaitsolution.vinamedic.intervention.infrastructure.proprietes.ProprietesSignatureNotes;
+import ca.vinaitsolution.vinamedic.intervention.infrastructure.signature.ScelleurNotes;
 import org.bouncycastle.crypto.digests.SHA256Digest;
 import org.bouncycastle.crypto.params.Ed25519PrivateKeyParameters;
 import org.bouncycastle.crypto.params.Ed25519PublicKeyParameters;
@@ -21,9 +24,9 @@ import java.util.stream.Stream;
 /**
  * Scellement des notes (ADR 0054) : empreinte SHA-256 de la forme canonique (UTF-8), sceau Ed25519 de cette empreinte par la clé de
  * la plateforme. L'identifiant d'une clé est le début de l'empreinte de sa clé publique : une note scellée par une clé retirée se
- * vérifie tant que cette clé publique reste déclarée. Choisi par {@link ScellementParStrategieAdaptateur} (stratégie {@code PLATEFORME}).
+ * vérifie tant que cette clé publique reste déclarée. Scelleur de la stratégie {@code PLATEFORME}, toujours disponible.
  */
-public final class ScellementEd25519Adaptateur {
+public final class ScellementEd25519Adaptateur implements ScelleurNotes {
 
     public static final String ALGORITHME = "Ed25519";
     /** En-tête DER d'une clé privée Ed25519 PKCS#8 (RFC 8410), suivi des 32 octets de la graine. */
@@ -58,6 +61,32 @@ public final class ScellementEd25519Adaptateur {
         Ed25519PrivateKeyParameters privee = proprietes.clePrivee().isBlank()
                 ? new Ed25519PrivateKeyParameters(new SecureRandom()) : lire(proprietes.clePrivee());
         return new ScellementEd25519Adaptateur(privee, proprietes.clesRetirees().stream().map(ScellementEd25519Adaptateur::publique));
+    }
+
+    @Override
+    public StrategieSignature strategie() {
+        return StrategieSignature.PLATEFORME;
+    }
+
+    @Override
+    public boolean reconnait(Scelle scelle) {
+        return ALGORITHME.equals(scelle.algorithme());
+    }
+
+    @Override
+    public Scelle sceller(LocataireId locataire, String formeCanonique) {
+        return sceller(formeCanonique);
+    }
+
+    @Override
+    public boolean estIntegre(LocataireId locataire, String formeCanonique, Scelle scelle) {
+        return estIntegre(formeCanonique, scelle);
+    }
+
+    /** La clé de la plateforme sert tous les tenants. */
+    @Override
+    public void exigerDisponible(LocataireId locataire) {
+        // Rien à exiger : la plateforme scelle toujours.
     }
 
     public Scelle sceller(String formeCanonique) {

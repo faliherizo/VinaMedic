@@ -13,6 +13,7 @@ import ca.vinaitsolution.vinamedic.intervention.application.commande.gestionnair
 import ca.vinaitsolution.vinamedic.intervention.application.commande.gestionnaire.ModifierNoteGestionnaire;
 import ca.vinaitsolution.vinamedic.intervention.application.commande.gestionnaire.SignerNoteGestionnaire;
 import ca.vinaitsolution.vinamedic.intervention.application.port.CachetPdf;
+import ca.vinaitsolution.vinamedic.intervention.application.port.ApplicationsVinaSign;
 import ca.vinaitsolution.vinamedic.intervention.application.port.CertificatsEtablissement;
 import ca.vinaitsolution.vinamedic.intervention.application.port.InterventionLecture;
 import ca.vinaitsolution.vinamedic.intervention.application.port.ModeleNoteLecture;
@@ -112,8 +113,9 @@ public class ConfigurationNotes {
 
     @Bean
     LireParametresNotesGestionnaire lireParametresNotesGestionnaire(ParametresNotesRepository parametres,
-                                                                    CertificatsEtablissement certificats) {
-        return new LireParametresNotesGestionnaire(parametres, certificats);
+                                                                    CertificatsEtablissement certificats,
+                                                                    ApplicationsVinaSign vinaSign) {
+        return new LireParametresNotesGestionnaire(parametres, certificats, vinaSign);
     }
 
     @Bean

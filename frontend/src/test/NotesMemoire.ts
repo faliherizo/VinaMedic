@@ -29,7 +29,7 @@ export class NotesMemoire implements NotesGateway {
   typesDocuments: ValeurProposee[] = [{ code: "NOTE-ATB", libelles: { "fr-CA": "Note d'antibiogouvernance", "en-CA": "Stewardship note" },
     estEnVigueur: true }, { code: "ANCIEN", libelles: { "fr-CA": "Ancienne note" }, estEnVigueur: false }];
   parametresDepot: ParametresDepot = { strategie: "AUCUN", destination: null };
-  parametresSignature: ParametresSignature = { strategie: "PLATEFORME", certificat: null };
+  parametresSignature: ParametresSignature = { strategie: "PLATEFORME", certificat: null, vinaSign: null };
   estSignatureEnPanne = false;
   depots: Depot[] = [];
   /** Seule la lecture des dépôts échoue. */
@@ -95,6 +95,9 @@ export class NotesMemoire implements NotesGateway {
     if (choisie === undefined) return invalide("strategieSignature", "intervention.signature.strategie-inconnue");
     if (choisie === "ETABLISSEMENT" && this.parametresSignature.certificat === null) {
       return Promise.reject(new ErreurApi(409, "intervention.note.certificat-invalide"));
+    }
+    if (choisie === "VINASIGN" && this.parametresSignature.vinaSign === null) {
+      return Promise.reject(new ErreurApi(409, "intervention.signature.vinasign-non-configure"));
     }
     this.parametresSignature = { ...this.parametresSignature, strategie: choisie };
     return Promise.resolve();

@@ -35,14 +35,15 @@ public class ParametresNotesController {
     }
 
     @GetMapping(CHEMIN)
-    @Operation(operationId = "lireParametresNotes", summary = "Paramètres des notes (NAM imprimé, stratégie de dépôt)")
+    @Operation(operationId = "lireParametresNotes", summary = "Paramètres des notes (NAM imprimé, dépôt, signature)")
     public ParametresNotesReponse lire() {
         ParametresNotesVue vue = lecture.traiter(contexte.locataireId());
         return new ParametresNotesReponse(vue.typeAssuranceMaladie().orElse(null), vue.strategieDepot(), vue.destinationDepot()
                 .map(cible -> new ParametresNotesReponse.DestinationDepotReponse(cible.hote(), cible.port(), cible.estTls())).orElse(null),
                 vue.signature().strategie(), vue.signature().certificat().map(certificat -> new ParametresNotesReponse.CertificatReponse(
                         certificat.sujet(), certificat.emetteur(), certificat.valideDu(), certificat.valideAu(), certificat.empreinte()))
-                .orElse(null));
+                .orElse(null), vue.signature().vinaSign().map(application -> new ParametresNotesReponse.VinaSignReponse(
+                        application.serveur(), application.clientId())).orElse(null));
     }
 
     @PutMapping(CHEMIN)

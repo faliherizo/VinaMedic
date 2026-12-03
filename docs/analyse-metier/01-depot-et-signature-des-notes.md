@@ -65,6 +65,7 @@ l'établissement maître de son pare-feu.
 |---|---|---|---|
 | **Sceau de la plateforme** après ré-authentification (livré, ADR 0054) | Rien de l'établissement | Lie identité (ré-authentification), contenu, heure, version ; intégrité vérifiable par VinaMedic | **Oui** — stratégie `PLATEFORME`, par défaut |
 | **Cachet de l'établissement** : certificat X.509 délivré par l'infrastructure à clés (ICP) de l'établissement à la plateforme | Un certificat et sa clé (PKCS#12) remis au coffre ; l'AC de confiance | Le PDF déposé porte une signature **PAdES** vérifiable par tout lecteur PDF et par le DCI ; l'identité de la personne reste établie par la ré-authentification et inscrite dans la signature | **Oui** — stratégie `ETABLISSEMENT` |
+| **Cachet VinaSign** (plateforme de signature de Vina IT Solution, mode empreinte) | Une organisation VinaSign par tenant et son application cliente (clé au coffre) | Seule l'empreinte part ; CMS cacheté et **horodaté RFC 3161**, PDF PAdES vérifiable par tout lecteur ; l'identité de la personne reste établie par la ré-authentification | **Oui** — stratégie `VINASIGN` (ADR 0062) |
 | **Signature personnelle** par la carte à puce ICP du professionnel | Intergiciel sur chaque poste, lecteur de carte | Non répudiation individuelle | **Non** pour l'instant — exige un composant installé sur les postes, contraire au SaaS sans installation ; nommé (ADR 0061) |
 
 ### Règles de gestion
@@ -75,6 +76,12 @@ l'établissement maître de son pare-feu.
   (code stable, aucune signature partielle) ; une note signée reste vérifiable après expiration (la validité s'apprécie à l'instant
   de la signature).
 - **R-10** — Une note signée sous une stratégie se vérifie sous cette stratégie, même si le tenant en change ensuite.
+- **R-11** — `VINASIGN` : seule l'**empreinte** SHA-256 de la forme canonique quitte VinaMedic (aucune donnée de santé) ; VinaSign
+  injoignable ou en erreur : la signature est refusée temporairement (code stable, réessai annoncé), aucune signature partielle.
+- **R-12** — Le cachet rendu par VinaSign est **vérifié avant d'être retenu** : il doit sceller cette empreinte et émaner d'un cachet
+  déclaré de confiance ; sinon, refus comme en R-11.
+- **R-13** — Une note scellée par VinaSign se vérifie **sans appeler VinaSign** : l'empreinte, la signature et le certificat du cachet
+  suffisent, même si VinaSign est indisponible ou a cessé de l'être.
 
 ## 5. Risques et réponses
 
