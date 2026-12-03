@@ -8,7 +8,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.security.GeneralSecurityException;
 import java.security.KeyStore;
-import java.security.MessageDigest;
+import java.security.KeyStoreException;
 import java.security.PrivateKey;
 import java.security.cert.CertificateException;
 import java.security.cert.CertificateFactory;
@@ -35,8 +35,8 @@ public final class MagasinCertificats {
     private final Map<LocataireId, Courant> courants;
     private final Map<LocataireId, Map<String, X509Certificate>> declares;
 
-    /** Clé privée et certificat (avec sa chaîne) qui scellent les nouvelles notes du tenant. */
-    public record Courant(PrivateKey cle, X509Certificate certificat, List<X509Certificate> chaine) {
+    /** Clé privée et certificat (avec sa chaîne et son identifiant) qui scellent les nouvelles notes du tenant. */
+    public record Courant(PrivateKey cle, X509Certificate certificat, List<X509Certificate> chaine, String identifiant) {
 
         public Courant {
             chaine = List.copyOf(chaine);
@@ -44,11 +44,12 @@ public final class MagasinCertificats {
 
         @Override
         public String toString() {
-            return "Courant[" + identifiant(certificat) + "]";
+            return "Courant[" + identifiant + "]";
         }
     }
 
-    private MagasinCertificats(Map<LocataireId, Courant> courants, Map<LocataireId, Map<String, X509Certificate>> declares) {
+    /** Magasin déjà décodé : courants et certificats déclarés par identifiant, par tenant. */
+    MagasinCertificats(Map<LocataireId, Courant> courants, Map<LocataireId, Map<String, X509Certificate>> declares) {
         this.courants = Map.copyOf(courants);
         this.declares = Map.copyOf(declares);
     }
@@ -65,10 +66,10 @@ public final class MagasinCertificats {
             LocataireId locataire = new LocataireId(UUID.fromString(entree.getKey()));
             Courant courant = courant(entree.getValue());
             Map<String, X509Certificate> parIdentifiant = new HashMap<>();
-            parIdentifiant.put(identifiant(courant.certificat()), courant.certificat());
+            parIdentifiant.put(courant.identifiant(), courant.certificat());
             entree.getValue().path("retires").forEach(retire -> {
-                X509Certificate certificat = certificat(Base64.getDecoder().decode(retire.asString()));
-                parIdentifiant.put(identifiant(certificat), certificat);
+                byte[] encode = Base64.getDecoder().decode(retire.asString());
+                parIdentifiant.put(identifiant(encode), certificat(encode));
             });
             courants.put(locataire, courant);
             declares.put(locataire, Collections.unmodifiableMap(parIdentifiant));
@@ -86,13 +87,8 @@ public final class MagasinCertificats {
     }
 
     /** Début (32 caractères hexadécimaux) de l'empreinte SHA-256 du certificat encodé. */
-    public static String identifiant(X509Certificate certificat) {
-        try {
-            byte[] empreinte = MessageDigest.getInstance("SHA-256").digest(certificat.getEncoded());
-            return HexFormat.of().formatHex(empreinte).substring(0, CARACTERES_IDENTIFIANT);
-        } catch (GeneralSecurityException impossible) {
-            throw new IllegalStateException("Empreinte du certificat impossible", impossible);
-        }
+    static String identifiant(byte[] encode) {
+        return HexFormat.of().formatHex(Empreintes.sha256(encode)).substring(0, CARACTERES_IDENTIFIANT);
     }
 
     private static Courant courant(JsonNode entree) {
@@ -100,24 +96,26 @@ public final class MagasinCertificats {
         try {
             KeyStore magasin = KeyStore.getInstance("PKCS12");
             magasin.load(new ByteArrayInputStream(Base64.getDecoder().decode(entree.path("pkcs12").asString(""))), motDePasse);
-            String alias = Collections.list(magasin.aliases()).stream().filter(nom -> estCle(magasin, nom)).findFirst()
-                    .orElseThrow(() -> new IllegalStateException("Aucune clé dans le PKCS#12"));
+            String alias = aliasDeCle(magasin);
             List<X509Certificate> chaine = new ArrayList<>();
             for (java.security.cert.Certificate maillon : magasin.getCertificateChain(alias)) {
                 chaine.add((X509Certificate) maillon);
             }
-            return new Courant((PrivateKey) magasin.getKey(alias, motDePasse), chaine.getFirst(), chaine);
+            return new Courant((PrivateKey) magasin.getKey(alias, motDePasse), chaine.getFirst(), chaine,
+                    identifiant(chaine.getFirst().getEncoded()));
         } catch (IOException | GeneralSecurityException illisible) {
             throw new IllegalStateException("Certificat de l'établissement illisible", illisible);
         }
     }
 
-    private static boolean estCle(KeyStore magasin, String alias) {
-        try {
-            return magasin.isKeyEntry(alias);
-        } catch (GeneralSecurityException illisible) {
-            return false;
+    /** Premier alias porteur d'une clé privée du PKCS#12 chargé. */
+    private static String aliasDeCle(KeyStore magasin) throws KeyStoreException {
+        for (String alias : Collections.list(magasin.aliases())) {
+            if (magasin.isKeyEntry(alias)) {
+                return alias;
+            }
         }
+        throw new IllegalStateException("Aucune clé dans le PKCS#12");
     }
 
     private static X509Certificate certificat(byte[] encode) {

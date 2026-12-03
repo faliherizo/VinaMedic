@@ -285,4 +285,18 @@ describe("modèles de note (VM-13, EF-14, EF-16)", () => {
     expect(screen.getByText(/seule la plateforme peut sceller les notes/)).toBeInTheDocument();
     expect(notes.parametresSignature.strategie).toBe("PLATEFORME");
   });
+
+  it("annonce une stratégie de signature illisible sans proposer de la choisir (VM-13d)", async () => {
+    // Arrange
+    const notes = new NotesMemoire([MODELE]);
+    notes.estSignatureEnPanne = true;
+
+    // Act
+    rendre(notes);
+
+    // Assert
+    const section = (await screen.findByRole("heading", { name: "Signature des notes" })).closest("section");
+    expect(await within(section ?? document.body).findByRole("alert")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Qui scelle les notes signées")).not.toBeInTheDocument();
+  });
 });

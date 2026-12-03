@@ -11,12 +11,23 @@ Tout part du [dossier d'analyse](SQCN-SRI-2026-5126-01_Dossier_Analyse/README.md
 [la validation de l'appel d'offres](SQCN-SRI-2026-5126-01_Dossier_Analyse/01_analyse/03_validation_appel_offres.md) — deux
 critères bloquants (DV-1.2, DV-4.1) décident de la soumission.
 
+## Série VM-13c / VM-13d close (2 décembre 2026) — bâtie sans les réponses du client
+
+Analyse métier [dépôt et signature des notes](analyse-metier/01-depot-et-signature-des-notes.md) (R-1 à R-10), décisions
+[ADR 0060](adr/0060-depot-des-notes-par-strategie-du-tenant.md) et [ADR 0061](adr/0061-signature-par-certificat-de-l-etablissement.md).
+Fusionnées dans develop : **VM-13c** (dépôt au dossier de l'usager par stratégie du tenant : aucun, HL7 MDM par MLLP, récupération
+par l'API ; Q-06 servie quelle que soit la réponse) et **VM-13d** (signature par la plateforme ou par le certificat de
+l'établissement, PDF PAdES ; Q-08 servie). Certificats au coffre : `VINAMEDIC_NOTES_CERTIFICATS` (JSON par tenant, jamais
+versionné). Vérification de fin de série : `mvn verify` (6 349 essais ; 5 classes VM-13d sous la porte par classe, corrigées),
+`npm run verifier` (1 651 essais), e2e de la série et `ecrans.spec.ts` aux 4 largeurs. Écarts nommés : DSQ non retenu, révocation
+non consultée, pas d'horodatage d'autorité (PAdES B-B). **Non joués** : suite e2e complète, PIT/Stryker, tirs JMeter.
+
 ## Série de stories de dette close (2 décembre 2026)
 
 Fusionnées dans develop : VM-BDD, VM-01-R (ADR 0057), VM-06b (ADR 0058), VM-14b, VM-15b, VM-16b (ADR 0059), VM-13b. Vérification
 de fin de série passée : `mvn verify` (6 179 essais, portes JaCoCo par classe et agrégée), `npm run verifier` (1 622 essais,
 100 % lignes ; construit désormais le livrable), e2e de la série et `ecrans.spec.ts` aux 4 largeurs (572 essais) dans la pile
-conteneurisée. **Bloquée** : VM-13c (dépôt au dossier, Q-06 ; ICP, Q-08) — en attente des réponses du client. **Non joués** :
+conteneurisée. VM-13c, alors bloquée (Q-06, Q-08), a été bâtie ensuite sans les réponses (voir ci-dessus). **Non joués** :
 suite e2e complète, PIT/Stryker, tirs JMeter (cadence : fin de semaine ou nuit). Rejouer les e2e de signature plus de deux fois en
 15 min épuise la borne des ressaisies (10 par personne) : redémarrer l'API de la pile entre deux rejeux.
 

@@ -29,12 +29,16 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Aiguillage du scellement et cachet PAdES (VM-13d, ADR 0061) : une signature suit la stratégie courante du tenant, une vérification
@@ -53,6 +57,7 @@ class SignatureParStrategieTest {
 
     private static ScellementCertificatAdaptateur etablissement;
     private static ScellementCertificatAdaptateur expire;
+    private static ScellementCertificatAdaptateur cleDiscordante;
     private static byte[] pdf;
 
     private final ScellementEd25519Adaptateur plateforme = ScellementEd25519Adaptateur.depuis(new ProprietesSignatureNotes(CLE_PLATEFORME,
@@ -66,6 +71,11 @@ class SignatureParStrategieTest {
                 .coffre(TENANT)), horloge);
         expire = new ScellementCertificatAdaptateur(MagasinCertificats.lire(CertificatsEssai.generer(dossier, "RSA", "-10d", 2)
                 .coffre(TENANT)), horloge);
+        MagasinCertificats.Courant cleEc = etablissement.valide(LOCATAIRE).orElseThrow();
+        MagasinCertificats.Courant certificatRsa = MagasinCertificats.lire(CertificatsEssai.generer(dossier, "RSA", "-1d", 30)
+                .coffre(TENANT)).courant(LOCATAIRE).orElseThrow();
+        cleDiscordante = new ScellementCertificatAdaptateur(new MagasinCertificats(Map.of(LOCATAIRE, new MagasinCertificats.Courant(
+                cleEc.cle(), certificatRsa.certificat(), certificatRsa.chaine(), certificatRsa.identifiant())), Map.of()), horloge);
         try (PDDocument document = new PDDocument(); ByteArrayOutputStream sortie = new ByteArrayOutputStream()) {
             document.addPage(new PDPage());
             document.save(sortie);
@@ -172,5 +182,21 @@ class SignatureParStrategieTest {
         // Assert
         assertThat(cachete).startsWith(pdf);
         assertThat(lireCachet(cachete)).isEqualTo(new CachetLu(PDSignature.SUBFILTER_ETSI_CADES_DETACHED.getName(), true, true, instant));
+    }
+
+    @Test
+    void doitArreterUneSignatureDontLaCleNeCorrespondPasAuCertificat() {
+        // Act & Assert
+        assertThatIllegalStateException().isThrownBy(() -> cleDiscordante.sceller(LOCATAIRE, FORME));
+    }
+
+    @Test
+    void doitArreterUnCachetPdfDontLaCleNeCorrespondPasAuCertificat() {
+        // Arrange
+        choisir(StrategieSignature.ETABLISSEMENT);
+        CachetPdfAdaptateur cachet = new CachetPdfAdaptateur(cleDiscordante, parametres, new HorlogeReglable(Instant.now()));
+
+        // Act & Assert
+        assertThatThrownBy(() -> cachet.apposer(LOCATAIRE, pdf)).isInstanceOf(UncheckedIOException.class);
     }
 }

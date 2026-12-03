@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.intervention.application.port.CachetPdf;
 import ca.vinaitsolution.vinamedic.intervention.domaine.port.ParametresNotesRepository;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.StrategieSignature;
+import ca.vinaitsolution.vinamedic.intervention.infrastructure.signature.Empreintes;
 import ca.vinaitsolution.vinamedic.intervention.infrastructure.signature.MagasinCertificats;
 import ca.vinaitsolution.vinamedic.intervention.infrastructure.signature.adaptateur.ScellementCertificatAdaptateur;
 import org.apache.pdfbox.Loader;
@@ -32,7 +33,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.security.GeneralSecurityException;
-import java.security.MessageDigest;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
 import java.util.TimeZone;
@@ -87,7 +87,7 @@ public final class CachetPdfAdaptateur implements CachetPdf {
     /** CMS détaché du contenu couvert : signataire, attribut signingCertificateV2 (SHA-256 du certificat), chaîne. */
     private static byte[] cms(InputStream contenu, MagasinCertificats.Courant courant) throws IOException {
         try {
-            ESSCertIDv2 identifiant = new ESSCertIDv2(MessageDigest.getInstance("SHA-256").digest(courant.certificat().getEncoded()));
+            ESSCertIDv2 identifiant = new ESSCertIDv2(Empreintes.sha256(courant.certificat().getEncoded()));
             AttributeTable attributs = new AttributeTable(new Attribute(PKCSObjectIdentifiers.id_aa_signingCertificateV2,
                     new DERSet(new SigningCertificateV2(identifiant))));
             CMSSignedDataGenerator generateur = new CMSSignedDataGenerator();
