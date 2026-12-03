@@ -55,6 +55,7 @@ export interface ParametresNotesDto {
     readonly valideAu: string;
     readonly empreinte: string;
   } | null;
+  readonly vinaSign?: { readonly serveur: string; readonly clientId: string } | null;
 }
 
 export interface DepotDto {

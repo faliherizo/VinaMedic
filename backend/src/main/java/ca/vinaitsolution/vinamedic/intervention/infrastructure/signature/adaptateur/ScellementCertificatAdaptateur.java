@@ -6,8 +6,10 @@ import ca.vinaitsolution.vinamedic.intervention.application.port.CertificatsEtab
 import ca.vinaitsolution.vinamedic.intervention.application.vue.CertificatVue;
 import ca.vinaitsolution.vinamedic.intervention.domaine.exception.CertificatInvalide;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.Scelle;
+import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.StrategieSignature;
 import ca.vinaitsolution.vinamedic.intervention.infrastructure.signature.Empreintes;
 import ca.vinaitsolution.vinamedic.intervention.infrastructure.signature.MagasinCertificats;
+import ca.vinaitsolution.vinamedic.intervention.infrastructure.signature.ScelleurNotes;
 
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
@@ -26,7 +28,7 @@ import java.util.Set;
  * Le certificat doit être valide à l'instant de signer (sinon 409, aucune signature partielle) ; une note se vérifie ensuite avec le
  * certificat déclaré de cet identifiant, même expiré depuis ou retiré (la validité s'apprécie à la signature).
  */
-public final class ScellementCertificatAdaptateur implements CertificatsEtablissement {
+public final class ScellementCertificatAdaptateur implements CertificatsEtablissement, ScelleurNotes {
 
     public static final Set<String> ALGORITHMES = Set.of("SHA256withRSA", "SHA256withECDSA");
 
@@ -38,6 +40,25 @@ public final class ScellementCertificatAdaptateur implements CertificatsEtabliss
         this.horloge = horloge;
     }
 
+    @Override
+    public StrategieSignature strategie() {
+        return StrategieSignature.ETABLISSEMENT;
+    }
+
+    @Override
+    public boolean reconnait(Scelle scelle) {
+        return ALGORITHMES.contains(scelle.algorithme());
+    }
+
+    /** Un certificat déclaré pour le tenant, sinon 409 : le choisir ferait échouer chaque signature ensuite. */
+    @Override
+    public void exigerDisponible(LocataireId locataire) {
+        if (magasin.courant(locataire).isEmpty()) {
+            throw new CertificatInvalide();
+        }
+    }
+
+    @Override
     public Scelle sceller(LocataireId locataire, String formeCanonique) {
         MagasinCertificats.Courant courant = valide(locataire).orElseThrow(CertificatInvalide::new);
         String empreinte = empreinte(formeCanonique);
@@ -52,6 +73,7 @@ public final class ScellementCertificatAdaptateur implements CertificatsEtabliss
         }
     }
 
+    @Override
     public boolean estIntegre(LocataireId locataire, String formeCanonique, Scelle scelle) {
         Optional<X509Certificate> certificat = magasin.declare(locataire, scelle.cle())
                 .filter(declare -> algorithme(declare.getPublicKey()).equals(scelle.algorithme()));

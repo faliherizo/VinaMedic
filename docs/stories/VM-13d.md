@@ -9,10 +9,10 @@ tenant choisit qui scelle ses notes ; la signature personnelle par carte à puce
 
 | CA | Critère | Preuve |
 |---|---|---|
-| CA-1 | Le tenant choisit `PLATEFORME` (défaut) ou `ETABLISSEMENT` ; une stratégie inconnue est refusée sur son champ `strategieSignature` ; `ETABLISSEMENT` sans certificat déclaré est refusé (409 `intervention.note.certificat-invalide`) ; NAM et dépôt conservent la stratégie ; journalisé comme configuration ; réservé à `intervention.modele.administrer` | `SignatureNotesGestionnaireTest`, `SignatureEtablissementControllerTest`, BDD 10, Vitest, e2e `vm13d-signature` |
-| CA-2 | Sous `ETABLISSEMENT`, la ressaisie du mot de passe reste exigée (R-8) ; l'empreinte SHA-256 de la forme canonique est signée par la clé du certificat courant (SHA256withRSA ou SHA256withECDSA), identifiée par l'empreinte du certificat ; certificat expiré ou pas encore valide à l'instant de signer : 409, aucune signature partielle (R-9) | `CachetEtablissementTest`, `SignatureEtablissementControllerTest` |
+| CA-1 | Le tenant choisit `PLATEFORME` (défaut) ou `ETABLISSEMENT` ; une stratégie inconnue est refusée sur son champ `strategieSignature` ; `ETABLISSEMENT` sans certificat déclaré est refusé (409 `intervention.note.certificat-invalide`) ; NAM et dépôt conservent la stratégie ; journalisé comme configuration ; réservé à `intervention.modele.administrer` | `SignatureNotesGestionnaireTest`, `SignatureCachetsControllerTest`, BDD 10, Vitest, e2e `vm13d-signature` |
+| CA-2 | Sous `ETABLISSEMENT`, la ressaisie du mot de passe reste exigée (R-8) ; l'empreinte SHA-256 de la forme canonique est signée par la clé du certificat courant (SHA256withRSA ou SHA256withECDSA), identifiée par l'empreinte du certificat ; certificat expiré ou pas encore valide à l'instant de signer : 409, aucune signature partielle (R-9) | `CachetEtablissementTest`, `SignatureCachetsControllerTest` |
 | CA-3 | Une note se vérifie sous la stratégie de **sa** signature, même après un changement de stratégie ou une rotation du certificat (certificat retiré déclaré) ; une altération est détectée (R-10) | `CachetEtablissementTest`, `SignatureParStrategieTest` |
-| CA-4 | Le PDF d'une version signée sous `ETABLISSEMENT` porte une signature PAdES B-B (CMS détaché `ETSI.CAdES.detached`, `signingCertificateV2`, chaîne incluse), ajoutée par enregistrement incrémental, vérifiable par le certificat ; sans cette stratégie ou sans certificat valide à l'impression, le PDF est rendu tel quel | `SignatureParStrategieTest`, `SignatureEtablissementControllerTest` |
+| CA-4 | Le PDF d'une version signée sous `ETABLISSEMENT` porte une signature PAdES B-B (CMS détaché `ETSI.CAdES.detached`, `signingCertificateV2`, chaîne incluse), ajoutée par enregistrement incrémental, vérifiable par le certificat ; sans cette stratégie ou sans certificat valide à l'impression, le PDF est rendu tel quel | `SignatureParStrategieTest`, `SignatureCachetsControllerTest` |
 | CA-5 | Le certificat déclaré est décrit (titulaire, émetteur, validité, empreinte), jamais sa clé ; un magasin illisible arrête le démarrage | `CachetEtablissementTest`, `PageModelesNotes.test.tsx` |
 | CA-6 | La section « Signature des notes » de l'écran des modèles choisit la stratégie, décrit le certificat ou dit qu'aucun n'est déclaré ; axe-core à 0 dans chaque état | `PageModelesNotes.test.tsx`, e2e `vm13d-signature` |
 
@@ -33,6 +33,6 @@ courante ; vérification : algorithme du scellé) ; `ScellementCertificatAdaptat
 ## 3. Essais
 
 Application (`SignatureNotesGestionnaireTest`, 5), infrastructure (`CachetEtablissementTest` 13, `SignatureParStrategieTest` 6 —
-certificats RSA et EC générés par le keytool du JDK, jamais versionnés), API sur PostgreSQL (`SignatureEtablissementControllerTest`,
+certificats RSA et EC générés par le keytool du JDK, jamais versionnés), API sur PostgreSQL (`SignatureCachetsControllerTest`,
 4, certificat déclaré au coffre du contexte), BDD `10-notes-evolutives.md` (+3, suite 288/288), Vitest + axe (écran, passerelle),
 e2e `vm13d-signature` (écrite, compilée ; jouée à la vérification de fin de série).

@@ -1,0 +1,16 @@
+{
+  "libelles": {
+    "suite": "VM-13e — cachet VinaSign des notes signées",
+    "sansApplication": "sans application VinaSign déclarée, le cachet VinaSign est refusé et la plateforme continue de sceller, sur un écran conforme (CA-1, CA-6)"
+  },
+  "attendus": {
+    "ecran": "/administration/modeles-notes",
+    "titreSection": "Signature des notes",
+    "champStrategie": "Qui scelle les notes signées",
+    "vinaSign": "VINASIGN",
+    "plateforme": "PLATEFORME",
+    "enregistrer": "Enregistrer la stratégie de signature",
+    "aucuneApplication": "Aucune application VinaSign n'est déclarée pour votre organisme",
+    "refus": "la note ne peut pas être cachetée par VinaSign"
+  }
+}

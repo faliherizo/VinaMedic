@@ -85,6 +85,7 @@
 | Source de rapport | Stratégie du code qui produit le tableau d'un type de rapport en lisant le calcul déjà livré d'un module par son port publié (consommation, alertes, interventions, résistance) ; un type nouveau s'ajoute par une source de plus | `SourceRapport`, `RegistreSources` (`rapport`, ADR 0055) |
 | Scellé | Empreinte SHA-256 de la forme canonique d'une version signée (note, version, signataire, instant, contenu) et son sceau par la clé de la plateforme (Ed25519) ou par le certificat de l'établissement (RSA, ECDSA) selon la stratégie de signature du tenant, avec l'identifiant de la clé ; la vérification dit **intacte**, **altérée** ou **non signée** | `Scelle`, `ScellementNotes` (`intervention`, ADR 0054, ADR 0061) |
 | Cachet de l'établissement | Certificat X.509 délivré par l'ICP de l'établissement à la plateforme, remis au coffre, qui scelle les notes du tenant et signe leur PDF en PAdES ; la validité s'apprécie à l'instant de signer | `StrategieSignature`, `ScellementCertificatAdaptateur`, `CachetPdf` (`intervention`, VM-13d, ADR 0061) |
+| Cachet VinaSign | Signature de l'empreinte d'une note par le cachet de l'organisation chez VinaSign (plateforme de signature de Vina IT Solution), horodatée RFC 3161 ; seule l'empreinte quitte VinaMedic, et le cachet se vérifie hors ligne par les ancres déclarées | `StrategieSignature.VINASIGN`, `ScellementVinaSignAdaptateur`, `ClientVinaSign` (`intervention`, VM-13e, ADR 0062) |
 
 ## Socle (modules livrés)
 

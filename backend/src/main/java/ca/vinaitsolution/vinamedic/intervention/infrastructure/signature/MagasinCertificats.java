@@ -87,7 +87,7 @@ public final class MagasinCertificats {
     }
 
     /** Début (32 caractères hexadécimaux) de l'empreinte SHA-256 du certificat encodé. */
-    static String identifiant(byte[] encode) {
+    public static String identifiant(byte[] encode) {
         return HexFormat.of().formatHex(Empreintes.sha256(encode)).substring(0, CARACTERES_IDENTIFIANT);
     }
 

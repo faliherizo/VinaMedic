@@ -71,6 +71,14 @@ vinamedic:
     # VM-13d (ADR 0061) : certificats des établissements (PKCS#12) qui scellent les notes des tenants qui l'ont choisi, au coffre :
     # JSON {"<tenant>": {"pkcs12": "<Base64>", "motDePasse": "…", "retires": ["<certificat DER Base64>"]}} ; vide : aucun.
     certificats: ${VINAMEDIC_NOTES_CERTIFICATS:}
+    # VM-13e (ADR 0062) : cachet VinaSign (empreinte seule, horodatée). Applications des tenants au coffre : JSON {"<tenant>":
+    # {"clientId": "…", "kid": "…", "clePrivee": "<PKCS#8 Base64>"}} ; ancres : certificats PEM des cachets ; vide : aucun tenant.
+    vinasign:
+      serveur: ${VINAMEDIC_NOTES_VINASIGN_SERVEUR:}
+      emetteur: ${VINAMEDIC_NOTES_VINASIGN_EMETTEUR:}
+      applications: ${VINAMEDIC_NOTES_VINASIGN_APPLICATIONS:}
+      ancres: ${VINAMEDIC_NOTES_VINASIGN_ANCRES:}
+      delai: ${VINAMEDIC_NOTES_VINASIGN_DELAI:PT10S}
     # VM-13c (ADR 0060) : dépôt des notes signées au dossier de l'usager. Réseaux des moteurs d'interface joints par le tunnel de
     # l'exploitation (CIDR, séparés par des virgules) ; aucun : aucun envoi HL7 ne part (refus par défaut, SSRF).
     depots:

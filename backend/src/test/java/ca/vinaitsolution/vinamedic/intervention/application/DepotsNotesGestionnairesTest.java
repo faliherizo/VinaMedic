@@ -103,8 +103,8 @@ class DepotsNotesGestionnairesTest {
             new AssemblageNotePdf.Edition(rendu, (tenant, pdf) -> pdf, horloge, FUSEAU));
     private final Envoi envoi = new Envoi();
     private final SignerNoteGestionnaire signature = new SignerNoteGestionnaire(ecritures, new VoisinsNotes.Identite(),
-            new ScellementParStrategieAdaptateur(ScellementEd25519Adaptateur.depuis(new ProprietesSignatureNotes("", List.of())),
-                    new ScellementCertificatAdaptateur(MagasinCertificats.lire(""), horloge), notes), new DepotsNotes(ecritures, notes, depots,
+            new ScellementParStrategieAdaptateur(List.of(ScellementEd25519Adaptateur.depuis(new ProprietesSignatureNotes("", List.of())),
+                    new ScellementCertificatAdaptateur(MagasinCertificats.lire(""), horloge)), notes), new DepotsNotes(ecritures, notes, depots,
             new DepotsNotes.Services(UUID::randomUUID, unite)));
     private final DeposerNotesGestionnaire depot = new DeposerNotesGestionnaire(depots, ecritures,
             new DeposerNotesGestionnaire.Envoi(notes, envoi, assemblage, publications));
@@ -357,7 +357,7 @@ class DepotsNotesGestionnairesTest {
                 Optional.of("moteur.cisss.qc.ca"), Optional.of(2575), true)));
 
         // Assert
-        assertThat(new LireParametresNotesGestionnaire(notes, tenant -> Optional.empty()).traiter(locataire)).satisfies(vue -> {
+        assertThat(new LireParametresNotesGestionnaire(notes, tenant -> Optional.empty(), tenant -> Optional.empty()).traiter(locataire)).satisfies(vue -> {
             assertThat(vue.typeAssuranceMaladie()).contains(nam);
             assertThat(vue.strategieDepot()).isEqualTo("HL7_MDM");
             assertThat(vue.destinationDepot()).contains(MOTEUR);

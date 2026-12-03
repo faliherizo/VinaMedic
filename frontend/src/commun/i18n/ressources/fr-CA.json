@@ -545,7 +545,9 @@
       "intervention.depot.strategie-inconnue": "Choisissez une stratégie de dépôt proposée.",
       "intervention.depot.filtre-invalide": "Valeur de filtre inconnue.",
       "intervention.note.certificat-invalide": "Aucun certificat valide de l'établissement n'est déclaré pour votre organisme : la note ne peut pas être scellée par l'établissement.",
-      "intervention.signature.strategie-inconnue": "Choisissez une stratégie de signature proposée."
+      "intervention.signature.strategie-inconnue": "Choisissez une stratégie de signature proposée.",
+      "intervention.note.vinasign-indisponible": "VinaSign n'a pas pu cacheter la note : elle n'est pas signée. Réessayez dans un instant.",
+      "intervention.signature.vinasign-non-configure": "Aucune application VinaSign n'est déclarée pour votre organisme : la note ne peut pas être cachetée par VinaSign."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -3512,11 +3514,12 @@
       "typeDocumentRetire": "{{libelle}} ({{code}}) — retiré du catalogue",
       "signature": {
         "titre": "Signature des notes",
-        "explication": "Choisissez qui scelle les notes signées : la plateforme VinaMedic, ou le certificat de votre établissement remis au coffre de l'éditeur. Avec le certificat, le PDF porte une signature vérifiable par tout lecteur PDF. Une note déjà signée se vérifie toujours sous la stratégie de sa signature.",
+        "explication": "Choisissez qui scelle les notes signées : la plateforme VinaMedic, le certificat de votre établissement remis au coffre de l'éditeur, ou le cachet VinaSign de votre organisation, horodaté par une autorité (seule l'empreinte de la note est transmise). Avec le certificat ou VinaSign, le PDF porte une signature vérifiable par tout lecteur PDF. Une note déjà signée se vérifie toujours sous la stratégie de sa signature.",
         "strategie": "Qui scelle les notes signées",
         "strategies": {
           "PLATEFORME": "La plateforme VinaMedic",
-          "ETABLISSEMENT": "Le certificat de l'établissement"
+          "ETABLISSEMENT": "Le certificat de l'établissement",
+          "VINASIGN": "Le cachet VinaSign de votre organisation"
         },
         "aucunCertificat": "Aucun certificat de l'établissement n'est déclaré pour votre organisme : seule la plateforme peut sceller les notes. Remettez le certificat à l'éditeur pour l'utiliser.",
         "sujet": "Titulaire du certificat",
@@ -3525,7 +3528,13 @@
         "periode": "Du {{du}} au {{au}}",
         "empreinte": "Empreinte",
         "enregistrer": "Enregistrer la stratégie de signature",
-        "enregistre": "Stratégie de signature enregistrée."
+        "enregistre": "Stratégie de signature enregistrée.",
+        "vinaSign": {
+          "titre": "Application VinaSign",
+          "aucune": "Aucune application VinaSign n'est déclarée pour votre organisme : demandez-la à l'éditeur pour faire cacheter vos notes par VinaSign.",
+          "serveur": "Serveur VinaSign",
+          "client": "Identifiant de l'application"
+        }
       }
     },
     "depots": {

@@ -8,17 +8,18 @@ import java.util.UUID;
 
 /**
  * Paramètres des notes du tenant : type d'identifiant imprimé comme NAM ; stratégie de dépôt et destination du moteur (VM-13c) ;
- * stratégie de signature et certificat de l'établissement (VM-13d).
+ * stratégie de signature, certificat de l'établissement (VM-13d) et application VinaSign (VM-13e).
  */
 public record ParametresNotesVue(Optional<UUID> typeAssuranceMaladie, String strategieDepot, Optional<DestinationMllp> destinationDepot,
                                  Signature signature) {
 
-    /** Stratégie de signature du tenant et certificat de l'établissement déclaré (VM-13d). */
-    public record Signature(String strategie, Optional<CertificatVue> certificat) {
+    /** Stratégie de signature du tenant, certificat de l'établissement (VM-13d) et application VinaSign (VM-13e) déclarés. */
+    public record Signature(String strategie, Optional<CertificatVue> certificat, Optional<ApplicationVinaSignVue> vinaSign) {
 
         public Signature {
             Objects.requireNonNull(strategie, "strategie");
             Objects.requireNonNull(certificat, "certificat");
+            Objects.requireNonNull(vinaSign, "vinaSign");
         }
     }
 

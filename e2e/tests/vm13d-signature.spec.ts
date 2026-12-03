@@ -7,7 +7,7 @@ const { attendus: ATTENDUS, libelles: LIBELLES } = VM13D;
 /**
  * VM-13d — qui scelle les notes signées (EF-15, DV-2.14, ADR 0061). Le tenant de démonstration n'a aucun certificat d'établissement :
  * le cachet de l'établissement est refusé, la plateforme reste la stratégie. Le scellement par un certificat réel est prouvé par
- * SignatureEtablissementControllerTest (certificat généré, jamais versionné).
+ * SignatureCachetsControllerTest (certificat généré, jamais versionné).
  */
 test.describe(LIBELLES.suite, () => {
   test(LIBELLES.sansCertificat, async ({ page }) => {

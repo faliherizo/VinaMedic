@@ -5,16 +5,15 @@ import ca.vinaitsolution.vinamedic.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.intervention.application.commande.DefinirSignatureNotesCommande;
 import ca.vinaitsolution.vinamedic.intervention.application.commande.gestionnaire.DefinirSignatureNotesGestionnaire;
-import ca.vinaitsolution.vinamedic.intervention.application.port.CertificatsEtablissement;
-import ca.vinaitsolution.vinamedic.intervention.application.vue.CertificatVue;
+import ca.vinaitsolution.vinamedic.intervention.application.port.DisponibiliteSignature;
 import ca.vinaitsolution.vinamedic.intervention.domaine.exception.CertificatInvalide;
+import ca.vinaitsolution.vinamedic.intervention.domaine.exception.VinaSignNonConfigure;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.ParametresNotes;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.StrategieDepotDossier;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.StrategieSignature;
 import ca.vinaitsolution.vinamedic.intervention.doublure.NotesMemoire;
 import org.junit.jupiter.api.Test;
 
-import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -22,19 +21,26 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Choix de la stratégie de signature (VM-13d, ADR 0061) : la plateforme toujours, l'établissement seulement si un certificat est déclaré
- * pour le tenant ; une stratégie inconnue est refusée sur son champ ; les autres paramètres du tenant sont conservés.
+ * Choix de la stratégie de signature (VM-13d, ADR 0061 ; VM-13e, ADR 0062) : une stratégie n'est retenue que si elle est utilisable par
+ * le tenant (certificat de l'établissement, application VinaSign déclarés), sinon l'exception qui dit pourquoi remonte et rien n'est
+ * enregistré ; une stratégie inconnue est refusée sur son champ ; les autres paramètres du tenant sont conservés.
  */
 class SignatureNotesGestionnaireTest {
 
     private static final LocataireId LOCATAIRE = new LocataireId(UUID.randomUUID());
     private static final UUID TYPE_NAM = UUID.randomUUID();
-    private static final CertificatVue CERTIFICAT = new CertificatVue("CN=CISSS", "CN=AC", Instant.parse("2026-01-01T00:00:00Z"),
-            Instant.parse("2027-01-01T00:00:00Z"), "0123456789abcdef0123456789abcdef");
 
     private final NotesMemoire parametres = new NotesMemoire();
-    private final CertificatsEtablissement avecCertificat = locataire -> Optional.of(CERTIFICAT);
-    private final CertificatsEtablissement sansCertificat = locataire -> Optional.empty();
+    private final DisponibiliteSignature avecCertificat = (locataire, strategie) -> { };
+    /** Seul le cachet de l'établissement exige un certificat : la plateforme reste disponible. */
+    private final DisponibiliteSignature sansCertificat = (locataire, strategie) -> {
+        if (strategie == StrategieSignature.ETABLISSEMENT) {
+            throw new CertificatInvalide();
+        }
+    };
+    private final DisponibiliteSignature sansVinaSign = (locataire, strategie) -> {
+        throw new VinaSignNonConfigure();
+    };
 
     @Test
     void doitChoisirLeCachetDeLEtablissementEnConservantLesAutresParametres() {
@@ -71,6 +77,25 @@ class SignatureNotesGestionnaireTest {
         // Act & Assert
         assertThatThrownBy(() -> gestionnaire.traiter(new DefinirSignatureNotesCommande(LOCATAIRE, "ETABLISSEMENT")))
                 .isInstanceOf(CertificatInvalide.class).hasMessage(CertificatInvalide.CODE);
+    }
+
+    @Test
+    void doitChoisirLeCachetVinaSign() {
+        // Act
+        new DefinirSignatureNotesGestionnaire(parametres, avecCertificat).traiter(new DefinirSignatureNotesCommande(LOCATAIRE, "VINASIGN"));
+
+        // Assert
+        assertThat(parametres.lire(LOCATAIRE).signature()).isEqualTo(StrategieSignature.VINASIGN);
+    }
+
+    @Test
+    void doitRefuserVinaSignSansApplicationDeclaree() {
+        // Arrange
+        DefinirSignatureNotesGestionnaire gestionnaire = new DefinirSignatureNotesGestionnaire(parametres, sansVinaSign);
+
+        // Act & Assert
+        assertThatThrownBy(() -> gestionnaire.traiter(new DefinirSignatureNotesCommande(LOCATAIRE, "VINASIGN")))
+                .isInstanceOf(VinaSignNonConfigure.class).hasMessage(VinaSignNonConfigure.CODE);
     }
 
     @Test

@@ -11,6 +11,16 @@ Tout part du [dossier d'analyse](SQCN-SRI-2026-5126-01_Dossier_Analyse/README.md
 [la validation de l'appel d'offres](SQCN-SRI-2026-5126-01_Dossier_Analyse/01_analyse/03_validation_appel_offres.md) — deux
 critères bloquants (DV-1.2, DV-4.1) décident de la soumission.
 
+## VM-13e — signature des notes par VinaSign (3 décembre 2026)
+
+Troisième stratégie `VINASIGN` ([fiche](stories/VM-13e.md), [ADR 0062](adr/0062-signature-des-notes-par-vinasign.md)) : VinaMedic
+fait cacheter l'**empreinte** de la note par l'organisation du tenant chez VinaSign (`~/project/VinaSign`, mode empreinte), par le
+**contrat HTTP v1**, pas par le SDK Java (non publié ; Jackson 2, PDFBox 2, Boot 3.5). Coffre : `VINAMEDIC_NOTES_VINASIGN_SERVEUR`,
+`…_APPLICATIONS` (JSON {tenant: {clientId, kid, clePrivee PKCS#8}}), `…_ANCRES` (PEM des cachets). Vérification hors ligne par les
+ancres ; PDF PAdES horodaté ; VinaSign en panne : 503. Les scelleurs et les signataires CMS du PDF sont des registres (une stratégie
+de plus = un bean). **À signaler à VinaSign** : le contrat OpenAPI v1 décrit mal `POST /api/v1/empreintes/signature` (collision des
+schémas `Demande`/`Signature`) ; le CMS d'empreinte porte `signing-time` (PAdES strict). **Non éprouvé** : tir contre un VinaSign réel.
+
 ## Série VM-13c / VM-13d close (2 décembre 2026) — bâtie sans les réponses du client
 
 Analyse métier [dépôt et signature des notes](analyse-metier/01-depot-et-signature-des-notes.md) (R-1 à R-10), décisions

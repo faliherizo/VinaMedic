@@ -6,7 +6,7 @@ import { valeurDuChamp } from "../../../commun/ui/composant/ChampFormulaire";
 import { useEcrireNote, useModelesNotes, useParametresSignature, useTypeAssuranceMaladie, useTypesIdentifiant }
   from "../../application/cas-utilisation/useNotes";
 import type { ModeleNote } from "../../domaine/modele/Note";
-import { STRATEGIES_SIGNATURE, type CertificatEtablissement } from "../../domaine/modele/Signature";
+import { STRATEGIES_SIGNATURE, type ApplicationVinaSign, type CertificatEtablissement } from "../../domaine/modele/Signature";
 import { libelleEnLangue } from "../../domaine/regle/notes";
 import { ModaleModeleNote } from "../modale/ModaleModeleNote";
 
@@ -54,9 +54,21 @@ function FicheCertificat({ certificat }: { readonly certificat: CertificatEtabli
   );
 }
 
+/** Application VinaSign déclarée (VM-13e) : serveur et identifiant client, jamais la clé. */
+function FicheVinaSign({ application }: { readonly application: ApplicationVinaSign }) {
+  const { t } = useTranslation();
+  return (
+    <dl aria-label={t("intervention.modeles.signature.vinaSign.titre")}>
+      <dt>{t("intervention.modeles.signature.vinaSign.serveur")}</dt><dd>{application.serveur}</dd>
+      <dt>{t("intervention.modeles.signature.vinaSign.client")}</dt><dd>{application.clientId}</dd>
+    </dl>
+  );
+}
+
 /**
- * Qui scelle les notes signées (VM-13d, ADR 0061) : la plateforme, ou le certificat de l'établissement remis au coffre de l'éditeur ;
- * sans certificat déclaré, le serveur refuse ce choix (409), et la section le dit avant qu'on le tente.
+ * Qui scelle les notes signées (VM-13d, ADR 0061 ; VM-13e, ADR 0062) : la plateforme, le certificat de l'établissement remis au coffre
+ * de l'éditeur, ou le cachet VinaSign de l'organisation ; sans certificat ou sans application déclarés, le serveur refuse ce choix
+ * (409), et la section le dit avant qu'on le tente.
  */
 function SignatureNotes() {
   const { t } = useTranslation();
@@ -73,6 +85,8 @@ function SignatureNotes() {
         <>
           {parametres.data.certificat === null ? <p>{t("intervention.modeles.signature.aucunCertificat")}</p>
             : <FicheCertificat certificat={parametres.data.certificat} />}
+          {parametres.data.vinaSign === null ? <p>{t("intervention.modeles.signature.vinaSign.aucune")}</p>
+            : <FicheVinaSign application={parametres.data.vinaSign} />}
           <form noValidate onSubmit={(evenement) => { evenement.preventDefault(); choix.mutate(new FormData(evenement.currentTarget)); }}>
             <ChampSelection libelle={t("intervention.modeles.signature.strategie")} nom="strategieSignature" erreur={choix.error}
               valeurInitiale={parametres.data.strategie}

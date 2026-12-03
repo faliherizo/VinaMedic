@@ -53,6 +53,7 @@ import vm12 from "../donnees/vm12-interventions.json" with { type: "json" };
 import vm13 from "../donnees/vm13-notes.json" with { type: "json" };
 import vm13c from "../donnees/vm13c-depots.json" with { type: "json" };
 import vm13d from "../donnees/vm13d-signature.json" with { type: "json" };
+import vm13e from "../donnees/vm13e-vinasign.json" with { type: "json" };
 import vm15 from "../donnees/vm15-rapports.json" with { type: "json" };
 import vm16 from "../donnees/vm16-correlations.json" with { type: "json" };
 import vm14 from "../donnees/vm14-antibiogramme-cumule.json" with { type: "json" };
@@ -934,6 +935,14 @@ export const VM13D = {
     Readonly<Record<keyof typeof vm13d.attendus, string>>,
 };
 exiger(ECRANS.some((ecran) => ecran.chemin === vm13d.attendus.ecran), "VM-13d : l'écran des modèles de note figure dans ecrans.json");
+
+/** VM-13e — cachet VinaSign des notes signées : écran des modèles, tenant de démonstration sans application VinaSign. */
+export const VM13E = {
+  ...vm13e,
+  attendus: Object.fromEntries(Object.entries(vm13e.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
+    Readonly<Record<keyof typeof vm13e.attendus, string>>,
+};
+exiger(ECRANS.some((ecran) => ecran.chemin === vm13e.attendus.ecran), "VM-13e : l'écran des modèles de note figure dans ecrans.json");
 
 /** VM-15 — rapports : même tenant que VM-12 (catalogues d'intervention), rapports préconfigurés de démonstration. */
 valeursAuGabarit(vm15.intervention.gabaritRecommandation);
