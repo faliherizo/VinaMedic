@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinamedic.intervention.domaine.port.ParametresNotesRepo
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.DestinationMllp;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.ParametresNotes;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.StrategieDepotDossier;
+import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.StrategieSignature;
 import ca.vinaitsolution.vinamedic.intervention.infrastructure.persistance.sql.NotesSql;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,7 +31,8 @@ public class ParametresNotesRepositoryAdaptateur implements ParametresNotesRepos
     public ParametresNotes lire(LocataireId locataire) {
         outils.portee().appliquer(locataire);
         return outils.jdbc().sql(NotesSql.PARAMETRES).param("locataire", locataire.valeur())
-                .query((ligne, rang) -> new ParametresNotes(Optional.ofNullable(ligne.getObject(1, UUID.class)), depot(ligne)))
+                .query((ligne, rang) -> new ParametresNotes(Optional.ofNullable(ligne.getObject(1, UUID.class)), depot(ligne),
+                        StrategieSignature.valueOf(ligne.getString("strategie_signature"))))
                 .optional().orElse(ParametresNotes.AUCUN);
     }
 
@@ -44,7 +46,8 @@ public class ParametresNotesRepositoryAdaptateur implements ParametresNotesRepos
                 .param("strategie", parametres.depot().strategie().name())
                 .param("hote", destination.map(DestinationMllp::hote).orElse(null), Types.VARCHAR)
                 .param("port", destination.map(DestinationMllp::port).orElse(null), Types.INTEGER)
-                .param("tls", destination.map(DestinationMllp::estTls).orElse(false)).update();
+                .param("tls", destination.map(DestinationMllp::estTls).orElse(false))
+                .param("signature", parametres.signature().name()).update();
     }
 
     /** Stratégie de dépôt et destination (VM-13c) ; une destination n'est lue que pour la stratégie qui l'exige (contrainte en base). */

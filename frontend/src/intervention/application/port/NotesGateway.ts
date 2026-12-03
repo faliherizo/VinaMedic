@@ -2,6 +2,7 @@ import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTe
 import type { Depot, ParametresDepot, SaisieDepot, StatutDepot } from "../../domaine/modele/Depot";
 import type { PageDe, ValeurProposee } from "../../domaine/modele/Intervention";
 import type { ModeleNote, Note, NoteResume, SaisieModeleNote, TypeIdentifiantNote, VerificationNote } from "../../domaine/modele/Note";
+import type { ParametresSignature } from "../../domaine/modele/Signature";
 
 /**
  * Notes évolutives (VM-13, EF-14 à EF-16) : modèles du tenant, notes d'une intervention, versions (If-Match), signature après
@@ -30,4 +31,7 @@ export interface NotesGateway {
   listerDepots(page: number, statut: StatutDepot | null): Promise<PageDe<Depot>>;
   depotsDeNote(id: string): Promise<readonly Depot[]>;
   rejouerDepot(id: string): Promise<void>;
+  /** Qui scelle les notes signées (VM-13d) : stratégie du tenant et certificat de l'établissement déclaré. */
+  lireParametresSignature(): Promise<ParametresSignature>;
+  definirSignature(strategie: string): Promise<void>;
 }

@@ -47,6 +47,14 @@ export interface ParametresNotesDto {
   readonly typeAssuranceMaladie: string | null;
   readonly strategieDepot?: string;
   readonly destinationDepot?: { readonly hote: string; readonly port: number; readonly estTls: boolean } | null;
+  readonly strategieSignature?: string;
+  readonly certificatEtablissement?: {
+    readonly sujet: string;
+    readonly emetteur: string;
+    readonly valideDu: string;
+    readonly valideAu: string;
+    readonly empreinte: string;
+  } | null;
 }
 
 export interface DepotDto {

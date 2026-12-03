@@ -2,6 +2,7 @@ package ca.vinaitsolution.vinamedic.intervention.application.service;
 
 import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.intervention.application.port.CachetPdf;
 import ca.vinaitsolution.vinamedic.intervention.application.port.InterventionLecture;
 import ca.vinaitsolution.vinamedic.intervention.application.port.RenduNotePdf;
 import ca.vinaitsolution.vinamedic.intervention.application.port.TypesDocuments;
@@ -26,7 +27,8 @@ import java.util.UUID;
 /**
  * PDF d'une version de note (EF-16, ADR 0054 ; VM-13c) : l'admission en cours à la consignation de l'intervention, l'usager (dossier
  * de l'installation du séjour, NAM du type désigné), le type de document, le texte de la version et sa signature sont assemblés puis
- * rendus. La consignation de la divulgation revient à l'appelant, avant l'appel (impression, dépôt).
+ * rendus ; une version signée reçoit le cachet de l'établissement si le tenant signe ainsi (VM-13d). La consignation de la divulgation
+ * revient à l'appelant, avant l'appel (impression, dépôt).
  */
 public class AssemblageNotePdf {
 
@@ -38,8 +40,8 @@ public class AssemblageNotePdf {
     public record Notes(ParametresNotesRepository parametres, TypesDocuments typesDocuments, HabillageNotes habillage) {
     }
 
-    /** Rendu, horloge et fuseau de la plateforme. */
-    public record Edition(RenduNotePdf rendu, Horloge horloge, ZoneId fuseau) {
+    /** Rendu, cachet de l'établissement (VM-13d), horloge et fuseau de la plateforme. */
+    public record Edition(RenduNotePdf rendu, CachetPdf cachet, Horloge horloge, ZoneId fuseau) {
     }
 
     /** Ce qui a été rendu (pour les métadonnées d'un dépôt) et le PDF ; jamais comparé, jamais journalisé. */
@@ -75,7 +77,8 @@ public class AssemblageNotePdf {
                         notes.parametres().lire(locataire).typeAssuranceMaladie().map(UUID::toString))
                 .orElseThrow(NoteIntrouvable::new);
         DocumentNoteVue document = document(new Cible(locataire, note, version, langue), usager, admission);
-        return new Produit(document, edition.rendu().produire(document));
+        byte[] pdf = edition.rendu().produire(document);
+        return new Produit(document, document.signature().isPresent() ? edition.cachet().apposer(locataire, pdf) : pdf);
     }
 
     /** La version rendue, sa note, son tenant et la langue du document. */

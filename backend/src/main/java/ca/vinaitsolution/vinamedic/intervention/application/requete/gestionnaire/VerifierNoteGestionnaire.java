@@ -32,7 +32,7 @@ public class VerifierNoteGestionnaire {
     }
 
     private VerificationNoteVue verification(LireNoteRequete requete, NoteEvolutive note) {
-        VerificationNote verification = note.verifier(signee -> scellement.estIntegre(signee.formeCanonique(),
+        VerificationNote verification = note.verifier(signee -> scellement.estIntegre(requete.locataire(), signee.formeCanonique(),
                 signee.signature().scelle()));
         return new VerificationNoteVue(verification.statut().name(),
                 verification.signature().map(signature -> habillage.signature(requete.locataire(), HabillageNotes.vue(signature))));

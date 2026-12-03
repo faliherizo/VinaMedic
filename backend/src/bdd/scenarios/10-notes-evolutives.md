@@ -2,7 +2,7 @@
 
 | Exigences couvertes | Jeu de données | Étapes |
 |---|---|---|
-| EF-14 (DV-2.13), EF-15 (DV-2.14), EF-16 (DV-2.15) ; EF-03, EF-34 — stories [VM-13](../../../docs/stories/VM-13.md), [VM-13b](../../../docs/stories/VM-13b.md) et [VM-13c](../../../docs/stories/VM-13c.md), [ADR 0054](../../../docs/adr/0054-notes-evolutives-scellees-pdfa.md) | [`notes.json`](../resources/donnees/notes.json) | `EtapesNotes`, `EtapesCommunes` |
+| EF-14 (DV-2.13), EF-15 (DV-2.14), EF-16 (DV-2.15) ; EF-03, EF-34 — stories [VM-13](../../../docs/stories/VM-13.md), [VM-13b](../../../docs/stories/VM-13b.md), [VM-13c](../../../docs/stories/VM-13c.md) et [VM-13d](../../../docs/stories/VM-13d.md), [ADR 0054](../../../docs/adr/0054-notes-evolutives-scellees-pdfa.md), [ADR 0061](../../../docs/adr/0061-signature-par-certificat-de-l-etablissement.md) | [`notes.json`](../resources/donnees/notes.json) | `EtapesNotes`, `EtapesCommunes` |
 
 **Ce que le client attend.** La pharmacienne ATB rédige ses notes évolutives à partir de **modèles préétablis** que son
 organisme configure (suggestions d'antibiogouvernance comprises), les **modifie**, puis les **signe** : la signature lie son
@@ -177,3 +177,27 @@ n'est déposée qu'une fois signée ; chaque remise du document est une divulgat
     Alors la réponse a le statut 403
 ```
 
+## Qui scelle la signature (EF-15, DV-2.14 ; VM-13d, ADR 0061)
+
+Par défaut, la plateforme scelle les notes signées (Ed25519). L'organisme peut faire sceller ses notes par le **certificat de son
+établissement**, remis au coffre de l'éditeur : le PDF porte alors une signature PAdES vérifiable par tout lecteur PDF (prouvé avec un
+certificat généré par `SignatureEtablissementControllerTest`). Sans certificat déclaré, ce choix est refusé plutôt que de faire
+échouer chaque signature ensuite.
+
+```gherkin
+  Scénario: EF-15 — sans certificat de l'établissement, le cachet de l'établissement est refusé et la plateforme scelle
+    Quand « pharmacienne ATB » choisit la stratégie de signature « ETABLISSEMENT »
+    Alors la réponse a le statut 409
+    Et le champ « $.code » vaut « intervention.note.certificat-invalide »
+    Étant donné une note générée du modèle, signée
+    Alors la signature de la note est scellée par « Ed25519 »
+
+  Scénario: EF-15 — une stratégie de signature inconnue est refusée sur son champ
+    Quand « pharmacienne ATB » choisit la stratégie de signature « CARTE_A_PUCE »
+    Alors la réponse a le statut 400
+    Et le champ « $.erreurs[0].champ » vaut « strategieSignature »
+
+  Scénario: EF-15 — le choix de la stratégie de signature relève de l'administration des notes (403)
+    Quand « conseillère PCI » choisit la stratégie de signature « PLATEFORME »
+    Alors la réponse a le statut 403
+```

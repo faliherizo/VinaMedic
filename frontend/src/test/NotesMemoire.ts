@@ -3,6 +3,7 @@ import { STRATEGIES_DEPOT, type Depot, type ParametresDepot, type SaisieDepot, t
   from "../intervention/domaine/modele/Depot";
 import type { PageDe, ValeurProposee } from "../intervention/domaine/modele/Intervention";
 import { demandeDepot } from "../intervention/domaine/regle/depots";
+import { STRATEGIES_SIGNATURE, type ParametresSignature } from "../intervention/domaine/modele/Signature";
 import type { ModeleNote, Note, NoteResume, SaisieModeleNote, TypeIdentifiantNote, VerificationNote } from "../intervention/domaine/modele/Note";
 import type { FichierTelecharge } from "../commun/domaine/modele/FichierTelecharge";
 import { ErreurApi, type ConflitVersion } from "../commun/domaine/erreur/ErreursApi";
@@ -28,6 +29,7 @@ export class NotesMemoire implements NotesGateway {
   typesDocuments: ValeurProposee[] = [{ code: "NOTE-ATB", libelles: { "fr-CA": "Note d'antibiogouvernance", "en-CA": "Stewardship note" },
     estEnVigueur: true }, { code: "ANCIEN", libelles: { "fr-CA": "Ancienne note" }, estEnVigueur: false }];
   parametresDepot: ParametresDepot = { strategie: "AUCUN", destination: null };
+  parametresSignature: ParametresSignature = { strategie: "PLATEFORME", certificat: null };
   depots: Depot[] = [];
   /** Seule la lecture des dépôts échoue. */
   estDepotsEnPanne = false;
@@ -81,6 +83,20 @@ export class NotesMemoire implements NotesGateway {
   depotsDeNote(id: string): Promise<readonly Depot[]> {
     return this.estDepotsEnPanne ? Promise.reject(new ErreurApi(500, "commun.erreur-interne"))
       : Promise.resolve(this.depots.filter((depot) => depot.noteId === id));
+  }
+
+  lireParametresSignature(): Promise<ParametresSignature> {
+    return Promise.resolve(this.parametresSignature);
+  }
+
+  definirSignature(strategie: string): Promise<void> {
+    const choisie = STRATEGIES_SIGNATURE.find((candidate) => candidate === strategie);
+    if (choisie === undefined) return invalide("strategieSignature", "intervention.signature.strategie-inconnue");
+    if (choisie === "ETABLISSEMENT" && this.parametresSignature.certificat === null) {
+      return Promise.reject(new ErreurApi(409, "intervention.note.certificat-invalide"));
+    }
+    this.parametresSignature = { ...this.parametresSignature, strategie: choisie };
+    return Promise.resolve();
   }
 
   rejouerDepot(id: string): Promise<void> {

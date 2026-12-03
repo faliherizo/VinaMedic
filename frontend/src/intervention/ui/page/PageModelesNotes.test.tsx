@@ -6,8 +6,11 @@ import { ConfigurationMemoire, TOUTES_PERMISSIONS } from "../../../test/Configur
 import { NotesMemoire } from "../../../test/NotesMemoire";
 import { rendreRoute } from "../../../test/rendu";
 import type { ModeleNote } from "../../domaine/modele/Note";
+import type { CertificatEtablissement } from "../../domaine/modele/Signature";
 
 const CHEMIN = "/administration/modeles-notes";
+const CERTIFICAT: CertificatEtablissement = { sujet: "CN=CISSS de la Côte-Nord", emetteur: "CN=AC Santé Québec",
+  valideDu: "2026-01-15T12:00:00Z", valideAu: "2027-01-15T12:00:00Z", empreinte: "0123456789abcdef0123456789abcdef" };
 const MODELE: ModeleNote = { id: "modele-1", code: "REVISION", libelles: { "fr-CA": "Révision", "en-CA": "Review" }, typeDocument: "NOTE-ATB",
   corps: "Intervention : {{type}}.", estActif: true, version: 0 };
 
@@ -23,6 +26,20 @@ function rendre(notes = new NotesMemoire([MODELE]), langue = "fr-CA") {
 
 function modale(): HTMLElement {
   return screen.getByRole("dialog");
+}
+
+function avecCertificat(): NotesMemoire {
+  const notes = new NotesMemoire([MODELE]);
+  notes.parametresSignature = { strategie: "PLATEFORME", certificat: CERTIFICAT };
+  return notes;
+}
+
+async function choisirSignature(notes: NotesMemoire, strategie: string) {
+  const utilisateur = userEvent.setup();
+  const rendu = rendre(notes);
+  await utilisateur.selectOptions(await screen.findByLabelText("Qui scelle les notes signées"), strategie);
+  await utilisateur.click(screen.getByRole("button", { name: "Enregistrer la stratégie de signature" }));
+  return rendu;
 }
 
 async function creer(corps: string) {
@@ -53,6 +70,16 @@ const ETATS: readonly (readonly [string, () => Promise<{ container: HTMLElement 
     const rendu = rendre(new NotesMemoire([{ ...MODELE, typeDocument: "ANCIEN" }]));
     await utilisateur.click(await screen.findByRole("button", { name: "Modifier le modèle REVISION" }));
     await within(modale()).findByLabelText("Type de document");
+    return rendu;
+  }],
+  ["signature avec certificat", async () => {
+    const rendu = rendre(avecCertificat());
+    await screen.findByText("CN=AC Santé Québec");
+    return rendu;
+  }],
+  ["cachet refusé sans certificat", async () => {
+    const rendu = await choisirSignature(new NotesMemoire([MODELE]), "ETABLISSEMENT");
+    await screen.findByText(/Aucun certificat valide de l'établissement/);
     return rendu;
   }],
 ];
@@ -221,5 +248,41 @@ describe("modèles de note (VM-13, EF-14, EF-16)", () => {
 
     // Assert
     expect(await within(modale()).findByRole("alert")).toBeInTheDocument();
+  });
+
+  it("décrit le certificat de l'établissement déclaré, sans sa clé (VM-13d)", async () => {
+    // Act
+    rendre(avecCertificat(), "en-CA");
+
+    // Assert
+    expect(await screen.findByText("CN=CISSS de la Côte-Nord")).toBeInTheDocument();
+    expect(screen.getByText("0123456789abcdef0123456789abcdef")).toBeInTheDocument();
+    expect(screen.getByText(/^From .*2026 to .*2027$/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Who seals signed notes")).toHaveValue("PLATEFORME");
+  });
+
+  it("fait sceller les notes par le certificat de l'établissement (VM-13d)", async () => {
+    // Arrange
+    const notes = avecCertificat();
+
+    // Act
+    await choisirSignature(notes, "ETABLISSEMENT");
+
+    // Assert
+    expect(await screen.findByText("Stratégie de signature enregistrée.")).toBeInTheDocument();
+    expect(notes.parametresSignature.strategie).toBe("ETABLISSEMENT");
+  });
+
+  it("dit qu'aucun certificat n'est déclaré et explique le refus du cachet de l'établissement (VM-13d)", async () => {
+    // Arrange
+    const notes = new NotesMemoire([MODELE]);
+
+    // Act
+    await choisirSignature(notes, "ETABLISSEMENT");
+
+    // Assert
+    expect(await screen.findByText(/Aucun certificat valide de l'établissement/)).toBeInTheDocument();
+    expect(screen.getByText(/seule la plateforme peut sceller les notes/)).toBeInTheDocument();
+    expect(notes.parametresSignature.strategie).toBe("PLATEFORME");
   });
 });

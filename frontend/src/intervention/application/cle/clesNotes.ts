@@ -6,6 +6,7 @@ export const clesNotes = {
   parametresDepot: (locataire: string) => ["intervention", locataire, "notes", "depots", "parametres"] as const,
   depots: (locataire: string, page: number, statut: string | null) => ["intervention", locataire, "notes", "depots", page, statut] as const,
   depotsNote: (locataire: string, id: string) => ["intervention", locataire, "notes", "depots", "note", id] as const,
+  parametresSignature: (locataire: string) => ["intervention", locataire, "notes", "parametres", "signature"] as const,
   parametres: (locataire: string) => ["intervention", locataire, "notes", "parametres"] as const,
   parIntervention: (locataire: string, intervention: string) => ["intervention", locataire, "notes", "intervention", intervention] as const,
   note: (locataire: string, id: string) => ["intervention", locataire, "notes", "note", id] as const,

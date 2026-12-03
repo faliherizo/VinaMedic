@@ -3,14 +3,13 @@ package ca.vinaitsolution.vinamedic.intervention.application.commande.gestionnai
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinamedic.intervention.application.commande.DefinirParametresNotesCommande;
 import ca.vinaitsolution.vinamedic.intervention.domaine.port.ParametresNotesRepository;
-import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.ParametresNotes;
 
 import java.util.Optional;
 import java.util.UUID;
 
 /**
  * Désigne le type d'identifiant imprimé comme NAM (EF-16) ; un identifiant mal formé est refusé sur son champ (400). La stratégie de
- * dépôt du tenant (VM-13c) est conservée.
+ * dépôt (VM-13c) et de signature (VM-13d) du tenant sont conservées.
  */
 public class DefinirParametresNotesGestionnaire {
 
@@ -24,7 +23,7 @@ public class DefinirParametresNotesGestionnaire {
 
     public void traiter(DefinirParametresNotesCommande commande) {
         Optional<UUID> type = commande.typeAssuranceMaladie().map(DefinirParametresNotesGestionnaire::uuid);
-        parametres.enregistrer(commande.locataire(), new ParametresNotes(type, parametres.lire(commande.locataire()).depot()));
+        parametres.enregistrer(commande.locataire(), parametres.lire(commande.locataire()).avecTypeAssuranceMaladie(type));
     }
 
     private static UUID uuid(String saisi) {

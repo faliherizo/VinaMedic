@@ -12,6 +12,8 @@ import ca.vinaitsolution.vinamedic.intervention.application.commande.gestionnair
 import ca.vinaitsolution.vinamedic.intervention.application.commande.gestionnaire.ModifierModeleNoteGestionnaire;
 import ca.vinaitsolution.vinamedic.intervention.application.commande.gestionnaire.ModifierNoteGestionnaire;
 import ca.vinaitsolution.vinamedic.intervention.application.commande.gestionnaire.SignerNoteGestionnaire;
+import ca.vinaitsolution.vinamedic.intervention.application.port.CachetPdf;
+import ca.vinaitsolution.vinamedic.intervention.application.port.CertificatsEtablissement;
 import ca.vinaitsolution.vinamedic.intervention.application.port.InterventionLecture;
 import ca.vinaitsolution.vinamedic.intervention.application.port.ModeleNoteLecture;
 import ca.vinaitsolution.vinamedic.intervention.application.port.NoteLecture;
@@ -39,14 +41,11 @@ import ca.vinaitsolution.vinamedic.intervention.infrastructure.persistance.adapt
 import ca.vinaitsolution.vinamedic.intervention.infrastructure.persistance.depot.NoteDepot;
 import ca.vinaitsolution.vinamedic.intervention.infrastructure.persistance.depot.SignatureNoteDepot;
 import ca.vinaitsolution.vinamedic.intervention.infrastructure.persistance.depot.VersionNoteDepot;
-import ca.vinaitsolution.vinamedic.intervention.infrastructure.proprietes.ProprietesSignatureNotes;
-import ca.vinaitsolution.vinamedic.intervention.infrastructure.signature.adaptateur.ScellementEd25519Adaptateur;
 import ca.vinaitsolution.vinamedic.parcours.application.port.AdmissionsPatient;
 import ca.vinaitsolution.vinamedic.patient.application.port.DonneesNotePatient;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.env.Environment;
 import org.springframework.core.io.ClassPathResource;
 
 import java.io.IOException;
@@ -56,13 +55,6 @@ import java.time.Clock;
 /** Notes évolutives (VM-13) : sceau de la plateforme, rendu PDF, gestionnaires. */
 @Configuration
 public class ConfigurationNotes {
-
-    /** Clé du coffre exigée hors développement local et essais (ADR 0054). */
-    @Bean
-    ScellementNotes scellementNotes(ProprietesSignatureNotes proprietes, Environment environnement) {
-        return environnement.matchesProfiles("local", "test") ? ScellementEd25519Adaptateur.depuis(proprietes)
-                : ScellementEd25519Adaptateur.exige(proprietes);
-    }
 
     @Bean
     RenduNotePdf renduNotePdf(MessageSource messages, Clock horloge) throws IOException {
@@ -119,8 +111,9 @@ public class ConfigurationNotes {
     }
 
     @Bean
-    LireParametresNotesGestionnaire lireParametresNotesGestionnaire(ParametresNotesRepository parametres) {
-        return new LireParametresNotesGestionnaire(parametres);
+    LireParametresNotesGestionnaire lireParametresNotesGestionnaire(ParametresNotesRepository parametres,
+                                                                    CertificatsEtablissement certificats) {
+        return new LireParametresNotesGestionnaire(parametres, certificats);
     }
 
     @Bean
@@ -179,8 +172,8 @@ public class ConfigurationNotes {
     }
 
     @Bean
-    AssemblageNotePdf.Edition editionAssemblageNote(RenduNotePdf rendu, Horloge horloge, Clock horlogeSysteme) {
-        return new AssemblageNotePdf.Edition(rendu, horloge, horlogeSysteme.getZone());
+    AssemblageNotePdf.Edition editionAssemblageNote(RenduNotePdf rendu, CachetPdf cachet, Horloge horloge, Clock horlogeSysteme) {
+        return new AssemblageNotePdf.Edition(rendu, cachet, horloge, horlogeSysteme.getZone());
     }
 
     @Bean

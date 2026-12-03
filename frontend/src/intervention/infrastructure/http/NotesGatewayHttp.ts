@@ -8,7 +8,8 @@ import type { ModeleNote, Note, NoteResume, SaisieModeleNote, TypeIdentifiantNot
 import type { DepotDto, ModeleNoteDto, NoteDto, NoteResumeDto, PageDepotsDto, ParametresNotesDto, VerificationNoteDto } from "../dto/NoteDto";
 import type { ValeurProposeeDto } from "../dto/InterventionDto";
 import { versValeurProposee } from "../mappeur/mappeurIntervention";
-import { versDepot, versModele, versNote, versParametresDepot, versResume, versVerification } from "../mappeur/mappeurNote";
+import { versDepot, versModele, versNote, versParametresDepot, versParametresSignature, versResume, versVerification } from "../mappeur/mappeurNote";
+import type { ParametresSignature } from "../../domaine/modele/Signature";
 
 const BASE = "/api/v1/intervention";
 const MODELES = `${BASE}/modeles-notes`;
@@ -51,6 +52,14 @@ export class NotesGatewayHttp implements NotesGateway {
 
   async lireParametresDepot(): Promise<ParametresDepot> {
     return versParametresDepot(await this.http.lire<ParametresNotesDto>(PARAMETRES));
+  }
+
+  async lireParametresSignature(): Promise<ParametresSignature> {
+    return versParametresSignature(await this.http.lire<ParametresNotesDto>(PARAMETRES));
+  }
+
+  async definirSignature(strategie: string): Promise<void> {
+    await this.http.remplacer<unknown>(`${PARAMETRES}/signature`, { strategie });
   }
 
   async definirDepot(saisie: SaisieDepot): Promise<void> {

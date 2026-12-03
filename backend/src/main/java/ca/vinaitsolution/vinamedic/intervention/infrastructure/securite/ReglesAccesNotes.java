@@ -37,7 +37,7 @@ public class ReglesAccesNotes implements ReglesAcces {
                 .requestMatchers(HttpMethod.POST, MODELES).hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.PUT, MODELES + "/*").hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.GET, PARAMETRES).hasAnyAuthority(ADMINISTRER, ReglesAccesDepots.ADMINISTRER)
-                .requestMatchers(HttpMethod.PUT, PARAMETRES).hasAuthority(ADMINISTRER)
+                .requestMatchers(HttpMethod.PUT, PARAMETRES, PARAMETRES + "/signature").hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.GET, NOTES_INTERVENTION, NOTES + "/*", NOTES + "/*/verification")
                 .hasAuthority(ReglesAccesIntervention.LIRE)
                 .requestMatchers(HttpMethod.POST, NOTES_INTERVENTION).hasAuthority(REDIGER)
