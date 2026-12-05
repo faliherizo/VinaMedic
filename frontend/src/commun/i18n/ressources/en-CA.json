@@ -2837,6 +2837,7 @@
       "passage-iv-po": "{{molecule}} by the {{voie}} route for {{jours}} days.",
       "molecule-surveillee": "Monitored antibiotic given: {{molecules}}.",
       "prescription-hors-parametres": "{{molecule}}: dose of {{dose}} {{unite}} outside parameter {{parametre}} ({{seuil}} {{unite}}).",
+      "ajustement-renal": "{{molecule}} ongoing; {{valeur}} {{unite}} on {{preleveLe}} (threshold: {{seuil}} {{unite}}).",
       "prophylaxie-choix": "{{typeChirurgie}} (incision {{incision}}): {{molecule}} is not a recommended antibiotic.",
       "prophylaxie-precoce": "{{typeChirurgie}} (incision {{incision}}): {{molecule}} given {{minutes}} min before incision (at most {{seuil}} min).",
       "prophylaxie-tardive": "{{typeChirurgie}} (incision {{incision}}): {{molecule}} given {{minutes}} min after incision.",
@@ -2849,6 +2850,7 @@
       "PASSAGE_IV_PO": "Switch from parenteral to oral route",
       "MOLECULE_SURVEILLEE": "Monitored molecule prescribed",
       "PRESCRIPTION_HORS_PARAMETRES": "Prescription out of parameters (warning)",
+      "AJUSTEMENT_RENAL": "Renal adjustment to review (creatinine at threshold)",
       "PROPHYLAXIE_CHOIX": "Surgical prophylaxis: antibiotic choice",
       "PROPHYLAXIE_MOMENT": "Surgical prophylaxis: timing before incision",
       "PROPHYLAXIE_PROLONGEE": "Surgical prophylaxis: duration after surgery"
@@ -2869,7 +2871,9 @@
       "moleculesRecommandees": "Recommended molecules (comma-separated codes)",
       "minutesAvantMax": "Minutes before incision, at most",
       "dureeMaxHeures": "Duration after surgery, at most (hours)",
-      "typesChirurgie": "Targeted surgery types (comma-separated codes; all if empty)"
+      "typesChirurgie": "Targeted surgery types (comma-separated codes; all if empty)",
+      "analyse": "Tracked test (catalogue code, e.g. creatinine)",
+      "seuil": "Threshold (unit of the test)"
     },
     "regles": {
       "titre": "Screening rules",

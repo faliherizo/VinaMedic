@@ -11,6 +11,7 @@ import ca.vinaitsolution.vinamedic.decision.application.port.EchellePriorites;
 import ca.vinaitsolution.vinamedic.decision.application.vue.PrioriteVue;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.ActeChirurgical;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.ContexteUsager;
+import ca.vinaitsolution.vinamedic.decision.domaine.valeur.MesureSuivie;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.PatientRef;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.Prise;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.ResultatAntibiogramme;
@@ -40,6 +41,7 @@ public final class VoisinsDecision implements EchellePriorites, ContexteClinique
     private final Map<PatientRef, List<Prise>> prises = new HashMap<>();
     private final Map<PatientRef, List<ResultatAntibiogramme>> antibiogrammes = new HashMap<>();
     private final Map<PatientRef, List<ActeChirurgical>> actes = new HashMap<>();
+    private final Map<PatientRef, List<MesureSuivie>> mesures = new HashMap<>();
     private int contextesLus;
     private final Set<String> molecules = new HashSet<>();
     private final Set<String> inactifs = new HashSet<>();
@@ -66,6 +68,12 @@ public final class VoisinsDecision implements EchellePriorites, ContexteClinique
     }
 
     /** Chirurgies de l'usager (VM-11), rendues avec son contexte clinique. */
+    /** Mesures suivies récentes de l'usager (VM-17). */
+    public VoisinsDecision mesures(PatientRef patient, List<MesureSuivie> donnees) {
+        mesures.put(patient, List.copyOf(donnees));
+        return this;
+    }
+
     public VoisinsDecision actes(PatientRef patient, List<ActeChirurgical> donnees) {
         actes.put(patient, List.copyOf(donnees));
         return this;
@@ -109,7 +117,8 @@ public final class VoisinsDecision implements EchellePriorites, ContexteClinique
     public ContexteUsager contexte(LocataireId locataire, PatientRef patient, LocalDate jour) {
         contextesLus++;
         return new ContexteUsager(patient, jour, prises.getOrDefault(patient, List.of()),
-                antibiogrammes.getOrDefault(patient, List.of()), actes.getOrDefault(patient, List.of()));
+                antibiogrammes.getOrDefault(patient, List.of()), actes.getOrDefault(patient, List.of()),
+                mesures.getOrDefault(patient, List.of()));
     }
 
     @Override

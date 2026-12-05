@@ -53,6 +53,15 @@ parallèle.
 | VM-13c | Dépôt des notes signées au dossier de l'usager, par stratégie du tenant (aucun, HL7 MDM^T02/T10 par MLLP, récupération par l'API avec accusé), boîte d'envoi rejouable, divulgation consignée | EF-14, EF-16 | `intervention`, `audit` | VM-13b | E | Fusionnée dans develop — [fiche](VM-13c.md), [ADR 0060](../adr/0060-depot-des-notes-par-strategie-du-tenant.md) |
 | VM-13d | Signature des notes par le certificat de l'établissement (cachet ICP, PAdES), au choix du tenant | EF-15 | `intervention` | VM-13c | E | Fusionnée dans develop — [fiche](VM-13d.md), [ADR 0061](../adr/0061-signature-par-certificat-de-l-etablissement.md) |
 | VM-13e | Signature des notes par le cachet VinaSign de l'organisation (empreinte seule, horodatée RFC 3161, vérifiée hors ligne ; PDF PAdES), troisième stratégie du tenant | EF-15 | `intervention` | VM-13d | E | Fusionnée dans develop — [fiche](VM-13e.md), [ADR 0062](../adr/0062-signature-des-notes-par-vinasign.md) |
+| VM-17 | Ajustement rénal à revoir : créatinine récente au seuil pendant une molécule visée (stratégie de dépistage, analyse désignée par le tenant) | EF-10 | `decision`, `laboratoire` | VM-10, VM-08 | F | En cours — [fiche](VM-17.md) |
+| VM-18 | Médecin prescripteur reçu de la pharmacie (ORC-12) : filtre et tri par médecin dans la consommation et les rapports | EF-04, EF-07 | `pharmacie`, `consommation`, `rapport` | VM-04, VM-15 | F | À faire |
+| VM-19 | Motif d'admission reçu de l'ADT (PV2-3) : filtre et tri des séjours et des listes de travail par motif | EF-17 | `parcours`, `suivi` | VM-09 | F | À faire |
+| VM-20 | Jeux de messages d'eClinibase, Med-Urge et Stat-Urgence : connecteurs paramétrés, acceptation prouvée par système | EF-22 | `integration`, `parcours` | VM-04 | F | À faire |
+| VM-21 | Journal des accès chaîné (empreintes) et écran de consultation | EF-34 | `identite`, `audit` | VM-06 | F | À faire |
+| VM-22 | Couverture des traductions : catalogue fr-CA complet et parité fr-CA / en-CA vérifiés côté client | EF-01 | frontend | — | F | À faire |
+| VM-23 | Conformité à la circulaire 2011-021 et au guide A.P.E.S. 2021 : indicateurs et règles exigés, prouvés | EF-19 | `decision`, `consommation`, `rapport` | VM-07, VM-10 | F | À faire |
+| VM-24 | Processus P1 à P6 de bout en bout (scénario BDD et e2e) | EF-20 | tous | VM-17 à VM-23 | F | À faire |
+| VM-25 | Maquettes de la solution (fiches .md et vues .svg par écran, rattachées aux EF) et écrans alignés | EF-01 à EF-34 | docs, frontend | — | F | À faire |
 | VM-BDD | Scénarios BDD d'acceptation (API réelle, `backend/src/bdd`) des stories fusionnées sans eux : VM-01, 02, 02b, 03, 04, 04b, 05, 06, 07, 08, 10, 14 ; README de `src/bdd` à recaler sur l'AO VinaMedic | EF de ces stories | `backend/src/bdd` | — | D | Fusionnée dans develop — fonctionnalités 13 à 21 de [`src/bdd`](../../backend/src/bdd/README.md) (requêtes décrites en JSON, `EtapesRequetes`) |
 
 EF-01 (français), EF-20 (programme complet) et EF-34 (journal immuable, déjà servi par `audit`) se vérifient à chaque story.

@@ -1,5 +1,7 @@
 package ca.vinaitsolution.vinamedic.decision.infrastructure.config;
 
+import ca.vinaitsolution.vinamedic.pharmacie.application.port.AdministrationsPatient;
+import ca.vinaitsolution.vinamedic.decision.infrastructure.clinique.adaptateur.ContexteCliniqueAdaptateur;
 import ca.vinaitsolution.vinamedic.commun.application.port.AnnuaireAuteurs;
 import ca.vinaitsolution.vinamedic.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
@@ -175,5 +177,11 @@ public class ConfigurationDecision {
     PassageQuotidienAdaptateur passageQuotidienAdaptateur(RepertoireLocatairesActifs locataires, ReevaluerGestionnaire reevaluation,
                                                           PlatformTransactionManager transactions) {
         return new PassageQuotidienAdaptateur(locataires, reevaluation, new TransactionTemplate(transactions));
+    }
+
+    /** Ports publiés de la pharmacie lus par le contexte clinique du dépistage. */
+    @Bean
+    ContexteCliniqueAdaptateur.Pharmacie pharmacieDepistage(AdministrationsPatient administrations, ReferentielAntimicrobiens referentiel) {
+        return new ContexteCliniqueAdaptateur.Pharmacie(administrations, referentiel);
     }
 }

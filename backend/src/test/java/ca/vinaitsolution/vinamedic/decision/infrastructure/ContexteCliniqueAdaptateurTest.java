@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinamedic.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.decision.domaine.entite.Chirurgie;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.ContexteUsager;
+import ca.vinaitsolution.vinamedic.decision.domaine.valeur.MesureSuivie;
 import ca.vinaitsolution.vinamedic.decision.doublure.ChirurgiesMemoire;
 import ca.vinaitsolution.vinamedic.decision.doublure.ProphylaxieFabrique;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.PatientRef;
@@ -38,6 +39,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 class ContexteCliniqueAdaptateurTest {
 
     private static final int PAGES = 25;
+    private static final MesureSuivie CREATININE = new MesureSuivie("CREAT", new BigDecimal("131"), "µmol/L",
+            AUJOURDHUI.atTime(7, 30));
 
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final PatientRef patient = new PatientRef(UUID.randomUUID());
@@ -85,8 +88,8 @@ class ContexteCliniqueAdaptateurTest {
         // Arrange
         Chirurgie opere = ProphylaxieFabrique.chirurgie(locataire, patient);
         actes.ajouter(opere);
-        ContexteCliniqueAdaptateur adaptateur = new ContexteCliniqueAdaptateur(administrations, new VoisinsDecision(), historique,
-                actes);
+        ContexteCliniqueAdaptateur adaptateur = new ContexteCliniqueAdaptateur(new ContexteCliniqueAdaptateur.Pharmacie(administrations,
+                new VoisinsDecision()), historique, actes, (tenant, usager, jour) -> List.of(CREATININE));
 
         // Act
         ContexteUsager contexte = adaptateur.contexte(locataire, patient, AUJOURDHUI);
@@ -96,6 +99,7 @@ class ContexteCliniqueAdaptateurTest {
         assertThat(pagesLues.subList(1, pagesLues.size())).containsExactlyElementsOf(java.util.stream.IntStream
                 .rangeClosed(PAGES - 19, PAGES).boxed().toList());
         assertThat(contexte.actes()).containsExactly(opere.acte());
+        assertThat(contexte.mesures()).containsExactly(CREATININE);
         assertThat(contexte.prises()).hasSize(19).allSatisfy(prise -> {
             assertThat(prise.molecule()).isEqualTo("MERO");
             assertThat(prise.codeAtc()).isEqualTo("J01DH02");
@@ -128,8 +132,8 @@ class ContexteCliniqueAdaptateurTest {
         };
 
         // Act
-        ContexteUsager contexte = new ContexteCliniqueAdaptateur(unePage, new VoisinsDecision(), historique, actes)
-                .contexte(locataire, patient, AUJOURDHUI);
+        ContexteUsager contexte = new ContexteCliniqueAdaptateur(new ContexteCliniqueAdaptateur.Pharmacie(unePage, new VoisinsDecision()),
+                historique, actes, (tenant, usager, jour) -> List.of()).contexte(locataire, patient, AUJOURDHUI);
 
         // Assert
         assertThat(contexte.prises()).hasSize(1);
