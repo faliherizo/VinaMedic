@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinamedic.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.decision.application.port.ActesChirurgicaux;
 import ca.vinaitsolution.vinamedic.decision.application.port.ContexteClinique;
+import ca.vinaitsolution.vinamedic.decision.application.port.MesuresCliniques;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.ContexteUsager;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.PatientRef;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.Prise;
@@ -33,7 +34,7 @@ import java.util.stream.IntStream;
  * Contexte clinique constitué par les ports publiés (types neutres) de {@code pharmacie} et {@code microbiologie} (ADR 0048) :
  * les {@value #PAGES_MAXIMUM} dernières pages d'administrations en vigueur de l'horizon (les plus récentes comptent), restreintes
  * aux molécules sous surveillance le jour de l'évaluation (EF-24) ; au plus {@value #ANTIBIOGRAMMES_MAXIMUM} antibiogrammes ; les
- * chirurgies non annulées du même horizon (VM-11, port {@code ActesChirurgicaux} du module).
+ * chirurgies non annulées du même horizon (VM-11, port {@code ActesChirurgicaux} du module) ; les mesures suivies récentes (VM-17).
  */
 @Component
 public class ContexteCliniqueAdaptateur implements ContexteClinique {
@@ -45,13 +46,19 @@ public class ContexteCliniqueAdaptateur implements ContexteClinique {
     private final ReferentielAntimicrobiens referentiel;
     private final HistoriqueAntibiogrammes antibiogrammes;
     private final ActesChirurgicaux actes;
+    private final MesuresCliniques mesures;
 
-    public ContexteCliniqueAdaptateur(AdministrationsPatient administrations, ReferentielAntimicrobiens referentiel,
-                                      HistoriqueAntibiogrammes antibiogrammes, ActesChirurgicaux actes) {
-        this.administrations = administrations;
-        this.referentiel = referentiel;
+    /** Ports publiés de la pharmacie : administrations en vigueur et référentiel des antimicrobiens. */
+    public record Pharmacie(AdministrationsPatient administrations, ReferentielAntimicrobiens referentiel) {
+    }
+
+    public ContexteCliniqueAdaptateur(Pharmacie pharmacie, HistoriqueAntibiogrammes antibiogrammes, ActesChirurgicaux actes,
+                                      MesuresCliniques mesures) {
+        this.administrations = pharmacie.administrations();
+        this.referentiel = pharmacie.referentiel();
         this.antibiogrammes = antibiogrammes;
         this.actes = actes;
+        this.mesures = mesures;
     }
 
     @Override
@@ -70,7 +77,7 @@ public class ContexteCliniqueAdaptateur implements ContexteClinique {
                         new PeriodePrelevementVue(jour.minusDays(HORIZON_JOURS).atStartOfDay(), jour.plusDays(1).atStartOfDay()),
                         ANTIBIOGRAMMES_MAXIMUM).stream().map(ContexteCliniqueAdaptateur::resultat).toList();
         return new ContexteUsager(patient, jour, prises, resultats,
-                actes.recents(locataire, patient, jour.minusDays(HORIZON_JOURS), jour));
+                actes.recents(locataire, patient, jour.minusDays(HORIZON_JOURS), jour), mesures.recentes(locataire, patient, jour));
     }
 
     private List<AdministrationPublieeVue> administrations(LocataireId locataire, String usager, LocalDate jour) {

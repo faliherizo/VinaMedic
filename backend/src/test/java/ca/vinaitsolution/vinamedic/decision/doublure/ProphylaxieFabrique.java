@@ -42,7 +42,7 @@ public final class ProphylaxieFabrique {
     }
 
     public static ContexteUsager contexte(List<Prise> prises, List<ActeChirurgical> actes) {
-        return new ContexteUsager(new PatientRef(UUID.randomUUID()), DecisionFabrique.AUJOURDHUI, prises, List.of(), actes);
+        return new ContexteUsager(new PatientRef(UUID.randomUUID()), DecisionFabrique.AUJOURDHUI, prises, List.of(), actes, List.of());
     }
 
     /** Paramètres communs (fenêtre de 7 jours, tous types) et paramètres propres. */

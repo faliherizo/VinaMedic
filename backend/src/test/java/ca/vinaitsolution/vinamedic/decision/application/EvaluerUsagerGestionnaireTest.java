@@ -1,5 +1,8 @@
 package ca.vinaitsolution.vinamedic.decision.application;
 
+import java.math.BigDecimal;
+import ca.vinaitsolution.vinamedic.decision.domaine.politique.PolitiqueAjustementRenal;
+import ca.vinaitsolution.vinamedic.decision.domaine.valeur.MesureSuivie;
 import ca.vinaitsolution.vinamedic.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.decision.application.commande.EvaluerUsagerCommande;
@@ -38,6 +41,7 @@ import static ca.vinaitsolution.vinamedic.decision.doublure.DecisionFabrique.AUJ
 import static ca.vinaitsolution.vinamedic.decision.doublure.DecisionFabrique.MAINTENANT;
 import static ca.vinaitsolution.vinamedic.decision.doublure.DecisionFabrique.REDACTEUR;
 import static ca.vinaitsolution.vinamedic.decision.doublure.DecisionFabrique.SUGGESTION;
+import static ca.vinaitsolution.vinamedic.decision.doublure.DecisionFabrique.ajustementRenal;
 import static ca.vinaitsolution.vinamedic.decision.doublure.DecisionFabrique.approuvee;
 import static ca.vinaitsolution.vinamedic.decision.doublure.DecisionFabrique.brouillon;
 import static ca.vinaitsolution.vinamedic.decision.doublure.DecisionFabrique.dureeMax;
@@ -103,6 +107,22 @@ class EvaluerUsagerGestionnaireTest {
         });
         assertThat(voisins.publies()).singleElement().isInstanceOfSatisfying(AlerteEmise.class, emise ->
                 assertThat(emise.raison()).isEqualTo(AlerteEmise.CREEE));
+    }
+
+    @Test
+    void doitAlerterSurUneCreatinineAuSeuilPendantUneMoleculeViseeEnCours() {
+        // Arrange
+        regles.ajouter(approuvee(locataire, "RENAL", ajustementRenal("MERO", "120", AUJOURDHUI)));
+        voisins.mesures(patient, List.of(new MesureSuivie("CREAT", new BigDecimal("152"), "µmol/L", AUJOURDHUI.atTime(7, 30))));
+
+        // Act
+        evaluation.traiter(commande);
+
+        // Assert
+        assertThat(ouvertes()).singleElement().satisfies(alerte -> {
+            assertThat(alerte.motifCode()).isEqualTo(PolitiqueAjustementRenal.MOTIF);
+            assertThat(alerte.motifArguments()).containsEntry("valeur", "152").containsEntry("seuil", "120");
+        });
     }
 
     @Test

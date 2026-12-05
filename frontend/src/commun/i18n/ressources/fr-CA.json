@@ -2837,6 +2837,7 @@
       "passage-iv-po": "{{molecule}} par voie {{voie}} depuis {{jours}} jours.",
       "molecule-surveillee": "Antibiotique sous surveillance administré : {{molecules}}.",
       "prescription-hors-parametres": "{{molecule}} : dose de {{dose}} {{unite}} hors du paramètre {{parametre}} ({{seuil}} {{unite}}).",
+      "ajustement-renal": "{{molecule}} en cours ; {{valeur}} {{unite}} le {{preleveLe}} (seuil : {{seuil}} {{unite}}).",
       "prophylaxie-choix": "{{typeChirurgie}} (incision {{incision}}) : {{molecule}} n'est pas un antibiotique recommandé.",
       "prophylaxie-precoce": "{{typeChirurgie}} (incision {{incision}}) : {{molecule}} administré {{minutes}} min avant l'incision (au plus {{seuil}} min).",
       "prophylaxie-tardive": "{{typeChirurgie}} (incision {{incision}}) : {{molecule}} administré {{minutes}} min après l'incision.",
@@ -2849,6 +2850,7 @@
       "PASSAGE_IV_PO": "Passage de la voie parentérale à la voie orale",
       "MOLECULE_SURVEILLEE": "Molécule sous surveillance prescrite",
       "PRESCRIPTION_HORS_PARAMETRES": "Prescription hors paramètres (avertissement)",
+      "AJUSTEMENT_RENAL": "Ajustement rénal à revoir (créatinine au seuil)",
       "PROPHYLAXIE_CHOIX": "Antibioprophylaxie : choix de l'antibiotique",
       "PROPHYLAXIE_MOMENT": "Antibioprophylaxie : moment avant l'incision",
       "PROPHYLAXIE_PROLONGEE": "Antibioprophylaxie : durée après la chirurgie"
@@ -2869,7 +2871,9 @@
       "moleculesRecommandees": "Molécules recommandées (codes séparés par des virgules)",
       "minutesAvantMax": "Minutes avant l'incision, au plus",
       "dureeMaxHeures": "Durée après la chirurgie, au plus (heures)",
-      "typesChirurgie": "Types de chirurgie visés (codes séparés par des virgules ; tous si vide)"
+      "typesChirurgie": "Types de chirurgie visés (codes séparés par des virgules ; tous si vide)",
+      "analyse": "Analyse suivie (code du catalogue, ex. créatinine)",
+      "seuil": "Seuil (unité de l'analyse)"
     },
     "regles": {
       "titre": "Règles de dépistage",

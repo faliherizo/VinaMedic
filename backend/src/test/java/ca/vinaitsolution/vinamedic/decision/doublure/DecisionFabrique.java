@@ -51,6 +51,12 @@ public final class DecisionFabrique {
         return contenu(TypeCritere.DUREE_DEPASSEE, Map.of("dureeMaxJours", String.valueOf(jours)), effetDu);
     }
 
+    /** Ajustement rénal (VM-17) : molécules visées, analyse du catalogue, seuil et fenêtre de 3 jours. */
+    public static ContenuRegle ajustementRenal(String molecules, String seuil, LocalDate effetDu) {
+        return contenu(TypeCritere.AJUSTEMENT_RENAL, Map.of("molecules", molecules, "analyse", "CREAT", "seuil", seuil,
+                "fenetreJours", "3"), effetDu);
+    }
+
     /** Règle et son premier brouillon, rédigés aujourd'hui par le rédacteur. */
     public static RegleDepistage brouillon(LocataireId locataire, String code, ContenuRegle contenu) {
         return RegleDepistage.nouvelle(new RegleDepistage.Identite(new RegleId(UUID.randomUUID()), locataire, new CodeRegle(code)),
