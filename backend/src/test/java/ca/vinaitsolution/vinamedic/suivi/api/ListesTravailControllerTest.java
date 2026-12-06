@@ -32,6 +32,7 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -158,6 +159,48 @@ class ListesTravailControllerTest extends IntegrationPostgres {
         // Assert
         reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("tri"))
                 .andExpect(jsonPath("$.erreurs[0].code").value("suivi.liste-travail.tri-invalide"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"PNEU,2", "IC,0"})
+    void doitFiltrerParMotifDAdmission(String motif, int attendus) throws Exception {
+        // Arrange
+        String liste = creer("{\"nom\":\"Motif " + motif + "\",\"nature\":\"UNITE\",\"uniteId\":\"" + unite + "\"}");
+        admettre(unite, "2026-11-10T09:00", "M", 40);
+        admettre(unite, "2026-11-10T10:00", "F", 91);
+
+        // Act
+        ResultActions reponse = lire(pharmacienne, LISTES + "/" + liste + "/usagers?motif=" + motif);
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.total").value(attendus));
+    }
+
+    @Test
+    void doitExporterSeulementLesUsagersDuMotifDemande() throws Exception {
+        // Arrange
+        String liste = creer("{\"nom\":\"Export motif\",\"nature\":\"UNITE\",\"uniteId\":\"" + unite + "\"}");
+        admettre(unite, "2026-11-10T09:00", "F", 70);
+
+        // Act
+        MvcResult resultat = lire(pharmacienne, LISTES + "/" + liste + "/export?format=xlsx&motif=IC").andReturn();
+
+        // Assert
+        assertThat(resultat.getResponse().getStatus()).isEqualTo(200);
+        assertThat(ligne(resultat.getResponse().getContentAsByteArray(), 1)).isNull();
+    }
+
+    @Test
+    void doitRefuserUnMotifTropLongEnNommantLeParametre() throws Exception {
+        // Arrange
+        String liste = creer("{\"nom\":\"Motif trop long\",\"nature\":\"PERSONNELLE\"}");
+
+        // Act
+        ResultActions reponse = lire(pharmacienne, LISTES + "/" + liste + "/usagers?motif=" + "M".repeat(21));
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("motif"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("suivi.liste-travail.motif-trop-long"));
     }
 
     @Test

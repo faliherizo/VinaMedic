@@ -68,6 +68,8 @@ public class CompositionUsagersListe {
         return visibles.stream().map(membre -> usager(membre, Optional.ofNullable(sejours.get(membre.usager().valeur())),
                         Optional.ofNullable(alertes.get(membre.usager().valeur())), maintenant))
                 .filter(usager -> !criteres.enAlerteSeulement() || usager.alertes().ouvertes() > 0)
+                .filter(usager -> criteres.retientMotif(usager.sejour().map(UsagerListeVue.SejourVue::clinique)
+                        .flatMap(UsagerListeVue.Clinique::motif).map(UsagerListeVue.CodeVue::code)))
                 .sorted(TriUsagersListe.comparateur(criteres.tri(), criteres.estDescendant())).toList();
     }
 

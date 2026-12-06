@@ -57,6 +57,7 @@ import vm13e from "../donnees/vm13e-vinasign.json" with { type: "json" };
 import vm15 from "../donnees/vm15-rapports.json" with { type: "json" };
 import vm16 from "../donnees/vm16-correlations.json" with { type: "json" };
 import vm18 from "../donnees/vm18-medecin-prescripteur.json" with { type: "json" };
+import vm19 from "../donnees/vm19-motif-admission.json" with { type: "json" };
 import vm14 from "../donnees/vm14-antibiogramme-cumule.json" with { type: "json" };
 import vm07 from "../donnees/vm07-consommation.json" with { type: "json" };
 import vm08 from "../donnees/vm08-ligne-du-temps.json" with { type: "json" };
@@ -982,4 +983,17 @@ export const VM18 = {
   /** Gabarit RAS de VM-07, l'ORC remplacé par celui qui porte le prescripteur. */
   administration: { evenement: "O17", segments: vm07.administration.segments
     .map((segment) => (segment.startsWith("ORC|") ? vm18.ordre : segment)) } satisfies GabaritHl7,
+};
+
+exiger(Object.values(vm19.usagers).every((id) => /^[0-9a-f-]{36}$/.test(id)), "VM-19 : usagers de démonstration désignés par UUID");
+exiger(new Set(Object.values(vm19.usagers).map((id) => id.slice(0, 8))).size === Object.keys(vm19.usagers).length,
+  "VM-19 : identifiants courts (8 caractères) distincts");
+exiger(vm19.motifs.retenu.length <= 20 && vm19.motifs.tropLong.length > 20, "VM-19 : motif retenu ≤ 20 caractères, motif refusé > 20");
+exiger(vm19.listeUnite === vm09.listeUnite.nom, "VM-19 : même liste d'unité de démonstration que VM-09");
+export const VM19 = {
+  ...vm19,
+  /** Identifiants courts affichés par la liste (8 premiers caractères). */
+  courts: { pneumonie: vm19.usagers.pneumonie.slice(0, 8), orthopedie: vm19.usagers.orthopedie.slice(0, 8) },
+  attendus: Object.fromEntries(Object.entries(vm19.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
+    Readonly<Record<keyof typeof vm19.attendus, string>>,
 };

@@ -72,7 +72,8 @@ export class ListesTravailMemoire implements ListesTravailGateway {
 
   consulterUsagers(liste: string, criteres: CriteresListe, numero: number): Promise<PageDe<UsagerListe>> {
     this.appels.push(`usagers ${liste} ${criteres.tri} ${criteres.ordre} ${String(criteres.enAlerte)} ${String(numero)}`);
-    const membres = (this.usagers[liste] ?? []).filter((usager) => !criteres.enAlerte || usager.alertes.ouvertes > 0);
+    const membres = (this.usagers[liste] ?? []).filter((usager) => (!criteres.enAlerte || usager.alertes.ouvertes > 0)
+      && (criteres.motif === "" || usager.sejour?.motif?.code === criteres.motif));
     return Promise.resolve(page(membres, numero));
   }
 

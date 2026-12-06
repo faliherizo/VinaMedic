@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { type SyntheticEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
+import { ChampFormulaire, valeurDuChamp } from "../../../commun/ui/composant/ChampFormulaire";
 import { Pagination } from "../../../commun/ui/composant/Pagination";
 import { useEnregistrerFichier } from "../../../commun/ui/composant/useEnregistrerFichier";
 import { useExporterListe } from "../../application/cas-utilisation/useEcrireListesTravail";
@@ -48,8 +49,25 @@ function statut(usagers: ReturnType<typeof useUsagersListe>, t: ReturnType<typeo
   return t("listesTravail.nombre", { count: usagers.data.total });
 }
 
-function Commandes({ liste, criteres, onCriteres, onRenommer }: { readonly liste: ListeTravail; readonly criteres: CriteresListe;
-  readonly onCriteres: (criteres: CriteresListe) => void; readonly onRenommer: () => void }) {
+/** Filtre par motif d'admission (code PV2-3, VM-19) : un refus de l'API est affiché sous le champ et dit quoi corriger. */
+function FiltreMotif({ criteres, erreur, onCriteres }: { readonly criteres: CriteresListe; readonly erreur: unknown;
+  readonly onCriteres: (criteres: CriteresListe) => void }) {
+  const { t } = useTranslation();
+  const filtrer = (evenement: SyntheticEvent<HTMLFormElement>) => {
+    evenement.preventDefault();
+    onCriteres({ ...criteres, motif: valeurDuChamp(new FormData(evenement.currentTarget), "motif").trim() });
+  };
+  return (
+    <form role="search" aria-label={t("listesTravail.filtreMotif")} onSubmit={filtrer} noValidate className="filtre-motif">
+      <ChampFormulaire libelle={t("listesTravail.motif")} nom="motif" erreur={erreur} aide={t("listesTravail.aideMotif")}
+        valeurInitiale={criteres.motif} />
+      <button type="submit">{t("listesTravail.filtrer")}</button>
+    </form>
+  );
+}
+
+function Commandes({ liste, criteres, erreur, onCriteres, onRenommer }: { readonly liste: ListeTravail; readonly criteres: CriteresListe;
+  readonly erreur: unknown; readonly onCriteres: (criteres: CriteresListe) => void; readonly onRenommer: () => void }) {
   const { t } = useTranslation();
   const exporter = useExporterListe(liste.id);
   const enregistrer = useEnregistrerFichier();
@@ -66,6 +84,7 @@ function Commandes({ liste, criteres, onCriteres, onRenommer }: { readonly liste
           onChange={(evenement) => { onCriteres({ ...criteres, enAlerte: evenement.target.checked }); }} />
         {t("listesTravail.enAlerte")}
       </label>
+      <FiltreMotif criteres={criteres} erreur={erreur} onCriteres={onCriteres} />
     </>
   );
 }
@@ -86,7 +105,7 @@ function ListeOuverte({ liste }: { readonly liste: ListeTravail }) {
     <section aria-labelledby="titre-liste-ouverte">
       <h2 id="titre-liste-ouverte">{liste.nom}</h2>
       <Portee liste={liste} unites={unites} />
-      <Commandes liste={liste} criteres={criteres} onCriteres={changer} onRenommer={() => { setRenommage(true); }} />
+      <Commandes liste={liste} criteres={criteres} erreur={usagers.error} onCriteres={changer} onRenommer={() => { setRenommage(true); }} />
       <p role="status">{statut(usagers, t)}</p>
       {usagers.isError && <AlerteErreur erreur={usagers.error} />}
       {usagers.data !== undefined && usagers.data.elements.length > 0 && (

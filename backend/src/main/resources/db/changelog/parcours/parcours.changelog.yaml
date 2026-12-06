@@ -9,8 +9,14 @@ databaseChangeLog:
       file: schema-vm09-index-en-cours.sql
       relativeToChangelogFile: true
   - include:
+      file: schema-vm19-index-raison.sql
+      relativeToChangelogFile: true
+  - include:
       file: volume.sql
       relativeToChangelogFile: true
   - include:
       file: demo-vm09-sejour.sql
+      relativeToChangelogFile: true
+  - include:
+      file: demo-vm19-sejours.sql
       relativeToChangelogFile: true

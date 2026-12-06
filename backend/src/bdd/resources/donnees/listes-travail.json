@@ -24,6 +24,7 @@
     "AGE": {"ordre": "desc", "premier": "Usager A"},
     "DUREE": {"ordre": "desc", "premier": "Usager A"},
     "SEXE": {"ordre": "desc", "premier": "Usager B"},
-    "SPECIALITE": {"ordre": "asc", "premier": "Usager C"}
+    "SPECIALITE": {"ordre": "asc", "premier": "Usager C"},
+    "MOTIF": {"ordre": "asc", "premier": "Usager C"}
   }
 }

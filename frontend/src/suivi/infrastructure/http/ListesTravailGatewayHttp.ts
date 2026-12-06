@@ -5,7 +5,7 @@ import type { ListesTravailGateway, ModificationEntree } from "../../application
 import type {
   CriteresListe, Destinataire, EntreeListe, ListeTravail, NouvelleListe, OptionsListes, PageDe, SuiviUsager, UsagerListe,
 } from "../../domaine/modele/ListesTravail";
-import { requeteUsagers } from "../../domaine/regle/listesTravail";
+import { filtresUsagers, requeteUsagers } from "../../domaine/regle/listesTravail";
 import type {
   DestinataireSuiviDto, EntreeListeDto, ListeTravailDto, OptionsListesTravailDto, PageDto, SuiviUsagerDto, UsagerListeDto,
 } from "../dto/ListesTravailDto";
@@ -56,8 +56,7 @@ export class ListesTravailGatewayHttp implements ListesTravailGateway {
   }
 
   exporter(id: string, criteres: CriteresListe): Promise<FichierTelecharge> {
-    const parametres = new URLSearchParams({ format: "xlsx", tri: criteres.tri, ordre: criteres.ordre });
-    if (criteres.enAlerte) parametres.set("enAlerte", "true");
+    const parametres = filtresUsagers(criteres, new URLSearchParams({ format: "xlsx", tri: criteres.tri, ordre: criteres.ordre }));
     return this.http.telecharger(`${liste(id)}/export?${parametres.toString()}`);
   }
 

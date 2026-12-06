@@ -118,6 +118,21 @@ class ConsulterListeTravailTest {
     }
 
     @Test
+    void doitNeGarderQueLesUsagersDuMotifDAdmissionDemande() {
+        // Arrange
+        ListeTravail liste = enregistrer(PorteeListe.unite(medecine.id()));
+        UUID pneumonie = admettreEnMedecine("2026-11-10T09:00", AtelierListes.Clinique.de("MED", "PNEU", "F", 82));
+        admettreEnMedecine("2026-11-10T10:00", AtelierListes.Clinique.de("CARD", "IC", "F", 70));
+
+        // Act
+        Page<UsagerListeVue> page = consulter(liste, new CriteresListeTravail(ChampTriListe.PRIORITE, false, false, Optional.of("PNEU")),
+                new Pagination(1, 20));
+
+        // Assert
+        assertThat(page.elements()).extracting(UsagerListeVue::patientId).containsExactly(pneumonie);
+    }
+
+    @Test
     void doitNeGarderQueLesUsagersEnAlerte() {
         // Arrange
         ListeTravail liste = enregistrer(PorteeListe.specialite("MED"));

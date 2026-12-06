@@ -51,6 +51,8 @@ export interface CriteresListe {
   readonly tri: ChampTriListe;
   readonly ordre: OrdreTri;
   readonly enAlerte: boolean;
+  /** Code de motif d'admission reçu (PV2-3, VM-19) ; vide : aucun filtre. */
+  readonly motif: string;
 }
 
 export interface EntreeUsager {

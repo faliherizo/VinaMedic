@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { AJOUTE, EN_ALERTE, LISTE_UNITE, listesGarnies } from "./donneesListesTravail";
 import { ListesTravailMemoire } from "./ListesTravailMemoire";
 
-const SANS_FILTRE = { tri: "PRIORITE" as const, ordre: "asc" as const, enAlerte: false };
+const SANS_FILTRE = { tri: "PRIORITE" as const, ordre: "asc" as const, enAlerte: false, motif: "" };
 
 describe("ListesTravailMemoire", () => {
   it("refuse comme l'API une liste ou une version inconnue, et un nom vide", async () => {
