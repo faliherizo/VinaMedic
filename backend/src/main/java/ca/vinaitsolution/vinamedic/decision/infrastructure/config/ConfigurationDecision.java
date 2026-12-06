@@ -28,6 +28,7 @@ import ca.vinaitsolution.vinamedic.decision.application.requete.gestionnaire.Lis
 import ca.vinaitsolution.vinamedic.decision.application.requete.gestionnaire.ListerPrioritesGestionnaire;
 import ca.vinaitsolution.vinamedic.decision.application.requete.gestionnaire.ListerReglesGestionnaire;
 import ca.vinaitsolution.vinamedic.decision.application.requete.gestionnaire.ListerStrategiesGestionnaire;
+import ca.vinaitsolution.vinamedic.decision.application.service.LieuxDesUsagers;
 import ca.vinaitsolution.vinamedic.decision.application.service.UnitesAutorisees;
 import ca.vinaitsolution.vinamedic.decision.application.service.UsagersDesUnites;
 import ca.vinaitsolution.vinamedic.decision.application.validator.ContenuRegleValidator;
@@ -142,9 +143,16 @@ public class ConfigurationDecision {
         return new UsagersDesUnites(sejours, modules, unitesAutoriseesAlertes);
     }
 
+    /** Lieu des usagers d'une page d'alertes : séjours des installations où la lecture des alertes vaut (VM-27, MT-07). */
     @Bean
-    ListerAlertesGestionnaire listerAlertesGestionnaire(AlerteLecture lecture, UsagersDesUnites usagersDesUnitesAlertes, Horloge horloge) {
-        return new ListerAlertesGestionnaire(lecture, usagersDesUnitesAlertes, horloge);
+    LieuxDesUsagers lieuxDesUsagersAlertes(SejoursEnCours sejours, ModulesInactifs modules, UnitesAutorisees unitesAutoriseesAlertes) {
+        return new LieuxDesUsagers(sejours, modules, unitesAutoriseesAlertes);
+    }
+
+    @Bean
+    ListerAlertesGestionnaire listerAlertesGestionnaire(AlerteLecture lecture, UsagersDesUnites usagersDesUnitesAlertes,
+                                                        LieuxDesUsagers lieuxDesUsagersAlertes, Horloge horloge) {
+        return new ListerAlertesGestionnaire(lecture, usagersDesUnitesAlertes, lieuxDesUsagersAlertes, horloge);
     }
 
     @Bean
@@ -154,8 +162,8 @@ public class ConfigurationDecision {
     }
 
     @Bean
-    LireAlerteGestionnaire lireAlerteGestionnaire(AlerteLecture lecture, Horloge horloge) {
-        return new LireAlerteGestionnaire(lecture, horloge);
+    LireAlerteGestionnaire lireAlerteGestionnaire(AlerteLecture lecture, LieuxDesUsagers lieuxDesUsagersAlertes, Horloge horloge) {
+        return new LireAlerteGestionnaire(lecture, lieuxDesUsagersAlertes, horloge);
     }
 
     @Bean

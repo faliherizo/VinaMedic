@@ -15,10 +15,12 @@ const DESESCALADE: InterventionDetaillee = {
   id: "i-1", patientId: "p-1", alerteId: "a-1", du: "2026-11-27", type: { code: "DESESCALADE", libelles: { "fr-CA": "Désescalade", "en-CA": "De-escalation" } },
   resultat: null, recommandation: "Passer à la ceftriaxone", consigneeLe: "2026-11-27T10:00:00Z", consigneePar: "Pharm. Léa Roy",
   dernierSuiviDu: null, entrees: 1, version: 0, historique: [CONSIGNATION],
+  lieu: { installationCode: "HBC", uniteNom: "Soins intensifs" },
 };
 const ARRET: InterventionDetaillee = {
   ...DESESCALADE, id: "i-2", patientId: "p-2", alerteId: null, du: "2026-11-20", type: { code: "ARRET", libelles: { "fr-CA": "Arrêt du traitement" } },
   resultat: { code: "ACCEPTEE", libelles: { "fr-CA": "Acceptée" } }, dernierSuiviDu: "2026-11-21", entrees: 3, consigneePar: null,
+  lieu: null,
   historique: [
     CONSIGNATION,
     { rang: 2, nature: "SUIVI", datee: "2026-11-21", le: "2026-11-21T09:00:00Z", par: "Pharm. Léa Roy", type: null,
@@ -153,6 +155,18 @@ describe("écran des interventions (VM-12, EF-13)", () => {
     expect(within(tableau).getByText("21 novembre 2026")).toBeInTheDocument();
     expect(within(tableau).getByText("Aucun suivi")).toBeInTheDocument();
     expect(screen.getByText("2 interventions correspondent aux filtres.")).toHaveAttribute("role", "status");
+  });
+
+  it("désigne l'usager par son identifiant court, lien vers sa fiche, et écrit son lieu (VM-27, EF-17)", async () => {
+    // Act
+    rendre();
+
+    // Assert
+    const [, desescalade, arret] = within(await screen.findByRole("table")).getAllByRole("row");
+    expect(desescalade).toHaveTextContent(/Fiche de l'usager p-1\s*Soins intensifs \(HBC\)/);
+    expect(arret).toHaveTextContent(/Fiche de l'usager p-2\s*Lieu non disponible/);
+    expect(screen.getByRole("link", { name: "Fiche de l'usager p-1" })).toHaveAttribute("href", "/patients/p-1");
+    expect(screen.getByRole("link", { name: "Fiche de l'usager p-2" })).toHaveAttribute("href", "/patients/p-2");
   });
 
   it("combine types, unités, période et attente de réponse, puis porte les filtres dans l'adresse (VM-26)", async () => {

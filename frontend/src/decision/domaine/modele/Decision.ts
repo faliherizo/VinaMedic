@@ -1,4 +1,5 @@
 import type { Libelles } from "../../../commun/domaine/modele/Libelles";
+import type { LieuUsager } from "../../../commun/domaine/modele/LieuUsager";
 
 /** Page d'une liste paginée côté serveur. */
 export interface PageDe<T> {
@@ -10,7 +11,10 @@ export interface PageDe<T> {
 
 export type EtatAlerte = "NOUVELLE" | "VUE" | "REPORTEE" | "TRAITEE" | "IMPERTINENTE";
 
-/** Alerte (EF-11) : usager, règle, priorité (code, rang), état, motif (code et arguments), suggestion de la règle, version (ETag). */
+/**
+ * Alerte (EF-11) : usager, règle, priorité (code, rang), état, motif (code et arguments), suggestion de la règle, version (ETag) ;
+ * lieu où l'usager séjourne aujourd'hui (VM-27, `null` : sans séjour en cours ou hors de la portée de l'utilisateur).
+ */
 export interface Alerte {
   readonly id: string;
   readonly patientId: string;
@@ -25,6 +29,7 @@ export interface Alerte {
   readonly suggestion: Libelles;
   readonly constateLe: string;
   readonly version: number;
+  readonly lieu: LieuUsager | null;
 }
 
 /** Échelon de l'échelle de priorité du tenant (catalogue désigné). */
@@ -102,9 +107,11 @@ export interface NouvelleRegle {
 
 /**
  * Filtres combinés de la liste des alertes (EF-04, VM-26) : filtres en ET, valeurs d'un même filtre en OU ; un filtre vide ne
- * restreint rien. L'unité est celle où l'usager séjourne aujourd'hui (ADR 0065).
+ * restreint rien. L'unité est celle où l'usager séjourne aujourd'hui (ADR 0065). `patientId` (vide : tous) restreint la liste aux
+ * alertes d'un usager, ouverte depuis sa fiche (VM-27).
  */
 export interface FiltresAlertes {
+  readonly patientId: string;
   readonly etats: readonly EtatAlerte[];
   readonly priorites: readonly string[];
   readonly regles: readonly string[];

@@ -255,6 +255,8 @@ main.connexion { max-width: 40rem; margin: 0 auto; padding: var(--espace); }
 /* ST-27 : tableau croisé valeurs × périodes, défilable dans sa région (focalisable au clavier) ; la page ne défile jamais. */
 .defilement-horizontal { max-width: 100%; overflow-x: auto; }
 .defilement-horizontal table { min-width: 64rem; }
+/* VM-27 : alertes et interventions, usager et lieu compris, tiennent sans défiler à 1280 px ; en deçà, leur région défile. */
+.defilement-horizontal table.tableau-alertes, .defilement-horizontal table.tableau-interventions { min-width: 48rem; }
 
 /*
  * VM-05 : antibiogramme d'une culture — antibiotique × isolat, défilant dans sa région focalisable (la page ne défile jamais).

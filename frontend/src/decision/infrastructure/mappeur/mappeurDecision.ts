@@ -1,4 +1,5 @@
 import { enRequete } from "../../../commun/domaine/regle/parametresUrl";
+import { versLieuUsager } from "../../../commun/infrastructure/mappeur/mappeurLieuUsager";
 import type {
   Alerte, ContenuSaisi, FiltresAlertes, OptionsFiltresAlertes, PageDe, Priorite, RegleDepistage, Strategie, VersionRegle,
 } from "../../domaine/modele/Decision";
@@ -14,7 +15,7 @@ export function versPage<D, M>(page: PageDto<D>, convertir: (dto: D) => M): Page
 export function versAlerte(dto: AlerteDto): Alerte {
   return { id: dto.id, patientId: dto.patientId, regle: dto.regle, strategie: dto.strategie, nature: dto.nature,
     priorite: dto.priorite, etat: dto.etat, estNouvelleDuJour: dto.estNouvelleDuJour, reporteeAu: dto.reporteeAu ?? null,
-    motif: dto.motif, suggestion: dto.suggestion, constateLe: dto.constateLe, version: dto.version };
+    motif: dto.motif, suggestion: dto.suggestion, constateLe: dto.constateLe, version: dto.version, lieu: versLieuUsager(dto.lieu) };
 }
 
 export function versPriorite(dto: PrioriteDto): Priorite {

@@ -473,6 +473,44 @@ public interface PortsPubliesVm07Contrat {
     }
 
     @Test
+    default void doitNeRendreQueLesInstallationsEtLesUnitesDesIdentifiantsDemandes() {
+        // Arrange
+        UUID h1 = UUID.randomUUID();
+        UUID h2 = UUID.randomUUID();
+        UniteVue a = new UniteVue(UUID.randomUUID(), h1, "A", "Unité A");
+        UniteVue b = new UniteVue(UUID.randomUUID(), h1, "B", "Unité B");
+        UniteVue c = new UniteVue(UUID.randomUUID(), h2, "C", "Unité C");
+        installation(tenant(), new Installation(h2, "H2", "Hôpital 2", List.of(c)));
+        installation(tenant(), new Installation(h1, "H1", "Hôpital 1", List.of(b, a)));
+
+        // Act
+        List<InstallationVue> installations = structure().installations(tenant(), Set.of(h2, UUID.randomUUID()));
+
+        // Assert
+        assertThat(installations).extracting(InstallationVue::id, InstallationVue::code)
+                .containsExactly(org.assertj.core.groups.Tuple.tuple(h2, "H2"));
+        assertThat(structure().unites(tenant(), Set.of(c.id(), a.id(), UUID.randomUUID()))).containsExactly(a, c);
+        assertThat(structure().installations(tenant(), Set.of())).isEmpty();
+        assertThat(structure().unites(tenant(), Set.of())).isEmpty();
+    }
+
+    @Test
+    default void doitTenirLesIdentifiantsDUnAutreTenantPourInconnus() {
+        // Arrange
+        UUID h1 = UUID.randomUUID();
+        UniteVue a = new UniteVue(UUID.randomUUID(), h1, "A", "Unité A");
+        installation(tenant(), new Installation(h1, "H1", "Hôpital 1", List.of(a)));
+        LocataireId autre = new LocataireId(UUID.randomUUID());
+
+        // Act
+        List<InstallationVue> installations = structure().installations(autre, Set.of(h1));
+
+        // Assert
+        assertThat(installations).isEmpty();
+        assertThat(structure().unites(autre, Set.of(a.id()))).isEmpty();
+    }
+
+    @Test
     default void doitRetrouverUneInstallationParSonIdentifiantEtUneUniteParSonCode() {
         // Arrange
         UUID h1 = UUID.randomUUID();

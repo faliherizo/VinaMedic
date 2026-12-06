@@ -23,11 +23,14 @@ import ca.vinaitsolution.vinamedic.intervention.application.requete.gestionnaire
 import ca.vinaitsolution.vinamedic.intervention.application.requete.gestionnaire.ListerInterventionsGestionnaire;
 import ca.vinaitsolution.vinamedic.intervention.application.service.Ecritures;
 import ca.vinaitsolution.vinamedic.intervention.application.service.Habillage;
+import ca.vinaitsolution.vinamedic.intervention.application.service.LieuxDesUsagers;
 import ca.vinaitsolution.vinamedic.intervention.application.service.UnitesAutorisees;
 import ca.vinaitsolution.vinamedic.intervention.application.service.UsagersDesUnites;
 import ca.vinaitsolution.vinamedic.intervention.application.validator.SaisieInterventionValidator;
+import ca.vinaitsolution.vinamedic.intervention.application.vue.InterventionLocaliseeVue;
 import ca.vinaitsolution.vinamedic.intervention.application.vue.InterventionResumeVue;
 import ca.vinaitsolution.vinamedic.intervention.application.vue.InterventionVue;
+import ca.vinaitsolution.vinamedic.intervention.application.vue.LieuUsagerVue;
 import ca.vinaitsolution.vinamedic.intervention.domaine.entite.Intervention;
 import ca.vinaitsolution.vinamedic.intervention.domaine.evenement.InterventionJournalisee;
 import ca.vinaitsolution.vinamedic.intervention.domaine.exception.CataloguesNonDesignes;
@@ -35,6 +38,8 @@ import ca.vinaitsolution.vinamedic.intervention.domaine.exception.InterventionIn
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.InterventionId;
 import ca.vinaitsolution.vinamedic.intervention.doublure.InterventionsMemoire;
 import ca.vinaitsolution.vinamedic.intervention.doublure.VoisinsIntervention;
+import ca.vinaitsolution.vinamedic.organisation.application.vue.UniteVue;
+import ca.vinaitsolution.vinamedic.parcours.doublure.ParcoursFabrique;
 import ca.vinaitsolution.vinamedic.parcours.doublure.SejourRepositoryMemoire;
 import ca.vinaitsolution.vinamedic.parcours.doublure.SejoursEnCoursMemoire;
 import ca.vinaitsolution.vinamedic.suivi.doublure.StructureMemoire;
@@ -271,19 +276,46 @@ class InterventionGestionnairesTest {
         // Arrange
         consignee();
         annuaire.inscrire(locataire, "pharmacienne", "Léa Roy");
-        ListerInterventionsGestionnaire liste = new ListerInterventionsGestionnaire(interventions.lecture(), new UsagersDesUnites(
-                new SejoursEnCoursMemoire(new SejourRepositoryMemoire()), ignore -> Set.of(), new UnitesAutorisees(
-                new StructureMemoire(locataire), permission -> Optional.empty(), "intervention.lire")), habillage);
+        ListerInterventionsGestionnaire liste = liste(new StructureMemoire(locataire), new SejourRepositoryMemoire());
 
         // Act
-        Page<InterventionResumeVue> page = liste.traiter(new ListerInterventionsRequete(locataire, CriteresInterventions.AUCUN,
+        Page<InterventionLocaliseeVue> page = liste.traiter(new ListerInterventionsRequete(locataire, CriteresInterventions.AUCUN,
                 new Pagination(1, 20)));
 
         // Assert
-        InterventionResumeVue resume = page.elements().getFirst();
+        InterventionLocaliseeVue localisee = page.elements().getFirst();
+        InterventionResumeVue resume = localisee.intervention();
         assertThat(resume.etat().type().libelles()).containsEntry("fr-CA", "Désescalade");
         assertThat(resume.consignation().par().nomAffiche()).contains("Léa Roy");
         assertThat(resume.etat().resultat()).isEmpty();
+        assertThat(localisee.lieu()).isEmpty();
+    }
+
+    @Test
+    void doitLocaliserChaqueInterventionDeLaPageParLeSejourDeSonUsager() {
+        // Arrange
+        consignee();
+        StructureMemoire structure = new StructureMemoire(locataire);
+        UniteVue medecine = structure.unite("Hôpital de Hull", "Médecine");
+        SejourRepositoryMemoire sejours = new SejourRepositoryMemoire();
+        sejours.ajouter(ParcoursFabrique.enCours(locataire, patient, medecine.installationId(), medecine.id()));
+        ListerInterventionsGestionnaire liste = liste(structure, sejours);
+
+        // Act
+        Page<InterventionLocaliseeVue> page = liste.traiter(new ListerInterventionsRequete(locataire, CriteresInterventions.AUCUN,
+                new Pagination(1, 20)));
+
+        // Assert
+        assertThat(page.elements()).singleElement().extracting(InterventionLocaliseeVue::lieu).isEqualTo(Optional.of(new LieuUsagerVue(
+                medecine.installationId(), "Hôp", Optional.of(new LieuUsagerVue.Unite(medecine.id(), "Médecine")))));
+    }
+
+    /** Liste sur ces doublures de structure et de séjours, permission de lecture sur tout le tenant. */
+    private ListerInterventionsGestionnaire liste(StructureMemoire structure, SejourRepositoryMemoire sejours) {
+        SejoursEnCoursMemoire enCours = new SejoursEnCoursMemoire(sejours);
+        UnitesAutorisees autorisees = new UnitesAutorisees(structure, permission -> Optional.empty(), "intervention.lire");
+        return new ListerInterventionsGestionnaire(interventions.lecture(), new UsagersDesUnites(enCours, ignore -> Set.of(), autorisees),
+                habillage, new LieuxDesUsagers(enCours, ignore -> Set.of(), autorisees));
     }
 
     @Test

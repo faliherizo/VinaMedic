@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinamedic.organisation.application.port.InstallationLec
 import ca.vinaitsolution.vinamedic.organisation.application.vue.InstallationVue;
 import ca.vinaitsolution.vinamedic.organisation.application.vue.UniteVue;
 import ca.vinaitsolution.vinamedic.organisation.domaine.valeur.InstallationId;
+import ca.vinaitsolution.vinamedic.organisation.domaine.valeur.UniteId;
 import ca.vinaitsolution.vinamedic.organisation.infrastructure.persistance.mappeur.OrganisationLigneMappeur;
 import ca.vinaitsolution.vinamedic.organisation.infrastructure.persistance.sql.OrganisationSql;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -16,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Repository
 public class InstallationLectureAdaptateur implements InstallationLecture {
@@ -54,6 +56,33 @@ public class InstallationLectureAdaptateur implements InstallationLecture {
         portee.appliquer(locataire);
         return jdbc.sql(OrganisationSql.UNITES).param("locataire", locataire.valeur())
                 .param("installation", installation.valeur()).param("limite", ReferentielBorne.MAXIMUM)
+                .query((ligne, rang) -> OrganisationLigneMappeur.unite(ligne)).list();
+    }
+
+    /** Aucun identifiant : aucune lecture (« IN () » n'est pas du SQL valide). */
+    @Override
+    @ReferentielBorne
+    @Transactional(readOnly = true)
+    public List<InstallationVue> parIdentifiants(LocataireId locataire, Set<InstallationId> ids, LocalDate aujourdhui) {
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        portee.appliquer(locataire);
+        return jdbc.sql(OrganisationSql.VUES_PAR_IDENTIFIANTS).param("locataire", locataire.valeur()).param("jour", aujourdhui)
+                .param("ids", ids.stream().map(InstallationId::valeur).toList()).param("limite", ReferentielBorne.MAXIMUM)
+                .query((ligne, rang) -> OrganisationLigneMappeur.vue(ligne)).list();
+    }
+
+    @Override
+    @ReferentielBorne
+    @Transactional(readOnly = true)
+    public List<UniteVue> unitesParIdentifiants(LocataireId locataire, Set<UniteId> ids) {
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        portee.appliquer(locataire);
+        return jdbc.sql(OrganisationSql.UNITES_PAR_IDENTIFIANTS).param("locataire", locataire.valeur())
+                .param("ids", ids.stream().map(UniteId::valeur).toList()).param("limite", ReferentielBorne.MAXIMUM)
                 .query((ligne, rang) -> OrganisationLigneMappeur.unite(ligne)).list();
     }
 }

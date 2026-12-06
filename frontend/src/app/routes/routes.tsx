@@ -35,6 +35,7 @@ import { PageAlertes } from "../../decision/ui/page/PageAlertes";
 import { PageReglesDepistage } from "../../decision/ui/page/PageReglesDepistage";
 import { PageAntibioprophylaxie } from "../../decision/ui/page/PageAntibioprophylaxie";
 import { PageChirurgiesUsager } from "../../decision/ui/page/PageChirurgiesUsager";
+import { SectionAlertesUsager } from "../../decision/ui/composant/SectionAlertesUsager";
 import { PageInterventions } from "../../intervention/ui/page/PageInterventions";
 import { PageDepotsNotes } from "../../intervention/ui/page/PageDepotsNotes";
 import { PageModelesNotes } from "../../intervention/ui/page/PageModelesNotes";
@@ -241,6 +242,7 @@ function ComplementsFichePatient() {
   return (
     <>
       <SectionParcours />
+      <AlertesDeLUsager permissions={permissions} />
       {avecAdministrations && <SectionAdministrations />}
       {permissions?.has("suivi.ligne-temps.lire") === true && <SectionLigneTemps />}
       <SuiviFichePatient />
@@ -264,6 +266,11 @@ function SuiviFichePatient() {
 function ProphylaxieUsager({ permissions }: { readonly permissions: ReturnType<typeof usePermissions> }) {
   if (permissions?.has("decision.prophylaxie.lire") !== true) return null;
   return <PageChirurgiesUsager peutSaisir={permissions.has("decision.prophylaxie.saisir")} />;
+}
+
+/** Alertes ouvertes de l'usager (VM-27), avec `decision.alertes.lire`. */
+function AlertesDeLUsager({ permissions }: { readonly permissions: ReturnType<typeof usePermissions> }) {
+  return permissions?.has("decision.alertes.lire") === true ? <SectionAlertesUsager /> : null;
 }
 
 /** Lien vers les interventions de l'usager (VM-12), avec « intervention.lire ». */

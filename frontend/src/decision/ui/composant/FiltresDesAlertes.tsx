@@ -12,10 +12,10 @@ interface Proprietes {
   readonly onAppliquer: (filtres: FiltresAlertes) => void;
 }
 
-/** Filtres saisis : seules les valeurs proposées sont retenues (une case ne peut rien porter d'autre). */
-function saisis(formulaire: FormData): FiltresAlertes {
+/** Filtres saisis : seules les valeurs proposées sont retenues (une case ne peut rien porter d'autre) ; l'usager choisi reste. */
+function saisis(formulaire: FormData, patientId: string): FiltresAlertes {
   const etats = valeursCochees(formulaire, "etat");
-  return { etats: ETATS.filter((etat) => etats.includes(etat)), priorites: valeursCochees(formulaire, "priorite"),
+  return { patientId, etats: ETATS.filter((etat) => etats.includes(etat)), priorites: valeursCochees(formulaire, "priorite"),
     regles: valeursCochees(formulaire, "regle"), unites: valeursCochees(formulaire, "unite"),
     nouvellesDuJour: formulaire.get("nouvellesDuJour") !== null };
 }
@@ -28,7 +28,7 @@ export function FiltresDesAlertes({ filtres, priorites, options, onAppliquer }: 
   const { t, i18n } = useTranslation();
   const appliquer = (evenement: SyntheticEvent<HTMLFormElement>) => {
     evenement.preventDefault();
-    onAppliquer(saisis(new FormData(evenement.currentTarget)));
+    onAppliquer(saisis(new FormData(evenement.currentTarget), filtres.patientId));
   };
   return (
     <form onSubmit={appliquer} aria-label={t("decision.filtres.titre")} className="filtres">
@@ -45,7 +45,7 @@ export function FiltresDesAlertes({ filtres, priorites, options, onAppliquer }: 
       <label className="case"><input type="checkbox" name="nouvellesDuJour" defaultChecked={filtres.nouvellesDuJour} />{t("decision.filtres.nouvellesDuJour")}</label>
       <div className="actions">
         <button type="submit">{t("decision.filtres.appliquer")}</button>
-        <button type="button" onClick={() => { onAppliquer(AUCUN_FILTRE); }}>{t("decision.filtres.effacer")}</button>
+        <button type="button" onClick={() => { onAppliquer({ ...AUCUN_FILTRE, patientId: filtres.patientId }); }}>{t("decision.filtres.effacer")}</button>
       </div>
     </form>
   );

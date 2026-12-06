@@ -6,6 +6,8 @@ import ca.vinaitsolution.vinamedic.organisation.application.vue.UniteVue;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 
 /** Port publié aux autres modules : une installation du tenant, son état d'activité évalué aujourd'hui. */
 public interface RepertoireInstallations {
@@ -21,4 +23,20 @@ public interface RepertoireInstallations {
 
     /** Unités de toutes les installations du tenant, par installation puis code (VM-14). */
     List<UniteVue> unites(LocataireId locataire);
+
+    /**
+     * Installations de ces identifiants seulement, par code ; un identifiant inconnu ou d'un autre tenant est omis (VM-27 : nommer les
+     * lieux d'une page). Défaut tiré de {@link #installations(LocataireId)} pour les doublures ; l'adaptateur le lit en une requête.
+     */
+    default List<InstallationVue> installations(LocataireId locataire, Set<UUID> ids) {
+        return installations(locataire).stream().filter(installation -> ids.contains(installation.id())).toList();
+    }
+
+    /**
+     * Unités de ces identifiants seulement, par installation puis code ; un identifiant inconnu ou d'un autre tenant est omis (VM-27).
+     * Défaut tiré de {@link #unites(LocataireId)} pour les doublures ; l'adaptateur le lit en une requête.
+     */
+    default List<UniteVue> unites(LocataireId locataire, Set<UUID> ids) {
+        return unites(locataire).stream().filter(unite -> ids.contains(unite.id())).toList();
+    }
 }

@@ -14,10 +14,14 @@ public final class OrganisationSql {
             + "WHERE locataire_id = :locataire";
     public static final String LISTE = VUE + " ORDER BY code LIMIT :limite";
     public static final String VUE_PAR_IDENTIFIANT = VUE + " AND id = :id";
+    public static final String VUES_PAR_IDENTIFIANTS = VUE + " AND id IN (:ids) ORDER BY code LIMIT :limite";
     public static final String INSERTION_UNITE = "INSERT INTO organisation.unite (locataire_id, id, installation_id, code, "
             + "nom) VALUES (:locataire, :id, :installation, :code, :nom)";
     public static final String UNITES = "SELECT id, installation_id, code, nom FROM organisation.unite "
             + "WHERE locataire_id = :locataire AND installation_id = :installation ORDER BY code LIMIT :limite";
+    public static final String UNITES_PAR_IDENTIFIANTS = "SELECT u.id, u.installation_id, u.code, u.nom FROM organisation.unite u "
+            + "JOIN organisation.installation i ON i.locataire_id = u.locataire_id AND i.id = u.installation_id "
+            + "WHERE u.locataire_id = :locataire AND u.id IN (:ids) ORDER BY i.code, u.code LIMIT :limite";
 
     public static final String PARAMETRES = "SELECT catalogue_types_installation_id FROM organisation.parametre_organisation "
             + "WHERE locataire_id = :locataire";

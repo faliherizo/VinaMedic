@@ -8330,6 +8330,9 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "lieu" : {
+            "$ref" : "#/components/schemas/LieuAlerteReponse"
+          },
           "motif" : {
             "$ref" : "#/components/schemas/MotifAlerteReponse"
           },
@@ -10778,6 +10781,9 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "lieu" : {
+            "$ref" : "#/components/schemas/LieuInterventionReponse"
+          },
           "patientId" : {
             "type" : "string",
             "format" : "uuid"
@@ -10891,6 +10897,25 @@
           }
         }
       },
+      "LieuAlerteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "installationCode" : {
+            "type" : "string"
+          },
+          "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "uniteNom" : {
+            "type" : "string"
+          }
+        }
+      },
       "LieuConsommationReponse" : {
         "type" : "object",
         "properties" : {
@@ -10902,6 +10927,25 @@
             "format" : "uuid"
           },
           "nom" : {
+            "type" : "string"
+          }
+        }
+      },
+      "LieuInterventionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "installationCode" : {
+            "type" : "string"
+          },
+          "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "uniteNom" : {
             "type" : "string"
           }
         }

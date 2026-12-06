@@ -13,11 +13,12 @@ const DUREE: Alerte = {
   strategie: "DUREE_DEPASSEE", nature: "ALERTE", priorite: { code: "URGENTE", rang: 1 }, etat: "NOUVELLE", estNouvelleDuJour: true,
   reporteeAu: null, motif: { code: "decision.motif.duree-depassee", arguments: { molecule: "MERO", jours: "9", seuil: "7" } },
   suggestion: { "fr-CA": "Réévaluer la poursuite", "en-CA": "Reassess" }, constateLe: "2026-11-28T10:00:00Z", version: 0,
+  lieu: { installationCode: "HBC", uniteNom: "Soins intensifs" },
 };
 const DOSE: Alerte = {
   ...DUREE, id: "a-2", patientId: "p-2", regle: { id: "r-2", code: "DOSE", libelles: { "fr-CA": "Dose de méropénem" } },
   strategie: "PRESCRIPTION_HORS_PARAMETRES", nature: "AVERTISSEMENT", priorite: { code: "FAIBLE", rang: 2 }, etat: "REPORTEE",
-  estNouvelleDuJour: false, reporteeAu: "2026-12-05",
+  estNouvelleDuJour: false, reporteeAu: "2026-12-05", lieu: null,
   motif: { code: "decision.motif.prescription-hors-parametres", arguments: { parametre: "doseMax", molecule: "MERO", dose: "4", seuil: "2", unite: "G" } },
 };
 
@@ -80,6 +81,12 @@ const ETATS: readonly (readonly [string, () => Promise<{ container: HTMLElement 
   ["filtres combinés portés par l'adresse", async () => {
     const rendu = rendre(avecOptions(), "fr-CA", true, "?etat=REPORTEE&regle=DOSE&unite=u-med");
     await screen.findByRole("checkbox", { name: "Médecine 4e est — Hôpital de Sept-Îles" });
+    await screen.findByRole("table");
+    return rendu;
+  }],
+  ["liste ouverte sur un usager depuis sa fiche (VM-27)", async () => {
+    const rendu = rendre(new DecisionMemoire([DUREE, DOSE]), "fr-CA", true, "?patientId=p-1");
+    await screen.findByText("Seules les alertes de l'usager p-1 sont affichées.");
     await screen.findByRole("table");
     return rendu;
   }],
@@ -307,6 +314,30 @@ describe("écran des alertes (VM-10, EF-11)", () => {
     // Assert
     await screen.findByRole("table");
     expect(screen.queryByRole("button", { name: /Marquer vue/ })).not.toBeInTheDocument();
+  });
+
+  it("désigne l'usager par son identifiant court et écrit son lieu, ou qu'il n'est pas disponible (VM-27, EF-17)", async () => {
+    // Act
+    rendre();
+
+    // Assert
+    const [, duree, dose] = within(await screen.findByRole("table")).getAllByRole("row");
+    expect(duree).toHaveTextContent(/1 — Urgentep-1\s*Soins intensifs \(HBC\)Durée des carbapénèmes/);
+    expect(dose).toHaveTextContent(/2 — Faiblep-2\s*Lieu non disponibleDose de méropénem/);
+  });
+
+  it("dit que la liste est limitée à un usager et la rend à tous d'un geste (VM-27)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendre(new DecisionMemoire([DUREE, DOSE]), "fr-CA", true, "?patientId=p-1");
+    await screen.findByRole("cell", { name: /^p-1\s*Soins intensifs \(HBC\)$/ });
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Afficher les alertes de tous les usagers" }));
+
+    // Assert
+    expect(await screen.findByRole("cell", { name: /^p-2\s*Lieu non disponible$/ })).toBeInTheDocument();
+    expect(screen.queryByText("Seules les alertes de l'usager p-1 sont affichées.")).not.toBeInTheDocument();
   });
 
   it("s'affiche en anglais canadien", async () => {

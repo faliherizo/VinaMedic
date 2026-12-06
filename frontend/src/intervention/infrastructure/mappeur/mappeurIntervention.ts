@@ -1,4 +1,5 @@
 import { enRequete } from "../../../commun/domaine/regle/parametresUrl";
+import { versLieuUsager } from "../../../commun/infrastructure/mappeur/mappeurLieuUsager";
 import type {
   AlerteATraiter, CataloguesIntervention, CorrectionSaisie, EntreeHistorique, FiltresInterventions, Intervention,
   InterventionDetaillee, NouvelleIntervention, PageDe, SuiviSaisi, UniteFiltre, ValeurIntervention, ValeurProposee,
@@ -17,7 +18,7 @@ export function versIntervention(dto: InterventionResumeDto): Intervention {
   return { id: dto.id, patientId: dto.patientId, alerteId: dto.alerteId ?? null, du: dto.du, type: { code: dto.type.code,
     libelles: dto.type.libelles }, resultat: versValeur(dto.resultat), recommandation: dto.recommandation,
   consigneeLe: dto.consigneeLe, consigneePar: dto.consigneePar ?? null, dernierSuiviDu: dto.dernierSuiviDu ?? null, entrees: dto.entrees,
-  version: dto.version };
+  version: dto.version, lieu: versLieuUsager(dto.lieu) };
 }
 
 function versEntree(dto: EntreeInterventionDto): EntreeHistorique {

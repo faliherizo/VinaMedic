@@ -9,7 +9,7 @@ const ALERTE: Alerte = {
   id: "a1", patientId: "p1", regle: { id: "r1", code: "DUREE", libelles: { "fr-CA": "Durée" } }, strategie: "DUREE_DEPASSEE",
   nature: "ALERTE", priorite: { code: "URGENTE", rang: 1 }, etat: "NOUVELLE", estNouvelleDuJour: true, reporteeAu: null,
   motif: { code: "decision.motif.duree-depassee", arguments: { molecule: "MERO", jours: "9", seuil: "7" } },
-  suggestion: { "fr-CA": "Réévaluer" }, constateLe: "2026-11-28T10:00:00Z", version: 0,
+  suggestion: { "fr-CA": "Réévaluer" }, constateLe: "2026-11-28T10:00:00Z", version: 0, lieu: null,
 };
 
 describe("règles des alertes (EF-11)", () => {
@@ -67,13 +67,13 @@ describe("règles des alertes (EF-11)", () => {
 });
 
 describe("filtres combinés des alertes portés par l'adresse (EF-04, VM-26)", () => {
-  it("lit chaque filtre à valeurs multiples et la page, en écartant un état inconnu", () => {
+  it("lit l'usager, chaque filtre à valeurs multiples et la page, en écartant un état inconnu (VM-26, VM-27)", () => {
     // Act
     const lus = filtresAlertesDepuisAdresse(new URLSearchParams(
-      "etat=VUE&etat=OUVERTE&etat=REPORTEE&priorite=URGENTE&regle=DUREE&regle=DOSE&unite=u-1&nouvellesDuJour=true&page=3"));
+      "patientId=p-9&etat=VUE&etat=OUVERTE&etat=REPORTEE&priorite=URGENTE&regle=DUREE&regle=DOSE&unite=u-1&nouvellesDuJour=true&page=3"));
 
     // Assert
-    expect(lus).toEqual({ filtres: { etats: ["VUE", "REPORTEE"], priorites: ["URGENTE"], regles: ["DUREE", "DOSE"], unites: ["u-1"],
+    expect(lus).toEqual({ filtres: { patientId: "p-9", etats: ["VUE", "REPORTEE"], priorites: ["URGENTE"], regles: ["DUREE", "DOSE"], unites: ["u-1"],
       nouvellesDuJour: true }, page: 3 });
   });
 
@@ -87,13 +87,14 @@ describe("filtres combinés des alertes portés par l'adresse (EF-04, VM-26)", (
 
   it("écrit les filtres posés dans les paramètres que l'adresse relit à l'identique", () => {
     // Arrange
-    const filtres = { etats: ["NOUVELLE", "VUE"], priorites: ["FAIBLE"], regles: [], unites: ["u-1", "u-2"], nouvellesDuJour: false } as const;
+    const filtres = { patientId: "p-9", etats: ["NOUVELLE", "VUE"], priorites: ["FAIBLE"], regles: [], unites: ["u-1", "u-2"],
+      nouvellesDuJour: false } as const;
 
     // Act
     const parametres = parametresDesFiltresAlertes(filtres);
 
     // Assert
-    expect(parametres).toEqual([["etat", "NOUVELLE"], ["etat", "VUE"], ["priorite", "FAIBLE"], ["unite", "u-1"], ["unite", "u-2"]]);
+    expect(parametres).toEqual([["patientId", "p-9"], ["etat", "NOUVELLE"], ["etat", "VUE"], ["priorite", "FAIBLE"], ["unite", "u-1"], ["unite", "u-2"]]);
     expect(filtresAlertesDepuisAdresse(new URLSearchParams(parametres.map(([nom, valeur]) => [nom, valeur]))).filtres).toEqual(filtres);
   });
 });

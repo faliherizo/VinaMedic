@@ -1,6 +1,7 @@
 import { useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
+import { identifiantCourt } from "../../../commun/domaine/regle/identifiantCourt";
 import { AlerteConflitVersion } from "../../../commun/ui/composant/AlerteConflitVersion";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { valeurDuChamp } from "../../../commun/ui/composant/ChampFormulaire";
@@ -8,7 +9,7 @@ import { ModaleDialogue } from "../../../commun/ui/composant/ModaleDialogue";
 import { useEcrireListesTravail, useRafraichirListes } from "../../application/cas-utilisation/useEcrireListesTravail";
 import type { UsagerListe } from "../../domaine/modele/ListesTravail";
 import { ChampAnnotation } from "../composant/ChampAnnotation";
-import { identifiantCourt, type ActionUsager } from "../composant/TableauUsagersListe";
+import type { ActionUsager } from "../composant/TableauUsagersListe";
 
 interface Proprietes {
   readonly liste: string;

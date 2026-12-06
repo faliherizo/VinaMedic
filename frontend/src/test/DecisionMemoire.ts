@@ -69,7 +69,8 @@ export class DecisionMemoire implements DecisionGateway {
     if (this.estEnPanne) return DecisionMemoire.panne();
     const usagers = filtres.unites.flatMap((unite) => this.usagersParUnite[unite] ?? []);
     const retient = (valeurs: readonly string[], valeur: string) => valeurs.length === 0 || valeurs.includes(valeur);
-    const retenues = this.alertes.filter((alerte) => retient(filtres.etats, alerte.etat) && retient(filtres.priorites, alerte.priorite.code)
+    const retenues = this.alertes.filter((alerte) => filtres.patientId === "" || alerte.patientId === filtres.patientId)
+      .filter((alerte) => retient(filtres.etats, alerte.etat) && retient(filtres.priorites, alerte.priorite.code)
       && retient(filtres.regles, alerte.regle.code) && (filtres.unites.length === 0 || usagers.includes(alerte.patientId))
       && (!filtres.nouvellesDuJour || alerte.estNouvelleDuJour))
       .sort((a, b) => a.priorite.rang - b.priorite.rang);

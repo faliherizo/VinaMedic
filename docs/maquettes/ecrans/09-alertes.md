@@ -25,7 +25,7 @@ Revoir les opportunités d'intervention dépistées, par priorité, et décider 
 | EF-29 | Avertissement lorsqu'une prescription ne respecte pas les paramètres définis | Une prescription hors paramètres produit un avertissement nommant le paramètre | avertissement de prescription nommant le paramètre hors limites |
 | EF-24 | Sélection des antibiotiques sous surveillance | Liste configurable ; une molécule retirée cesse d'alerter | les molécules sous surveillance produisent leurs alertes |
 | EF-04 | Toute liste se filtre par plusieurs critères simultanés, chacun à valeurs multiples | Filtres combinés (unité × classe ATC × période × médecin) ; l'URL porte les filtres | filtres combinés, portés par l'URL (livrés, VM-26) |
-| EF-17 | Localiser l'usager en alerte et suivre son parcours (lieu, durée, service, médecin) ; corréler ; trier par caractéristiques ; exporter vers Excel ; transférer le suivi entre utilisateurs | Parcours depuis l'ADT ; tri par âge, sexe, spécialité, motif, durée ; transfert journalisé | localiser l'usager en alerte (proposé) |
+| EF-17 | Localiser l'usager en alerte et suivre son parcours (lieu, durée, service, médecin) ; corréler ; trier par caractéristiques ; exporter vers Excel ; transférer le suivi entre utilisateurs | Parcours depuis l'ADT ; tri par âge, sexe, spécialité, motif, durée ; transfert journalisé | localiser l'usager en alerte : usager et lieu de chaque alerte (livré, VM-27) |
 
 ## Rôles et opérations
 
@@ -41,7 +41,7 @@ Dans l'ordre de lecture (et de tabulation) :
 
 1. Filtres : état, priorité, « Nouvelles du jour seulement » (livrés) ; unité, règle (proposés), à valeurs multiples.
 2. Région d'état : « n nouvelles alertes aujourd'hui sur cette page. »
-3. Tableau : priorité (rang et libellé), usager et lieu (proposé), règle (et « Avertissement de prescription »), motif, suggestion, état (« Nouvelle », « Reportée jusqu'au… »), actions.
+3. Tableau : priorité (rang et libellé), usager et lieu (livré, VM-27 : identifiant court, puis « Unité (CODE) », « Unité non précisée (CODE) » ou « Lieu non disponible »), règle (et « Avertissement de prescription »), motif, suggestion, état (« Nouvelle », « Reportée jusqu'au… »), actions.
 4. Pagination côté serveur.
 
 ## États
@@ -71,4 +71,4 @@ Dans l'ordre de lecture (et de tabulation) :
 Pastilles violettes numérotées de la maquette (non affichées par l'application) :
 
 1. Filtres état, priorité, règle et unité à valeurs multiples, portés par l'URL (écart E-04 comblé par VM-26) ; le médecin, absent de cette maquette, n'est pas un filtre des alertes.
-2. Colonne « Usager et lieu » absente de l'écran livré (écart E-09) ; portée « son unité » du pharmacien d'unité non appliquée (écart E-12).
+2. Colonne « Usager et lieu » livrée (écart E-09 comblé par VM-27) : lieu du séjour en cours, rendu seulement dans les installations de la portée de l'utilisateur ; ouverte depuis la fiche (`?patientId=`), la liste le dit et rend tous les usagers d'un geste. Portée « son unité » du pharmacien d'unité non appliquée aux alertes elles-mêmes (écart E-12).

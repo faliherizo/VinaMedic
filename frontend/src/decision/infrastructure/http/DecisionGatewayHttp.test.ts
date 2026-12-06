@@ -9,6 +9,7 @@ const ALERTE: AlerteDto = {
   nature: "ALERTE", priorite: { code: "URGENTE", rang: 1 }, etat: "REPORTEE", estNouvelleDuJour: false, reporteeAu: "2026-12-05",
   motif: { code: "decision.motif.duree-depassee", arguments: { molecule: "MERO" } }, suggestion: { "fr-CA": "Réévaluer" },
   constateLe: "2026-11-28T10:00:00Z", version: 3,
+  lieu: { installationId: "i-1", installationCode: "HBC", uniteId: "u-1", uniteNom: "Soins intensifs" },
 };
 const REGLE: RegleDto = {
   id: "r-1", code: "DUREE", libelles: { "fr-CA": "Durée" }, version: 2, versions: [{ numero: 1, strategie: "DUREE_DEPASSEE",
@@ -19,18 +20,19 @@ const CONTENU: ContenuSaisi = { strategie: "DUREE_DEPASSEE", parametres: { duree
   suggestionFrancais: " Réévaluer ", suggestionAnglais: "Reassess", delaiRearmementJours: "x", estActive: true };
 
 describe("DecisionGatewayHttp (VM-10)", () => {
-  it("lit une page d'alertes aux filtres combinés, chaque valeur en paramètre répété (VM-26)", async () => {
+  it("lit une page d'alertes aux filtres combinés, chaque valeur en paramètre répété, avec le lieu de l'usager (VM-26, VM-27)", async () => {
     // Arrange
-    const http = new ClientHttpFactice({ ["/api/v1/decision/alertes?etat=VUE&etat=REPORTEE&priorite=URGENTE&regle=DUREE&unite=u-1&unite=u-2"
+    const http = new ClientHttpFactice({ ["/api/v1/decision/alertes?patientId=p-1&etat=VUE&etat=REPORTEE&priorite=URGENTE&regle=DUREE&unite=u-1&unite=u-2"
       + "&nouvellesDuJour=true&page=2&taille=10"]: () => ({ elements: [ALERTE], page: 2, totalPages: 2, total: 11 }) });
 
     // Act
-    const page = await new DecisionGatewayHttp(http).listerAlertes({ etats: ["VUE", "REPORTEE"], priorites: ["URGENTE"],
+    const page = await new DecisionGatewayHttp(http).listerAlertes({ patientId: "p-1", etats: ["VUE", "REPORTEE"], priorites: ["URGENTE"],
       regles: ["DUREE"], unites: ["u-1", "u-2"], nouvellesDuJour: true }, 2);
 
     // Assert
     expect(page).toMatchObject({ page: 2, totalPages: 2, total: 11 });
-    expect(page.elements[0]).toMatchObject({ id: "a-1", reporteeAu: "2026-12-05", version: 3 });
+    expect(page.elements[0]).toMatchObject({ id: "a-1", reporteeAu: "2026-12-05", version: 3,
+      lieu: { installationCode: "HBC", uniteNom: "Soins intensifs" } });
   });
 
   it("lit les choix des filtres des alertes sans l'identifiant d'installation", async () => {

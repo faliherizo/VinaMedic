@@ -1,9 +1,15 @@
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { identifiantCourt } from "../../../commun/domaine/regle/identifiantCourt";
+import { LieuDeLUsager } from "../../../commun/ui/composant/LieuDeLUsager";
 import type { Intervention } from "../../domaine/modele/Intervention";
 import { jourLisible, libelleValeur } from "../../domaine/regle/interventions";
 
 export type ActionIntervention = "historique" | "suivi" | "correction";
+
+/** Tabulation : la région défilante reçoit le focus pour défiler au clavier (WCAG 2.1.1). */
+const REGION_DEFILANTE_FOCALISABLE = 0;
 
 interface Proprietes {
   readonly interventions: readonly Intervention[];
@@ -34,33 +40,50 @@ function Actions({ intervention, peutModifier, onAction }: Omit<Proprietes, "int
   );
 }
 
-/** Interventions de la page (EF-13) : jour, type, recommandation, résultat écrit en texte (« en attente » sans résultat), suivi. */
-export function TableauInterventions({ interventions, peutModifier, onAction }: Proprietes) {
+type ProprietesLigne = Omit<Proprietes, "interventions"> & { readonly intervention: Intervention };
+
+/** Une intervention : l'usager est désigné par son identifiant court (règle 11), lien vers sa fiche, puis son lieu (VM-27). */
+function LigneIntervention({ intervention, ...actions }: ProprietesLigne) {
   const { t, i18n } = useTranslation();
+  const usager = identifiantCourt(intervention.patientId);
   return (
-    <table>
-      <caption>{t("intervention.page.tableau")}</caption>
-      <thead>
-        <tr>
-          <th scope="col">{t("intervention.colonnes.du")}</th><th scope="col">{t("intervention.colonnes.type")}</th>
-          <th scope="col">{t("intervention.colonnes.recommandation")}</th><th scope="col">{t("intervention.colonnes.resultat")}</th>
-          <th scope="col">{t("intervention.colonnes.dernierSuivi")}</th><th scope="col">{t("intervention.colonnes.par")}</th>
-          <th scope="col">{t("intervention.colonnes.actions")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {interventions.map((intervention) => (
-          <tr key={intervention.id}>
-            <td>{jourLisible(intervention.du, i18n.language)}</td>
-            <td>{libelleValeur(intervention.type, i18n.language)}</td>
-            <td>{intervention.recommandation}</td>
-            <td>{intervention.resultat === null ? t("intervention.enAttente") : libelleValeur(intervention.resultat, i18n.language)}</td>
-            <td>{intervention.dernierSuiviDu === null ? t("intervention.aucunSuivi") : jourLisible(intervention.dernierSuiviDu, i18n.language)}</td>
-            <td>{intervention.consigneePar ?? t("intervention.autrePersonne")}</td>
-            <td><Actions intervention={intervention} peutModifier={peutModifier} onAction={onAction} /></td>
+    <tr>
+      <td>{jourLisible(intervention.du, i18n.language)}</td>
+      <td>
+        <Link to={`/patients/${encodeURIComponent(intervention.patientId)}`}>{t("intervention.ficheUsager", { usager })}</Link>
+        <br /><LieuDeLUsager lieu={intervention.lieu} />
+      </td>
+      <td>{libelleValeur(intervention.type, i18n.language)}</td>
+      <td>{intervention.recommandation}</td>
+      <td>{intervention.resultat === null ? t("intervention.enAttente") : libelleValeur(intervention.resultat, i18n.language)}</td>
+      <td>{intervention.dernierSuiviDu === null ? t("intervention.aucunSuivi") : jourLisible(intervention.dernierSuiviDu, i18n.language)}</td>
+      <td>{intervention.consigneePar ?? t("intervention.autrePersonne")}</td>
+      <td><Actions intervention={intervention} {...actions} /></td>
+    </tr>
+  );
+}
+
+/**
+ * Interventions de la page (EF-13) : jour, usager et lieu (VM-27, EF-17), type, recommandation, résultat écrit en texte (« en
+ * attente » sans résultat), suivi ; défilement horizontal contenu dans sa région focalisable (la page ne défile jamais latéralement).
+ */
+export function TableauInterventions({ interventions, ...proprietes }: Proprietes) {
+  const { t } = useTranslation();
+  const titre = useId();
+  return (
+    <div className="defilement-horizontal" role="region" aria-labelledby={titre} tabIndex={REGION_DEFILANTE_FOCALISABLE}>
+      <table className="tableau-interventions">
+        <caption id={titre}>{t("intervention.page.tableau")}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t("intervention.colonnes.du")}</th><th scope="col">{t("intervention.colonnes.usagerLieu")}</th>
+            <th scope="col">{t("intervention.colonnes.type")}</th><th scope="col">{t("intervention.colonnes.recommandation")}</th>
+            <th scope="col">{t("intervention.colonnes.resultat")}</th><th scope="col">{t("intervention.colonnes.dernierSuivi")}</th>
+            <th scope="col">{t("intervention.colonnes.par")}</th><th scope="col">{t("intervention.colonnes.actions")}</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>{interventions.map((intervention) => <LigneIntervention key={intervention.id} intervention={intervention} {...proprietes} />)}</tbody>
+      </table>
+    </div>
   );
 }
