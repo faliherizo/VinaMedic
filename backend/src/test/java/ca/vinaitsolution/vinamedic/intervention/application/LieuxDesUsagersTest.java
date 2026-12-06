@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -74,7 +75,7 @@ class LieuxDesUsagersTest {
     }
 
     @Test
-    void doitLireLaPageEnUnLotEtLeRepertoireUneFois() {
+    void doitLireLaPageEnUnLotEtNeNommerQueSesInstallationsEtSesUnites() {
         // Arrange
         Sejours sejours = deuxSejoursEnCours();
 
@@ -83,7 +84,20 @@ class LieuxDesUsagersTest {
 
         // Assert
         assertThat(sejours.lots).containsExactly(Set.of(usagerHull.toString(), usagerGatineau.toString()));
-        assertThat(structure.lectures).isEqualTo(2);
+        assertThat(structure.demandes).containsExactly(Set.of(hull, gatineau), Set.of(medecine, chirurgie));
+    }
+
+    @Test
+    void doitNeDonnerAucunLieuQuandLInstallationEstInconnueDuRepertoire() {
+        // Arrange
+        Sejours sejours = new Sejours(List.of(sejour(usagerHull, UUID.randomUUID(), Optional.of(medecine), Optional.empty()),
+                sejour(usagerGatineau, gatineau, Optional.of(chirurgie), Optional.empty())));
+
+        // Act
+        Map<UUID, LieuUsagerVue> parUsager = lieux(sejours, Set.of(), Optional.empty()).de(locataire, Set.of(usagerHull, usagerGatineau));
+
+        // Assert
+        assertThat(parUsager).containsOnlyKeys(usagerGatineau);
     }
 
     @Test
@@ -108,7 +122,7 @@ class LieuxDesUsagersTest {
 
         // Assert
         assertThat(parUsager).isEmpty();
-        assertThat(structure.lectures).isZero();
+        assertThat(structure.demandes).isEmpty();
     }
 
     @Test
@@ -211,10 +225,13 @@ class LieuxDesUsagersTest {
         }
     }
 
-    /** Deux installations et une unité chacune ; compte les lectures des référentiels. */
+    /**
+     * Deux installations et une unité chacune ; retient chaque lecture par identifiants. Lire tout le référentiel est une faute : la
+     * page ne nomme que ses propres installations et unités.
+     */
     private final class Structure implements RepertoireInstallations {
 
-        private int lectures;
+        private final List<Set<UUID>> demandes = new ArrayList<>();
 
         @Override
         public Optional<InstallationVue> installation(LocataireId tenant, String installationId) {
@@ -228,14 +245,25 @@ class LieuxDesUsagersTest {
 
         @Override
         public List<InstallationVue> installations(LocataireId tenant) {
-            lectures++;
-            return List.of(installation(hull, "HULL"), installation(gatineau, "GAT"));
+            throw new AssertionError("le référentiel entier des installations ne doit pas être lu");
         }
 
         @Override
         public List<UniteVue> unites(LocataireId tenant) {
-            lectures++;
-            return List.of(new UniteVue(medecine, hull, "MED", "Médecine"), new UniteVue(chirurgie, gatineau, "CHIR", "Chirurgie"));
+            throw new AssertionError("le référentiel entier des unités ne doit pas être lu");
+        }
+
+        @Override
+        public List<InstallationVue> installations(LocataireId tenant, Set<UUID> ids) {
+            demandes.add(Set.copyOf(ids));
+            return Stream.of(installation(hull, "HULL"), installation(gatineau, "GAT")).filter(vue -> ids.contains(vue.id())).toList();
+        }
+
+        @Override
+        public List<UniteVue> unites(LocataireId tenant, Set<UUID> ids) {
+            demandes.add(Set.copyOf(ids));
+            return Stream.of(new UniteVue(medecine, hull, "MED", "Médecine"), new UniteVue(chirurgie, gatineau, "CHIR", "Chirurgie"))
+                    .filter(vue -> ids.contains(vue.id())).toList();
         }
 
         private static InstallationVue installation(UUID id, String code) {

@@ -1055,9 +1055,21 @@ exiger(vm27.attendus.ecranAlertes === vm10.attendus.ecranAlertes && vm27.attendu
   "VM-27 : mêmes écrans d'alertes et d'interventions que VM-10 et VM-12");
 exiger(ECRANS.some((ecran) => ecran.chemin.startsWith(`${vm27.attendus.ecranAlertes}?patientId=`)),
   "VM-27 : la liste des alertes filtrée sur un usager figure dans ecrans.json");
+structureFixe(vm27.installation, "installation");
+structureFixe(vm27.unite, "unite");
+valeursAuGabarit(vm27.patient.gabaritDossier);
+valeursAuGabarit(vm27.visite.gabaritNumero);
+exiger(vm27.tenant === vm12.tenant, "VM-27 : tenant identique à VM-12 (intervention consignée sur l'usager admis)");
+exiger(/^\d{12}$/.test(vm27.admission) && /^\d{8}$/.test(vm27.patient.naissance), "VM-27 : admission AAAAMMJJHHMM, naissance AAAAMMJJ");
+exiger(vm27.messages.admission.segments.some((segment) => segment.startsWith(`PV1|1|I|${vm27.unite.code}^`)),
+  "VM-27 : l'admission place l'usager dans l'unité du jeu (PV1-3)");
+exiger(vm27.attendus.lieuConnu === `${vm27.unite.nom} (${vm27.installation.code})`,
+  "VM-27 : le lieu attendu est « Unité (CODE) » de l'unité et de l'installation du jeu");
 /** VM-27 — usager et lieu dans les alertes et les interventions, alertes ouvertes sur la fiche (EF-11, EF-13, EF-17). */
 export const VM27 = {
   ...vm27,
+  tenant: texte(vm27.tenant, "tenant"),
+  admissionAdt: gabaritHl7(vm27.messages.admission, "admission"),
   attendus: Object.fromEntries(Object.entries(vm27.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
     Readonly<Record<keyof typeof vm27.attendus, string>>,
 };

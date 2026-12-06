@@ -1,4 +1,3 @@
-import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
@@ -10,35 +9,33 @@ import { EtatDeLAlerte, RegleDeLAlerte } from "./TableauAlertes";
 /** Première page seulement : la fiche résume, la liste complète s'ouvre par le lien. */
 const PREMIERE_PAGE = 1;
 
-/** Tabulation : la région défilante reçoit le focus pour défiler au clavier (WCAG 2.1.1). */
-const REGION_DEFILANTE_FOCALISABLE = 0;
-
+/**
+ * Quatre colonnes qui tiennent à 390 px (largeur fixe répartie, texte replié) : ni région défilante ni largeur minimale, à la
+ * différence de la liste des alertes.
+ */
 function TableauAlertesUsager({ alertes, priorites }: { readonly alertes: readonly Alerte[]; readonly priorites: readonly Priorite[] }) {
   const { t, i18n } = useTranslation();
-  const titre = useId();
   return (
-    <div className="defilement-horizontal" role="region" aria-labelledby={titre} tabIndex={REGION_DEFILANTE_FOCALISABLE}>
-      <table className="tableau-alertes">
-        <caption id={titre}>{t("decision.alertesUsager.tableau")}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{t("decision.alertes.priorite")}</th><th scope="col">{t("decision.alertes.regle")}</th>
-            <th scope="col">{t("decision.alertes.motif")}</th><th scope="col">{t("decision.alertes.etat")}</th>
+    <table className="tableau-alertes-usager">
+      <caption>{t("decision.alertesUsager.tableau")}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{t("decision.alertes.priorite")}</th><th scope="col">{t("decision.alertes.regle")}</th>
+          <th scope="col">{t("decision.alertes.motif")}</th><th scope="col">{t("decision.alertes.etat")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {alertes.map((alerte) => (
+          <tr key={alerte.id}>
+            <td>{t("decision.alertes.rang", { rang: alerte.priorite.rang,
+              libelle: libellePriorite(alerte.priorite, priorites, i18n.language) })}</td>
+            <td><RegleDeLAlerte alerte={alerte} /></td>
+            <td>{t(alerte.motif.code, alerte.motif.arguments)}</td>
+            <td><EtatDeLAlerte alerte={alerte} /></td>
           </tr>
-        </thead>
-        <tbody>
-          {alertes.map((alerte) => (
-            <tr key={alerte.id}>
-              <td>{t("decision.alertes.rang", { rang: alerte.priorite.rang,
-                libelle: libellePriorite(alerte.priorite, priorites, i18n.language) })}</td>
-              <td><RegleDeLAlerte alerte={alerte} /></td>
-              <td>{t(alerte.motif.code, alerte.motif.arguments)}</td>
-              <td><EtatDeLAlerte alerte={alerte} /></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+        ))}
+      </tbody>
+    </table>
   );
 }
 

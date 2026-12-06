@@ -1,6 +1,6 @@
 import type { LieuUsagerDto } from "../../../commun/infrastructure/dto/LieuUsagerDto";
 
-/** Formes JSON de l'API du module decision (VM-10), telles que reçues ; les champs facultatifs nuls sont omis par le serveur. */
+/** Formes JSON de l'API du module decision (VM-10), telles que reçues ; un champ facultatif arrive nul (`null`), ou absent. */
 export interface AlerteDto {
   readonly id: string;
   readonly patientId: string;
@@ -10,12 +10,12 @@ export interface AlerteDto {
   readonly priorite: { readonly code: string; readonly rang: number };
   readonly etat: "NOUVELLE" | "VUE" | "REPORTEE" | "TRAITEE" | "IMPERTINENTE";
   readonly estNouvelleDuJour: boolean;
-  readonly reporteeAu?: string;
+  readonly reporteeAu?: string | null;
   readonly motif: { readonly code: string; readonly arguments: Readonly<Record<string, string>> };
   readonly suggestion: Readonly<Record<string, string>>;
   readonly constateLe: string;
   readonly version: number;
-  readonly lieu?: LieuUsagerDto;
+  readonly lieu?: LieuUsagerDto | null;
 }
 
 export interface PageDto<T> {

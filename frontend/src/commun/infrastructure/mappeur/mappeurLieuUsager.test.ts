@@ -15,15 +15,15 @@ describe("versLieuUsager", () => {
 
   it("rend une unité nulle quand aucun mouvement ne la désigne", () => {
     // Act
-    const lieu = versLieuUsager({ installationId: "i-1", installationCode: "HBC" });
+    const lieu = versLieuUsager({ installationId: "i-1", installationCode: "HBC", uniteId: null, uniteNom: null });
 
     // Assert
     expect(lieu).toEqual({ installationCode: "HBC", uniteNom: null });
   });
 
-  it("rend nul un lieu absent de la réponse", () => {
+  it("rend nul un lieu nul dans la réponse (sans séjour en cours ou hors de la portée)", () => {
     // Act
-    const lieu = versLieuUsager(undefined);
+    const lieu = versLieuUsager(null);
 
     // Assert
     expect(lieu).toBeNull();
