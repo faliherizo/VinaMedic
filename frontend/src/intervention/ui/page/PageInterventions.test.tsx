@@ -186,6 +186,14 @@ describe("écran des interventions (VM-12, EF-13)", () => {
     expect(within(filtres()).getByLabelText("Au")).toHaveValue("2026-11-20");
   });
 
+  it("garde visible et cochée une unité de l'adresse hors des unités proposées", async () => {
+    // Act
+    rendre({ intervention: avecUnites(), chemin: `${CHEMIN}?unite=u-fermee` });
+
+    // Assert
+    expect(await within(filtres()).findByRole("checkbox", { name: "u-fermee" })).toBeChecked();
+  });
+
   it("refuse une période inversée sous la date de fin, sans changer la liste ni l'adresse", async () => {
     // Arrange
     const utilisateur = userEvent.setup();

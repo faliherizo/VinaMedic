@@ -565,7 +565,8 @@
       "decision.alerte.filtre.unite-invalide": "This unit is not recognized.",
       "decision.alerte.filtre.unites-trop-peuplees": "The selected units hold too many patients: choose fewer units.",
       "suivi.liste-travail.filtre.trop-de-valeurs": "Choose at most 50 values for this filter.",
-      "suivi.liste-travail.filtre.code-trop-long": "This code exceeds the 20 characters the ADT system can send."
+      "suivi.liste-travail.filtre.code-trop-long": "This code exceeds the 20 characters the ADT system can send.",
+      "suivi.liste-travail.filtre.code-invalide": "Unreadable code received from the ADT: remove line breaks and control characters."
     },
     "liste": {
       "filtrer": "Filter the list",

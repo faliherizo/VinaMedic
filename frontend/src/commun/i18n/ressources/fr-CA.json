@@ -565,7 +565,8 @@
       "decision.alerte.filtre.unite-invalide": "Cette unité n'est pas reconnue.",
       "decision.alerte.filtre.unites-trop-peuplees": "Les unités choisies comptent trop d'usagers : choisissez moins d'unités.",
       "suivi.liste-travail.filtre.trop-de-valeurs": "Choisissez au plus 50 valeurs pour ce filtre.",
-      "suivi.liste-travail.filtre.code-trop-long": "Ce code dépasse les 20 caractères que l'ADT peut transmettre."
+      "suivi.liste-travail.filtre.code-trop-long": "Ce code dépasse les 20 caractères que l'ADT peut transmettre.",
+      "suivi.liste-travail.filtre.code-invalide": "Code reçu de l'ADT illisible : retirez les sauts de ligne et caractères de contrôle."
     },
     "liste": {
       "filtrer": "Filtrer la liste",

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { libelleTraduit } from "../../../commun/domaine/regle/libelleTraduit";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
-import { GroupeCases, type OptionCase, valeursCochees } from "../../../commun/ui/composant/GroupeCases";
+import { GroupeCases, valeursCochees } from "../../../commun/ui/composant/GroupeCases";
 import { useValeursFiltresListe } from "../../application/cas-utilisation/useListesTravail";
 import type { CriteresListe } from "../../domaine/modele/ListesTravail";
 
@@ -13,12 +13,6 @@ interface Proprietes {
   /** Refus de l'API sur la liste (400 nommant le filtre) : affiché sous le groupe qu'il désigne. */
   readonly erreur: unknown;
   readonly onCriteres: (criteres: CriteresListe) => void;
-}
-
-/** Valeurs proposées, plus celles qu'une adresse partagée a choisies et que la liste ne porte plus (pour pouvoir les décocher). */
-function avecChoisies(options: readonly OptionCase[], choisies: readonly string[]): readonly OptionCase[] {
-  const connues = new Set(options.map((option) => option.valeur));
-  return [...options, ...choisies.filter((code) => !connues.has(code)).map((code) => ({ valeur: code, libelle: code }))];
 }
 
 function useMessage(erreur: unknown) {
@@ -50,12 +44,12 @@ export function FiltresUsagers({ liste, criteres, erreur, onCriteres }: Propriet
       {valeurs.isError && <AlerteErreur erreur={valeurs.error} />}
       <label className="case"><input type="checkbox" name="enAlerte" defaultChecked={criteres.enAlerte} />{t("listesTravail.enAlerte")}</label>
       <GroupeCases legende={t("listesTravail.filtres.medecin")} nom="medecin" choisies={criteres.medecins} message={message("medecin")}
-        options={avecChoisies((valeurs.data?.medecins ?? []).map((medecin) => ({ valeur: medecin.code,
-          libelle: t("listesTravail.filtres.medecinCode", { nom: medecin.nom, code: medecin.code }) })), criteres.medecins)} />
+        options={(valeurs.data?.medecins ?? []).map((medecin) => ({ valeur: medecin.code,
+          libelle: t("listesTravail.filtres.medecinCode", { nom: medecin.nom, code: medecin.code }) }))} />
       <GroupeCases legende={t("listesTravail.filtres.motif")} nom="motif" choisies={criteres.motifs} message={message("motif")}
-        options={avecChoisies((valeurs.data?.motifs ?? []).map(code), criteres.motifs)} />
+        options={(valeurs.data?.motifs ?? []).map(code)} />
       <GroupeCases legende={t("listesTravail.filtres.specialite")} nom="specialite" choisies={criteres.specialites}
-        message={message("specialite")} options={avecChoisies((valeurs.data?.specialites ?? []).map(code), criteres.specialites)} />
+        message={message("specialite")} options={(valeurs.data?.specialites ?? []).map(code)} />
       <div className="actions">
         <button type="submit">{t("listesTravail.filtres.appliquer")}</button>
         <button type="button" onClick={() => { onCriteres({ ...criteres, enAlerte: false, medecins: [], motifs: [], specialites: [] }); }}>

@@ -205,6 +205,20 @@ describe("écran des alertes (VM-10, EF-11)", () => {
     expect(routeur.state.location.search).toBe("?etat=NOUVELLE&etat=REPORTEE&priorite=FAIBLE&regle=DOSE&unite=u-med");
   });
 
+  it("garde visible et cochée une valeur de l'adresse qu'aucune option ne propose, pour qu'on puisse la retirer", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { routeur } = rendre(avecOptions(), "fr-CA", true, "?regle=RETIREE&regle=DOSE");
+    const retiree = await within(filtres()).findByRole("checkbox", { name: "RETIREE" });
+    await utilisateur.click(retiree);
+
+    // Act
+    await utilisateur.click(within(filtres()).getByRole("button", { name: "Appliquer les filtres" }));
+
+    // Assert
+    await waitFor(() => { expect(routeur.state.location.search).toBe("?regle=DOSE"); });
+  });
+
   it("rend la même liste depuis un lien partagé, page comprise, cases cochées", async () => {
     // Arrange
     const nouvelles = Array.from({ length: 12 }, (_, rang): Alerte => ({ ...DUREE, id: `n-${String(rang)}`, patientId: `p-n${String(rang)}` }));
