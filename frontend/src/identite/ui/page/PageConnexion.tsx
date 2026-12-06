@@ -4,6 +4,7 @@ import { ConnexionOrganisation } from "../composant/ConnexionOrganisation";
 import { ConnexionParMotDePasse } from "../composant/ConnexionParMotDePasse";
 import { Link, Navigate, useSearchParams } from "react-router";
 import { useSessionObservee } from "../../../commun/application/cas-utilisation/useSession";
+import { AidePublique } from "../../../commun/ui/composant/AidePublique";
 import { libelleTraduit } from "../../../commun/domaine/regle/libelleTraduit";
 import { retourApresConnexion } from "../../../commun/domaine/regle/cheminConnexion";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
@@ -17,6 +18,13 @@ function ConnexionParOrganisation({ code, retour }: { readonly code: string | nu
   if (organisation.isError) return <AlerteErreur erreur={organisation.error} />;
   if (organisation.data === null) return <p role="alert">{t("connexion.organisation.introuvable")}</p>;
   return organisation.data === undefined ? null : <ConnexionOrganisation retour={retour} organisation={organisation.data} />;
+}
+
+/** Motif de la fermeture de la session précédente (expiration ou déconnexion), annoncé sans déplacer le focus. */
+function AvisFermeture({ motif }: { readonly motif: string | null }) {
+  const { t } = useTranslation();
+  if (motif === "expiree") return <p role="status" className="avis">{t("connexion.expiree")}</p>;
+  return motif === "deconnexion" ? <p role="status" className="avis">{t("connexion.deconnectee")}</p> : null;
 }
 
 /**
@@ -40,8 +48,7 @@ export function PageConnexion() {
       <header className="bandeau"><p>{t("application.titre")}</p></header>
       <main className="connexion">
         <h1>{t("connexion.titre")}</h1>
-        {motif === "expiree" && <p role="status" className="avis">{t("connexion.expiree")}</p>}
-        {motif === "deconnexion" && <p role="status" className="avis">{t("connexion.deconnectee")}</p>}
+        <AvisFermeture motif={motif} />
         <ConnexionParOrganisation code={parametres.get("organisation")} retour={retour} />
         <ConnexionParMotDePasse organisation={parametres.get("organisation")} retour={retour} />
         {profils.isPending && <p role="status">{t("commun.chargement")}</p>}
@@ -63,6 +70,7 @@ export function PageConnexion() {
           </section>
         )}
         <p><Link to="/vitrine" data-testid="connexion-vitrine">{t("connexion.vitrine")}</Link></p>
+        <AidePublique cle="connexion" />
       </main>
     </>
   );

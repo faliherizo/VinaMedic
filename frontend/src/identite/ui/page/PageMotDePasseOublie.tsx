@@ -1,6 +1,7 @@
 import type { SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
+import { AidePublique } from "../../../commun/ui/composant/AidePublique";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { valeurDuChamp } from "../../../commun/ui/composant/ChampFormulaire";
 import { useDemanderReinitialisation } from "../../application/cas-utilisation/useConnexionLocale";
@@ -39,6 +40,7 @@ export function PageMotDePasseOublie() {
         {/* Région présente dès l'affichage : le message ajouté ensuite est annoncé par les lecteurs d'écran (WCAG 4.1.3). */}
         <div role="status">{demande.isSuccess && <p className="avis">{t("connexion.oublie.envoye")}</p>}</div>
         <p><Link to={cheminAvecOrganisation(CHEMIN_CONNEXION, organisation)}>{t("connexion.oublie.retour")}</Link></p>
+        <AidePublique cle="motDePasseOublie" />
       </main>
     </>
   );

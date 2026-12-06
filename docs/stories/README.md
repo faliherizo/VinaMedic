@@ -58,7 +58,7 @@ parallèle.
 | VM-19 | Motif d'admission reçu de l'ADT (PV2-3) : filtre et tri des séjours et des listes de travail par motif | EF-17 | `parcours`, `suivi` | VM-09 | F | Faite (branche) — [fiche](VM-19.md) |
 | VM-20 | Jeux de messages d'eClinibase, Med-Urge et Stat-Urgence : connecteurs paramétrés, acceptation prouvée par système | EF-22 | `integration`, `parcours` | VM-04 | F | À faire |
 | VM-21 | Journal des accès chaîné (empreintes) et écran de consultation | EF-34 | `identite`, `audit` | VM-06 | F | À faire |
-| VM-22 | Couverture des traductions : catalogue fr-CA complet et parité fr-CA / en-CA vérifiés côté client | EF-01 | frontend | — | F | À faire |
+| VM-22 | Couverture des traductions : catalogue fr-CA complet et parité fr-CA / en-CA vérifiés côté client | EF-01 | frontend | — | F | Faite (branche) — [fiche](VM-22.md) |
 | VM-23 | Conformité à la circulaire 2011-021 et au guide A.P.E.S. 2021 : indicateurs et règles exigés, prouvés | EF-19 | `decision`, `consommation`, `rapport` | VM-07, VM-10 | F | À faire |
 | VM-24 | Processus P1 à P6 de bout en bout (scénario BDD et e2e) | EF-20 | tous | VM-17 à VM-23 | F | À faire |
 | VM-25 | Maquettes de la solution (fiches .md et vues .svg par écran, rattachées aux EF) et écrans alignés | EF-01 à EF-34 | docs, frontend | — | F | Maquettes fusionnées dans develop ; alignement des écrans : voir écarts — [fiche](VM-25.md), [maquettes](../maquettes/README.md) |

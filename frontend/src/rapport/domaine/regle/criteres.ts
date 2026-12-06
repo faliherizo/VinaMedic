@@ -6,9 +6,12 @@ export const VALEURS_MAXIMALES = 200;
 const PREFIXE_FILTRE = "f.";
 const JOUR = /^\d{4}-\d{2}-\d{2}$/;
 
+/** Codes des refus de critères : ensemble fermé, chacun traduit par `rapport.erreur.<code>` (EF-01, essai de couverture i18n). */
+export type CodeErreurCriteres = "typeRequis" | "periodeInvalide" | "periodeTropLongue" | "tropDeValeurs";
+
 export interface ErreurCriteres {
   readonly champ: string;
-  readonly code: string;
+  readonly code: CodeErreurCriteres;
 }
 
 function jour(date: Date): string {
@@ -53,8 +56,8 @@ function erreursDePeriode(du: string, au: string): readonly ErreurCriteres[] {
 
 /** Refus prévus par l'écran avant tout appel : type choisi, période valide d'au plus 366 jours, 200 valeurs par filtre. */
 export function erreursDesCriteres(criteres: CriteresRapport): readonly ErreurCriteres[] {
-  const type = criteres.type === "" ? [{ champ: "type", code: "typeRequis" }] : [];
-  const filtres = Object.values(criteres.filtres).some((valeurs) => valeurs.length > VALEURS_MAXIMALES)
+  const type: readonly ErreurCriteres[] = criteres.type === "" ? [{ champ: "type", code: "typeRequis" }] : [];
+  const filtres: readonly ErreurCriteres[] = Object.values(criteres.filtres).some((valeurs) => valeurs.length > VALEURS_MAXIMALES)
     ? [{ champ: "filtres", code: "tropDeValeurs" }] : [];
   return [...type, ...erreursDePeriode(criteres.du, criteres.au), ...filtres];
 }
