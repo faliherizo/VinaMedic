@@ -1,12 +1,8 @@
 import { useTranslation } from "react-i18next";
+import { textesDeListe } from "../../domaine/regle/textesDeListe";
 
 /** Écrans publics dotés d'une aide (EF-01) : la clé désigne la ressource `aide.<cle>` (titre, objet, étapes, notions). */
 export type CleAidePublique = "connexion" | "motDePasseOublie" | "reinitialisationMotDePasse";
-
-/** Liste traduite (étapes, notions) : ses textes, ou aucun si la ressource n'est pas une liste. */
-function textesDeListe(valeur: unknown): readonly string[] {
-  return Array.isArray(valeur) ? valeur.filter((element): element is string => typeof element === "string") : [];
-}
 
 /**
  * Aide d'un écran public (VM-22, EF-01 « aide en ligne par écran ») : avant la connexion, sans les consignes de l'organisation, qui

@@ -181,12 +181,44 @@
         "operationId" : "lister_35",
         "parameters" : [ {
           "in" : "query",
+          "name" : "nature",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "in" : "query",
+          "name" : "sujet",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "debut",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "fin",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
           "name" : "page",
           "required" : false,
           "schema" : {
             "type" : "integer",
-            "format" : "int32",
-            "default" : 1
+            "format" : "int32"
           }
         }, {
           "in" : "query",
@@ -194,8 +226,7 @@
           "required" : false,
           "schema" : {
             "type" : "integer",
-            "format" : "int32",
-            "default" : 20
+            "format" : "int32"
           }
         } ],
         "responses" : {
@@ -204,6 +235,24 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/PageReponseEntreeJournalAccesReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "journal-acces-controller" ]
+      }
+    },
+    "/api/v1/acces/journal-acces/verification" : {
+      "get" : {
+        "operationId" : "verifier_2",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VerificationJournalAccesReponse"
                 }
               }
             },
@@ -1855,6 +1904,16 @@
           "schema" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "medecin",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         } ],
         "responses" : {
@@ -4105,6 +4164,13 @@
           "schema" : {
             "type" : "string"
           }
+        }, {
+          "in" : "query",
+          "name" : "motif",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
         } ],
         "responses" : {
           "200" : {
@@ -4174,6 +4240,13 @@
         }, {
           "in" : "query",
           "name" : "format",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "motif",
           "required" : false,
           "schema" : {
             "type" : "string"
@@ -9853,6 +9926,9 @@
           "detail" : {
             "type" : "string"
           },
+          "empreinte" : {
+            "type" : "string"
+          },
           "horodatage" : {
             "type" : "string",
             "format" : "date-time"
@@ -9865,6 +9941,13 @@
           },
           "origine" : {
             "type" : "string"
+          },
+          "precedente" : {
+            "type" : "string"
+          },
+          "rang" : {
+            "type" : "integer",
+            "format" : "int64"
           },
           "sujet" : {
             "type" : "string"
@@ -10115,6 +10198,9 @@
             "format" : "int32"
           },
           "medecin" : {
+            "type" : "string"
+          },
+          "raison" : {
             "type" : "string"
           },
           "sexe" : {
@@ -10668,6 +10754,9 @@
             "type" : "integer",
             "format" : "int64"
           },
+          "medecin" : {
+            "$ref" : "#/components/schemas/MedecinConsommationReponse"
+          },
           "molecule" : {
             "$ref" : "#/components/schemas/MoleculeConsommationReponse"
           },
@@ -10902,6 +10991,17 @@
         "type" : "object",
         "properties" : {
           "code" : {
+            "type" : "string"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
+      "MedecinConsommationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "identifiant" : {
             "type" : "string"
           },
           "nom" : {
@@ -14945,6 +15045,22 @@
           },
           "estIntegre" : {
             "type" : "boolean"
+          },
+          "premierRangAltere" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "VerificationJournalAccesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "estIntegre" : {
+            "type" : "boolean"
+          },
+          "maillons" : {
+            "type" : "integer",
+            "format" : "int64"
           },
           "premierRangAltere" : {
             "type" : "integer",

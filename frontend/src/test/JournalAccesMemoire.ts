@@ -39,3 +39,10 @@ export class JournalAccesEnPanne implements JournalAccesGateway {
     return Promise.reject(new Error("panne"));
   }
 }
+
+/** Journal des accès dont la vérification ne répond pas encore : l'écran l'annonce en cours. */
+export class JournalAccesVerificationEnCours extends JournalAccesMemoire {
+  override verifier(): Promise<VerificationJournalAcces> {
+    return new Promise(() => undefined);
+  }
+}

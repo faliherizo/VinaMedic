@@ -33,4 +33,21 @@ describe("JournalAccesGatewayHttp", () => {
     // Assert
     expect(verification).toEqual({ estIntegre: false, maillons: 7, premierRangAltere: 4 });
   });
+
+  it("lit sans défaut une réponse incomplète : empreintes absentes, aucun rang altéré nommé", async () => {
+    // Arrange
+    const incomplet = new JournalAccesGatewayHttp(new ClientHttpFactice({
+      "/api/v1/acces/journal-acces?page=1": () => ({ elements: [{ ...CHAINEE, precedente: null, empreinte: null }, { ...HORS_CHAINE,
+        rang: undefined }], page: 1, totalPages: 1, total: 2 }),
+      "/api/v1/acces/journal-acces/verification": () => ({ estIntegre: true, maillons: 2 }),
+    }));
+
+    // Act
+    const [page, verification] = await Promise.all([incomplet.lister({ natures: [], sujet: "", debut: "", fin: "" }, 1),
+      incomplet.verifier()]);
+
+    // Assert
+    expect(page.elements.map((element) => element.chainage)).toEqual([{ rang: 2, precedente: "", empreinte: "" }, null]);
+    expect(verification).toEqual({ estIntegre: true, maillons: 2, premierRangAltere: null });
+  });
 });

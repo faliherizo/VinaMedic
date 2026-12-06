@@ -135,7 +135,8 @@ class AdministrationValeursTest {
     }
 
     @ParameterizedTest(name = "prescripteur « {0} », « {1} » refusé")
-    @CsvSource({"'',Tremblay", "1234567,''"})
+    @CsvSource({"'',Tremblay", "1234567,''", "1234567,NOM-DE-121-CARACTERES-" + "TROP-LONG-POUR-UN-PRESCRIPTEUR-ADMIS-"
+            + "PAR-LA-PHARMACIE-TROP-LONG-POUR-UN-PRESCRIPTEUR-ADMIS-PAR-LA-PHARMACIE-X"})
     void doitRefuserUnPrescripteurInvalide(String identifiant, String nom) {
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new Prescripteur(identifiant, Optional.of(nom)))

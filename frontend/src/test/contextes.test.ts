@@ -17,6 +17,7 @@ import { useParcoursGateway } from "../parcours/application/cas-utilisation/useP
 import { useConfigurationGateway } from "../configuration/application/cas-utilisation/useConfigurationGateway";
 import { useAuditGateway } from "../audit/application/cas-utilisation/useAuditGateway";
 import { useAccesGateway } from "../identite/application/cas-utilisation/useAccesGateway";
+import { useJournalAccesGateway } from "../identite/application/cas-utilisation/useJournalAccesGateway";
 import { useCataloguesGateway } from "../referentiel/application/cas-utilisation/useCataloguesGateway";
 import { useTypesIdentifiantGateway } from "../referentiel/application/cas-utilisation/useTypesIdentifiantGateway";
 import { useIncidentGateway } from "../incident/application/cas-utilisation/useIncidentGateway";
@@ -34,7 +35,7 @@ import { useSession } from "../commun/application/cas-utilisation/useSession";
 
 describe("contextes de composition", () => {
   it.each([["session", useSession], ["patients", usePatientGateway], ["types d'identifiant", useTypesIdentifiantGateway],
-    ["organisation", useOrganisationGateway], ["catalogues", useCataloguesGateway], ["accès", useAccesGateway],
+    ["organisation", useOrganisationGateway], ["catalogues", useCataloguesGateway], ["accès", useAccesGateway], ["journal des accès", useJournalAccesGateway],
     ["intégration", useIntegrationGateway], ["laboratoire", useLaboratoireGateway], ["pharmacie", usePharmacieGateway], ["parcours", useParcoursGateway], ["microbiologie", useMicrobiologieGateway], ["consommation", useConsommationGateway], ["suivi", useSuiviGateway], ["listes de travail", useListesTravailGateway], ["décision", useDecisionGateway], ["intervention", useInterventionGateway], ["notes", useNotesGateway], ["rapport", useRapportGateway], ["audit", useAuditGateway], ["configuration", useConfigurationGateway],
     ["notification", useNotificationGateway], ["retention", useRetentionGateway], ["portabilite", usePortabiliteGateway], ["plateforme", usePlateformeGateway], ["incident", useIncidentGateway],
     ["connexion", useConnexionGateway], ["connexion locale", useConnexionLocaleGateway], ["fournisseur d'identité", useFournisseurIdentite],

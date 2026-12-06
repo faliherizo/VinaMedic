@@ -86,6 +86,8 @@ class AnalyseurPharmacieTest {
                         Optional.of("Tremblay")))),
                 Arguments.of("ORC|RE||EXE-1|||||||||1234567", Optional.of(new MessageAdministration.Prescripteur("1234567",
                         Optional.empty()))),
+                Arguments.of("ORC|RE||EXE-1|||||||||1234567^^Anne", Optional.of(new MessageAdministration.Prescripteur("1234567",
+                        Optional.of("Anne")))),
                 Arguments.of("ORC|RE||EXE-1|||||||||^Tremblay^Anne", Optional.empty()),
                 Arguments.of("ORC|RE||EXE-1", Optional.empty()));
     }

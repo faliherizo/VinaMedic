@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import type { EntreeJournalAcces } from "../../domaine/modele/JournalAcces";
 import { violations } from "../../../test/accessibilite";
-import { JournalAccesEnPanne, JournalAccesMemoire } from "../../../test/JournalAccesMemoire";
+import { JournalAccesEnPanne, JournalAccesMemoire, JournalAccesVerificationEnCours } from "../../../test/JournalAccesMemoire";
 import { rendreRoute } from "../../../test/rendu";
 
 const entree = (rang: number, nature: string, sujet: string): EntreeJournalAcces => ({ horodatage: `2026-12-0${String(1 + (rang % 5))}T13:00:00Z`,
@@ -119,5 +119,57 @@ describe("PageJournalAcces", () => {
 
     // Assert
     expect(await screen.findByRole("button", { name: /^Détail de l'entrée Déconnexion du / }, { timeout: 5000 })).toBeInTheDocument();
+  });
+
+  it("relit une période d'une adresse partagée et ramène une page illisible à la première", async () => {
+    // Act
+    rendreRoute("/administration/journal-acces?debut=2026-12-02&fin=2026-12-03&page=abc", { journalAcces: memoire() });
+
+    // Assert
+    const tableau = await screen.findByRole("table", { name: /Entrées du journal des accès/ }, { timeout: 5000 });
+    expect(within(tableau).getAllByRole("row")).toHaveLength(9);
+  });
+
+  it("montre une entrée hors chaîne dans la modale, puis la ferme", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute("/administration/journal-acces", { journalAcces: new JournalAccesMemoire([{ horodatage: "2026-11-01T08:00:00Z",
+      nature: "CONNEXION_REFUSEE", sujet: "jtremblay", methode: "", origine: "", detail: "mot de passe erroné", chainage: null }]) });
+    await utilisateur.click(await screen.findByRole("button", { name: /^Détail de l'entrée Connexion refusée du / }, { timeout: 5000 }));
+    const modale = screen.getByRole("dialog", { name: "Détail de l'entrée" });
+    expect(within(modale).getByText("mot de passe erroné")).toBeInTheDocument();
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Fermer" }));
+
+    // Assert
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("annonce une vérification en cours", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute("/administration/journal-acces", { journalAcces: new JournalAccesVerificationEnCours() });
+    await screen.findByText("Aucun accès pour ces critères.", undefined, { timeout: 5000 });
+    const verifier = screen.getByRole("button", { name: "Vérifier l'intégrité" });
+
+    // Act
+    await utilisateur.click(verifier);
+
+    // Assert
+    expect(await screen.findByText("Chargement…")).toBeInTheDocument();
+  });
+
+  it("annonce l'échec de la vérification", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute("/administration/journal-acces", { journalAcces: new JournalAccesEnPanne() });
+    const verifier = await screen.findByRole("button", { name: "Vérifier l'intégrité" }, { timeout: 5000 });
+
+    // Act
+    await utilisateur.click(verifier);
+
+    // Assert
+    expect(await screen.findAllByRole("alert", undefined, { timeout: 5000 })).toHaveLength(2);
   });
 });

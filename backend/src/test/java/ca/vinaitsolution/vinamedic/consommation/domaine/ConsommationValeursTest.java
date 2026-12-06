@@ -771,4 +771,17 @@ class ConsommationValeursTest {
         return IntStream.range(0, nombre).mapToObj(rang -> new UUID(0, rang))
                 .collect(Collectors.toSet());
     }
+
+    @Test
+    void doitIdentifierUnMedecinParSonSeulIdentifiant() {
+        // Arrange
+        Medecin nomme = new Medecin("1234567", Optional.of("Tremblay, Anne"));
+
+        // Act
+        Medecin sansNom = new Medecin("1234567", Optional.empty());
+
+        // Assert
+        assertThat(sansNom).isEqualTo(nomme).hasSameHashCodeAs(nomme).isNotEqualTo(new Medecin("7654321", Optional.of("Tremblay, Anne")))
+                .isNotEqualTo((Object) "1234567");
+    }
 }
