@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="779" viewBox="0 0 1280 779" role="img" aria-labelledby="titre desc" lang="fr-CA">
+<title id="titre">Maquette — Antibiogramme cumulé (1280 px)</title>
+<desc id="desc">Pourcentage d'isolats sensibles de chaque organisme à chaque antibiotique sur une période (premier isolat CLSI M39, seuil minimal), filtres par cases, exports CSV et Excel, PDF proposé.</desc>
+<style>text{font-family:system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-size:14px;fill:#1f2d3d}.s{fill:#3d4f63}.ti{fill:#10243a}.bl{fill:#ffffff}.pr{fill:#1d5fa8}.sp{fill:#ffffff}.er{fill:#a4262c}.li{fill:#1d5fa8;text-decoration:underline}.page{fill:#f4f6fa}.carte{fill:#ffffff;stroke:#c9d3df}.fond{fill:#ffffff}.entete{fill:#10243a}.actif{fill:#24476e}.accent{fill:#8cc0f5}.btn-p{fill:#1d5fa8}.btn-s{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.btn-d{fill:#ffffff;stroke:#a4262c;stroke-width:2}.btn-e{fill:none;stroke:#ffffff;stroke-width:2}.champ{fill:#ffffff;stroke:#6b7c89}.champ-er{fill:#ffffff;stroke:#a4262c;stroke-width:2}.sep{stroke:#6b7c89;stroke-width:1}.sep-l{stroke:#c9d3df;stroke-width:1}.trait{fill:none;stroke:#1f2d3d;stroke-width:2}.trait-bl{fill:none;stroke:#ffffff;stroke-width:2}.plein-p{fill:#1d5fa8}.coche{fill:none;stroke:#ffffff;stroke-width:2.5}.barre{fill:#1d5fa8}.barre-v{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.voile{fill:#000000;fill-opacity:0.5}.annot{fill:#6a1b9a}.sa{fill:#ffffff}.f-succes{fill:#e6f2e8}.c-succes{fill:#1b5e20}.b-succes{fill:none;stroke:#1b5e20;stroke-width:2}.f-attention{fill:#fdf1d6}.c-attention{fill:#6b4600}.b-attention{fill:none;stroke:#6b4600;stroke-width:2}.f-erreur{fill:#fbe9ea}.c-erreur{fill:#a4262c}.b-erreur{fill:none;stroke:#a4262c;stroke-width:2}.f-info{fill:#e6eef8}.c-info{fill:#1d5fa8}.b-info{fill:none;stroke:#1d5fa8;stroke-width:2}.f-neutre{fill:#eef1f5}.c-neutre{fill:#3d4f63}.b-neutre{fill:none;stroke:#3d4f63;stroke-width:2}</style>
+<rect x="0" y="0" width="1280" height="779" rx="0" class="page"/>
+<rect x="0" y="60" width="256" height="719" rx="0" class="entete"/>
+<text x="24" y="102" class="bl" style="font-weight:700;">▸ Vue d'ensemble</text>
+<text x="24" y="146" class="bl" style="font-weight:700;">▸ Mon compte</text>
+<text x="24" y="190" class="bl" style="font-weight:700;">▸ Patients</text>
+<text x="24" y="234" class="bl" style="font-weight:700;">▾ Antibiogouvernance</text>
+<text x="40" y="279" class="bl">Alertes</text>
+<text x="40" y="323" class="bl">Listes de travail</text>
+<text x="40" y="361" class="bl">Antibioprophylaxie</text>
+<text x="40" y="379" class="bl">chirurgicale</text>
+<text x="40" y="417" class="bl">Interventions</text>
+<text x="40" y="455" class="bl">Consommation des</text>
+<text x="40" y="473" class="bl">antimicrobiens</text>
+<rect x="8" y="484" width="240" height="44" rx="6" class="actif"/>
+<rect x="8" y="484" width="4" height="44" rx="0" class="accent"/>
+<text x="40" y="511" class="bl" style="font-weight:700;">Antibiogramme cumulé</text>
+<text x="40" y="555" class="bl">Rapports</text>
+<rect x="0" y="0" width="1280" height="60" rx="0" class="entete"/>
+<rect x="16" y="8" width="73" height="44" rx="6" class="btn-e"/>
+<text x="52.5" y="35" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle">Menu</text>
+<rect x="1111.9" y="8" width="152.1" height="44" rx="6" class="btn-e"/>
+<text x="1188" y="35" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle">Se déconnecter</text>
+<rect x="1033.6" y="8" width="66.4" height="44" rx="6" class="btn-e"/>
+<text x="1066.8" y="35" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle">Aide</text>
+<text x="113" y="36" class="bl" style="font-size:16px;font-weight:700;">VinaMedic — plateforme d'antibiogouvernance</text>
+<text x="288" y="93" class="s" style="font-size:13px;">Accueil › Antibiogouvernance › Antibiogramme cumulé</text>
+<text x="288" y="133" class="ti" style="font-size:26px;font-weight:700;">Antibiogramme cumulé</text>
+<text x="288" y="159" class="s">Pourcentage d'isolats sensibles de chaque organisme à chaque antibiotique sur une période, calculé selon la</text>
+<text x="288" y="179" class="s">norme CLSI M39.</text>
+<text x="288" y="203" style="font-weight:700;">Du</text>
+<rect x="288" y="211" width="220" height="44" rx="6" class="champ"/>
+<text x="300" y="239">2026-01-01</text>
+<text x="288" y="268" class="s" style="font-size:13px;">Bornes incluses ; au plus 5 ans (1</text>
+<text x="288" y="287" class="s" style="font-size:13px;">827 jours).</text>
+<text x="524" y="203" style="font-weight:700;">Au</text>
+<rect x="524" y="211" width="220" height="44" rx="6" class="champ"/>
+<text x="536" y="239">2026-11-30</text>
+<rect x="760" y="253" width="290.6" height="44" rx="6" class="btn-p"/>
+<text x="905.3" y="280" class="sp" style="font-size:15px;font-weight:700;" text-anchor="middle">Calculer l'antibiogramme cumulé</text>
+<text x="288" y="327" class="li">Préciser le périmètre (0 filtre actif)</text>
+<text x="288" y="363" style="font-weight:700;">Du 2026-01-01 au 2026-11-30 : 412 premiers isolats.</text>
+<text x="288" y="399" class="s">Seuil minimal : 30 isolats testés. Une case qui en compte moins est masquée.</text>
+<text x="288" y="436" class="ti" style="font-size:15px;font-weight:700;">Antibiogramme cumulé : pourcentage d'isolats sensibles</text>
+<rect x="288" y="446" width="960" height="40" rx="0" class="page"/>
+<text x="296" y="470" style="font-weight:700;">Organisme</text>
+<text x="536" y="470" style="font-weight:700;">Ceftriaxone</text>
+<text x="696" y="470" style="font-weight:700;">Pipéracilline-tazobactam</text>
+<text x="936" y="470" style="font-weight:700;">Ciprofloxacine</text>
+<text x="1096" y="470" style="font-weight:700;">Vancomycine</text>
+<line x1="288" y1="486" x2="1248" y2="486" class="sep"/>
+<text x="296" y="510" style="font-weight:700;">Escherichia coli</text>
+<text x="296" y="533" class="s" style="font-size:13px;">214 premiers isolats</text>
+<text x="536" y="510">91 % sensibles</text>
+<text x="696" y="510">88 % sensibles</text>
+<text x="936" y="510">79 % sensibles</text>
+<text x="1096" y="510">—</text>
+<line x1="288" y1="549" x2="1248" y2="549" class="sep-l"/>
+<text x="296" y="573" style="font-weight:700;">Staphylococcus aureus</text>
+<text x="296" y="596" class="s" style="font-size:13px;">96 premiers isolats</text>
+<text x="536" y="573">—</text>
+<text x="696" y="573">—</text>
+<text x="936" y="573">—</text>
+<text x="1096" y="573">100 % sensibles</text>
+<line x1="288" y1="612" x2="1248" y2="612" class="sep-l"/>
+<text x="296" y="636" style="font-weight:700;">Klebsiella pneumoniae</text>
+<text x="296" y="659" class="s" style="font-size:13px;">22 premiers isolats</text>
+<text x="536" y="636">Moins de 30 isolats</text>
+<text x="696" y="636">Moins de 30 isolats</text>
+<text x="936" y="636">Moins de 30 isolats</text>
+<text x="1096" y="636">—</text>
+<line x1="288" y1="675" x2="1248" y2="675" class="sep-l"/>
+<rect x="288" y="695" width="141.1" height="44" rx="6" class="btn-s"/>
+<text x="358.6" y="722" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Exporter CSV</text>
+<rect x="441.1" y="695" width="150.7" height="44" rx="6" class="btn-s"/>
+<text x="516.5" y="722" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Exporter Excel</text>
+<rect x="603.9" y="695" width="164.3" height="44" rx="6" class="btn-s"/>
+<text x="686" y="722" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Exporter en PDF</text>
+<rect x="780.2" y="695" width="125.3" height="44" rx="6" class="btn-s"/>
+<text x="842.8" y="722" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Paramètres</text>
+<circle cx="1264" cy="708" r="11" class="annot"/>
+<text x="1264" y="713" class="sa" style="font-size:13px;font-weight:700;" text-anchor="middle">1</text>
+</svg>

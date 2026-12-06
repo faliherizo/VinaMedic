@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="1605" viewBox="0 0 390 1605" role="img" aria-labelledby="titre desc" lang="fr-CA">
+<title id="titre">Maquette — Notes évolutives (390 px)</title>
+<desc id="desc">Notes d'une intervention : liste des versions, texte modifiable du brouillon, signature par ressaisie du mot de passe, vérification d'intégrité nommant le signataire et l'heure, PDF/A avec codes à barres, état des dépôts au dossier.</desc>
+<style>text{font-family:system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-size:14px;fill:#1f2d3d}.s{fill:#3d4f63}.ti{fill:#10243a}.bl{fill:#ffffff}.pr{fill:#1d5fa8}.sp{fill:#ffffff}.er{fill:#a4262c}.li{fill:#1d5fa8;text-decoration:underline}.page{fill:#f4f6fa}.carte{fill:#ffffff;stroke:#c9d3df}.fond{fill:#ffffff}.entete{fill:#10243a}.actif{fill:#24476e}.accent{fill:#8cc0f5}.btn-p{fill:#1d5fa8}.btn-s{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.btn-d{fill:#ffffff;stroke:#a4262c;stroke-width:2}.btn-e{fill:none;stroke:#ffffff;stroke-width:2}.champ{fill:#ffffff;stroke:#6b7c89}.champ-er{fill:#ffffff;stroke:#a4262c;stroke-width:2}.sep{stroke:#6b7c89;stroke-width:1}.sep-l{stroke:#c9d3df;stroke-width:1}.trait{fill:none;stroke:#1f2d3d;stroke-width:2}.trait-bl{fill:none;stroke:#ffffff;stroke-width:2}.plein-p{fill:#1d5fa8}.coche{fill:none;stroke:#ffffff;stroke-width:2.5}.barre{fill:#1d5fa8}.barre-v{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.voile{fill:#000000;fill-opacity:0.5}.annot{fill:#6a1b9a}.sa{fill:#ffffff}.f-succes{fill:#e6f2e8}.c-succes{fill:#1b5e20}.b-succes{fill:none;stroke:#1b5e20;stroke-width:2}.f-attention{fill:#fdf1d6}.c-attention{fill:#6b4600}.b-attention{fill:none;stroke:#6b4600;stroke-width:2}.f-erreur{fill:#fbe9ea}.c-erreur{fill:#a4262c}.b-erreur{fill:none;stroke:#a4262c;stroke-width:2}.f-info{fill:#e6eef8}.c-info{fill:#1d5fa8}.b-info{fill:none;stroke:#1d5fa8;stroke-width:2}.f-neutre{fill:#eef1f5}.c-neutre{fill:#3d4f63}.b-neutre{fill:none;stroke:#3d4f63;stroke-width:2}</style>
+<rect x="0" y="0" width="390" height="1605" rx="0" class="page"/>
+<rect x="0" y="0" width="390" height="92" rx="0" class="entete"/>
+<rect x="16" y="8" width="73" height="44" rx="6" class="btn-e"/>
+<text x="52.5" y="35" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle">Menu</text>
+<rect x="221.9" y="8" width="152.1" height="44" rx="6" class="btn-e"/>
+<text x="298" y="35" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle">Se déconnecter</text>
+<rect x="143.6" y="8" width="66.4" height="44" rx="6" class="btn-e"/>
+<text x="176.8" y="35" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle">Aide</text>
+<text x="16" y="80" class="bl" style="font-weight:700;">VinaMedic — plateforme d'antibiogouvernance</text>
+<text x="16" y="125" class="s" style="font-size:13px;">Accueil › Antibiogouvernance › Interventions › Notes</text>
+<text x="16" y="144" class="s" style="font-size:13px;">évolutives</text>
+<text x="16" y="180" class="ti" style="font-size:22px;font-weight:700;">Notes évolutives de</text>
+<text x="16" y="212" class="ti" style="font-size:22px;font-weight:700;">l'intervention</text>
+<text x="16" y="238" class="s">Générez une note d'un modèle de votre organisme,</text>
+<text x="16" y="258" class="s">reprenez-la, signez-la en ressaisissant votre mot</text>
+<text x="16" y="278" class="s">de passe, puis téléchargez-la en PDF pour le</text>
+<text x="16" y="298" class="s">dossier de l'usager.</text>
+<text x="16" y="340" class="li">Retour aux interventions</text>
+<rect x="16" y="372" width="358" height="44" rx="6" class="btn-p"/>
+<text x="195" y="399" class="sp" style="font-size:15px;font-weight:700;" text-anchor="middle">Générer une note</text>
+<text x="16" y="447" class="ti" style="font-size:15px;font-weight:700;">Notes de l'intervention</text>
+<rect x="16" y="457" width="358" height="215" rx="10" class="carte"/>
+<text x="32" y="483" style="font-weight:700;">Note d'antibiogouvernance (NOTE-ATB)</text>
+<text x="32" y="508" class="s" style="font-size:13px;">État</text>
+<rect x="32" y="522" width="65.3" height="26" rx="13" class="f-succes"/>
+<rect x="32" y="522" width="65.3" height="26" rx="13" class="b-succes"/>
+<text x="42" y="540" class="c-succes" style="font-size:13px;font-weight:700;">Signée</text>
+<text x="32" y="572">Version : 2</text>
+<text x="32" y="598">Modifiée le : 2026-11-25 10:42</text>
+<rect x="32" y="612" width="326" height="44" rx="6" class="btn-s"/>
+<text x="195" y="639" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Ouvrir la note</text>
+<rect x="16" y="692" width="358" height="869" rx="10" class="carte"/>
+<text x="32" y="726" class="ti" style="font-size:18px;font-weight:700;">Note Note d'antibiogouvernance</text>
+<rect x="32" y="746" width="326" height="89" rx="6" class="f-succes"/>
+<rect x="32" y="746" width="4" height="89" rx="0" class="c-succes"/>
+<text x="52" y="773" class="c-succes" style="font-size:15px;font-weight:700;">Intègre : signée par Pharmacienne</text>
+<text x="52" y="795" class="c-succes" style="font-size:15px;font-weight:700;">démo le 2026-11-25 10:44 (version</text>
+<text x="52" y="817" class="c-succes" style="font-size:15px;font-weight:700;">2), contenu inchangé depuis.</text>
+<circle cx="366" cy="755" r="7" class="annot"/>
+<text x="366" y="759" class="sa" style="font-size:10px;font-weight:700;" text-anchor="middle">1</text>
+<text x="32" y="861" style="font-weight:700;">Texte de la note (version 2)</text>
+<rect x="32" y="869" width="326" height="84" rx="6" class="champ"/>
+<text x="44" y="897">Intervention : Désescalade.</text>
+<text x="44" y="917">Recommandation : remplacer le</text>
+<text x="44" y="937">méropénem par la ceftriaxone 2 g IV q24h</text>
+<text x="44" y="957">selon l'antibiogramme du 2026-11-23.</text>
+<text x="44" y="977">Résultat : acceptée.</text>
+<rect x="32" y="969" width="326" height="44" rx="6" class="btn-s"/>
+<text x="195" y="996" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Enregistrer une nouvelle version</text>
+<rect x="32" y="1029" width="326" height="268" rx="10" class="carte"/>
+<text x="48" y="1063" class="ti" style="font-size:18px;font-weight:700;">Signer</text>
+<text x="48" y="1097">Votre signature lie votre identité, le texte,</text>
+<text x="48" y="1117">l'heure et la version. Toute modification</text>
+<text x="48" y="1137">ultérieure invalide l'empreinte.</text>
+<text x="48" y="1169" style="font-weight:700;">Votre mot de passe</text>
+<rect x="48" y="1177" width="294" height="44" rx="6" class="champ"/>
+<text x="60" y="1205">••••••••••</text>
+<rect x="48" y="1237" width="294" height="44" rx="6" class="btn-p"/>
+<text x="195" y="1264" class="sp" style="font-size:15px;font-weight:700;" text-anchor="middle">Signer la version 2</text>
+<text x="32" y="1331" style="font-weight:700;">Signatures de la note</text>
+<text x="32" y="1367">Signée par Pharmacienne démo le 2026-11-25</text>
+<text x="32" y="1387">10:44 (version 2)</text>
+<rect x="32" y="1409" width="326" height="44" rx="6" class="btn-s"/>
+<text x="195" y="1436" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Télécharger le PDF</text>
+<circle cx="366" cy="1418" r="7" class="annot"/>
+<text x="366" y="1422" class="sa" style="font-size:10px;font-weight:700;" text-anchor="middle">2</text>
+<text x="32" y="1483" style="font-weight:700;">Dépôts au dossier de l'usager</text>
+<text x="32" y="1519">Version 2 : déposée au dossier le 2026-11-25</text>
+<text x="32" y="1539">10:45.</text>
+</svg>

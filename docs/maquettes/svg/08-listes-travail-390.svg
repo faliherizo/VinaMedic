@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="2223" viewBox="0 0 390 2223" role="img" aria-labelledby="titre desc" lang="fr-CA">
+<title id="titre">Maquette — Listes de travail (390 px)</title>
+<desc id="desc">Listes de l'utilisateur (unité, spécialité, personnelle), usagers de la liste choisie localisés depuis l'ADT, avec durée, service, médecin, motif, alertes ouvertes, annotation et responsable du suivi ; tri par en-têtes, filtres combinés proposés, export Excel.</desc>
+<style>text{font-family:system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-size:14px;fill:#1f2d3d}.s{fill:#3d4f63}.ti{fill:#10243a}.bl{fill:#ffffff}.pr{fill:#1d5fa8}.sp{fill:#ffffff}.er{fill:#a4262c}.li{fill:#1d5fa8;text-decoration:underline}.page{fill:#f4f6fa}.carte{fill:#ffffff;stroke:#c9d3df}.fond{fill:#ffffff}.entete{fill:#10243a}.actif{fill:#24476e}.accent{fill:#8cc0f5}.btn-p{fill:#1d5fa8}.btn-s{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.btn-d{fill:#ffffff;stroke:#a4262c;stroke-width:2}.btn-e{fill:none;stroke:#ffffff;stroke-width:2}.champ{fill:#ffffff;stroke:#6b7c89}.champ-er{fill:#ffffff;stroke:#a4262c;stroke-width:2}.sep{stroke:#6b7c89;stroke-width:1}.sep-l{stroke:#c9d3df;stroke-width:1}.trait{fill:none;stroke:#1f2d3d;stroke-width:2}.trait-bl{fill:none;stroke:#ffffff;stroke-width:2}.plein-p{fill:#1d5fa8}.coche{fill:none;stroke:#ffffff;stroke-width:2.5}.barre{fill:#1d5fa8}.barre-v{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.voile{fill:#000000;fill-opacity:0.5}.annot{fill:#6a1b9a}.sa{fill:#ffffff}.f-succes{fill:#e6f2e8}.c-succes{fill:#1b5e20}.b-succes{fill:none;stroke:#1b5e20;stroke-width:2}.f-attention{fill:#fdf1d6}.c-attention{fill:#6b4600}.b-attention{fill:none;stroke:#6b4600;stroke-width:2}.f-erreur{fill:#fbe9ea}.c-erreur{fill:#a4262c}.b-erreur{fill:none;stroke:#a4262c;stroke-width:2}.f-info{fill:#e6eef8}.c-info{fill:#1d5fa8}.b-info{fill:none;stroke:#1d5fa8;stroke-width:2}.f-neutre{fill:#eef1f5}.c-neutre{fill:#3d4f63}.b-neutre{fill:none;stroke:#3d4f63;stroke-width:2}</style>
+<rect x="0" y="0" width="390" height="2223" rx="0" class="page"/>
+<rect x="0" y="0" width="390" height="92" rx="0" class="entete"/>
+<rect x="16" y="8" width="73" height="44" rx="6" class="btn-e"/>
+<text x="52.5" y="35" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle">Menu</text>
+<rect x="221.9" y="8" width="152.1" height="44" rx="6" class="btn-e"/>
+<text x="298" y="35" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle">Se déconnecter</text>
+<rect x="143.6" y="8" width="66.4" height="44" rx="6" class="btn-e"/>
+<text x="176.8" y="35" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle">Aide</text>
+<text x="16" y="80" class="bl" style="font-weight:700;">VinaMedic — plateforme d'antibiogouvernance</text>
+<text x="16" y="125" class="s" style="font-size:13px;">Accueil › Antibiogouvernance › Listes de travail</text>
+<text x="16" y="161" class="ti" style="font-size:22px;font-weight:700;">Listes de travail</text>
+<text x="16" y="187" class="s">Usagers de vos unités, cliniques et spécialités,</text>
+<text x="16" y="207" class="s">localisés depuis l'ADT, avec leurs alertes et leur</text>
+<text x="16" y="227" class="s">responsable du suivi.</text>
+<text x="16" y="256" class="ti" style="font-size:15px;font-weight:700;">Listes de travail</text>
+<rect x="16" y="266" width="358" height="198" rx="10" class="carte"/>
+<text x="32" y="292" style="font-weight:700;">Soins intensifs HBC</text>
+<text x="32" y="318">Portée : Portée : unité ou clinique Soins</text>
+<text x="32" y="338">intensifs (HBC).</text>
+<rect x="32" y="352" width="326" height="44" rx="6" class="btn-p"/>
+<text x="195" y="379" class="sp" style="font-size:15px;font-weight:700;" text-anchor="middle">Ouvrir la liste</text>
+<rect x="32" y="404" width="326" height="44" rx="6" class="btn-s"/>
+<text x="195" y="431" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Renommer la liste</text>
+<rect x="16" y="476" width="358" height="198" rx="10" class="carte"/>
+<text x="32" y="502" style="font-weight:700;">Mes usagers</text>
+<text x="32" y="528">Portée : Liste personnelle : usagers ajoutés un</text>
+<text x="32" y="548">à un.</text>
+<rect x="32" y="562" width="326" height="44" rx="6" class="btn-s"/>
+<text x="195" y="589" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Ouvrir la liste</text>
+<rect x="32" y="614" width="326" height="44" rx="6" class="btn-s"/>
+<text x="195" y="641" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Renommer la liste</text>
+<rect x="16" y="694" width="358" height="44" rx="6" class="btn-s"/>
+<text x="195" y="721" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Créer une liste de travail</text>
+<text x="16" y="772" class="ti" style="font-size:18px;font-weight:700;">Soins intensifs HBC</text>
+<rect x="16" y="804" width="24" height="24" rx="4" class="champ"/>
+<text x="48" y="821">Usagers en alerte seulement</text>
+<text x="16" y="864" style="font-weight:700;">Médecin</text>
+<rect x="16" y="872" width="358" height="44" rx="6" class="champ"/>
+<text x="28" y="900">Tous</text>
+<path d="M348 891 l6 6 l6 -6" class="trait"/>
+<text x="16" y="942" style="font-weight:700;">Motif d'admission</text>
+<rect x="16" y="950" width="358" height="44" rx="6" class="champ"/>
+<text x="28" y="978">Tous</text>
+<path d="M348 969 l6 6 l6 -6" class="trait"/>
+<text x="16" y="1020" style="font-weight:700;">Spécialité</text>
+<rect x="16" y="1028" width="358" height="44" rx="6" class="champ"/>
+<text x="28" y="1056">Toutes</text>
+<path d="M348 1047 l6 6 l6 -6" class="trait"/>
+<rect x="16" y="1088" width="358" height="44" rx="6" class="btn-p"/>
+<text x="195" y="1115" class="sp" style="font-size:15px;font-weight:700;" text-anchor="middle">Appliquer les filtres</text>
+<circle cx="382" cy="803" r="7" class="annot"/>
+<text x="382" y="807" class="sa" style="font-size:10px;font-weight:700;" text-anchor="middle">1</text>
+<text x="16" y="1162" class="s">2 usagers dans cette liste.</text>
+<text x="16" y="1199" class="ti" style="font-size:15px;font-weight:700;">Usagers de la liste</text>
+<rect x="16" y="1209" width="358" height="516" rx="10" class="carte"/>
+<text x="32" y="1235" class="li">5e080000</text>
+<text x="32" y="1258" class="s" style="font-size:13px;">Ajouté à la liste</text>
+<text x="32" y="1283" class="s" style="font-size:13px;">Lieu et durée</text>
+<text x="32" y="1311">Soins intensifs (HBC)</text>
+<text x="32" y="1334" class="s" style="font-size:13px;">depuis le 2026-11-23 · 6 jours</text>
+<text x="32" y="1359" class="s" style="font-size:13px;">Service et médecin</text>
+<text x="32" y="1387">Médecine interne</text>
+<text x="32" y="1410" class="s" style="font-size:13px;">Médecin démo 2</text>
+<text x="32" y="1436">Sexe, âge : F, 76 ans</text>
+<text x="32" y="1461" class="s" style="font-size:13px;">Alertes</text>
+<text x="32" y="1489">1 alerte ouverte</text>
+<text x="32" y="1513">Priorité de rang 1 (HAUTE)</text>
+<rect x="32" y="1523" width="201" height="26" rx="13" class="f-attention"/>
+<rect x="32" y="1523" width="201" height="26" rx="13" class="b-attention"/>
+<text x="42" y="1541" class="c-attention" style="font-size:13px;font-weight:700;">dont 1 nouvelle aujourd'hui</text>
+<text x="32" y="1573">Annotation : Revoir CRP jeudi</text>
+<text x="32" y="1599">Suivi : Vous, depuis le 2026-11-21</text>
+<rect x="32" y="1613" width="326" height="44" rx="6" class="btn-s"/>
+<text x="195" y="1640" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Annoter</text>
+<rect x="32" y="1665" width="326" height="44" rx="6" class="btn-d"/>
+<text x="195" y="1692" class="er" style="font-size:15px;font-weight:700;" text-anchor="middle">Retirer</text>
+<rect x="16" y="1737" width="358" height="382" rx="10" class="carte"/>
+<text x="32" y="1763" class="li">5e080003</text>
+<text x="32" y="1788" class="s" style="font-size:13px;">Lieu et durée</text>
+<text x="32" y="1816">Médecine 3e (HBC)</text>
+<text x="32" y="1839" class="s" style="font-size:13px;">depuis le 2026-11-18 · 8 jours</text>
+<text x="32" y="1864" class="s" style="font-size:13px;">Service et médecin</text>
+<text x="32" y="1892">Médecine interne</text>
+<text x="32" y="1915" class="s" style="font-size:13px;">Médecin démo 1</text>
+<text x="32" y="1941">Sexe, âge : M, 81 ans</text>
+<text x="32" y="1967">Alertes : Aucune</text>
+<text x="32" y="1993">Suivi : Aucun responsable</text>
+<rect x="32" y="2007" width="326" height="44" rx="6" class="btn-s"/>
+<text x="195" y="2034" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Annoter</text>
+<rect x="32" y="2059" width="326" height="44" rx="6" class="btn-d"/>
+<text x="195" y="2086" class="er" style="font-size:15px;font-weight:700;" text-anchor="middle">Retirer</text>
+<circle cx="382" cy="1193" r="7" class="annot"/>
+<text x="382" y="1197" class="sa" style="font-size:10px;font-weight:700;" text-anchor="middle">2</text>
+<rect x="16" y="2139" width="358" height="44" rx="6" class="btn-s"/>
+<text x="195" y="2166" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Exporter vers Excel</text>
+</svg>

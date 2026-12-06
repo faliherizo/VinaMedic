@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="504" viewBox="0 0 1280 504" role="img" aria-labelledby="titre desc" lang="fr-CA">
+<title id="titre">Maquette — Paramètres du laboratoire (1280 px)</title>
+<desc id="desc">Catalogues désignés pour traduire les résultats reçus (spécimens, organismes), codes d'observation d'organisme, analyses suivies par la ligne du temps.</desc>
+<style>text{font-family:system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-size:14px;fill:#1f2d3d}.s{fill:#3d4f63}.ti{fill:#10243a}.bl{fill:#ffffff}.pr{fill:#1d5fa8}.sp{fill:#ffffff}.er{fill:#a4262c}.li{fill:#1d5fa8;text-decoration:underline}.page{fill:#f4f6fa}.carte{fill:#ffffff;stroke:#c9d3df}.fond{fill:#ffffff}.entete{fill:#10243a}.actif{fill:#24476e}.accent{fill:#8cc0f5}.btn-p{fill:#1d5fa8}.btn-s{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.btn-d{fill:#ffffff;stroke:#a4262c;stroke-width:2}.btn-e{fill:none;stroke:#ffffff;stroke-width:2}.champ{fill:#ffffff;stroke:#6b7c89}.champ-er{fill:#ffffff;stroke:#a4262c;stroke-width:2}.sep{stroke:#6b7c89;stroke-width:1}.sep-l{stroke:#c9d3df;stroke-width:1}.trait{fill:none;stroke:#1f2d3d;stroke-width:2}.trait-bl{fill:none;stroke:#ffffff;stroke-width:2}.plein-p{fill:#1d5fa8}.coche{fill:none;stroke:#ffffff;stroke-width:2.5}.barre{fill:#1d5fa8}.barre-v{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.voile{fill:#000000;fill-opacity:0.5}.annot{fill:#6a1b9a}.sa{fill:#ffffff}.f-succes{fill:#e6f2e8}.c-succes{fill:#1b5e20}.b-succes{fill:none;stroke:#1b5e20;stroke-width:2}.f-attention{fill:#fdf1d6}.c-attention{fill:#6b4600}.b-attention{fill:none;stroke:#6b4600;stroke-width:2}.f-erreur{fill:#fbe9ea}.c-erreur{fill:#a4262c}.b-erreur{fill:none;stroke:#a4262c;stroke-width:2}.f-info{fill:#e6eef8}.c-info{fill:#1d5fa8}.b-info{fill:none;stroke:#1d5fa8;stroke-width:2}.f-neutre{fill:#eef1f5}.c-neutre{fill:#3d4f63}.b-neutre{fill:none;stroke:#3d4f63;stroke-width:2}</style>
+<rect x="0" y="0" width="1280" height="504" rx="0" class="page"/>
+<rect x="0" y="60" width="256" height="444" rx="0" class="entete"/>
+<text x="24" y="102" class="bl" style="font-weight:700;">▸ Vue d'ensemble</text>
+<text x="24" y="146" class="bl" style="font-weight:700;">▸ Mon compte</text>
+<text x="24" y="190" class="bl" style="font-weight:700;">▾ Interopérabilité</text>
+<text x="40" y="235" class="bl">Flux et exceptions</text>
+<rect x="8" y="252" width="240" height="44" rx="6" class="actif"/>
+<rect x="8" y="252" width="4" height="44" rx="0" class="accent"/>
+<text x="40" y="279" class="bl" style="font-weight:700;">Laboratoire</text>
+<text x="40" y="323" class="bl">Migration des données</text>
+<text x="40" y="367" class="bl">Dépôt des notes au dossier</text>
+<text x="24" y="418" class="bl" style="font-weight:700;">▸ Configuration VinaMedic</text>
+<text x="24" y="462" class="bl" style="font-weight:700;">▸ Administration</text>
+<rect x="0" y="0" width="1280" height="60" rx="0" class="entete"/>
+<rect x="16" y="8" width="73" height="44" rx="6" class="btn-e"/>
+<text x="52.5" y="35" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle">Menu</text>
+<rect x="1111.9" y="8" width="152.1" height="44" rx="6" class="btn-e"/>
+<text x="1188" y="35" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle">Se déconnecter</text>
+<rect x="1033.6" y="8" width="66.4" height="44" rx="6" class="btn-e"/>
+<text x="1066.8" y="35" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle">Aide</text>
+<text x="113" y="36" class="bl" style="font-size:16px;font-weight:700;">VinaMedic — plateforme d'antibiogouvernance</text>
+<text x="288" y="93" class="s" style="font-size:13px;">Accueil › Interopérabilité › Laboratoire</text>
+<text x="288" y="133" class="ti" style="font-size:26px;font-weight:700;">Paramètres du laboratoire</text>
+<rect x="288" y="145" width="960" height="290" rx="10" class="carte"/>
+<text x="304" y="179" class="ti" style="font-size:18px;font-weight:700;">Traduction des résultats reçus</text>
+<text x="304" y="213" class="s">Les codes reçus des laboratoires sont traduits par les correspondances du système source de chaque connecteur, dans les catalogues</text>
+<text x="304" y="233" class="s">désignés ici. Un code sans correspondance place le message en exception.</text>
+<text x="304" y="269" class="s">Catalogue des types de spécimen</text>
+<text x="544" y="269">Types de spécimen (specimen)</text>
+<text x="304" y="297" class="s">Catalogue des organismes</text>
+<text x="544" y="297">Organismes (organisme)</text>
+<text x="304" y="325" class="s">Codes d'observation</text>
+<text x="304" y="345" class="s">d'organisme (OBX-3)</text>
+<text x="544" y="325">11475-1, 600-7</text>
+<rect x="304" y="375" width="222.5" height="44" rx="6" class="btn-s"/>
+<text x="415.2" y="402" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Modifier les paramètres</text>
+</svg>

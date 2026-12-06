@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="818" viewBox="0 0 1280 818" role="img" aria-labelledby="titre desc" lang="fr-CA">
+<title id="titre">Maquette — Catalogues et correspondances (1280 px)</title>
+<desc id="desc">Catalogues de l'organisation (terminologie, organismes, spécimens, types d'intervention, priorités…) : libellés bilingues renommables, valeurs datées, correspondances des codes reçus des systèmes sources.</desc>
+<style>text{font-family:system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-size:14px;fill:#1f2d3d}.s{fill:#3d4f63}.ti{fill:#10243a}.bl{fill:#ffffff}.pr{fill:#1d5fa8}.sp{fill:#ffffff}.er{fill:#a4262c}.li{fill:#1d5fa8;text-decoration:underline}.page{fill:#f4f6fa}.carte{fill:#ffffff;stroke:#c9d3df}.fond{fill:#ffffff}.entete{fill:#10243a}.actif{fill:#24476e}.accent{fill:#8cc0f5}.btn-p{fill:#1d5fa8}.btn-s{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.btn-d{fill:#ffffff;stroke:#a4262c;stroke-width:2}.btn-e{fill:none;stroke:#ffffff;stroke-width:2}.champ{fill:#ffffff;stroke:#6b7c89}.champ-er{fill:#ffffff;stroke:#a4262c;stroke-width:2}.sep{stroke:#6b7c89;stroke-width:1}.sep-l{stroke:#c9d3df;stroke-width:1}.trait{fill:none;stroke:#1f2d3d;stroke-width:2}.trait-bl{fill:none;stroke:#ffffff;stroke-width:2}.plein-p{fill:#1d5fa8}.coche{fill:none;stroke:#ffffff;stroke-width:2.5}.barre{fill:#1d5fa8}.barre-v{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.voile{fill:#000000;fill-opacity:0.5}.annot{fill:#6a1b9a}.sa{fill:#ffffff}.f-succes{fill:#e6f2e8}.c-succes{fill:#1b5e20}.b-succes{fill:none;stroke:#1b5e20;stroke-width:2}.f-attention{fill:#fdf1d6}.c-attention{fill:#6b4600}.b-attention{fill:none;stroke:#6b4600;stroke-width:2}.f-erreur{fill:#fbe9ea}.c-erreur{fill:#a4262c}.b-erreur{fill:none;stroke:#a4262c;stroke-width:2}.f-info{fill:#e6eef8}.c-info{fill:#1d5fa8}.b-info{fill:none;stroke:#1d5fa8;stroke-width:2}.f-neutre{fill:#eef1f5}.c-neutre{fill:#3d4f63}.b-neutre{fill:none;stroke:#3d4f63;stroke-width:2}</style>
+<rect x="0" y="0" width="1280" height="818" rx="0" class="page"/>
+<rect x="0" y="60" width="256" height="758" rx="0" class="entete"/>
+<text x="24" y="102" class="bl" style="font-weight:700;">▸ Vue d'ensemble</text>
+<text x="24" y="146" class="bl" style="font-weight:700;">▸ Mon compte</text>
+<text x="24" y="190" class="bl" style="font-weight:700;">▸ Patients</text>
+<text x="24" y="234" class="bl" style="font-weight:700;">▸ Antibiogouvernance</text>
+<text x="24" y="278" class="bl" style="font-weight:700;">▾ Configuration VinaMedic</text>
+<rect x="8" y="296" width="240" height="50" rx="6" class="actif"/>
+<rect x="8" y="296" width="4" height="50" rx="0" class="accent"/>
+<text x="40" y="317" class="bl" style="font-weight:700;">Catalogues et</text>
+<text x="40" y="335" class="bl" style="font-weight:700;">correspondances</text>
+<text x="40" y="373" class="bl">Types d'identifiant</text>
+<text x="40" y="417" class="bl">Modèles de note</text>
+<text x="40" y="461" class="bl">Rapports préconfigurés</text>
+<text x="40" y="505" class="bl">Antimicrobiens</text>
+<text x="40" y="549" class="bl">Règles de dépistage</text>
+<text x="40" y="593" class="bl">Paramètres des patients</text>
+<text x="40" y="637" class="bl">Formulaires d'événement</text>
+<text x="40" y="681" class="bl">Aides de l'organisation</text>
+<rect x="0" y="0" width="1280" height="60" rx="0" class="entete"/>
+<rect x="16" y="8" width="73" height="44" rx="6" class="btn-e"/>
+<text x="52.5" y="35" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle">Menu</text>
+<rect x="1111.9" y="8" width="152.1" height="44" rx="6" class="btn-e"/>
+<text x="1188" y="35" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle">Se déconnecter</text>
+<rect x="1033.6" y="8" width="66.4" height="44" rx="6" class="btn-e"/>
+<text x="1066.8" y="35" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle">Aide</text>
+<text x="113" y="36" class="bl" style="font-size:16px;font-weight:700;">VinaMedic — plateforme d'antibiogouvernance</text>
+<text x="288" y="93" class="s" style="font-size:13px;">Accueil › Configuration VinaMedic › Catalogues et correspondances</text>
+<text x="288" y="133" class="ti" style="font-size:26px;font-weight:700;">Catalogues et correspondances</text>
+<rect x="288" y="145" width="175.2" height="44" rx="6" class="btn-p"/>
+<text x="375.6" y="172" class="sp" style="font-size:15px;font-weight:700;" text-anchor="middle">Nouveau catalogue</text>
+<text x="288" y="220" class="ti" style="font-size:15px;font-weight:700;">Catalogues</text>
+<rect x="288" y="230" width="960" height="40" rx="0" class="page"/>
+<text x="296" y="254" style="font-weight:700;">Catalogue</text>
+<text x="776" y="254" style="font-weight:700;">Actions</text>
+<line x1="288" y1="270" x2="1248" y2="270" class="sep"/>
+<text x="296" y="294" style="font-weight:700;">Organismes</text>
+<text x="296" y="317" class="s" style="font-size:13px;">organisme</text>
+<rect x="776" y="280" width="93.2" height="44" rx="6" class="btn-s"/>
+<text x="822.6" y="307" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Valeurs</text>
+<rect x="776" y="332" width="168.3" height="44" rx="6" class="btn-s"/>
+<text x="860.1" y="359" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Correspondances</text>
+<rect x="776" y="384" width="97.8" height="44" rx="6" class="btn-s"/>
+<text x="824.9" y="411" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Modifier</text>
+<line x1="288" y1="438" x2="1248" y2="438" class="sep-l"/>
+<text x="296" y="462" style="font-weight:700;">Types d'intervention</text>
+<text x="296" y="485" class="s" style="font-size:13px;">type-intervention</text>
+<rect x="776" y="448" width="93.2" height="44" rx="6" class="btn-s"/>
+<text x="822.6" y="475" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Valeurs</text>
+<rect x="776" y="500" width="168.3" height="44" rx="6" class="btn-s"/>
+<text x="860.1" y="527" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Correspondances</text>
+<rect x="776" y="552" width="97.8" height="44" rx="6" class="btn-s"/>
+<text x="824.9" y="579" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Modifier</text>
+<line x1="288" y1="606" x2="1248" y2="606" class="sep-l"/>
+<text x="296" y="630" style="font-weight:700;">Priorités des alertes</text>
+<text x="296" y="653" class="s" style="font-size:13px;">priorite-alerte</text>
+<rect x="776" y="616" width="93.2" height="44" rx="6" class="btn-s"/>
+<text x="822.6" y="643" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Valeurs</text>
+<rect x="776" y="668" width="168.3" height="44" rx="6" class="btn-s"/>
+<text x="860.1" y="695" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Correspondances</text>
+<rect x="776" y="720" width="97.8" height="44" rx="6" class="btn-s"/>
+<text x="824.9" y="747" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Modifier</text>
+<line x1="288" y1="774" x2="1248" y2="774" class="sep-l"/>
+<circle cx="1264" cy="218" r="11" class="annot"/>
+<text x="1264" y="223" class="sa" style="font-size:13px;font-weight:700;" text-anchor="middle">1</text>
+</svg>

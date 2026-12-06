@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="746" viewBox="0 0 1280 746" role="img" aria-labelledby="titre desc" lang="fr-CA">
+<title id="titre">Maquette — Règles de dépistage (1280 px, modale ouverte)</title>
+<desc id="desc">Règles versionnées : stratégie, paramètres, priorité, date d'effet ; brouillon approuvé par une autre personne ; versions et motifs de refus consultables. Modale de rédaction : stratégie, paramètres choisis dans les référentiels (proposé), priorité, date d'effet, suggestion bilingue, délai de réarmement.</desc>
+<style>text{font-family:system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-size:14px;fill:#1f2d3d}.s{fill:#3d4f63}.ti{fill:#10243a}.bl{fill:#ffffff}.pr{fill:#1d5fa8}.sp{fill:#ffffff}.er{fill:#a4262c}.li{fill:#1d5fa8;text-decoration:underline}.page{fill:#f4f6fa}.carte{fill:#ffffff;stroke:#c9d3df}.fond{fill:#ffffff}.entete{fill:#10243a}.actif{fill:#24476e}.accent{fill:#8cc0f5}.btn-p{fill:#1d5fa8}.btn-s{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.btn-d{fill:#ffffff;stroke:#a4262c;stroke-width:2}.btn-e{fill:none;stroke:#ffffff;stroke-width:2}.champ{fill:#ffffff;stroke:#6b7c89}.champ-er{fill:#ffffff;stroke:#a4262c;stroke-width:2}.sep{stroke:#6b7c89;stroke-width:1}.sep-l{stroke:#c9d3df;stroke-width:1}.trait{fill:none;stroke:#1f2d3d;stroke-width:2}.trait-bl{fill:none;stroke:#ffffff;stroke-width:2}.plein-p{fill:#1d5fa8}.coche{fill:none;stroke:#ffffff;stroke-width:2.5}.barre{fill:#1d5fa8}.barre-v{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.voile{fill:#000000;fill-opacity:0.5}.annot{fill:#6a1b9a}.sa{fill:#ffffff}.f-succes{fill:#e6f2e8}.c-succes{fill:#1b5e20}.b-succes{fill:none;stroke:#1b5e20;stroke-width:2}.f-attention{fill:#fdf1d6}.c-attention{fill:#6b4600}.b-attention{fill:none;stroke:#6b4600;stroke-width:2}.f-erreur{fill:#fbe9ea}.c-erreur{fill:#a4262c}.b-erreur{fill:none;stroke:#a4262c;stroke-width:2}.f-info{fill:#e6eef8}.c-info{fill:#1d5fa8}.b-info{fill:none;stroke:#1d5fa8;stroke-width:2}.f-neutre{fill:#eef1f5}.c-neutre{fill:#3d4f63}.b-neutre{fill:none;stroke:#3d4f63;stroke-width:2}</style>
+<rect x="0" y="0" width="1280" height="746" rx="0" class="page"/>
+<rect x="0" y="60" width="256" height="686" rx="0" class="entete"/>
+<text x="24" y="102" class="bl" style="font-weight:700;">▸ Vue d'ensemble</text>
+<text x="24" y="146" class="bl" style="font-weight:700;">▸ Mon compte</text>
+<text x="24" y="190" class="bl" style="font-weight:700;">▸ Patients</text>
+<text x="24" y="234" class="bl" style="font-weight:700;">▸ Antibiogouvernance</text>
+<text x="24" y="278" class="bl" style="font-weight:700;">▾ Configuration VinaMedic</text>
+<text x="40" y="317" class="bl">Catalogues et</text>
+<text x="40" y="335" class="bl">correspondances</text>
+<text x="40" y="373" class="bl">Types d'identifiant</text>
+<text x="40" y="417" class="bl">Modèles de note</text>
+<text x="40" y="461" class="bl">Rapports préconfigurés</text>
+<text x="40" y="505" class="bl">Antimicrobiens</text>
+<rect x="8" y="522" width="240" height="44" rx="6" class="actif"/>
+<rect x="8" y="522" width="4" height="44" rx="0" class="accent"/>
+<text x="40" y="549" class="bl" style="font-weight:700;">Règles de dépistage</text>
+<text x="40" y="593" class="bl">Paramètres des patients</text>
+<text x="40" y="637" class="bl">Formulaires d'événement</text>
+<text x="40" y="681" class="bl">Aides de l'organisation</text>
+<rect x="0" y="0" width="1280" height="60" rx="0" class="entete"/>
+<rect x="16" y="8" width="73" height="44" rx="6" class="btn-e"/>
+<text x="52.5" y="35" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle">Menu</text>
+<rect x="1111.9" y="8" width="152.1" height="44" rx="6" class="btn-e"/>
+<text x="1188" y="35" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle">Se déconnecter</text>
+<rect x="1033.6" y="8" width="66.4" height="44" rx="6" class="btn-e"/>
+<text x="1066.8" y="35" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle">Aide</text>
+<text x="113" y="36" class="bl" style="font-size:16px;font-weight:700;">VinaMedic — plateforme d'antibiogouvernance</text>
+<text x="288" y="93" class="s" style="font-size:13px;">Accueil › Configuration VinaMedic › Règles de dépistage</text>
+<text x="288" y="133" class="ti" style="font-size:26px;font-weight:700;">Règles de dépistage</text>
+<text x="288" y="159" class="s">Chaque règle applique une stratégie avec ses paramètres. Une version rédigée en brouillon s'applique dès sa</text>
+<text x="288" y="179" class="s">date d'effet, une fois approuvée par une autre personne que son auteur.</text>
+<rect x="288" y="193" width="144.8" height="44" rx="6" class="btn-p"/>
+<text x="360.4" y="220" class="sp" style="font-size:15px;font-weight:700;" text-anchor="middle">Nouvelle règle</text>
+<text x="288" y="268" class="ti" style="font-size:15px;font-weight:700;">Versions de la règle DUREE-ATB</text>
+<rect x="288" y="278" width="960" height="40" rx="0" class="page"/>
+<text x="296" y="302" style="font-weight:700;">Version</text>
+<text x="373.8" y="302" style="font-weight:700;">Stratégie</text>
+<text x="581.4" y="302" style="font-weight:700;">Paramètres</text>
+<text x="789" y="302" style="font-weight:700;">Priorité</text>
+<text x="892.8" y="302" style="font-weight:700;">Effet du</text>
+<text x="996.5" y="302" style="font-weight:700;">Statut</text>
+<text x="1100.3" y="302" style="font-weight:700;">Actions</text>
+<line x1="288" y1="318" x2="1248" y2="318" class="sep"/>
+<text x="296" y="342">2</text>
+<text x="373.8" y="342">Durée de traitement</text>
+<text x="373.8" y="362">dépassée</text>
+<text x="581.4" y="342">Durée maximale (jours) :</text>
+<text x="581.4" y="362">10 ; classes ATC : J01</text>
+<text x="789" y="342">1 — Haute</text>
+<text x="892.8" y="342">2026-12-01</text>
+<rect x="996.5" y="328" width="82.2" height="26" rx="13" class="f-neutre"/>
+<rect x="996.5" y="328" width="82.2" height="26" rx="13" class="b-neutre"/>
+<text x="1006.5" y="346" class="c-neutre" style="font-size:13px;font-weight:700;">Brouillon</text>
+<rect x="1100.3" y="328" width="139.7" height="60" rx="6" class="btn-p"/>
+<text x="1170.2" y="353.5" class="sp" style="font-size:15px;font-weight:700;" text-anchor="middle">Approuver la</text>
+<text x="1170.2" y="372.5" class="sp" style="font-size:15px;font-weight:700;" text-anchor="middle">version 2</text>
+<rect x="1100.3" y="396" width="139.7" height="60" rx="6" class="btn-d"/>
+<text x="1170.2" y="421.5" class="er" style="font-size:15px;font-weight:700;" text-anchor="middle">Refuser la</text>
+<text x="1170.2" y="440.5" class="er" style="font-size:15px;font-weight:700;" text-anchor="middle">version 2</text>
+<line x1="288" y1="466" x2="1248" y2="466" class="sep-l"/>
+<text x="296" y="490">1</text>
+<text x="373.8" y="490">Durée de traitement</text>
+<text x="373.8" y="510">dépassée</text>
+<text x="581.4" y="490">Durée maximale (jours) :</text>
+<text x="581.4" y="510">14 ; classes ATC : J01</text>
+<text x="789" y="490">2 — Moyenne</text>
+<text x="892.8" y="490">2026-06-01</text>
+<rect x="996.5" y="476" width="71" height="43" rx="13" class="f-succes"/>
+<rect x="996.5" y="476" width="71" height="43" rx="13" class="b-succes"/>
+<text x="1006.5" y="494" class="c-succes" style="font-size:13px;font-weight:700;">En</text>
+<text x="1006.5" y="511" class="c-succes" style="font-size:13px;font-weight:700;">vigueur</text>
+<rect x="1100.3" y="476" width="139.7" height="60" rx="6" class="btn-s"/>
+<text x="1170.2" y="501.5" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Nouvelle</text>
+<text x="1170.2" y="520.5" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">version</text>
+<line x1="288" y1="546" x2="1248" y2="546" class="sep-l"/>
+<rect x="0" y="0" width="1280" height="746" rx="0" class="voile"/>
+<rect x="280" y="96" width="720" height="602" rx="8" class="fond"/>
+<text x="304" y="144" class="ti" style="font-size:20px;font-weight:700;">Nouvelle version de la règle DUREE-ATB</text>
+<rect x="882.8" y="120" width="93.2" height="44" rx="6" class="btn-s"/>
+<text x="929.4" y="147" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Fermer</text>
+<text x="304" y="194">Le brouillon n'alerte qu'une fois approuvé par une autre personne, à sa date d'effet.</text>
+<text x="304" y="226" style="font-weight:700;">Stratégie</text>
+<rect x="304" y="234" width="672" height="44" rx="6" class="champ"/>
+<text x="316" y="262">Durée de traitement dépassée</text>
+<path d="M950 253 l6 6 l6 -6" class="trait"/>
+<text x="304" y="304" style="font-weight:700;">Durée maximale (jours) (obligatoire)</text>
+<rect x="304" y="312" width="280" height="44" rx="6" class="champ"/>
+<text x="316" y="340">10</text>
+<text x="600" y="304" style="font-weight:700;">Priorité</text>
+<rect x="600" y="312" width="260" height="44" rx="6" class="champ"/>
+<text x="612" y="340">1 — Haute</text>
+<path d="M834 331 l6 6 l6 -6" class="trait"/>
+<text x="304" y="382" style="font-weight:700;">Classes ATC visées</text>
+<rect x="304" y="400" width="24" height="24" rx="4" class="plein-p"/>
+<path d="M309 412 l5 5 l9 -10" class="coche"/>
+<text x="336" y="417">J01 — Antibactériens à usage systémique</text>
+<rect x="633" y="400" width="24" height="24" rx="4" class="champ"/>
+<text x="665" y="417">J02 — Antimycosiques</text>
+<text x="304" y="460" style="font-weight:700;">Date d'effet</text>
+<rect x="304" y="468" width="220" height="44" rx="6" class="champ"/>
+<text x="316" y="496">2026-12-01</text>
+<text x="540" y="460" style="font-weight:700;">Délai de réarmement après clôture (jours)</text>
+<rect x="540" y="468" width="400" height="44" rx="6" class="champ"/>
+<text x="552" y="496">7</text>
+<text x="304" y="538" style="font-weight:700;">Suggestion (français)</text>
+<rect x="304" y="546" width="672" height="64" rx="6" class="champ"/>
+<text x="316" y="574">Réévaluer la durée du traitement avec le prescripteur.</text>
+<rect x="304" y="630" width="93.2" height="44" rx="6" class="btn-s"/>
+<text x="350.6" y="657" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Annuler</text>
+<rect x="409.2" y="630" width="219.5" height="44" rx="6" class="btn-p"/>
+<text x="518.9" y="657" class="sp" style="font-size:15px;font-weight:700;" text-anchor="middle">Enregistrer le brouillon</text>
+</svg>
