@@ -25,6 +25,7 @@ import ca.vinaitsolution.vinamedic.suivi.application.requete.gestionnaire.Consul
 import ca.vinaitsolution.vinamedic.suivi.application.requete.gestionnaire.ExporterListeTravailGestionnaire;
 import ca.vinaitsolution.vinamedic.suivi.application.requete.gestionnaire.LireListeTravailGestionnaire;
 import ca.vinaitsolution.vinamedic.suivi.application.requete.gestionnaire.LireOptionsListesGestionnaire;
+import ca.vinaitsolution.vinamedic.suivi.application.requete.gestionnaire.LireValeursFiltresListeGestionnaire;
 import ca.vinaitsolution.vinamedic.suivi.application.requete.gestionnaire.LireSuiviUsagerGestionnaire;
 import ca.vinaitsolution.vinamedic.suivi.application.requete.gestionnaire.ListerDestinatairesGestionnaire;
 import ca.vinaitsolution.vinamedic.suivi.application.requete.gestionnaire.ListerListesTravailGestionnaire;
@@ -129,6 +130,11 @@ public class ConfigurationListesTravail {
     @Bean
     LireOptionsListesGestionnaire lireOptionsListesGestionnaire(PorteeListes portee, SejoursEnCours sejours, ModulesInactifs modules) {
         return new LireOptionsListesGestionnaire(portee, sejours, modules);
+    }
+
+    @Bean
+    LireValeursFiltresListeGestionnaire lireValeursFiltresListeGestionnaire(PorteeListes portee, CompositionUsagersListe composition) {
+        return new LireValeursFiltresListeGestionnaire(portee, composition);
     }
 
     @Bean

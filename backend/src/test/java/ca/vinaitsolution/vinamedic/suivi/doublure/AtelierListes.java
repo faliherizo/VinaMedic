@@ -113,7 +113,8 @@ public final class AtelierListes {
                         new ca.vinaitsolution.vinamedic.parcours.domaine.valeur.PatientRef(patient), new InstallationRef(installation),
                         new NumeroVisite("V-" + patient.toString().substring(0, 8))),
                 new Mouvement(new UniteRef(unite), LocalDateTime.parse(admission), NatureMouvement.ADMISSION));
-        sejour.completerContexte(new ContexteClinique(Optional.empty(), clinique.specialite().map(code -> new CodeSource("ADT", code)),
+        sejour.completerContexte(new ContexteClinique(clinique.medecin().map(code -> new ContexteClinique.Medecin(
+                new CodeSource("ADT", code), "Dr " + code)), clinique.specialite().map(code -> new CodeSource("ADT", code)),
                 clinique.motif().map(code -> new CodeSource("ADT", code)), Optional.empty()));
         sejour.fixerProfil(new ProfilAdmission(clinique.sexe().map(code -> new CodeSource("ADT", code)), clinique.age()));
         sejours.ajouter(sejour);
@@ -146,13 +147,19 @@ public final class AtelierListes {
                 MAINTENANT));
     }
 
-    /** Contexte clinique d'une admission. */
-    public record Clinique(Optional<String> specialite, Optional<String> motif, Optional<String> sexe, Optional<Integer> age) {
+    /** Contexte clinique d'une admission ; médecin traitant (code ADT) facultatif. */
+    public record Clinique(Optional<String> specialite, Optional<String> motif, Optional<String> sexe, Optional<Integer> age,
+                           Optional<String> medecin) {
 
-        public static final Clinique AUCUNE = new Clinique(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
+        public static final Clinique AUCUNE = new Clinique(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(),
+                Optional.empty());
 
         public static Clinique de(String specialite, String motif, String sexe, int age) {
-            return new Clinique(Optional.of(specialite), Optional.of(motif), Optional.of(sexe), Optional.of(age));
+            return new Clinique(Optional.of(specialite), Optional.of(motif), Optional.of(sexe), Optional.of(age), Optional.empty());
+        }
+
+        public Clinique suiviPar(String codeMedecin) {
+            return new Clinique(specialite, motif, sexe, age, Optional.of(codeMedecin));
         }
     }
 }
