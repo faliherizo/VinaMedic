@@ -550,7 +550,23 @@
       "intervention.note.certificat-invalide": "Aucun certificat valide de l'établissement n'est déclaré pour votre organisme : la note ne peut pas être scellée par l'établissement.",
       "intervention.signature.strategie-inconnue": "Choisissez une stratégie de signature proposée.",
       "intervention.note.vinasign-indisponible": "VinaSign n'a pas pu cacheter la note : elle n'est pas signée. Réessayez dans un instant.",
-      "intervention.signature.vinasign-non-configure": "Aucune application VinaSign n'est déclarée pour votre organisme : la note ne peut pas être cachetée par VinaSign."
+      "intervention.signature.vinasign-non-configure": "Aucune application VinaSign n'est déclarée pour votre organisme : la note ne peut pas être cachetée par VinaSign.",
+      "intervention.filtre.trop-de-valeurs": "Choisissez au plus 50 valeurs pour ce filtre.",
+      "intervention.filtre.type-invalide": "Ce type d'intervention n'est pas un code reconnu.",
+      "intervention.filtre.resultat-invalide": "Ce résultat n'est pas un code reconnu.",
+      "intervention.filtre.unite-invalide": "Cette unité n'est pas reconnue.",
+      "intervention.filtre.date-invalide": "Saisissez une date au format AAAA-MM-JJ.",
+      "intervention.filtre.periode-inversee": "La date de fin précède la date de début : corrigez l'une ou l'autre.",
+      "intervention.filtre.unites-trop-peuplees": "Les unités choisies comptent trop d'usagers : choisissez moins d'unités.",
+      "decision.alerte.filtre.trop-de-valeurs": "Choisissez au plus 50 valeurs pour ce filtre.",
+      "decision.alerte.filtre.etat-invalide": "Cet état d'alerte n'existe pas.",
+      "decision.alerte.filtre.priorite-invalide": "Cette priorité n'est pas un code reconnu.",
+      "decision.alerte.filtre.regle-invalide": "Cette règle n'est pas un code reconnu.",
+      "decision.alerte.filtre.unite-invalide": "Cette unité n'est pas reconnue.",
+      "decision.alerte.filtre.unites-trop-peuplees": "Les unités choisies comptent trop d'usagers : choisissez moins d'unités.",
+      "suivi.liste-travail.filtre.trop-de-valeurs": "Choisissez au plus 50 valeurs pour ce filtre.",
+      "suivi.liste-travail.filtre.code-trop-long": "Ce code dépasse les 20 caractères que l'ADT peut transmettre.",
+      "suivi.liste-travail.filtre.code-invalide": "Code reçu de l'ADT illisible : retirez les sauts de ligne et caractères de contrôle."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -567,6 +583,10 @@
       "saisieConservee": "Votre saisie est conservée. Rechargez la version courante, comparez-la, puis enregistrez de nouveau.",
       "recharger": "Recharger la version courante",
       "recharge": "Version courante rechargée. Votre saisie est conservée : enregistrez de nouveau pour l'appliquer."
+    },
+    "filtres": {
+      "aucuneValeur": "Aucune valeur proposée.",
+      "uniteDeLInstallation": "{{unite}} — {{installation}}"
     }
   },
   "patient": {
@@ -2934,11 +2954,12 @@
     "filtres": {
       "titre": "Filtrer les alertes",
       "etat": "État",
-      "tousEtats": "Tous les états",
       "priorite": "Priorité",
-      "toutesPriorites": "Toutes les priorités",
       "nouvellesDuJour": "Nouvelles du jour seulement",
-      "appliquer": "Appliquer les filtres"
+      "appliquer": "Appliquer les filtres",
+      "regle": "Règle",
+      "unite": "Unité où séjourne l'usager",
+      "effacer": "Effacer les filtres"
     },
     "action": {
       "vue": {
@@ -3253,7 +3274,6 @@
       "aideClasseAtc": "Un ou plusieurs préfixes ATC séparés par des espaces ou des virgules, par exemple J01D ou J01DD J01XA.",
       "regrouperPar": "Ventiler par",
       "afficher": "Afficher la consommation",
-      "aucuneValeur": "Aucune valeur proposée.",
       "installationDe": "{{code}} — {{nom}}",
       "uniteDe": "{{installation}} — {{unite}}",
       "medecin": "Médecins prescripteurs (identifiants)",
@@ -3386,17 +3406,18 @@
     "retirerConfirmer": "Retirer de la liste",
     "colonnes": {
       "usager": "Usager",
-      "lieu": "Lieu",
       "duree": "Durée",
       "service": "Service",
-      "medecin": "Médecin",
       "motif": "Motif",
       "sexe": "Sexe",
       "age": "Âge",
       "alertes": "Alertes",
       "annotation": "Annotation",
       "suivi": "Suivi",
-      "actions": "Actions"
+      "actions": "Actions",
+      "lieuDuree": "Lieu et durée",
+      "serviceMedecin": "Service et médecin",
+      "sexeAge": "Sexe, âge"
     },
     "tri": {
       "trier": "(trier en ordre croissant)",
@@ -3462,10 +3483,15 @@
       "destinataire": "Personne qui recevra le suivi",
       "transfertConfirmer": "Confirmer le transfert"
     },
-    "filtreMotif": "Filtre par motif d'admission",
-    "motif": "Motif d'admission (code)",
-    "aideMotif": "Code du motif transmis par l'ADT, au plus 20 caractères (ex. PNEU) ; vide : tous les motifs.",
-    "filtrer": "Filtrer"
+    "filtres": {
+      "titre": "Filtrer les usagers de la liste",
+      "medecin": "Médecin traitant",
+      "medecinCode": "{{nom}} ({{code}})",
+      "motif": "Motif d'admission",
+      "specialite": "Spécialité",
+      "appliquer": "Appliquer les filtres",
+      "effacer": "Effacer les filtres"
+    }
   },
   "intervention": {
     "autrePersonne": "une autre personne",
@@ -3501,11 +3527,13 @@
     "filtres": {
       "titre": "Filtrer les interventions",
       "type": "Type",
-      "tousTypes": "Tous les types",
       "resultat": "Résultat",
-      "tousResultats": "Tous les résultats",
       "enAttente": "En attente de réponse seulement",
-      "appliquer": "Appliquer les filtres"
+      "appliquer": "Appliquer les filtres",
+      "unite": "Unité où séjourne l'usager",
+      "du": "Du",
+      "au": "Au",
+      "effacer": "Effacer les filtres"
     },
     "champs": {
       "type": "Type d'intervention",

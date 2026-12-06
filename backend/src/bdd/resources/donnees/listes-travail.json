@@ -1,15 +1,15 @@
 {
-  "_description": "VM-09 — listes de travail et suivi des usagers (EF-09, EF-17) : profils du scénario, usagers fictifs en cours dans l'unité HULL MED, annotations et corps des demandes. Aucune donnée réelle.",
+  "_description": "VM-09 — listes de travail et suivi des usagers (EF-09, EF-17) : profils du scénario, usagers fictifs en cours dans l'unité HULL MED (médecin traitant compris, VM-26), annotations et corps des demandes. Aucune donnée réelle.",
   "profils": {
     "pharmacienne d'unité": ["suivi.listes-travail.gerer", "suivi.suivis.transferer"],
     "collègue de garde": ["suivi.listes-travail.gerer"],
     "gestionnaire des rapports": ["consommation.lire"]
   },
   "usagers": {
-    "Usager A": {"admission": "2026-11-10T09:00", "sexe": "F", "age": 82, "specialite": "MED", "motif": "PNEU", "unite": "unité HULL MED"},
-    "Usager B": {"admission": "2026-11-12T09:00", "sexe": "M", "age": 47, "specialite": "MED", "motif": "IU", "unite": "unité HULL MED"},
-    "Usager C": {"admission": "2026-11-18T09:00", "sexe": "F", "age": 63, "specialite": "CARD", "motif": "IC", "unite": "unité HULL MED"},
-    "Usager hors unité": {"admission": "2026-11-05T09:00", "sexe": "M", "age": 70, "specialite": "CHIR", "motif": "FRAC", "unite": "unité GATINEAU CHIR"}
+    "Usager A": {"admission": "2026-11-10T09:00", "sexe": "F", "age": 82, "specialite": "MED", "motif": "PNEU", "medecin": "MD-11", "unite": "unité HULL MED"},
+    "Usager B": {"admission": "2026-11-12T09:00", "sexe": "M", "age": 47, "specialite": "MED", "motif": "IU", "medecin": "MD-12", "unite": "unité HULL MED"},
+    "Usager C": {"admission": "2026-11-18T09:00", "sexe": "F", "age": 63, "specialite": "CARD", "motif": "IC", "medecin": "MD-11", "unite": "unité HULL MED"},
+    "Usager hors unité": {"admission": "2026-11-05T09:00", "sexe": "M", "age": 70, "specialite": "CHIR", "motif": "FRAC", "medecin": "MD-30", "unite": "unité GATINEAU CHIR"}
   },
   "listes": {
     "unité": {"nom": "Médecine — Hull", "nature": "UNITE", "uniteId": "${unité HULL MED}"},
@@ -19,6 +19,11 @@
   "annotations": {
     "réévaluation": "Réévaluer la pipéracilline-tazobactam à 72 h",
     "concurrente": "Relais oral proposé"
+  },
+  "filtres": {
+    "médecin MD-11 en médecine": "medecin=MD-11&specialite=MED",
+    "MD-11 ou MD-12, pneumonie ou infection urinaire, par âge": "medecin=MD-11&medecin=MD-12&motif=PNEU&motif=IU&tri=AGE&ordre=desc",
+    "spécialité au code trop long": "specialite=SPECIALITE-BEAUCOUP-TROP-LONGUE"
   },
   "tris": {
     "AGE": {"ordre": "desc", "premier": "Usager A"},

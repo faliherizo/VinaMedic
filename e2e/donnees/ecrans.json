@@ -51,6 +51,12 @@
       "titre": "Alertes"
     },
     {
+      "nom": "Alertes filtrées (états, règle hors options)",
+      "chemin": "/antibiogouvernance/alertes?etat=NOUVELLE&etat=REPORTEE&regle=RETIREE&nouvellesDuJour=true",
+      "titre": "Alertes",
+      "aide": false
+    },
+    {
       "nom": "Antibioprophylaxie chirurgicale",
       "chemin": "/antibiogouvernance/antibioprophylaxie",
       "titre": "Antibioprophylaxie chirurgicale"
@@ -59,6 +65,12 @@
       "nom": "Interventions",
       "chemin": "/antibiogouvernance/interventions",
       "titre": "Interventions"
+    },
+    {
+      "nom": "Interventions filtrées (période, unité hors portée, en attente)",
+      "chemin": "/antibiogouvernance/interventions?du=2026-11-01&au=2026-11-30&unite=00000000-0000-4000-8000-00000000dead&enAttente=true",
+      "titre": "Interventions",
+      "aide": false
     },
     {
       "nom": "Antibiogramme cumulé",
@@ -201,6 +213,12 @@
       "nom": "Listes de travail",
       "chemin": "/listes-travail",
       "titre": "Listes de travail"
+    },
+    {
+      "nom": "Liste de travail filtrée (en alerte, motif hors options)",
+      "chemin": "/listes-travail?liste=5e090000-0000-4000-8000-000000000101&enAlerte=true&motif=INCONNU",
+      "titre": "Listes de travail",
+      "aide": false
     },
     {
       "nom": "Modèles de note",

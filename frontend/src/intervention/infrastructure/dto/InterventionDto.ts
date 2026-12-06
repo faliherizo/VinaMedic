@@ -66,3 +66,7 @@ export interface AlerteATraiterDto {
   readonly motif: { readonly code: string; readonly arguments: Readonly<Record<string, string>> };
   readonly version: number;
 }
+
+export interface OptionsFiltresInterventionsDto {
+  readonly unites: readonly { readonly id: string; readonly nom: string; readonly installationId: string; readonly installationNom: string }[];
+}

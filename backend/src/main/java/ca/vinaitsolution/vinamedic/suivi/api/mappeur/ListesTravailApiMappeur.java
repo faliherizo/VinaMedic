@@ -8,6 +8,7 @@ import ca.vinaitsolution.vinamedic.suivi.api.dto.ListeTravailReponse;
 import ca.vinaitsolution.vinamedic.suivi.api.dto.OptionsListesTravailReponse;
 import ca.vinaitsolution.vinamedic.suivi.api.dto.SuiviUsagerReponse;
 import ca.vinaitsolution.vinamedic.suivi.api.dto.UsagerListeReponse;
+import ca.vinaitsolution.vinamedic.suivi.api.dto.ValeursFiltresListeTravailReponse;
 import ca.vinaitsolution.vinamedic.suivi.application.vue.DestinataireVue;
 import ca.vinaitsolution.vinamedic.suivi.application.vue.EntreeListeVue;
 import ca.vinaitsolution.vinamedic.suivi.application.vue.FichierListeVue;
@@ -15,6 +16,7 @@ import ca.vinaitsolution.vinamedic.suivi.application.vue.ListeTravailVue;
 import ca.vinaitsolution.vinamedic.suivi.application.vue.OptionsListesVue;
 import ca.vinaitsolution.vinamedic.suivi.application.vue.SuiviUsagerVue;
 import ca.vinaitsolution.vinamedic.suivi.application.vue.UsagerListeVue;
+import ca.vinaitsolution.vinamedic.suivi.application.vue.ValeursFiltresListeVue;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -88,6 +90,13 @@ public final class ListesTravailApiMappeur {
                 clinique.medecin().map(medecin -> new UsagerListeReponse.MedecinListeTravailReponse(medecin.code(), medecin.nom()))
                         .orElse(null), clinique.motif().map(ListesTravailApiMappeur::code).orElse(null), clinique.sexe().orElse(null),
                 clinique.age().orElse(null));
+    }
+
+    public static ValeursFiltresListeTravailReponse valeursFiltres(ValeursFiltresListeVue valeurs) {
+        return new ValeursFiltresListeTravailReponse(valeurs.medecins().stream()
+                .map(medecin -> new UsagerListeReponse.MedecinListeTravailReponse(medecin.code(), medecin.nom())).toList(),
+                valeurs.motifs().stream().map(ListesTravailApiMappeur::code).toList(),
+                valeurs.specialites().stream().map(ListesTravailApiMappeur::code).toList());
     }
 
     private static OptionsListesTravailReponse.CodeListeTravailReponse code(UsagerListeVue.CodeVue code) {

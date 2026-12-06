@@ -550,7 +550,23 @@
       "intervention.note.certificat-invalide": "No valid institution certificate is declared for your organization: the note cannot be sealed by the institution.",
       "intervention.signature.strategie-inconnue": "Choose one of the proposed signing strategies.",
       "intervention.note.vinasign-indisponible": "VinaSign could not seal the note: it is not signed. Try again in a moment.",
-      "intervention.signature.vinasign-non-configure": "No VinaSign application is declared for your organization: the note cannot be sealed by VinaSign."
+      "intervention.signature.vinasign-non-configure": "No VinaSign application is declared for your organization: the note cannot be sealed by VinaSign.",
+      "intervention.filtre.trop-de-valeurs": "Choose at most 50 values for this filter.",
+      "intervention.filtre.type-invalide": "This intervention type is not a recognized code.",
+      "intervention.filtre.resultat-invalide": "This outcome is not a recognized code.",
+      "intervention.filtre.unite-invalide": "This unit is not recognized.",
+      "intervention.filtre.date-invalide": "Enter a date as YYYY-MM-DD.",
+      "intervention.filtre.periode-inversee": "The end date is before the start date: correct one of them.",
+      "intervention.filtre.unites-trop-peuplees": "The selected units hold too many patients: choose fewer units.",
+      "decision.alerte.filtre.trop-de-valeurs": "Choose at most 50 values for this filter.",
+      "decision.alerte.filtre.etat-invalide": "This alert state does not exist.",
+      "decision.alerte.filtre.priorite-invalide": "This priority is not a recognized code.",
+      "decision.alerte.filtre.regle-invalide": "This rule is not a recognized code.",
+      "decision.alerte.filtre.unite-invalide": "This unit is not recognized.",
+      "decision.alerte.filtre.unites-trop-peuplees": "The selected units hold too many patients: choose fewer units.",
+      "suivi.liste-travail.filtre.trop-de-valeurs": "Choose at most 50 values for this filter.",
+      "suivi.liste-travail.filtre.code-trop-long": "This code exceeds the 20 characters the ADT system can send.",
+      "suivi.liste-travail.filtre.code-invalide": "Unreadable code received from the ADT: remove line breaks and control characters."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -567,6 +583,10 @@
       "saisieConservee": "Your input is kept. Reload the current version, compare it, then save again.",
       "recharger": "Reload the current version",
       "recharge": "Current version reloaded. Your input is kept: save again to apply it."
+    },
+    "filtres": {
+      "aucuneValeur": "No value offered.",
+      "uniteDeLInstallation": "{{unite}} — {{installation}}"
     }
   },
   "patient": {
@@ -2934,11 +2954,12 @@
     "filtres": {
       "titre": "Filter alerts",
       "etat": "Status",
-      "tousEtats": "All statuses",
       "priorite": "Priority",
-      "toutesPriorites": "All priorities",
       "nouvellesDuJour": "Today's new alerts only",
-      "appliquer": "Apply filters"
+      "appliquer": "Apply filters",
+      "regle": "Rule",
+      "unite": "Patient's current unit",
+      "effacer": "Clear filters"
     },
     "action": {
       "vue": {
@@ -3253,7 +3274,6 @@
       "aideClasseAtc": "One or more ATC prefixes separated by spaces or commas, for example J01D or J01DD J01XA.",
       "regrouperPar": "Break down by",
       "afficher": "Show antimicrobial use",
-      "aucuneValeur": "No value available.",
       "installationDe": "{{code}} — {{nom}}",
       "uniteDe": "{{installation}} — {{unite}}",
       "medecin": "Prescribing physicians (identifiers)",
@@ -3386,17 +3406,18 @@
     "retirerConfirmer": "Remove from the list",
     "colonnes": {
       "usager": "Patient",
-      "lieu": "Location",
       "duree": "Length of stay",
       "service": "Service",
-      "medecin": "Physician",
       "motif": "Reason",
       "sexe": "Sex",
       "age": "Age",
       "alertes": "Alerts",
       "annotation": "Note",
       "suivi": "Follow-up",
-      "actions": "Actions"
+      "actions": "Actions",
+      "lieuDuree": "Location and length of stay",
+      "serviceMedecin": "Service and physician",
+      "sexeAge": "Sex, age"
     },
     "tri": {
       "trier": "(sort ascending)",
@@ -3462,10 +3483,15 @@
       "destinataire": "Person who will receive the follow-up",
       "transfertConfirmer": "Confirm the transfer"
     },
-    "filtreMotif": "Filter by admission reason",
-    "motif": "Admission reason (code)",
-    "aideMotif": "Reason code sent by the ADT, at most 20 characters (e.g. PNEU); empty: all reasons.",
-    "filtrer": "Filter"
+    "filtres": {
+      "titre": "Filter the list's patients",
+      "medecin": "Attending physician",
+      "medecinCode": "{{nom}} ({{code}})",
+      "motif": "Reason for admission",
+      "specialite": "Specialty",
+      "appliquer": "Apply filters",
+      "effacer": "Clear filters"
+    }
   },
   "intervention": {
     "autrePersonne": "another person",
@@ -3501,11 +3527,13 @@
     "filtres": {
       "titre": "Filter interventions",
       "type": "Type",
-      "tousTypes": "All types",
       "resultat": "Outcome",
-      "tousResultats": "All outcomes",
       "enAttente": "Awaiting response only",
-      "appliquer": "Apply filters"
+      "appliquer": "Apply filters",
+      "unite": "Patient's current unit",
+      "du": "From",
+      "au": "To",
+      "effacer": "Clear filters"
     },
     "champs": {
       "type": "Intervention type",

@@ -65,6 +65,19 @@ function enPanne(): InterventionMemoire {
 
 const DEPUIS_ALERTE = `${CHEMIN}?patientId=p-1&alerteId=a-9`;
 
+/** Interventions dont les filtres proposent deux unités ; seul l'usager de DESESCALADE séjourne en médecine. */
+function avecUnites(): InterventionMemoire {
+  const intervention = memoire();
+  intervention.unites = [{ id: "u-med", nom: "Médecine 4e est", installationNom: "Hôpital de Sept-Îles" },
+    { id: "u-chir", nom: "Chirurgie", installationNom: "Hôpital de Baie-Comeau" }];
+  intervention.usagersParUnite = { "u-med": ["p-1"], "u-chir": ["p-2"] };
+  return intervention;
+}
+
+function filtres(): HTMLElement {
+  return screen.getByRole("form", { name: "Filtrer les interventions" });
+}
+
 /** Chaque état de l'écran, atteint par l'utilisateur, pour un contrôle axe-core distinct. */
 const ETATS: readonly (readonly [string, () => Promise<{ container: HTMLElement }>])[] = [
   ["liste", async () => { const rendu = rendre(); await screen.findByRole("table"); return rendu; }],
@@ -77,6 +90,22 @@ const ETATS: readonly (readonly [string, () => Promise<{ container: HTMLElement 
     await screen.findByText("Durée des carbapénèmes");
     await utilisateur.click(within(modale()).getByRole("button", { name: "Consigner l'intervention" }));
     await within(modale()).findByText("Choisissez un type d'intervention en vigueur.");
+    return rendu;
+  }],
+  ["filtres combinés portés par l'adresse", async () => {
+    const rendu = rendre({ intervention: avecUnites(), chemin: `${CHEMIN}?type=DESESCALADE&unite=u-med&du=2026-11-01&au=2026-11-30` });
+    await screen.findByRole("checkbox", { name: "Médecine 4e est — Hôpital de Sept-Îles" });
+    await screen.findByRole("table");
+    return rendu;
+  }],
+  ["période inversée refusée", async () => {
+    const rendu = rendre();
+    await screen.findByRole("table");
+    const utilisateur = userEvent.setup();
+    await utilisateur.type(within(filtres()).getByLabelText("Du"), "2026-11-30");
+    await utilisateur.type(within(filtres()).getByLabelText("Au"), "2026-11-01");
+    await utilisateur.click(within(filtres()).getByRole("button", { name: "Appliquer les filtres" }));
+    await within(filtres()).findByText(/La date de fin précède la date de début/);
     return rendu;
   }],
   ["modale de suivi", () => ouvrir("Ajouter un suivi — Désescalade du 27 novembre 2026")],
@@ -126,20 +155,82 @@ describe("écran des interventions (VM-12, EF-13)", () => {
     expect(screen.getByText("2 interventions correspondent aux filtres.")).toHaveAttribute("role", "status");
   });
 
-  it("filtre par type, résultat et attente de réponse", async () => {
+  it("combine types, unités, période et attente de réponse, puis porte les filtres dans l'adresse (VM-26)", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
-    rendre();
+    const { routeur } = rendre({ intervention: avecUnites() });
     await screen.findByRole("table");
-    await utilisateur.selectOptions(screen.getByLabelText("Type"), "DESESCALADE");
-    await utilisateur.click(screen.getByLabelText("En attente de réponse seulement"));
+    await utilisateur.click(within(filtres()).getByRole("checkbox", { name: "Désescalade" }));
+    await utilisateur.click(within(filtres()).getByRole("checkbox", { name: "Arrêt du traitement" }));
+    await utilisateur.click(await within(filtres()).findByRole("checkbox", { name: "Médecine 4e est — Hôpital de Sept-Îles" }));
+    await utilisateur.type(within(filtres()).getByLabelText("Du"), "2026-11-25");
+    await utilisateur.click(within(filtres()).getByLabelText("En attente de réponse seulement"));
 
     // Act
-    await utilisateur.click(screen.getByRole("button", { name: "Appliquer les filtres" }));
+    await utilisateur.click(within(filtres()).getByRole("button", { name: "Appliquer les filtres" }));
 
     // Assert
     expect(await screen.findByText("1 intervention correspond aux filtres.")).toBeInTheDocument();
     expect(within(screen.getByRole("table")).queryByText("Arrêt du traitement")).not.toBeInTheDocument();
+    expect(routeur.state.location.search).toBe("?type=DESESCALADE&type=ARRET&unite=u-med&du=2026-11-25&enAttente=true");
+  });
+
+  it("rend la même liste depuis un lien partagé, cases et dates reprises", async () => {
+    // Act
+    rendre({ intervention: avecUnites(), chemin: `${CHEMIN}?resultat=ACCEPTEE&unite=u-chir&au=2026-11-20` });
+
+    // Assert
+    expect(await screen.findByText("1 intervention correspond aux filtres.")).toBeInTheDocument();
+    expect(within(filtres()).getByRole("checkbox", { name: "Acceptée" })).toBeChecked();
+    expect(await within(filtres()).findByRole("checkbox", { name: "Chirurgie — Hôpital de Baie-Comeau" })).toBeChecked();
+    expect(within(filtres()).getByLabelText("Au")).toHaveValue("2026-11-20");
+  });
+
+  it("garde visible et cochée une unité de l'adresse hors des unités proposées", async () => {
+    // Act
+    rendre({ intervention: avecUnites(), chemin: `${CHEMIN}?unite=u-fermee` });
+
+    // Assert
+    expect(await within(filtres()).findByRole("checkbox", { name: "u-fermee" })).toBeChecked();
+  });
+
+  it("refuse une période inversée sous la date de fin, sans changer la liste ni l'adresse", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { routeur } = rendre();
+    await screen.findByRole("table");
+    await utilisateur.type(within(filtres()).getByLabelText("Du"), "2026-11-30");
+    await utilisateur.type(within(filtres()).getByLabelText("Au"), "2026-11-01");
+
+    // Act
+    await utilisateur.click(within(filtres()).getByRole("button", { name: "Appliquer les filtres" }));
+
+    // Assert
+    expect(within(filtres()).getByLabelText("Au")).toHaveAttribute("aria-invalid", "true");
+    expect(within(filtres()).getByText(/La date de fin précède la date de début/)).toBeInTheDocument();
+    expect(routeur.state.location.search).toBe("");
+  });
+
+  it("nomme sous la date le refus de l'API pour une date que le poste n'a pas pu contrôler", async () => {
+    // Act
+    rendre({ chemin: `${CHEMIN}?du=2026-11-30&au=2026-11-01` });
+
+    // Assert
+    expect(await within(filtres()).findByText(/La date de fin précède la date de début/)).toBeInTheDocument();
+  });
+
+  it("efface les filtres en gardant l'usager désigné", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { routeur } = rendre({ chemin: `${CHEMIN}?patientId=p-2&type=DESESCALADE&page=1` });
+    await screen.findByText("Aucune intervention ne correspond aux filtres.");
+
+    // Act
+    await utilisateur.click(within(filtres()).getByRole("button", { name: "Effacer les filtres" }));
+
+    // Assert
+    expect(await screen.findByText("1 intervention correspond aux filtres.")).toBeInTheDocument();
+    expect(routeur.state.location.search).toBe("?patientId=p-2");
   });
 
   it("annonce une liste vide après un filtre de résultat sans correspondance", async () => {
@@ -147,7 +238,7 @@ describe("écran des interventions (VM-12, EF-13)", () => {
     const utilisateur = userEvent.setup();
     rendre();
     await screen.findByRole("table");
-    await utilisateur.selectOptions(screen.getByLabelText("Résultat"), "REFUSEE");
+    await utilisateur.click(within(filtres()).getByRole("checkbox", { name: "Refusée" }));
 
     // Act
     await utilisateur.click(screen.getByRole("button", { name: "Appliquer les filtres" }));

@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.parcours.application.vue.CliniqueVue;
 import ca.vinaitsolution.vinamedic.parcours.application.vue.LotSejoursEnCoursVue;
 import ca.vinaitsolution.vinamedic.parcours.application.vue.SejourEnCoursVue;
+import ca.vinaitsolution.vinamedic.parcours.application.vue.UsagersEnSejourVue;
 
 import java.util.List;
 import java.util.Set;
@@ -21,6 +22,13 @@ public interface SejoursEnCours {
 
     /** Séjours en cours dont le dernier mouvement effectif est dans cette unité, par admission croissante. */
     LotSejoursEnCoursVue dansLUnite(LocataireId locataire, String uniteId, int limite);
+
+    /**
+     * Usagers en séjour en cours dont le dernier mouvement effectif est dans l'une de ces unités (VM-26 : filtre par unité des alertes
+     * et des interventions), en une lecture qui ne projette que l'identifiant de l'usager ; un identifiant d'unité mal formé ne désigne
+     * rien. Au plus {@code limite} usagers : au-delà, l'ensemble est marqué {@code depasse} (l'appelant refuse).
+     */
+    UsagersEnSejourVue usagersDansLesUnites(LocataireId locataire, Set<String> unites, int limite);
 
     /** Séjours en cours portant ce code de spécialité (tel que reçu de l'ADT), par admission croissante. */
     LotSejoursEnCoursVue deLaSpecialite(LocataireId locataire, String specialiteCode, int limite);

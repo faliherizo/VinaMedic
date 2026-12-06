@@ -23,6 +23,8 @@ import ca.vinaitsolution.vinamedic.intervention.application.requete.gestionnaire
 import ca.vinaitsolution.vinamedic.intervention.application.requete.gestionnaire.ListerInterventionsGestionnaire;
 import ca.vinaitsolution.vinamedic.intervention.application.service.Ecritures;
 import ca.vinaitsolution.vinamedic.intervention.application.service.Habillage;
+import ca.vinaitsolution.vinamedic.intervention.application.service.UnitesAutorisees;
+import ca.vinaitsolution.vinamedic.intervention.application.service.UsagersDesUnites;
 import ca.vinaitsolution.vinamedic.intervention.application.validator.SaisieInterventionValidator;
 import ca.vinaitsolution.vinamedic.intervention.application.vue.InterventionResumeVue;
 import ca.vinaitsolution.vinamedic.intervention.application.vue.InterventionVue;
@@ -33,11 +35,15 @@ import ca.vinaitsolution.vinamedic.intervention.domaine.exception.InterventionIn
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.InterventionId;
 import ca.vinaitsolution.vinamedic.intervention.doublure.InterventionsMemoire;
 import ca.vinaitsolution.vinamedic.intervention.doublure.VoisinsIntervention;
+import ca.vinaitsolution.vinamedic.parcours.doublure.SejourRepositoryMemoire;
+import ca.vinaitsolution.vinamedic.parcours.doublure.SejoursEnCoursMemoire;
+import ca.vinaitsolution.vinamedic.suivi.doublure.StructureMemoire;
 import ca.vinaitsolution.vinamedic.support.HorlogeReglable;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import static ca.vinaitsolution.vinamedic.intervention.doublure.InterventionFabrique.MAINTENANT;
@@ -265,7 +271,9 @@ class InterventionGestionnairesTest {
         // Arrange
         consignee();
         annuaire.inscrire(locataire, "pharmacienne", "Léa Roy");
-        ListerInterventionsGestionnaire liste = new ListerInterventionsGestionnaire(interventions.lecture(), habillage);
+        ListerInterventionsGestionnaire liste = new ListerInterventionsGestionnaire(interventions.lecture(), new UsagersDesUnites(
+                new SejoursEnCoursMemoire(new SejourRepositoryMemoire()), ignore -> Set.of(), new UnitesAutorisees(
+                new StructureMemoire(locataire), permission -> Optional.empty(), "intervention.lire")), habillage);
 
         // Act
         Page<InterventionResumeVue> page = liste.traiter(new ListerInterventionsRequete(locataire, CriteresInterventions.AUCUN,

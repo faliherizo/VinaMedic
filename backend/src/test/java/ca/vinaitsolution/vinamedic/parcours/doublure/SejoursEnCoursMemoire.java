@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinamedic.parcours.application.vue.CliniqueVue;
 import ca.vinaitsolution.vinamedic.parcours.application.vue.LotSejoursEnCoursVue;
 import ca.vinaitsolution.vinamedic.parcours.application.vue.SejourEnCoursVue;
 import ca.vinaitsolution.vinamedic.parcours.application.vue.SejourListeVue;
+import ca.vinaitsolution.vinamedic.parcours.application.vue.UsagersEnSejourVue;
 import ca.vinaitsolution.vinamedic.parcours.domaine.entite.Sejour;
 import ca.vinaitsolution.vinamedic.parcours.domaine.valeur.CodeSource;
 import ca.vinaitsolution.vinamedic.parcours.domaine.valeur.ContexteClinique;
@@ -19,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
@@ -36,6 +38,15 @@ public class SejoursEnCoursMemoire implements SejoursEnCours {
         verifier(limite);
         return lot(locataire, sejour -> sejour.localisation().map(UniteRef::valeur).map(Object::toString)
                 .filter(unite -> unite.equals(uniteId)).isPresent(), limite);
+    }
+
+    @Override
+    public UsagersEnSejourVue usagersDansLesUnites(LocataireId locataire, Set<String> unites, int limite) {
+        verifier(limite);
+        List<UUID> patients = lot(locataire, sejour -> sejour.localisation().map(UniteRef::valeur).map(Object::toString)
+                .filter(unites::contains).isPresent(), LIMITE_MAXIMALE).sejours().stream().map(SejourEnCoursVue::patientId).distinct()
+                .sorted().toList();
+        return new UsagersEnSejourVue(Set.copyOf(patients.subList(0, Math.min(limite, patients.size()))), patients.size() > limite);
     }
 
     @Override

@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 /**
  * Compose les usagers d'une liste (EF-09, EF-17, ADR 0053) : séjours en cours de la portée (au plus {@value #BORNE}, sinon refus),
  * entrées de la liste, dernier séjour des usagers ajoutés, résumé des alertes ouvertes ; membres hors de la portée d'installation
- * de l'utilisateur écartés ; filtre « en alerte » puis tri. Aucune page : la page et l'export en découlent.
+ * de l'utilisateur écartés ; filtres « en alerte », médecin, motif et spécialité (VM-26) puis tri. Aucune page : la page et l'export en découlent.
  */
 public class CompositionUsagersListe {
 
@@ -68,9 +68,15 @@ public class CompositionUsagersListe {
         return visibles.stream().map(membre -> usager(membre, Optional.ofNullable(sejours.get(membre.usager().valeur())),
                         Optional.ofNullable(alertes.get(membre.usager().valeur())), maintenant))
                 .filter(usager -> !criteres.enAlerteSeulement() || usager.alertes().ouvertes() > 0)
-                .filter(usager -> criteres.retientMotif(usager.sejour().map(UsagerListeVue.SejourVue::clinique)
-                        .flatMap(UsagerListeVue.Clinique::motif).map(UsagerListeVue.CodeVue::code)))
+                .filter(usager -> retient(criteres, usager))
                 .sorted(TriUsagersListe.comparateur(criteres.tri(), criteres.estDescendant())).toList();
+    }
+
+    private static boolean retient(CriteresListeTravail criteres, UsagerListeVue usager) {
+        Optional<UsagerListeVue.Clinique> clinique = usager.sejour().map(UsagerListeVue.SejourVue::clinique);
+        return criteres.filtres().retient(clinique.flatMap(UsagerListeVue.Clinique::medecin).map(UsagerListeVue.MedecinVue::code),
+                clinique.flatMap(UsagerListeVue.Clinique::motif).map(UsagerListeVue.CodeVue::code),
+                clinique.flatMap(UsagerListeVue.Clinique::specialite).map(UsagerListeVue.CodeVue::code));
     }
 
     /**

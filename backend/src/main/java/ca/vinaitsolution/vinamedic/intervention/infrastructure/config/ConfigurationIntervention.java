@@ -3,6 +3,8 @@ package ca.vinaitsolution.vinamedic.intervention.infrastructure.config;
 import ca.vinaitsolution.vinamedic.commun.application.port.AnnuaireAuteurs;
 import ca.vinaitsolution.vinamedic.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
+import ca.vinaitsolution.vinamedic.commun.application.port.ModulesInactifs;
+import ca.vinaitsolution.vinamedic.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.vinamedic.commun.application.port.PublicateurEvenements;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.vinamedic.decision.application.port.TraitementAlertes;
@@ -13,14 +15,20 @@ import ca.vinaitsolution.vinamedic.intervention.application.port.CataloguesInter
 import ca.vinaitsolution.vinamedic.intervention.application.port.InterventionLecture;
 import ca.vinaitsolution.vinamedic.intervention.application.port.UniteDeTravail;
 import ca.vinaitsolution.vinamedic.intervention.application.requete.gestionnaire.LireInterventionGestionnaire;
+import ca.vinaitsolution.vinamedic.intervention.application.requete.gestionnaire.LireOptionsFiltresInterventionsGestionnaire;
 import ca.vinaitsolution.vinamedic.intervention.application.requete.gestionnaire.ListerCataloguesInterventionGestionnaire;
 import ca.vinaitsolution.vinamedic.intervention.application.requete.gestionnaire.ListerInterventionsGestionnaire;
 import ca.vinaitsolution.vinamedic.intervention.application.service.Ecritures;
 import ca.vinaitsolution.vinamedic.intervention.application.service.Habillage;
+import ca.vinaitsolution.vinamedic.intervention.application.service.UnitesAutorisees;
+import ca.vinaitsolution.vinamedic.intervention.application.service.UsagersDesUnites;
 import ca.vinaitsolution.vinamedic.intervention.application.validator.SaisieInterventionValidator;
 import ca.vinaitsolution.vinamedic.intervention.domaine.port.InterventionRepository;
 import ca.vinaitsolution.vinamedic.intervention.infrastructure.persistance.adaptateur.InterventionRepositoryAdaptateur;
+import ca.vinaitsolution.vinamedic.intervention.infrastructure.securite.ReglesAccesIntervention;
 import ca.vinaitsolution.vinamedic.intervention.infrastructure.transaction.adaptateur.UniteDeTravailInterventionAdaptateur;
+import ca.vinaitsolution.vinamedic.organisation.application.port.RepertoireInstallations;
+import ca.vinaitsolution.vinamedic.parcours.application.port.SejoursEnCours;
 import ca.vinaitsolution.vinamedic.patient.application.port.RepertoirePatients;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -74,9 +82,28 @@ public class ConfigurationIntervention {
         return new CorrigerInterventionGestionnaire(validateur, ecritures);
     }
 
+    /** Unités proposées et acceptées en filtre : celles des installations où la lecture des interventions vaut (MT-07). */
     @Bean
-    ListerInterventionsGestionnaire listerInterventionsGestionnaire(InterventionLecture lecture, Habillage habillage) {
-        return new ListerInterventionsGestionnaire(lecture, habillage);
+    UnitesAutorisees unitesAutoriseesInterventions(RepertoireInstallations structure, PorteeUtilisateur portee) {
+        return new UnitesAutorisees(structure, portee, ReglesAccesIntervention.LIRE);
+    }
+
+    @Bean
+    UsagersDesUnites usagersDesUnitesInterventions(SejoursEnCours sejours, ModulesInactifs modules,
+                                                   UnitesAutorisees unitesAutoriseesInterventions) {
+        return new UsagersDesUnites(sejours, modules, unitesAutoriseesInterventions);
+    }
+
+    @Bean
+    ListerInterventionsGestionnaire listerInterventionsGestionnaire(InterventionLecture lecture,
+                                                                    UsagersDesUnites usagersDesUnitesInterventions, Habillage habillage) {
+        return new ListerInterventionsGestionnaire(lecture, usagersDesUnitesInterventions, habillage);
+    }
+
+    @Bean
+    LireOptionsFiltresInterventionsGestionnaire lireOptionsFiltresInterventionsGestionnaire(
+            UnitesAutorisees unitesAutoriseesInterventions) {
+        return new LireOptionsFiltresInterventionsGestionnaire(unitesAutoriseesInterventions);
     }
 
     @Bean

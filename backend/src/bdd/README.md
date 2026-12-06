@@ -103,3 +103,4 @@ Rapports : `target/bdd/rapport.html` (lisible) et `target/bdd/rapport.json`.
 | [19-consommation](scenarios/19-consommation.md) | DDD, DOT, LOT pour 1 000 jours-présence ; par médecin prescripteur ; antibiotiques avant et pendant l'infection | EF-08, EF-26, EF-04, EF-07 | VM-07, VM-18 |
 | [20-ligne-du-temps](scenarios/20-ligne-du-temps.md) | Séjours, antibiotiques, cultures, analyses suivies ; consultation consignée | EF-12, EF-34 | VM-08 |
 | [21-depistage](scenarios/21-depistage.md) | Règles versionnées approuvées par une autre personne, alertes, avertissements, actions | EF-10, EF-11, EF-23, EF-24, EF-29, EF-03 | VM-10 |
+| [25-filtres-combines](scenarios/25-filtres-combines.md) | Filtres combinés à valeurs multiples des alertes, des interventions et des listes de travail ; valeurs proposées | EF-04, EF-17 | VM-26 |

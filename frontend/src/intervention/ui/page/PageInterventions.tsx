@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
+import { enRequete, siPageSuivante, siPresent } from "../../../commun/domaine/regle/parametresUrl";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { Pagination } from "../../../commun/ui/composant/Pagination";
-import { useCataloguesIntervention, useInterventions } from "../../application/cas-utilisation/useInterventions";
+import {
+  useCataloguesIntervention, useInterventions, useUnitesFiltreInterventions,
+} from "../../application/cas-utilisation/useInterventions";
 import type { CataloguesIntervention, FiltresInterventions, Intervention } from "../../domaine/modele/Intervention";
-import { filtresDeLUsager } from "../../domaine/regle/interventions";
+import { filtresInterventionsDepuisAdresse, parametresDesFiltresInterventions } from "../../domaine/regle/interventions";
 import { FiltresDesInterventions } from "../composant/FiltresDesInterventions";
 import { type ActionIntervention, TableauInterventions } from "../composant/TableauInterventions";
 import { ModaleConsignation } from "../modale/ModaleConsignation";
@@ -34,16 +37,15 @@ function statutDeLaListe(liste: ReturnType<typeof useInterventions>, t: ReturnTy
 }
 
 interface ProprietesListe {
-  readonly filtres: FiltresInterventions;
+  readonly liste: ReturnType<typeof useInterventions>;
+  readonly onPage: (page: number) => void;
   readonly peutModifier: boolean;
   readonly onAction: (intervention: Intervention, action: ActionIntervention) => void;
 }
 
 /** Liste paginée côté serveur ; une seule région `status`, présente dans tous les états (WCAG 4.1.3). */
-function ListeInterventions({ filtres, peutModifier, onAction }: ProprietesListe) {
+function ListeInterventions({ liste, onPage, peutModifier, onAction }: ProprietesListe) {
   const { t } = useTranslation();
-  const [page, setPage] = useState(1);
-  const liste = useInterventions(filtres, page);
   return (
     <>
       <p role="status">{statutDeLaListe(liste, t)}</p>
@@ -51,7 +53,7 @@ function ListeInterventions({ filtres, peutModifier, onAction }: ProprietesListe
       {liste.isSuccess && liste.data.elements.length > 0 && (
         <>
           <TableauInterventions interventions={liste.data.elements} peutModifier={peutModifier} onAction={onAction} />
-          <Pagination page={liste.data.page} totalPages={liste.data.totalPages} onChanger={setPage} />
+          <Pagination page={liste.data.page} totalPages={liste.data.totalPages} onChanger={onPage} />
         </>
       )}
     </>
@@ -97,14 +99,30 @@ function BandeauUsager({ peutConsigner, onTousUsagers, onNouvelle }: ProprietesU
 }
 
 /**
- * Interventions du tenant (VM-12, EF-13) : liste filtrable, consignation, suivi daté, correction motivée et historique en modales
- * natives. L'adresse peut désigner un usager (`patientId`, fiche de l'usager) et l'alerte à laquelle répondre (`alerteId`) : la
- * consignation s'ouvre alors d'elle-même.
+ * Filtres et page portés par l'adresse (VM-26) : un rechargement ou un lien partagé rend la même liste, page comprise ; l'alerte à
+ * laquelle répondre (`alerteId`) y reste tant que les filtres ne changent pas.
+ */
+function useFiltresDeLAdresse() {
+  const [adresse, setAdresse] = useSearchParams();
+  const { filtres, page } = filtresInterventionsDepuisAdresse(adresse);
+  const naviguer = (nouveaux: FiltresInterventions, nouvellePage: number, alerteId: string) => {
+    setAdresse(enRequete([...parametresDesFiltresInterventions(nouveaux), ...siPresent("alerteId", alerteId),
+      ...siPageSuivante(nouvellePage)]));
+  };
+  return { filtres, page, appliquer: (nouveaux: FiltresInterventions) => { naviguer(nouveaux, 1, ""); },
+    changerDePage: (nouvelle: number) => { naviguer(filtres, nouvelle, adresse.get("alerteId") ?? ""); } };
+}
+
+/**
+ * Interventions du tenant (VM-12, EF-13) : liste aux filtres combinés portés par l'adresse (EF-04, VM-26), consignation, suivi
+ * daté, correction motivée et historique en modales natives. L'adresse peut désigner un usager (`patientId`, fiche de l'usager) et
+ * l'alerte à laquelle répondre (`alerteId`) : la consignation s'ouvre alors d'elle-même.
  */
 export function PageInterventions({ peutConsigner, peutModifier }: Proprietes) {
   const { t } = useTranslation();
-  const [adresse] = useSearchParams();
-  const [filtres, setFiltres] = useState(() => filtresDeLUsager(adresse.get("patientId")));
+  const { filtres, page, appliquer, changerDePage } = useFiltresDeLAdresse();
+  const liste = useInterventions(filtres, page);
+  const unites = useUnitesFiltreInterventions();
   const [ouverte, setOuverte] = useState<Ouverte | null>(null);
   const consignation = useConsignationDemandee(peutConsigner);
   const affichee = ouverte ?? consignation.demandee;
@@ -116,10 +134,12 @@ export function PageInterventions({ peutConsigner, peutModifier }: Proprietes) {
       <h1>{t("intervention.page.titre")}</h1>
       <p>{t("intervention.page.explication")}</p>
       {catalogues.isError && <AlerteErreur erreur={catalogues.error} />}
-      {filtres.patientId !== "" && <BandeauUsager peutConsigner={peutConsigner} onTousUsagers={() => setFiltres({ ...filtres, patientId: "" })}
+      {unites.isError && <AlerteErreur erreur={unites.error} />}
+      {filtres.patientId !== "" && <BandeauUsager peutConsigner={peutConsigner} onTousUsagers={() => { appliquer({ ...filtres, patientId: "" }); }}
         onNouvelle={() => setOuverte({ nature: "consignation", patientId: filtres.patientId, alerteId: null })} />}
-      <FiltresDesInterventions key={filtres.patientId} filtres={filtres} catalogues={valeurs} onAppliquer={setFiltres} />
-      <ListeInterventions key={JSON.stringify(filtres)} filtres={filtres} peutModifier={peutModifier}
+      <FiltresDesInterventions key={JSON.stringify(filtres)} filtres={filtres} catalogues={valeurs} unites={unites.data ?? []}
+        erreur={liste.error} onAppliquer={appliquer} />
+      <ListeInterventions liste={liste} onPage={changerDePage} peutModifier={peutModifier}
         onAction={(intervention, nature) => setOuverte({ nature, intervention })} />
       {affichee !== null && <ModaleOuverte ouverte={affichee} catalogues={valeurs} onFermer={fermer} />}
     </main>

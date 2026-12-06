@@ -1,6 +1,7 @@
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
 import type {
   CriteresListe, Destinataire, EntreeListe, ListeTravail, NouvelleListe, OptionsListes, PageDe, SuiviUsager, UsagerListe,
+  ValeursFiltresListe,
 } from "../../domaine/modele/ListesTravail";
 
 /** Modification d'une entrée : annotation (vide = aucune) et retrait. */
@@ -22,6 +23,8 @@ export interface ListesTravailGateway {
   renommerListe(id: string, nom: string, version: number): Promise<void>;
   consulterUsagers(liste: string, criteres: CriteresListe, page: number): Promise<PageDe<UsagerListe>>;
   exporter(liste: string, criteres: CriteresListe): Promise<FichierTelecharge>;
+  /** Médecins, motifs et spécialités des usagers de la liste, proposés à ses filtres (VM-26). */
+  lireValeursFiltres(liste: string): Promise<ValeursFiltresListe>;
   inscrireUsager(liste: string, patient: string, modification: ModificationEntree): Promise<EntreeListe>;
   modifierUsager(liste: string, patient: string, modification: ModificationEntree, version: number): Promise<void>;
   lireSuivi(patient: string): Promise<SuiviUsager>;

@@ -9,12 +9,16 @@ import ca.vinaitsolution.vinamedic.suivi.application.critere.CriteresListeTravai
 import ca.vinaitsolution.vinamedic.suivi.application.port.ExportListeTravail;
 import ca.vinaitsolution.vinamedic.suivi.application.requete.ConsulterListeTravailRequete;
 import ca.vinaitsolution.vinamedic.suivi.application.requete.ExporterListeTravailRequete;
+import ca.vinaitsolution.vinamedic.suivi.application.requete.LireValeursFiltresListeRequete;
 import ca.vinaitsolution.vinamedic.suivi.application.requete.gestionnaire.ConsulterListeTravailGestionnaire;
 import ca.vinaitsolution.vinamedic.suivi.application.requete.gestionnaire.ExporterListeTravailGestionnaire;
+import ca.vinaitsolution.vinamedic.suivi.application.requete.gestionnaire.LireValeursFiltresListeGestionnaire;
 import ca.vinaitsolution.vinamedic.suivi.application.vue.FichierListeVue;
 import ca.vinaitsolution.vinamedic.suivi.application.vue.UsagerListeVue;
+import ca.vinaitsolution.vinamedic.suivi.application.vue.ValeursFiltresListeVue;
 import ca.vinaitsolution.vinamedic.suivi.domaine.entite.ListeTravail;
 import ca.vinaitsolution.vinamedic.suivi.domaine.exception.ListeTropVolumineuse;
+import ca.vinaitsolution.vinamedic.suivi.domaine.valeur.FiltresUsagersListe;
 import ca.vinaitsolution.vinamedic.suivi.domaine.valeur.PorteeListe;
 import ca.vinaitsolution.vinamedic.suivi.doublure.AtelierListes;
 import org.junit.jupiter.api.Test;
@@ -22,6 +26,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.IntStream;
 
@@ -125,11 +130,90 @@ class ConsulterListeTravailTest {
         admettreEnMedecine("2026-11-10T10:00", AtelierListes.Clinique.de("CARD", "IC", "F", 70));
 
         // Act
-        Page<UsagerListeVue> page = consulter(liste, new CriteresListeTravail(ChampTriListe.PRIORITE, false, false, Optional.of("PNEU")),
+        Page<UsagerListeVue> page = consulter(liste, new CriteresListeTravail(ChampTriListe.PRIORITE, false, false, new FiltresUsagersListe(
+                Set.of(), Set.of("PNEU"), Set.of())),
                 new Pagination(1, 20));
 
         // Assert
         assertThat(page.elements()).extracting(UsagerListeVue::patientId).containsExactly(pneumonie);
+    }
+
+    @Test
+    void doitCombinerMedecinMotifEtSpecialiteEnEtEntreFiltresEtEnOuEntreValeurs() {
+        // Arrange
+        ListeTravail liste = enregistrer(PorteeListe.unite(medecine.id()));
+        UUID retenu = admettreEnMedecine("2026-11-10T09:00", AtelierListes.Clinique.de("MED", "PNEU", "F", 82).suiviPar("MD-1"));
+        UUID autreMedecin = admettreEnMedecine("2026-11-10T10:00", AtelierListes.Clinique.de("CARD", "IC", "F", 70).suiviPar("MD-2"));
+        admettreEnMedecine("2026-11-10T11:00", AtelierListes.Clinique.de("MED", "IC", "M", 60).suiviPar("MD-3"));
+        admettreEnMedecine("2026-11-10T12:00", AtelierListes.Clinique.de("MED", "PNEU", "M", 50));
+        FiltresUsagersListe filtres = new FiltresUsagersListe(Set.of("MD-1", "MD-2"), Set.of("PNEU", "IC"), Set.of("MED", "CARD"));
+
+        // Act
+        Page<UsagerListeVue> page = consulter(liste, new CriteresListeTravail(ChampTriListe.AGE, false, false, filtres),
+                new Pagination(1, 20));
+
+        // Assert
+        assertThat(page.elements()).extracting(UsagerListeVue::patientId).containsExactly(autreMedecin, retenu);
+    }
+
+    @Test
+    void doitNeRetenirAucunUsagerQuandAucunNeRepondAChaqueFiltre() {
+        // Arrange
+        ListeTravail liste = enregistrer(PorteeListe.unite(medecine.id()));
+        admettreEnMedecine("2026-11-10T09:00", AtelierListes.Clinique.de("MED", "PNEU", "F", 82).suiviPar("MD-1"));
+        admettreEnMedecine("2026-11-10T10:00", AtelierListes.Clinique.de("CARD", "IC", "F", 70).suiviPar("MD-2"));
+        FiltresUsagersListe filtres = new FiltresUsagersListe(Set.of("MD-1"), Set.of("IC"), Set.of());
+
+        // Act
+        Page<UsagerListeVue> page = consulter(liste, new CriteresListeTravail(ChampTriListe.AGE, false, false, filtres),
+                new Pagination(1, 20));
+
+        // Assert
+        assertThat(page.total()).isZero();
+    }
+
+    @Test
+    void doitTaireLesValeursDesMembresHorsDeLaPorteeDInstallation() {
+        // Arrange
+        ListeTravail liste = enregistrer(PorteeListe.personnelle());
+        UUID visible = admettreEnMedecine("2026-11-10T09:00", AtelierListes.Clinique.de("MED", "PNEU", "F", 82).suiviPar("MD-1"));
+        UUID cache = atelier.admettre(chirurgie.id(), chirurgie.installationId(), "2026-11-10T09:00",
+                AtelierListes.Clinique.de("CHIR", "FRAC", "M", 30).suiviPar("MD-9"));
+        atelier.depots.ajouter(entree(liste, visible, false, null));
+        atelier.depots.ajouter(entree(liste, cache, false, null));
+        atelier.restreindreA(medecine.installationId());
+        LireValeursFiltresListeGestionnaire valeurs = new LireValeursFiltresListeGestionnaire(atelier.portee, atelier.composition);
+
+        // Act
+        ValeursFiltresListeVue proposees = valeurs.traiter(new LireValeursFiltresListeRequete(atelier.locataire, liste.id()));
+
+        // Assert
+        assertThat(proposees.medecins()).extracting(UsagerListeVue.MedecinVue::code).containsExactly("MD-1");
+        assertThat(proposees.motifs()).extracting(UsagerListeVue.CodeVue::code).containsExactly("PNEU");
+        assertThat(proposees.specialites()).extracting(UsagerListeVue.CodeVue::code).containsExactly("MED");
+    }
+
+    @Test
+    void doitProposerSansDoublonLesValeursPorteesParLesUsagersVisiblesDeLaListe() {
+        // Arrange
+        ListeTravail liste = enregistrer(PorteeListe.unite(medecine.id()));
+        admettreEnMedecine("2026-11-10T09:00", AtelierListes.Clinique.de("MED", "PNEU", "F", 82).suiviPar("MD-2"));
+        admettreEnMedecine("2026-11-10T10:00", AtelierListes.Clinique.de("CARD", "IC", "F", 70).suiviPar("MD-1"));
+        admettreEnMedecine("2026-11-10T11:00", AtelierListes.Clinique.de("MED", "PNEU", "M", 60).suiviPar("MD-2"));
+        admettreEnMedecine("2026-11-10T12:00", AtelierListes.Clinique.AUCUNE);
+        atelier.depots.ajouter(entree(liste, atelier.usagerSansSejour(), false, null));
+        atelier.admettre(chirurgie.id(), chirurgie.installationId(), "2026-11-01T08:00",
+                AtelierListes.Clinique.de("CHIR", "FRAC", "M", 30).suiviPar("MD-9"));
+        LireValeursFiltresListeGestionnaire valeurs = new LireValeursFiltresListeGestionnaire(atelier.portee, atelier.composition);
+
+        // Act
+        ValeursFiltresListeVue proposees = valeurs.traiter(new LireValeursFiltresListeRequete(atelier.locataire, liste.id()));
+
+        // Assert
+        assertThat(proposees.medecins()).extracting(UsagerListeVue.MedecinVue::code, UsagerListeVue.MedecinVue::nom)
+                .containsExactly(tuple("MD-1", "Dr MD-1"), tuple("MD-2", "Dr MD-2"));
+        assertThat(proposees.motifs()).extracting(UsagerListeVue.CodeVue::code).containsExactly("IC", "PNEU");
+        assertThat(proposees.specialites()).extracting(UsagerListeVue.CodeVue::code).containsExactly("CARD", "MED");
     }
 
     @Test

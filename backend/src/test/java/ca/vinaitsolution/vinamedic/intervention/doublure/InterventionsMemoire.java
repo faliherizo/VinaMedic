@@ -64,8 +64,8 @@ public final class InterventionsMemoire implements InterventionRepository {
     private Page<InterventionResumeVue> lister(LocataireId locataire, CriteresInterventions criteres, Pagination pagination) {
         Predicate<Intervention> filtre = intervention -> intervention.locataire().equals(locataire)
                 && criteres.patient().map(patient -> patient.equals(intervention.identite().patient().valeur())).orElse(true)
-                && criteres.type().map(type -> type.equals(intervention.type().code())).orElse(true)
-                && criteres.resultat().map(code -> intervention.resultat().map(CodeValeur::code).equals(Optional.of(code))).orElse(true)
+                && criteres.filtres().retient(intervention.type().code(), intervention.resultat().map(CodeValeur::code), intervention.du())
+                && criteres.retientUsager(intervention.identite().patient().valeur())
                 && (!criteres.estEnAttente() || intervention.resultat().isEmpty());
         List<InterventionResumeVue> toutes = interventions.values().stream().filter(filtre)
                 .sorted(Comparator.comparing((Intervention intervention) -> intervention.consignation().ecriture().le()).reversed()

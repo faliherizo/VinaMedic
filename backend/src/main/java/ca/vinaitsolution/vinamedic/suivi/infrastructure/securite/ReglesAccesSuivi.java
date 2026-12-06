@@ -28,7 +28,8 @@ public class ReglesAccesSuivi implements ReglesAcces {
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
         autorisations.requestMatchers(HttpMethod.GET, "/api/v1/patients/*/ligne-temps").hasAuthority(LIRE_LIGNE_TEMPS)
-                .requestMatchers(HttpMethod.GET, LISTES, LISTES + "/options", LISTES + "/*", LISTES + "/*/usagers", LISTES + "/*/export")
+                .requestMatchers(HttpMethod.GET, LISTES, LISTES + "/options", LISTES + "/*", LISTES + "/*/usagers", LISTES + "/*/export",
+                        LISTES + "/*/valeurs-filtres")
                 .hasAuthority(GERER_LISTES)
                 .requestMatchers(HttpMethod.POST, LISTES, LISTES + "/*/usagers").hasAuthority(GERER_LISTES)
                 .requestMatchers(HttpMethod.PUT, LISTES + "/*", LISTES + "/*/usagers/*").hasAuthority(GERER_LISTES)

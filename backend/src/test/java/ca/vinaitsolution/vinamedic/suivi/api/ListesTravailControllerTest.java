@@ -32,9 +32,9 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -50,11 +50,14 @@ import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
+import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -201,6 +204,131 @@ class ListesTravailControllerTest extends IntegrationPostgres {
         // Assert
         reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("motif"))
                 .andExpect(jsonPath("$.erreurs[0].code").value("suivi.liste-travail.motif-trop-long"));
+    }
+
+    @Test
+    void doitCombinerLesFiltresAValeursMultiplesDeLaListe() throws Exception {
+        // Arrange
+        String liste = creer("{\"nom\":\"Filtres combinés\",\"nature\":\"UNITE\",\"uniteId\":\"" + unite + "\"}");
+        admettre(unite, "2026-11-10T09:00", "M", 40);
+        admettre(unite, "2026-11-10T10:00", "F", 91);
+
+        // Act
+        ResultActions reponse = lire(pharmacienne, LISTES + "/" + liste + "/usagers?medecin=MD-1&medecin=MD-2&motif=IC&motif=PNEU"
+                + "&specialite=MED");
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.total").value(2));
+    }
+
+    @Test
+    void doitNeRetenirAucunUsagerQuandAucunNeRepondAuxFiltresCombines() throws Exception {
+        // Arrange
+        String liste = creer("{\"nom\":\"Filtres sans réponse\",\"nature\":\"UNITE\",\"uniteId\":\"" + unite + "\"}");
+        admettre(unite, "2026-11-10T09:00", "M", 40);
+
+        // Act
+        ResultActions reponse = lire(pharmacienne, LISTES + "/" + liste + "/usagers?medecin=MD-2&specialite=MED");
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
+    }
+
+    @Test
+    void doitLireUneValeurAVirguleCommeDeuxValeursDuFiltre() throws Exception {
+        // Arrange
+        String liste = creer("{\"nom\":\"Valeurs à virgule\",\"nature\":\"UNITE\",\"uniteId\":\"" + unite + "\"}");
+        admettre(unite, "2026-11-10T09:00", "M", 40);
+
+        // Act
+        ResultActions reponse = lire(pharmacienne, LISTES + "/" + liste + "/usagers?specialite=CARD,MED");
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1));
+    }
+
+    @Test
+    void doitRefuserUnCodeAvecUnSautDeLignePourSaFormeEtNonSaLongueur() throws Exception {
+        // Arrange
+        String liste = creer("{\"nom\":\"Code illisible\",\"nature\":\"PERSONNELLE\"}");
+
+        // Act
+        ResultActions reponse = mvc.perform(get(LISTES + "/" + liste + "/usagers").param("motif", "PN\nEU")
+                .header(HttpHeaders.AUTHORIZATION, pharmacienne));
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs", hasSize(1)))
+                .andExpect(jsonPath("$.erreurs[0].champ").value("motif"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("suivi.liste-travail.filtre.code-invalide"));
+    }
+
+    @Test
+    void doitRefuserTropDeValeursEtUnCodeTropLongEnNommantChaqueParametre() throws Exception {
+        // Arrange
+        String liste = creer("{\"nom\":\"Filtres refusés\",\"nature\":\"PERSONNELLE\"}");
+        String medecins = IntStream.rangeClosed(1, 51).mapToObj(rang -> "medecin=MD-" + rang).collect(Collectors.joining("&"));
+
+        // Act
+        ResultActions reponse = lire(pharmacienne, LISTES + "/" + liste + "/usagers?" + medecins + "&specialite=" + "S".repeat(21));
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs", hasSize(2)))
+                .andExpect(jsonPath("$.erreurs[?(@.champ == 'medecin')].code").value("suivi.liste-travail.filtre.trop-de-valeurs"))
+                .andExpect(jsonPath("$.erreurs[?(@.champ == 'specialite')].code").value("suivi.liste-travail.filtre.code-trop-long"));
+    }
+
+    @Test
+    void doitProposerLesValeursDesFiltresDeLaListeSeulementAuxGestionnairesDuTenant() throws Exception {
+        // Arrange
+        String liste = creer("{\"nom\":\"Valeurs des filtres\",\"nature\":\"UNITE\",\"uniteId\":\"" + unite + "\"}");
+        admettre(unite, "2026-11-10T09:00", "M", 40);
+        admettre(unite, "2026-11-10T10:00", "F", 91);
+
+        // Act
+        ResultActions reponse = lire(pharmacienne, LISTES + "/" + liste + "/valeurs-filtres");
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.medecins", hasSize(1))).andExpect(jsonPath("$.medecins[0].code").value("MD-1"))
+                .andExpect(jsonPath("$.medecins[0].nom").value("Dre Fictive"))
+                .andExpect(jsonPath("$.motifs[0].code").value("PNEU")).andExpect(jsonPath("$.specialites[0].code").value("MED"));
+    }
+
+    @Test
+    void doitReserverLesValeursDesFiltresALaPermissionDeGerer() throws Exception {
+        // Arrange
+        String liste = creer("{\"nom\":\"Valeurs réservées\",\"nature\":\"UNITE\",\"uniteId\":\"" + unite + "\"}");
+
+        // Act
+        ResultActions reponse = lire(Jetons.porteur(locataire, "decision.alertes.lire"), LISTES + "/" + liste + "/valeurs-filtres");
+
+        // Assert
+        reponse.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void doitTenirPourIntrouvableLaListeDUnAutreTenantALaLectureDesValeurs() throws Exception {
+        // Arrange
+        String liste = creer("{\"nom\":\"Valeurs étanches\",\"nature\":\"UNITE\",\"uniteId\":\"" + unite + "\"}");
+
+        // Act
+        ResultActions reponse = lire(Jetons.porteur(UUID.randomUUID(), GERER), LISTES + "/" + liste + "/valeurs-filtres");
+
+        // Assert
+        reponse.andExpect(status().isNotFound());
+    }
+
+    @Test
+    void doitTenirPourIntrouvableHorsDeLaPorteeDInstallationLaListeDUneUniteALaLectureDesValeurs() throws Exception {
+        // Arrange
+        String liste = creer("{\"nom\":\"Valeurs hors portée\",\"nature\":\"UNITE\",\"uniteId\":\"" + unite + "\"}");
+        admettre(unite, "2026-11-10T09:00", "M", 40);
+
+        // Act
+        ResultActions reponse = lire(Jetons.porteurLimite(locataire, autreInstallation, GERER), LISTES + "/" + liste + "/valeurs-filtres");
+
+        // Assert
+        reponse.andExpect(status().isNotFound());
     }
 
     @Test

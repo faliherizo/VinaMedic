@@ -100,9 +100,27 @@ export interface NouvelleRegle {
   readonly contenu: ContenuSaisi;
 }
 
-/** Filtres de la liste des alertes ; une valeur vide n'est pas un filtre. */
+/**
+ * Filtres combinés de la liste des alertes (EF-04, VM-26) : filtres en ET, valeurs d'un même filtre en OU ; un filtre vide ne
+ * restreint rien. L'unité est celle où l'usager séjourne aujourd'hui (ADR 0065).
+ */
 export interface FiltresAlertes {
-  readonly etat: EtatAlerte | "";
-  readonly priorite: string;
+  readonly etats: readonly EtatAlerte[];
+  readonly priorites: readonly string[];
+  readonly regles: readonly string[];
+  readonly unites: readonly string[];
   readonly nouvellesDuJour: boolean;
+}
+
+/** Unité proposée à un filtre, avec son installation (deux unités peuvent porter le même nom). */
+export interface UniteFiltre {
+  readonly id: string;
+  readonly nom: string;
+  readonly installationNom: string;
+}
+
+/** Choix proposés aux filtres des alertes : unités du tenant, codes des règles de dépistage. */
+export interface OptionsFiltresAlertes {
+  readonly unites: readonly UniteFiltre[];
+  readonly regles: readonly { readonly code: string; readonly libelles: Libelles }[];
 }

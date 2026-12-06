@@ -4,12 +4,15 @@ import ca.vinaitsolution.vinamedic.commun.api.dto.PageReponse;
 import ca.vinaitsolution.vinamedic.commun.application.port.ContexteLocataire;
 import ca.vinaitsolution.vinamedic.suivi.api.dto.UsagerListeReponse;
 import ca.vinaitsolution.vinamedic.suivi.api.dto.UsagersListeTravailDemande;
+import ca.vinaitsolution.vinamedic.suivi.api.dto.ValeursFiltresListeTravailReponse;
 import ca.vinaitsolution.vinamedic.suivi.api.mappeur.ListesTravailApiMappeur;
 import ca.vinaitsolution.vinamedic.suivi.api.traducteur.ListesTravailTraducteur;
 import ca.vinaitsolution.vinamedic.suivi.application.requete.ConsulterListeTravailRequete;
 import ca.vinaitsolution.vinamedic.suivi.application.requete.ExporterListeTravailRequete;
+import ca.vinaitsolution.vinamedic.suivi.application.requete.LireValeursFiltresListeRequete;
 import ca.vinaitsolution.vinamedic.suivi.application.requete.gestionnaire.ConsulterListeTravailGestionnaire;
 import ca.vinaitsolution.vinamedic.suivi.application.requete.gestionnaire.ExporterListeTravailGestionnaire;
+import ca.vinaitsolution.vinamedic.suivi.application.requete.gestionnaire.LireValeursFiltresListeGestionnaire;
 import ca.vinaitsolution.vinamedic.suivi.domaine.valeur.ListeTravailId;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springdoc.core.annotations.ParameterObject;
@@ -35,12 +38,14 @@ public class UsagersListeTravailController {
     private final ContexteLocataire contexte;
     private final ConsulterListeTravailGestionnaire consultation;
     private final ExporterListeTravailGestionnaire export;
+    private final LireValeursFiltresListeGestionnaire valeursFiltres;
 
     public UsagersListeTravailController(ContexteLocataire contexte, ConsulterListeTravailGestionnaire consultation,
-                                         ExporterListeTravailGestionnaire export) {
+                                         ExporterListeTravailGestionnaire export, LireValeursFiltresListeGestionnaire valeursFiltres) {
         this.contexte = contexte;
         this.consultation = consultation;
         this.export = export;
+        this.valeursFiltres = valeursFiltres;
     }
 
     @GetMapping("/usagers")
@@ -51,6 +56,14 @@ public class UsagersListeTravailController {
                 contexte.locataireId(), new ListeTravailId(id), ListesTravailTraducteur.criteres(demande),
                 ListesTravailTraducteur.pagination(demande))), ListesTravailApiMappeur::usager);
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(page);
+    }
+
+    @GetMapping("/valeurs-filtres")
+    @Operation(operationId = "lireValeursFiltresListeTravail",
+            summary = "Médecins, motifs d'admission et spécialités des usagers de la liste, proposés à ses filtres")
+    public ResponseEntity<ValeursFiltresListeTravailReponse> lireValeursFiltres(@PathVariable UUID id) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ListesTravailApiMappeur.valeursFiltres(valeursFiltres
+                .traiter(new LireValeursFiltresListeRequete(contexte.locataireId(), new ListeTravailId(id)))));
     }
 
     @GetMapping("/export")

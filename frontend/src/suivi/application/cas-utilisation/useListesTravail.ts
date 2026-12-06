@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
 import type {
-  CriteresListe, Destinataire, ListeTravail, OptionsListes, PageDe, SuiviUsager, UsagerListe,
+  CriteresListe, Destinataire, ListeTravail, OptionsListes, PageDe, SuiviUsager, UsagerListe, ValeursFiltresListe,
 } from "../../domaine/modele/ListesTravail";
 import { clesListesTravail } from "../cle/clesListesTravail";
 import { useListesTravailGateway } from "./useListesTravailGateway";
@@ -26,6 +26,13 @@ export function useOptionsListes(): UseQueryResult<OptionsListes> {
   const gateway = useListesTravailGateway();
   const session = useSession();
   return useQuery({ queryKey: clesListesTravail.options(session.locataire()), queryFn: () => gateway.lireOptions() });
+}
+
+/** Valeurs proposées aux filtres de la liste (VM-26) : relues avec ses usagers après une écriture. */
+export function useValeursFiltresListe(liste: string): UseQueryResult<ValeursFiltresListe> {
+  const gateway = useListesTravailGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesListesTravail.valeursFiltres(session.locataire(), liste), queryFn: () => gateway.lireValeursFiltres(liste) });
 }
 
 /**

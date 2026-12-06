@@ -1,7 +1,32 @@
 import { libelleTraduit } from "../../../commun/domaine/regle/libelleTraduit";
-import type { Alerte, FiltresAlertes, Priorite } from "../modele/Decision";
+import {
+  estCochee, type LecteurParametres, type Parametre, pageDeLAdresse, repetes, siCochee, valeursRepetees,
+} from "../../../commun/domaine/regle/parametresUrl";
+import type { Alerte, EtatAlerte, FiltresAlertes, Priorite } from "../modele/Decision";
 
-export const AUCUN_FILTRE: FiltresAlertes = { etat: "", priorite: "", nouvellesDuJour: false };
+export const ETATS: readonly EtatAlerte[] = ["NOUVELLE", "VUE", "REPORTEE", "TRAITEE", "IMPERTINENTE"];
+
+export const AUCUN_FILTRE: FiltresAlertes = { etats: [], priorites: [], regles: [], unites: [], nouvellesDuJour: false };
+
+function estEtat(valeur: string): valeur is EtatAlerte {
+  return (ETATS as readonly string[]).includes(valeur);
+}
+
+/** Filtres et page portés par l'adresse de l'écran (VM-26) ; un état inconnu n'est pas retenu, les autres codes vont à l'API. */
+export function filtresAlertesDepuisAdresse(parametres: LecteurParametres): { readonly filtres: FiltresAlertes; readonly page: number } {
+  return {
+    filtres: { etats: valeursRepetees(parametres, "etat").filter(estEtat), priorites: valeursRepetees(parametres, "priorite"),
+      regles: valeursRepetees(parametres, "regle"), unites: valeursRepetees(parametres, "unite"),
+      nouvellesDuJour: estCochee(parametres, "nouvellesDuJour") },
+    page: pageDeLAdresse(parametres),
+  };
+}
+
+/** Paramètres des filtres, communs à l'adresse de l'écran et à la requête de l'API (`?etat=VUE&etat=REPORTEE`). */
+export function parametresDesFiltresAlertes(filtres: FiltresAlertes): readonly Parametre[] {
+  return [...repetes("etat", filtres.etats), ...repetes("priorite", filtres.priorites), ...repetes("regle", filtres.regles),
+    ...repetes("unite", filtres.unites), ...siCochee("nouvellesDuJour", filtres.nouvellesDuJour)];
+}
 
 /**
  * Priorité lisible sans la couleur (WCAG 1.4.1) : rang et libellé de l'échelle du tenant dans la langue demandée ; une priorité

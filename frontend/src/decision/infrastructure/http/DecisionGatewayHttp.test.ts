@@ -19,17 +19,32 @@ const CONTENU: ContenuSaisi = { strategie: "DUREE_DEPASSEE", parametres: { duree
   suggestionFrancais: " Réévaluer ", suggestionAnglais: "Reassess", delaiRearmementJours: "x", estActive: true };
 
 describe("DecisionGatewayHttp (VM-10)", () => {
-  it("lit une page d'alertes filtrée", async () => {
+  it("lit une page d'alertes aux filtres combinés, chaque valeur en paramètre répété (VM-26)", async () => {
     // Arrange
-    const http = new ClientHttpFactice({ "/api/v1/decision/alertes?etat=REPORTEE&priorite=URGENTE&nouvellesDuJour=true&page=2&taille=10":
-      () => ({ elements: [ALERTE], page: 2, totalPages: 2, total: 11 }) });
+    const http = new ClientHttpFactice({ ["/api/v1/decision/alertes?etat=VUE&etat=REPORTEE&priorite=URGENTE&regle=DUREE&unite=u-1&unite=u-2"
+      + "&nouvellesDuJour=true&page=2&taille=10"]: () => ({ elements: [ALERTE], page: 2, totalPages: 2, total: 11 }) });
 
     // Act
-    const page = await new DecisionGatewayHttp(http).listerAlertes({ etat: "REPORTEE", priorite: "URGENTE", nouvellesDuJour: true }, 2);
+    const page = await new DecisionGatewayHttp(http).listerAlertes({ etats: ["VUE", "REPORTEE"], priorites: ["URGENTE"],
+      regles: ["DUREE"], unites: ["u-1", "u-2"], nouvellesDuJour: true }, 2);
 
     // Assert
     expect(page).toMatchObject({ page: 2, totalPages: 2, total: 11 });
     expect(page.elements[0]).toMatchObject({ id: "a-1", reporteeAu: "2026-12-05", version: 3 });
+  });
+
+  it("lit les choix des filtres des alertes sans l'identifiant d'installation", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ "/api/v1/decision/alertes/options": () => ({
+      unites: [{ id: "u-1", nom: "Médecine 4e est", installationId: "i-1", installationNom: "Hôpital de Sept-Îles" }],
+      regles: [{ code: "DUREE", libelles: { "fr-CA": "Durée" } }] }) });
+
+    // Act
+    const options = await new DecisionGatewayHttp(http).lireOptionsFiltresAlertes();
+
+    // Assert
+    expect(options).toEqual({ unites: [{ id: "u-1", nom: "Médecine 4e est", installationNom: "Hôpital de Sept-Îles" }],
+      regles: [{ code: "DUREE", libelles: { "fr-CA": "Durée" } }] });
   });
 
   it("lit une alerte sans report, l'échelle de priorité et les stratégies", async () => {

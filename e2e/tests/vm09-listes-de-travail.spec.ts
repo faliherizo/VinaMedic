@@ -60,7 +60,7 @@ test.describe(LIBELLES.suite, () => {
     await tableau.getByRole("button", { name: new RegExp(`^${ATTENDUS.enTeteAge}`) }).click();
 
     // Assert
-    await expect(tableau.getByRole("columnheader", { name: new RegExp(`^${ATTENDUS.enTeteAge}`) })).toHaveAttribute("aria-sort", "ascending");
+    await expect(tableau.getByRole("columnheader", { name: new RegExp(`^${ATTENDUS.colonneSexeAge}`) })).toHaveAttribute("aria-sort", "ascending");
     await verifierConformite(page);
   });
 

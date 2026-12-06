@@ -47,12 +47,24 @@ export interface OptionsListes {
   readonly specialites: readonly CodeTraduit[];
 }
 
+/**
+ * Tri et filtres des usagers d'une liste, communs à la page et à l'export (EF-17, VM-19, VM-26) : filtres en ET, valeurs d'un même
+ * filtre en OU ; un filtre vide ne restreint rien. Médecins, motifs d'admission (PV2-3) et spécialités sont des codes reçus de l'ADT.
+ */
 export interface CriteresListe {
   readonly tri: ChampTriListe;
   readonly ordre: OrdreTri;
   readonly enAlerte: boolean;
-  /** Code de motif d'admission reçu (PV2-3, VM-19) ; vide : aucun filtre. */
-  readonly motif: string;
+  readonly medecins: readonly string[];
+  readonly motifs: readonly string[];
+  readonly specialites: readonly string[];
+}
+
+/** Valeurs proposées aux filtres : celles que portent les usagers de la liste, triées par code. */
+export interface ValeursFiltresListe {
+  readonly medecins: readonly { readonly code: string; readonly nom: string }[];
+  readonly motifs: readonly CodeTraduit[];
+  readonly specialites: readonly CodeTraduit[];
 }
 
 export interface EntreeUsager {

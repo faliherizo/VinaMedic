@@ -30,21 +30,47 @@ function useFormats() {
   return { date, code };
 }
 
-/** Colonne de chaque champ de tri. */
-const COLONNE_DU_TRI: Readonly<Record<ChampTriListe, string>> = { PRIORITE: "alertes", AGE: "age", SEXE: "sexe",
+/** Libellé du bouton de chaque champ de tri. */
+const LIBELLE_DU_TRI: Readonly<Record<ChampTriListe, string>> = { PRIORITE: "alertes", AGE: "age", SEXE: "sexe",
   SPECIALITE: "service", MOTIF: "motif", DUREE: "duree" };
 
-/** En-tête triable : le bouton dit ce qu'il fait, l'en-tête trié l'annonce par `aria-sort` (la flèche vient de la feuille de style). */
-function EnTete({ champ, criteres, onTrier }: { readonly champ: ChampTriListe; readonly criteres: CriteresListe;
+type ColonneTriable = "lieuDuree" | "serviceMedecin" | "motif" | "sexeAge" | "alertes";
+
+/** Colonnes qui réunissent plusieurs données : leur titre précède leurs boutons de tri. */
+const REGROUPEES: ReadonlySet<ColonneTriable> = new Set(["lieuDuree", "serviceMedecin", "sexeAge"]);
+
+/** Neuf colonnes de la maquette 08 (VM-26) : une colonne regroupée garde un bouton de tri par champ qu'elle montre. */
+const TRIS_DE_LA_COLONNE: Readonly<Record<ColonneTriable, readonly ChampTriListe[]>> = { lieuDuree: ["DUREE"],
+  serviceMedecin: ["SPECIALITE"], motif: ["MOTIF"], sexeAge: ["SEXE", "AGE"], alertes: ["PRIORITE"] };
+
+function BoutonTri({ champ, criteres, onTrier }: { readonly champ: ChampTriListe; readonly criteres: CriteresListe;
   readonly onTrier: (champ: ChampTriListe) => void }) {
   const { t } = useTranslation();
-  const sens = sensAnnonce(criteres, champ);
+  return (
+    <button type="button" className={criteres.tri === champ ? "bouton-tri bouton-tri-actif" : "bouton-tri"}
+      onClick={() => { onTrier(champ); }}>
+      {t(`listesTravail.colonnes.${LIBELLE_DU_TRI[champ]}`)}
+      <span className="visuellement-masque">
+        {t(sensAnnonce(criteres, champ) === "ascending" ? "listesTravail.tri.inverser" : "listesTravail.tri.trier")}</span>
+    </button>
+  );
+}
+
+/**
+ * En-tête triable : chaque bouton dit ce qu'il fait, l'en-tête trié l'annonce par `aria-sort` (la flèche vient de la feuille de
+ * style) ; une colonne regroupée nomme ce qu'elle réunit avant ses boutons.
+ */
+function EnTete({ colonne, criteres, onTrier }: { readonly colonne: ColonneTriable; readonly criteres: CriteresListe;
+  readonly onTrier: (champ: ChampTriListe) => void }) {
+  const { t } = useTranslation();
+  const champs = TRIS_DE_LA_COLONNE[colonne];
+  const sens = champs.map((champ) => sensAnnonce(criteres, champ)).find((annonce) => annonce !== undefined);
   return (
     <th scope="col" aria-sort={sens ?? "none"}>
-      <button type="button" className="bouton-tri" onClick={() => { onTrier(champ); }}>
-        {t(`listesTravail.colonnes.${COLONNE_DU_TRI[champ]}`)}
-        <span className="visuellement-masque">{t(sens === "ascending" ? "listesTravail.tri.inverser" : "listesTravail.tri.trier")}</span>
-      </button>
+      {REGROUPEES.has(colonne) && <span className="titre-colonne">{t(`listesTravail.colonnes.${colonne}`)}</span>}
+      <span className="tris-colonne">
+        {champs.map((champ) => <BoutonTri key={champ} champ={champ} criteres={criteres} onTrier={onTrier} />)}
+      </span>
     </th>
   );
 }
@@ -77,20 +103,27 @@ function Alertes({ usager }: { readonly usager: UsagerListe }) {
   );
 }
 
+/** Lieu et durée réunis (maquette 08) : la durée suit le lieu, sur sa propre ligne. */
+function CelluleLieuDuree({ usager, unites }: { readonly usager: UsagerListe; readonly unites: readonly UniteProposee[] }) {
+  const { t } = useTranslation();
+  return (
+    <td><Lieu usager={usager} unites={unites} />
+      {usager.sejour !== null && <><br />{t("listesTravail.duree", { count: usager.sejour.dureeJours })}</>}</td>
+  );
+}
+
+/** Service, médecin, motif, sexe et âge : un tiret dit qu'une donnée n'a pas été reçue de l'ADT. */
 function CellulesSejour({ usager }: { readonly usager: UsagerListe }) {
   const { t } = useTranslation();
   const { code } = useFormats();
   const rien = t("listesTravail.rien");
   const sejour = usager.sejour;
-  if (sejour === null) return <><td>{rien}</td><td>{rien}</td><td>{rien}</td><td>{rien}</td><td>{rien}</td><td>{rien}</td></>;
+  if (sejour === null) return <><td>{rien}</td><td>{rien}</td><td>{rien}</td></>;
   return (
     <>
-      <td>{t("listesTravail.duree", { count: sejour.dureeJours })}</td>
-      <td>{code(sejour.specialite) ?? rien}</td>
-      <td>{sejour.medecin?.nom ?? rien}</td>
+      <td>{code(sejour.specialite) ?? rien}<br />{sejour.medecin?.nom ?? rien}</td>
       <td>{code(sejour.motif) ?? rien}</td>
-      <td>{sejour.sexe ?? rien}</td>
-      <td>{sejour.age === null ? rien : t("listesTravail.age", { count: sejour.age })}</td>
+      <td>{sejour.sexe ?? rien}<br />{sejour.age === null ? rien : t("listesTravail.age", { count: sejour.age })}</td>
     </>
   );
 }
@@ -109,7 +142,7 @@ function Ligne({ usager, unites, onAction }: Omit<Proprietes, "usagers" | "crite
     <tr>
       <th scope="row"><Link to={`/patients/${encodeURIComponent(usager.patientId)}`}>{t("listesTravail.ouvrirFiche", { usager: nom })}</Link>
         {usager.origine === "AJOUTE" && <><br />{t("listesTravail.ajoute")}</>}</th>
-      <td><Lieu usager={usager} unites={unites} /></td>
+      <CelluleLieuDuree usager={usager} unites={unites} />
       <CellulesSejour usager={usager} />
       <td><Alertes usager={usager} /></td>
       <td>{usager.entree?.annotation ?? t("listesTravail.rien")}</td>
@@ -125,8 +158,9 @@ function Ligne({ usager, unites, onAction }: Omit<Proprietes, "usagers" | "crite
 }
 
 /**
- * Usagers d'une liste de travail (EF-09, EF-17) : localisation et parcours depuis l'ADT, alertes, annotation, responsable du suivi ;
- * tri par en-têtes (serveur), défilement horizontal contenu dans sa région focalisable (aucun défilement de page à 390 px).
+ * Usagers d'une liste de travail (EF-09, EF-17) en neuf colonnes (maquette 08) : localisation et parcours depuis l'ADT, alertes,
+ * annotation, responsable du suivi ; tri par en-têtes (serveur), défilement horizontal contenu dans sa région focalisable (aucun
+ * défilement de page à 390 px).
  */
 export function TableauUsagersListe({ usagers, criteres, unites, onTrier, onAction }: Proprietes) {
   const { t } = useTranslation();
@@ -138,10 +172,9 @@ export function TableauUsagersListe({ usagers, criteres, unites, onTrier, onActi
         <caption id={titre}>{t("listesTravail.tableau")}</caption>
         <thead>
           <tr>
-            <th scope="col">{t("listesTravail.colonnes.usager")}</th><th scope="col">{t("listesTravail.colonnes.lieu")}</th>
-            <EnTete champ="DUREE" {...tri} /><EnTete champ="SPECIALITE" {...tri} />
-            <th scope="col">{t("listesTravail.colonnes.medecin")}</th>
-            <EnTete champ="MOTIF" {...tri} /><EnTete champ="SEXE" {...tri} /><EnTete champ="AGE" {...tri} /><EnTete champ="PRIORITE" {...tri} />
+            <th scope="col">{t("listesTravail.colonnes.usager")}</th>
+            <EnTete colonne="lieuDuree" {...tri} /><EnTete colonne="serviceMedecin" {...tri} /><EnTete colonne="motif" {...tri} />
+            <EnTete colonne="sexeAge" {...tri} /><EnTete colonne="alertes" {...tri} />
             <th scope="col">{t("listesTravail.colonnes.annotation")}</th><th scope="col">{t("listesTravail.colonnes.suivi")}</th>
             <th scope="col">{t("listesTravail.colonnes.actions")}</th>
           </tr>

@@ -4,6 +4,7 @@ import type { FichierTelecharge } from "../commun/domaine/modele/FichierTelechar
 import { decouper, TAILLE_PAGE } from "../commun/domaine/regle/pagination";
 import type {
   CriteresListe, Destinataire, EntreeListe, ListeTravail, NouvelleListe, OptionsListes, PageDe, SuiviUsager, UsagerListe,
+  ValeursFiltresListe,
 } from "../suivi/domaine/modele/ListesTravail";
 
 const AUTEUR_CONCURRENT = { auteur: "Marie Gagnon", modifieLe: "2026-11-27T14:30:00Z" };
@@ -11,6 +12,16 @@ const AUTEUR_CONCURRENT = { auteur: "Marie Gagnon", modifieLe: "2026-11-27T14:30
 function page<T>(elements: readonly T[], numero: number): PageDe<T> {
   const decoupe = decouper(elements, numero, TAILLE_PAGE);
   return { elements: decoupe.visibles, page: decoupe.page, totalPages: decoupe.totalPages, total: elements.length };
+}
+
+/** « Ou » dans un filtre, un filtre vide ne restreignant rien ; un usager sans séjour n'a aucune valeur à retenir (VM-26). */
+function retient(valeurs: readonly string[], recu: string | undefined): boolean {
+  return valeurs.length === 0 || (recu !== undefined && valeurs.includes(recu));
+}
+
+function retientSejour(criteres: CriteresListe, sejour: UsagerListe["sejour"]): boolean {
+  return retient(criteres.medecins, sejour?.medecin?.code) && retient(criteres.motifs, sejour?.motif?.code)
+    && retient(criteres.specialites, sejour?.specialite?.code);
 }
 
 function conflit(): ErreurApi {
@@ -73,13 +84,23 @@ export class ListesTravailMemoire implements ListesTravailGateway {
   consulterUsagers(liste: string, criteres: CriteresListe, numero: number): Promise<PageDe<UsagerListe>> {
     this.appels.push(`usagers ${liste} ${criteres.tri} ${criteres.ordre} ${String(criteres.enAlerte)} ${String(numero)}`);
     const membres = (this.usagers[liste] ?? []).filter((usager) => (!criteres.enAlerte || usager.alertes.ouvertes > 0)
-      && (criteres.motif === "" || usager.sejour?.motif?.code === criteres.motif));
+      && retientSejour(criteres, usager.sejour));
     return Promise.resolve(page(membres, numero));
   }
 
   exporter(liste: string, criteres: CriteresListe): Promise<FichierTelecharge> {
     this.exports.push(criteres);
     return Promise.resolve({ nom: `liste-${liste}.xlsx`, contenu: new Blob(["xlsx"]) });
+  }
+
+  /** Comme l'API : valeurs portées par les usagers de la liste, sans doublon, triées par code. */
+  lireValeursFiltres(liste: string): Promise<ValeursFiltresListe> {
+    const sejours = (this.usagers[liste] ?? []).flatMap((usager) => (usager.sejour === null ? [] : [usager.sejour]));
+    const distincts = <T extends { readonly code: string }>(valeurs: readonly (T | null)[]): readonly T[] => [...new Map(valeurs
+      .filter((valeur): valeur is T => valeur !== null).map((valeur) => [valeur.code, valeur])).values()]
+      .sort((a, b) => a.code.localeCompare(b.code));
+    return Promise.resolve({ medecins: distincts(sejours.map((sejour) => sejour.medecin)), motifs: distincts(sejours.map((sejour) => sejour.motif)),
+      specialites: distincts(sejours.map((sejour) => sejour.specialite)) });
   }
 
   inscrireUsager(liste: string, patient: string, modification: ModificationEntree): Promise<EntreeListe> {

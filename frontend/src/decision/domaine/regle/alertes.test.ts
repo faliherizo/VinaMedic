@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { Alerte } from "../modele/Decision";
-import { actionsPermises, aujourdhui, lendemain, libellePriorite, nombreNouvellesDuJour } from "./alertes";
+import {
+  actionsPermises, AUCUN_FILTRE, aujourdhui, filtresAlertesDepuisAdresse, lendemain, libellePriorite, nombreNouvellesDuJour,
+  parametresDesFiltresAlertes,
+} from "./alertes";
 
 const ALERTE: Alerte = {
   id: "a1", patientId: "p1", regle: { id: "r1", code: "DUREE", libelles: { "fr-CA": "Durée" } }, strategie: "DUREE_DEPASSEE",
@@ -60,5 +63,37 @@ describe("règles des alertes (EF-11)", () => {
     // Assert
     expect(permises).toEqual([{ vue: true, report: true, impertinence: true }, { vue: false, report: true, impertinence: true },
       { vue: false, report: false, impertinence: false }]);
+  });
+});
+
+describe("filtres combinés des alertes portés par l'adresse (EF-04, VM-26)", () => {
+  it("lit chaque filtre à valeurs multiples et la page, en écartant un état inconnu", () => {
+    // Act
+    const lus = filtresAlertesDepuisAdresse(new URLSearchParams(
+      "etat=VUE&etat=OUVERTE&etat=REPORTEE&priorite=URGENTE&regle=DUREE&regle=DOSE&unite=u-1&nouvellesDuJour=true&page=3"));
+
+    // Assert
+    expect(lus).toEqual({ filtres: { etats: ["VUE", "REPORTEE"], priorites: ["URGENTE"], regles: ["DUREE", "DOSE"], unites: ["u-1"],
+      nouvellesDuJour: true }, page: 3 });
+  });
+
+  it("rend aucun filtre et la première page d'une adresse nue", () => {
+    // Act
+    const lus = filtresAlertesDepuisAdresse(new URLSearchParams(""));
+
+    // Assert
+    expect(lus).toEqual({ filtres: AUCUN_FILTRE, page: 1 });
+  });
+
+  it("écrit les filtres posés dans les paramètres que l'adresse relit à l'identique", () => {
+    // Arrange
+    const filtres = { etats: ["NOUVELLE", "VUE"], priorites: ["FAIBLE"], regles: [], unites: ["u-1", "u-2"], nouvellesDuJour: false } as const;
+
+    // Act
+    const parametres = parametresDesFiltresAlertes(filtres);
+
+    // Assert
+    expect(parametres).toEqual([["etat", "NOUVELLE"], ["etat", "VUE"], ["priorite", "FAIBLE"], ["unite", "u-1"], ["unite", "u-2"]]);
+    expect(filtresAlertesDepuisAdresse(new URLSearchParams(parametres.map(([nom, valeur]) => [nom, valeur]))).filtres).toEqual(filtres);
   });
 });

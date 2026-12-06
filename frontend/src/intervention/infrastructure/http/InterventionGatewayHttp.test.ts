@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ClientHttpFactice } from "../../../test/ClientHttpFactice";
+import { AUCUN_FILTRE } from "../../domaine/regle/interventions";
 import type { InterventionDto, InterventionResumeDto } from "../dto/InterventionDto";
 import { InterventionGatewayHttp } from "./InterventionGatewayHttp";
 
@@ -17,15 +18,15 @@ const DETAIL: InterventionDto = {
 };
 
 describe("InterventionGatewayHttp (VM-12)", () => {
-  it("lit une page d'interventions filtrée", async () => {
+  it("lit une page d'interventions aux filtres combinés, chaque valeur en paramètre répété (VM-26)", async () => {
     // Arrange
     const http = new ClientHttpFactice({
-      "/api/v1/intervention/interventions?patientId=p-1&type=ARRET&resultat=ACCEPTEE&enAttente=true&page=2&taille=10":
-        () => ({ elements: [RESUME], page: 2, totalPages: 2, total: 11 }) });
+      ["/api/v1/intervention/interventions?patientId=p-1&type=ARRET&type=DESESCALADE&resultat=ACCEPTEE&unite=u-1&du=2026-11-01"
+        + "&au=2026-11-30&enAttente=true&page=2&taille=10"]: () => ({ elements: [RESUME], page: 2, totalPages: 2, total: 11 }) });
 
     // Act
-    const page = await new InterventionGatewayHttp(http).listerInterventions({ patientId: "p-1", type: "ARRET", resultat: "ACCEPTEE",
-      enAttente: true }, 2);
+    const page = await new InterventionGatewayHttp(http).listerInterventions({ patientId: "p-1", types: ["ARRET", "DESESCALADE"],
+      resultats: ["ACCEPTEE"], unites: ["u-1"], du: "2026-11-01", au: "2026-11-30", enAttente: true }, 2);
 
     // Assert
     expect(page).toMatchObject({ page: 2, totalPages: 2, total: 11 });
@@ -40,10 +41,22 @@ describe("InterventionGatewayHttp (VM-12)", () => {
       () => ({ elements: [sansFacultatifs], page: 1, totalPages: 1, total: 1 }) });
 
     // Act
-    const page = await new InterventionGatewayHttp(http).listerInterventions({ patientId: "", type: "", resultat: "", enAttente: false }, 1);
+    const page = await new InterventionGatewayHttp(http).listerInterventions(AUCUN_FILTRE, 1);
 
     // Assert
     expect(page.elements[0]).toMatchObject({ alerteId: null, resultat: null, dernierSuiviDu: null, consigneePar: null });
+  });
+
+  it("lit les unités proposées au filtre sans l'identifiant d'installation", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ "/api/v1/intervention/interventions/options": () => ({
+      unites: [{ id: "u-1", nom: "Médecine 4e est", installationId: "i-1", installationNom: "Hôpital de Sept-Îles" }] }) });
+
+    // Act
+    const unites = await new InterventionGatewayHttp(http).listerUnitesFiltre();
+
+    // Assert
+    expect(unites).toEqual([{ id: "u-1", nom: "Médecine 4e est", installationNom: "Hôpital de Sept-Îles" }]);
   });
 
   it("lit une intervention et son historique, champs facultatifs absents ou nuls", async () => {

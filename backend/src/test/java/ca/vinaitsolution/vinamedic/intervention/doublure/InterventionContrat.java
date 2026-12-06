@@ -15,13 +15,16 @@ import ca.vinaitsolution.vinamedic.intervention.domaine.port.InterventionReposit
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.AlerteRef;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.Correction;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.EntreeHistorique;
+import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.FiltresInterventions;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.InterventionId;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.PatientRef;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.Saisie;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.Texte;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import static ca.vinaitsolution.vinamedic.intervention.doublure.InterventionFabrique.ACCEPTEE;
@@ -52,6 +55,14 @@ public interface InterventionContrat {
         Intervention intervention = Intervention.consigner(new Intervention.Identite(new InterventionId(UUID.randomUUID()), locataire,
                 patient, Optional.empty()), new Saisie(DESESCALADE, RECOMMANDATION, Optional.empty()),
                 new EntreeHistorique.Ecriture(MAINTENANT.plusSeconds(60L * minutes), PHARMACIENNE), AUJOURDHUI);
+        interventions().ajouter(intervention);
+        return intervention;
+    }
+
+    private Intervention consigneeLe(LocataireId locataire, PatientRef patient, LocalDate le) {
+        Intervention intervention = Intervention.consigner(new Intervention.Identite(new InterventionId(UUID.randomUUID()), locataire,
+                patient, Optional.empty()), new Saisie(DESESCALADE, RECOMMANDATION, Optional.empty()),
+                new EntreeHistorique.Ecriture(MAINTENANT.plusSeconds(le.toEpochDay() - AUJOURDHUI.toEpochDay()), PHARMACIENNE), le);
         interventions().ajouter(intervention);
         return intervention;
     }
@@ -134,13 +145,48 @@ public interface InterventionContrat {
         // Assert
         assertThat(toutes.total()).isEqualTo(2);
         assertThat(toutes.elements()).extracting(InterventionResumeVue::id).containsExactly(recente.id().valeur(), ancienne.id().valeur());
-        assertThat(lecture().lister(locataire, new CriteresInterventions(Optional.of(patient.valeur()), Optional.of("DESESCALADE"),
-                Optional.of("ACCEPTEE"), false), new Pagination(1, 20)).elements()).singleElement()
+        assertThat(lecture().lister(locataire, new CriteresInterventions(Optional.of(patient.valeur()), new FiltresInterventions(
+                Set.of("DESESCALADE"), Set.of("ACCEPTEE"), Set.of(), Optional.empty(), Optional.empty()), false, Optional.empty()),
+                new Pagination(1, 20)).elements()).singleElement()
                 .satisfies(resume -> assertThat(resume.etat().resultat()).map(valeur -> valeur.code()).contains("ACCEPTEE"));
-        assertThat(lecture().lister(locataire, new CriteresInterventions(Optional.empty(), Optional.empty(), Optional.empty(), true),
-                new Pagination(1, 20)).elements()).extracting(InterventionResumeVue::id).containsExactly(recente.id().valeur());
+        assertThat(lecture().lister(locataire, new CriteresInterventions(Optional.empty(), FiltresInterventions.AUCUN, true,
+                Optional.empty()), new Pagination(1, 20)).elements()).extracting(InterventionResumeVue::id).containsExactly(recente.id().valeur());
         assertThat(lecture().lister(locataire, CriteresInterventions.AUCUN, new Pagination(2, 1)).elements())
                 .extracting(InterventionResumeVue::id).containsExactly(ancienne.id().valeur());
+    }
+
+    @Test
+    default void doitCombinerTypesResultatsPeriodeEtUsagersDesUnites() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        PatientRef premier = new PatientRef(UUID.randomUUID());
+        PatientRef second = new PatientRef(UUID.randomUUID());
+        Intervention avant = consigneeLe(locataire, premier, AUJOURDHUI.minusDays(10));
+        Intervention debut = consigneeLe(locataire, premier, AUJOURDHUI.minusDays(5));
+        Intervention fin = consigneeLe(locataire, second, AUJOURDHUI.minusDays(1));
+        consigneeLe(locataire, second, AUJOURDHUI);
+        FiltresInterventions periode = new FiltresInterventions(Set.of("DESESCALADE", "ARRET"), Set.of(), Set.of(),
+                Optional.of(AUJOURDHUI.minusDays(5)), Optional.of(AUJOURDHUI.minusDays(1)));
+
+        // Act
+        Page<InterventionResumeVue> page = lecture().lister(locataire, new CriteresInterventions(Optional.empty(), periode, false,
+                Optional.of(Set.of(premier.valeur(), second.valeur()))), new Pagination(1, 20));
+
+        // Assert
+        assertThat(page.elements()).extracting(InterventionResumeVue::id).containsExactly(fin.id().valeur(), debut.id().valeur());
+        assertThat(lecture().lister(locataire, new CriteresInterventions(Optional.empty(), periode, false,
+                Optional.of(Set.of(second.valeur()))), new Pagination(1, 20)).elements()).extracting(InterventionResumeVue::id)
+                .containsExactly(fin.id().valeur());
+        assertThat(lecture().lister(locataire, new CriteresInterventions(Optional.empty(), FiltresInterventions.AUCUN, false,
+                Optional.of(Set.of())), new Pagination(1, 20)).total()).isZero();
+        assertThat(lecture().lister(locataire, new CriteresInterventions(Optional.empty(), new FiltresInterventions(Set.of(),
+                Set.of("ACCEPTEE", "REFUSEE"), Set.of(), Optional.empty(), Optional.of(AUJOURDHUI.minusDays(10))), false,
+                Optional.empty()), new Pagination(1, 20)).total()).isZero();
+        assertThat(lecture().lister(locataire, new CriteresInterventions(Optional.empty(), new FiltresInterventions(Set.of(), Set.of(),
+                Set.of(), Optional.empty(), Optional.of(AUJOURDHUI.minusDays(10))), false, Optional.empty()), new Pagination(1, 20))
+                .elements()).extracting(InterventionResumeVue::id).containsExactly(avant.id().valeur());
+        assertThat(lecture().lister(new LocataireId(UUID.randomUUID()), new CriteresInterventions(Optional.empty(), periode, false,
+                Optional.of(Set.of(premier.valeur()))), new Pagination(1, 20)).total()).isZero();
     }
 
     @Test

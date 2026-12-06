@@ -1,0 +1,30 @@
+{
+  "libelles": {
+    "suite": "VM-26 — filtres combinés portés par l'adresse (EF-04, EF-17)",
+    "alertes": "les alertes se filtrent par plusieurs états à la fois, et un rechargement rend les mêmes filtres (CA-1, CA-4)",
+    "interventions": "une période dont la fin précède le début est refusée sur son champ, sans quitter l'écran (CA-2, CA-5)",
+    "listes": "la liste de l'unité se filtre par motif et « en alerte », et un lien partagé rend la même liste (CA-3, CA-4)",
+    "effacer": "un geste efface les filtres de la liste en gardant le tri (CA-4)"
+  },
+  "etats": ["NOUVELLE", "REPORTEE"],
+  "periodeInversee": { "du": "2026-11-30", "au": "2026-11-01" },
+  "attendus": {
+    "ecranAlertes": "/antibiogouvernance/alertes",
+    "filtresAlertes": "Filtrer les alertes",
+    "etatNouvelle": "Nouvelle",
+    "etatReportee": "Reportée",
+    "appliquer": "Appliquer les filtres",
+    "effacer": "Effacer les filtres",
+    "ecranInterventions": "/antibiogouvernance/interventions",
+    "filtresInterventions": "Filtrer les interventions",
+    "du": "Du",
+    "au": "Au",
+    "periodeInversee": "La date de fin précède la date de début : corrigez l'une ou l'autre.",
+    "ecranListes": "/listes-travail",
+    "filtresListe": "Filtrer les usagers de la liste",
+    "tableau": "Usagers de la liste",
+    "enAlerte": "Usagers en alerte seulement",
+    "groupeMotif": "Motif d'admission",
+    "colonneDuree": "Lieu et durée"
+  }
+}

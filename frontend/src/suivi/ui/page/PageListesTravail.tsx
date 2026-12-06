@@ -1,13 +1,14 @@
-import { type SyntheticEvent, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
-import { ChampFormulaire, valeurDuChamp } from "../../../commun/ui/composant/ChampFormulaire";
 import { Pagination } from "../../../commun/ui/composant/Pagination";
 import { useEnregistrerFichier } from "../../../commun/ui/composant/useEnregistrerFichier";
 import { useExporterListe } from "../../application/cas-utilisation/useEcrireListesTravail";
 import { useListe, useListes, useOptionsListes, useUsagersListe } from "../../application/cas-utilisation/useListesTravail";
 import type { CriteresListe, ListeTravail, UniteProposee, UsagerListe } from "../../domaine/modele/ListesTravail";
-import { cibleDeLaPortee, CRITERES_PAR_DEFAUT, trierPar } from "../../domaine/regle/listesTravail";
+import { adresseDeLEtat, cibleDeLaPortee, CRITERES_PAR_DEFAUT, etatDepuisAdresse, trierPar } from "../../domaine/regle/listesTravail";
+import { FiltresUsagers } from "../composant/FiltresUsagers";
 import { type ActionUsager, TableauUsagersListe } from "../composant/TableauUsagersListe";
 import { ModaleCreationListe } from "../modale/ModaleCreationListe";
 import { ModaleEntreeListe } from "../modale/ModaleEntreeListe";
@@ -49,23 +50,6 @@ function statut(usagers: ReturnType<typeof useUsagersListe>, t: ReturnType<typeo
   return t("listesTravail.nombre", { count: usagers.data.total });
 }
 
-/** Filtre par motif d'admission (code PV2-3, VM-19) : un refus de l'API est affiché sous le champ et dit quoi corriger. */
-function FiltreMotif({ criteres, erreur, onCriteres }: { readonly criteres: CriteresListe; readonly erreur: unknown;
-  readonly onCriteres: (criteres: CriteresListe) => void }) {
-  const { t } = useTranslation();
-  const filtrer = (evenement: SyntheticEvent<HTMLFormElement>) => {
-    evenement.preventDefault();
-    onCriteres({ ...criteres, motif: valeurDuChamp(new FormData(evenement.currentTarget), "motif").trim() });
-  };
-  return (
-    <form role="search" aria-label={t("listesTravail.filtreMotif")} onSubmit={filtrer} noValidate className="filtre-motif">
-      <ChampFormulaire libelle={t("listesTravail.motif")} nom="motif" erreur={erreur} aide={t("listesTravail.aideMotif")}
-        valeurInitiale={criteres.motif} />
-      <button type="submit">{t("listesTravail.filtrer")}</button>
-    </form>
-  );
-}
-
 function Commandes({ liste, criteres, erreur, onCriteres, onRenommer }: { readonly liste: ListeTravail; readonly criteres: CriteresListe;
   readonly erreur: unknown; readonly onCriteres: (criteres: CriteresListe) => void; readonly onRenommer: () => void }) {
   const { t } = useTranslation();
@@ -79,27 +63,29 @@ function Commandes({ liste, criteres, erreur, onCriteres, onRenommer }: { readon
           {t("listesTravail.exporter")}</button>
       </div>
       {exporter.isError && <AlerteErreur erreur={exporter.error} />}
-      <label className="case">
-        <input type="checkbox" checked={criteres.enAlerte}
-          onChange={(evenement) => { onCriteres({ ...criteres, enAlerte: evenement.target.checked }); }} />
-        {t("listesTravail.enAlerte")}
-      </label>
-      <FiltreMotif criteres={criteres} erreur={erreur} onCriteres={onCriteres} />
+      <FiltresUsagers key={JSON.stringify(criteres)} liste={liste.id} criteres={criteres} erreur={erreur} onCriteres={onCriteres} />
     </>
   );
 }
 
-/** Liste ouverte : portée, commandes, tableau trié et paginé côté serveur ; une seule région d'état, jamais remplacée (WCAG 4.1.3). */
-function ListeOuverte({ liste }: { readonly liste: ListeTravail }) {
+interface EtatListe {
+  readonly criteres: CriteresListe;
+  readonly page: number;
+  readonly onEtat: (criteres: CriteresListe, page: number) => void;
+}
+
+/**
+ * Liste ouverte : portée, commandes, tableau trié et paginé côté serveur ; tri, filtres et page portés par l'adresse (VM-26) ; une
+ * seule région d'état, jamais remplacée (WCAG 4.1.3).
+ */
+function ListeOuverte({ liste, criteres, page, onEtat }: { readonly liste: ListeTravail } & EtatListe) {
   const { t } = useTranslation();
-  const [criteres, setCriteres] = useState<CriteresListe>(CRITERES_PAR_DEFAUT);
-  const [page, setPage] = useState(1);
   const [action, setAction] = useState<{ readonly patient: string; readonly action: ActionUsager } | null>(null);
   const [renommage, setRenommage] = useState(false);
   const options = useOptionsListes();
   const usagers = useUsagersListe(liste.id, criteres, page);
   const unites = options.data?.unites ?? [];
-  const changer = (nouveaux: CriteresListe) => { setCriteres(nouveaux); setPage(1); };
+  const changer = (nouveaux: CriteresListe) => { onEtat(nouveaux, 1); };
   const cible: UsagerListe | undefined = usagers.data?.elements.find((usager) => usager.patientId === action?.patient);
   return (
     <section aria-labelledby="titre-liste-ouverte">
@@ -113,7 +99,7 @@ function ListeOuverte({ liste }: { readonly liste: ListeTravail }) {
           <TableauUsagersListe usagers={usagers.data.elements} criteres={criteres} unites={unites}
             onTrier={(champ) => { changer(trierPar(criteres, champ)); }}
             onAction={(usager, nature) => { setAction({ patient: usager.patientId, action: nature }); }} />
-          <Pagination page={usagers.data.page} totalPages={usagers.data.totalPages} onChanger={setPage} />
+          <Pagination page={usagers.data.page} totalPages={usagers.data.totalPages} onChanger={(nouvelle) => { onEtat(criteres, nouvelle); }} />
         </>
       )}
       {action !== null && cible !== undefined && <ModaleEntreeListe liste={liste.id} usager={cible} action={action.action}
@@ -123,19 +109,29 @@ function ListeOuverte({ liste }: { readonly liste: ListeTravail }) {
   );
 }
 
-function ListeChoisie({ id }: { readonly id: string }) {
+function ListeChoisie({ id, ...etat }: { readonly id: string } & EtatListe) {
   const liste = useListe(id);
   if (liste.isError) return <AlerteErreur erreur={liste.error} />;
-  return liste.data === undefined ? null : <ListeOuverte key={liste.data.id} liste={liste.data} />;
+  return liste.data === undefined ? null : <ListeOuverte key={liste.data.id} liste={liste.data} {...etat} />;
+}
+
+/** Liste ouverte, tri, filtres et page portés par l'adresse : un rechargement ou un lien partagé rend la même liste (VM-26). */
+function useEtatDeLAdresse() {
+  const [adresse, setAdresse] = useSearchParams();
+  const { liste, criteres, page } = etatDepuisAdresse(adresse);
+  return { choisie: liste, criteres, page,
+    choisir: (id: string) => { setAdresse(adresseDeLEtat(id, CRITERES_PAR_DEFAUT, 1)); },
+    changer: (nouveaux: CriteresListe, nouvellePage: number) => { setAdresse(adresseDeLEtat(liste, nouveaux, nouvellePage)); } };
 }
 
 /**
  * Listes de travail (VM-09, EF-09, EF-17) : le pharmacien ouvre la liste de son unité, de sa spécialité ou une liste personnelle,
- * voit ses usagers localisés depuis l'ADT et ceux en alerte, les trie, les annote ou les retire, et exporte la liste vers Excel.
+ * voit ses usagers localisés depuis l'ADT et ceux en alerte, les filtre et les trie, les annote ou les retire, et exporte la liste
+ * vers Excel.
  */
 export function PageListesTravail() {
   const { t } = useTranslation();
-  const [choisie, setChoisie] = useState<string | null>(null);
+  const { choisie, criteres, page, choisir, changer } = useEtatDeLAdresse();
   const [creation, setCreation] = useState(false);
   return (
     <main>
@@ -144,10 +140,10 @@ export function PageListesTravail() {
       <div className="actions">
         <button type="button" onClick={() => { setCreation(true); }}>{t("listesTravail.creation.ouvrir")}</button>
       </div>
-      <ChoixListe choisie={choisie} onChoisir={setChoisie} />
-      {choisie !== null && <ListeChoisie id={choisie} />}
+      <ChoixListe choisie={choisie} onChoisir={choisir} />
+      {choisie !== null && <ListeChoisie id={choisie} criteres={criteres} page={page} onEtat={changer} />}
       {creation && <ModaleCreationListe onFermer={() => { setCreation(false); }}
-        onCree={(id) => { setCreation(false); setChoisie(id); }} />}
+        onCree={(id) => { setCreation(false); choisir(id); }} />}
     </main>
   );
 }

@@ -12,11 +12,15 @@ public final class DecisionSql {
             + "(a.etat = 'NOUVELLE' AND a.nouvelle_du = :jour) AS est_nouvelle_du_jour, a.emise_le, a.constate_le, a.version "
             + "FROM decision.alerte a JOIN decision.regle r ON r.locataire_id = a.locataire_id AND r.id = a.regle_id ";
 
+    /** Filtres combinés (VM-26) : un tableau vide ne restreint rien ; valeurs d'un filtre en OU, filtres en ET. */
     private static final String FILTRES_ALERTES = "WHERE a.locataire_id = :locataire "
-            + "AND (CAST(:etat AS varchar) IS NULL OR a.etat = :etat) "
-            + "AND (CAST(:priorite AS varchar) IS NULL OR a.priorite_code = :priorite) "
+            + "AND (cardinality(CAST(:etats AS varchar[])) = 0 OR a.etat = ANY(CAST(:etats AS varchar[]))) "
+            + "AND (cardinality(CAST(:priorites AS varchar[])) = 0 OR a.priorite_code = ANY(CAST(:priorites AS varchar[]))) "
+            + "AND (cardinality(CAST(:regles AS varchar[])) = 0 OR a.regle_id IN (SELECT rf.id FROM decision.regle rf "
+            + "WHERE rf.locataire_id = a.locataire_id AND rf.code = ANY(CAST(:regles AS varchar[])))) "
             + "AND (NOT :nouvellesDuJour OR (a.etat = 'NOUVELLE' AND a.nouvelle_du = :jour)) "
-            + "AND (CAST(:patient AS uuid) IS NULL OR a.patient_id = :patient) ";
+            + "AND (CAST(:patient AS uuid) IS NULL OR a.patient_id = :patient) "
+            + "AND (NOT :restreintUsagers OR a.patient_id = ANY(CAST(CAST(:usagers AS varchar[]) AS uuid[]))) ";
 
     public static final String TOTAL_ALERTES = "SELECT count(*) FROM decision.alerte a " + FILTRES_ALERTES;
 
@@ -37,6 +41,9 @@ public final class DecisionSql {
 
     public static final String PAGE_REGLES = "SELECT id, code, libelle_fr, libelle_en, version FROM decision.regle "
             + "WHERE locataire_id = :locataire ORDER BY code LIMIT :taille OFFSET :decalage";
+
+    public static final String CODES_REGLES = "SELECT id, code, libelle_fr, libelle_en, version FROM decision.regle "
+            + "WHERE locataire_id = :locataire ORDER BY code LIMIT :limite";
 
     public static final String REGLE = "SELECT id, code, libelle_fr, libelle_en, version FROM decision.regle "
             + "WHERE locataire_id = :locataire AND id = :id";

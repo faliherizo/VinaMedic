@@ -1,8 +1,10 @@
 import type {
   CodeTraduit, EntreeListe, ListeTravail, NouvelleListe, OptionsListes, PageDe, SejourUsager, SuiviUsager, UsagerListe,
+  ValeursFiltresListe,
 } from "../../domaine/modele/ListesTravail";
 import type {
   CodeTraduitDto, EntreeListeDto, ListeTravailDto, OptionsListesTravailDto, PageDto, SejourUsagerDto, SuiviUsagerDto, UsagerListeDto,
+  ValeursFiltresListeTravailDto,
 } from "../dto/ListesTravailDto";
 
 export function versPage<D, M>(page: PageDto<D>, convertir: (dto: D) => M): PageDe<M> {
@@ -16,6 +18,12 @@ export function versListe(dto: ListeTravailDto): ListeTravail {
 
 function versCode(dto: CodeTraduitDto | null | undefined): CodeTraduit | null {
   return dto == null ? null : { code: dto.code, libelles: dto.libelles ?? {} };
+}
+
+export function versValeursFiltres(dto: ValeursFiltresListeTravailDto): ValeursFiltresListe {
+  return { medecins: dto.medecins.map((medecin) => ({ code: medecin.code, nom: medecin.nom })),
+    motifs: dto.motifs.map((motif) => ({ code: motif.code, libelles: motif.libelles ?? {} })),
+    specialites: dto.specialites.map((specialite) => ({ code: specialite.code, libelles: specialite.libelles ?? {} })) };
 }
 
 export function versOptions(dto: OptionsListesTravailDto): OptionsListes {

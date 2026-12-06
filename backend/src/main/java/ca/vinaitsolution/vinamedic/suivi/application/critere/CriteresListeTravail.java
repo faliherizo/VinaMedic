@@ -1,28 +1,24 @@
 package ca.vinaitsolution.vinamedic.suivi.application.critere;
 
+import ca.vinaitsolution.vinamedic.suivi.domaine.valeur.FiltresUsagersListe;
+
 import java.util.Objects;
-import java.util.Optional;
 
 /**
- * Tri (champ, sens), filtre « en alerte seulement » et filtre par motif d'admission (code PV2-3, VM-19) des usagers d'une liste
- * (EF-17) ; communs à la page et à l'export. Un usager sans séjour ou sans motif reçu ne répond pas au filtre par motif.
+ * Tri (champ, sens), filtre « en alerte seulement » et filtres combinés par médecin, motif d'admission et spécialité (VM-19, VM-26)
+ * des usagers d'une liste (EF-17) ; communs à la page et à l'export.
  */
-public record CriteresListeTravail(ChampTriListe tri, boolean estDescendant, boolean enAlerteSeulement, Optional<String> motif) {
+public record CriteresListeTravail(ChampTriListe tri, boolean estDescendant, boolean enAlerteSeulement, FiltresUsagersListe filtres) {
 
     public static final CriteresListeTravail PAR_DEFAUT = new CriteresListeTravail(ChampTriListe.PRIORITE, false, false);
 
     public CriteresListeTravail {
         Objects.requireNonNull(tri, "tri");
-        Objects.requireNonNull(motif, "motif");
+        Objects.requireNonNull(filtres, "filtres");
     }
 
-    /** Sans filtre par motif. */
+    /** Sans filtre par médecin, motif ni spécialité. */
     public CriteresListeTravail(ChampTriListe tri, boolean estDescendant, boolean enAlerteSeulement) {
-        this(tri, estDescendant, enAlerteSeulement, Optional.empty());
-    }
-
-    /** L'usager répond-il au filtre par motif (aucun filtre : toujours) ? */
-    public boolean retientMotif(Optional<String> motifRecu) {
-        return motif.isEmpty() || motif.equals(motifRecu);
+        this(tri, estDescendant, enAlerteSeulement, FiltresUsagersListe.AUCUN);
     }
 }

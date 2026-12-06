@@ -1,11 +1,10 @@
 package ca.vinaitsolution.vinamedic.decision.infrastructure.config;
 
-import ca.vinaitsolution.vinamedic.pharmacie.application.port.AdministrationsPatient;
-import ca.vinaitsolution.vinamedic.decision.infrastructure.clinique.adaptateur.ContexteCliniqueAdaptateur;
 import ca.vinaitsolution.vinamedic.commun.application.port.AnnuaireAuteurs;
 import ca.vinaitsolution.vinamedic.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
 import ca.vinaitsolution.vinamedic.commun.application.port.ModulesInactifs;
+import ca.vinaitsolution.vinamedic.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.vinamedic.commun.application.port.PublicateurEvenements;
 import ca.vinaitsolution.vinamedic.decision.application.commande.gestionnaire.ApprouverVersionGestionnaire;
 import ca.vinaitsolution.vinamedic.decision.application.commande.gestionnaire.CreerRegleGestionnaire;
@@ -18,25 +17,33 @@ import ca.vinaitsolution.vinamedic.decision.application.commande.gestionnaire.Re
 import ca.vinaitsolution.vinamedic.decision.application.commande.gestionnaire.RefuserVersionGestionnaire;
 import ca.vinaitsolution.vinamedic.decision.application.commande.gestionnaire.ReporterAlerteGestionnaire;
 import ca.vinaitsolution.vinamedic.decision.application.port.AlerteLecture;
+import ca.vinaitsolution.vinamedic.decision.application.port.BoiteDepistage;
 import ca.vinaitsolution.vinamedic.decision.application.port.ContexteClinique;
 import ca.vinaitsolution.vinamedic.decision.application.port.EchellePriorites;
 import ca.vinaitsolution.vinamedic.decision.application.port.RegleLecture;
-import ca.vinaitsolution.vinamedic.decision.application.port.BoiteDepistage;
 import ca.vinaitsolution.vinamedic.decision.application.requete.gestionnaire.LireAlerteGestionnaire;
+import ca.vinaitsolution.vinamedic.decision.application.requete.gestionnaire.LireOptionsFiltresAlertesGestionnaire;
 import ca.vinaitsolution.vinamedic.decision.application.requete.gestionnaire.LireRegleGestionnaire;
 import ca.vinaitsolution.vinamedic.decision.application.requete.gestionnaire.ListerAlertesGestionnaire;
 import ca.vinaitsolution.vinamedic.decision.application.requete.gestionnaire.ListerPrioritesGestionnaire;
 import ca.vinaitsolution.vinamedic.decision.application.requete.gestionnaire.ListerReglesGestionnaire;
 import ca.vinaitsolution.vinamedic.decision.application.requete.gestionnaire.ListerStrategiesGestionnaire;
+import ca.vinaitsolution.vinamedic.decision.application.service.UnitesAutorisees;
+import ca.vinaitsolution.vinamedic.decision.application.service.UsagersDesUnites;
 import ca.vinaitsolution.vinamedic.decision.application.validator.ContenuRegleValidator;
 import ca.vinaitsolution.vinamedic.decision.domaine.politique.PolitiquesDepistage;
 import ca.vinaitsolution.vinamedic.decision.domaine.port.AlerteRepository;
 import ca.vinaitsolution.vinamedic.decision.domaine.port.RegleRepository;
+import ca.vinaitsolution.vinamedic.decision.infrastructure.clinique.adaptateur.ContexteCliniqueAdaptateur;
 import ca.vinaitsolution.vinamedic.decision.infrastructure.evenement.DepistageEcouteur;
 import ca.vinaitsolution.vinamedic.decision.infrastructure.planification.adaptateur.ConsommationBoiteAdaptateur;
 import ca.vinaitsolution.vinamedic.decision.infrastructure.planification.adaptateur.PassageQuotidienAdaptateur;
 import ca.vinaitsolution.vinamedic.decision.infrastructure.proprietes.ProprietesDecision;
+import ca.vinaitsolution.vinamedic.decision.infrastructure.securite.ReglesAccesDecision;
 import ca.vinaitsolution.vinamedic.locataire.application.port.RepertoireLocatairesActifs;
+import ca.vinaitsolution.vinamedic.organisation.application.port.RepertoireInstallations;
+import ca.vinaitsolution.vinamedic.parcours.application.port.SejoursEnCours;
+import ca.vinaitsolution.vinamedic.pharmacie.application.port.AdministrationsPatient;
 import ca.vinaitsolution.vinamedic.pharmacie.application.port.ReferentielAntimicrobiens;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.context.annotation.Bean;
@@ -124,9 +131,26 @@ public class ConfigurationDecision {
         return new InscrireUsagerGestionnaire(boite, modules, horloge);
     }
 
+    /** Unités proposées et acceptées en filtre : celles des installations où la lecture des alertes vaut (MT-07). */
     @Bean
-    ListerAlertesGestionnaire listerAlertesGestionnaire(AlerteLecture lecture, Horloge horloge) {
-        return new ListerAlertesGestionnaire(lecture, horloge);
+    UnitesAutorisees unitesAutoriseesAlertes(RepertoireInstallations structure, PorteeUtilisateur portee) {
+        return new UnitesAutorisees(structure, portee, ReglesAccesDecision.LIRE_ALERTES);
+    }
+
+    @Bean
+    UsagersDesUnites usagersDesUnitesAlertes(SejoursEnCours sejours, ModulesInactifs modules, UnitesAutorisees unitesAutoriseesAlertes) {
+        return new UsagersDesUnites(sejours, modules, unitesAutoriseesAlertes);
+    }
+
+    @Bean
+    ListerAlertesGestionnaire listerAlertesGestionnaire(AlerteLecture lecture, UsagersDesUnites usagersDesUnitesAlertes, Horloge horloge) {
+        return new ListerAlertesGestionnaire(lecture, usagersDesUnitesAlertes, horloge);
+    }
+
+    @Bean
+    LireOptionsFiltresAlertesGestionnaire lireOptionsFiltresAlertesGestionnaire(UnitesAutorisees unitesAutoriseesAlertes,
+                                                                                RegleLecture regles) {
+        return new LireOptionsFiltresAlertesGestionnaire(unitesAutoriseesAlertes, regles);
     }
 
     @Bean

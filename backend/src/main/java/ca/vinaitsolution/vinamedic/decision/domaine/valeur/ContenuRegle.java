@@ -18,7 +18,8 @@ public record ContenuRegle(TypeCritere strategie, Parametres parametres, String 
     public static final String DELAI_INVALIDE = "decision.regle.delai-invalide";
     public static final int DELAI_MAXIMAL = 365;
     public static final int SUGGESTION_MAXIMALE = 500;
-    private static final Pattern CODE_PRIORITE = Pattern.compile("^[A-Za-z0-9._-]{1,40}$");
+    /** Forme d'un code de priorité, reprise par le filtre des alertes (VM-26). */
+    static final Pattern CODE_PRIORITE = Pattern.compile("^[A-Za-z0-9._-]{1,40}$");
 
     public ContenuRegle {
         Objects.requireNonNull(strategie, "strategie");

@@ -22,6 +22,11 @@ export interface PageDto<T> {
   readonly total: number;
 }
 
+export interface OptionsFiltresAlertesDto {
+  readonly unites: readonly { readonly id: string; readonly nom: string; readonly installationId: string; readonly installationNom: string }[];
+  readonly regles: readonly { readonly code: string; readonly libelles: Readonly<Record<string, string>> }[];
+}
+
 export interface PrioriteDto {
   readonly code: string;
   readonly rang: number;

@@ -22,7 +22,7 @@ Le pharmacien d'unité traite la liste de son unité, de sa clinique ou de sa sp
 |---|---|---|---|
 | EF-09 | Listes de travail éditables par unité ou clinique ambulatoire, spécialité médicale, usager | Le pharmacien d'unité voit sa liste ; il ajoute, retire, annote un usager | le pharmacien d'unité voit sa liste ; il ajoute (depuis la fiche), retire, annote un usager |
 | EF-17 | Localiser l'usager en alerte et suivre son parcours (lieu, durée, service, médecin) ; corréler ; trier par caractéristiques ; exporter vers Excel ; transférer le suivi entre utilisateurs | Parcours depuis l'ADT ; tri par âge, sexe, spécialité, motif, durée ; transfert journalisé | lieu, durée, service, médecin, motif, sexe, âge ; tri par en-têtes ; export Excel ; transfert du suivi journalisé |
-| EF-04 | Toute liste se filtre par plusieurs critères simultanés, chacun à valeurs multiples | Filtres combinés (unité × classe ATC × période × médecin) ; l'URL porte les filtres | filtres combinés (proposés) |
+| EF-04 | Toute liste se filtre par plusieurs critères simultanés, chacun à valeurs multiples | Filtres combinés (unité × classe ATC × période × médecin) ; l'URL porte les filtres | filtres combinés, portés par l'URL (livrés, VM-26) |
 | EF-11 | Système d'alertes : liste, nouvelles du jour signalées, priorité (échelle), alertes impertinentes limitées, report à une date choisie | Priorité configurable ; « nouvelle » visible et annoncée (WCAG) ; suppression des doublons et délai de réarmement ; report remet l'alerte à la date | alertes ouvertes, priorité et nouvelles du jour écrites |
 
 ## Rôles et opérations
@@ -67,5 +67,5 @@ Dans l'ordre de lecture (et de tabulation) :
 
 Pastilles violettes numérotées de la maquette (non affichées par l'application) :
 
-1. Filtres médecin, motif, spécialité proposés ; seul « Usagers en alerte seulement » est livré ; filtres non portés par l'URL (écart E-06).
-2. La maquette regroupe en neuf colonnes les douze colonnes livrées (écart E-06) ; colonne Motif vide tant que PV2-3 n'est pas lu (écart E-08).
+1. Filtres médecin, motif, spécialité à valeurs multiples (valeurs portées par les usagers de la liste) et « Usagers en alerte seulement » ; liste ouverte, tri, filtres et page portés par l'URL (écart E-06 comblé par VM-26).
+2. Tableau en neuf colonnes comme la maquette (VM-26) ; une colonne regroupée garde un bouton de tri par donnée (lieu et durée : durée ; sexe, âge : sexe et âge) ; colonne Motif vide tant que PV2-3 n'est pas lu (écart E-08).

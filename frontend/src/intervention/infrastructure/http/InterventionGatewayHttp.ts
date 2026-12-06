@@ -3,14 +3,15 @@ import { TAILLE_PAGE } from "../../../commun/domaine/regle/pagination";
 import type { InterventionGateway } from "../../application/port/InterventionGateway";
 import type {
   AlerteATraiter, CataloguesIntervention, CorrectionSaisie, FiltresInterventions, Intervention, InterventionDetaillee,
-  NouvelleIntervention, PageDe, SuiviSaisi,
+  NouvelleIntervention, PageDe, SuiviSaisi, UniteFiltre,
 } from "../../domaine/modele/Intervention";
 import type {
-  AlerteATraiterDto, CataloguesInterventionDto, InterventionConsigneeDto, InterventionDto, PageInterventionsDto,
+  AlerteATraiterDto, CataloguesInterventionDto, InterventionConsigneeDto, InterventionDto, OptionsFiltresInterventionsDto,
+  PageInterventionsDto,
 } from "../dto/InterventionDto";
 import {
   versAlerte, versCatalogues, versDemandeConsignation, versDemandeCorrection, versDemandeSuivi, versInterventionDetaillee, versPage,
-  versRequeteInterventions,
+  versRequeteInterventions, versUnitesFiltre,
 } from "../mappeur/mappeurIntervention";
 
 const BASE = "/api/v1/intervention";
@@ -26,6 +27,10 @@ export class InterventionGatewayHttp implements InterventionGateway {
 
   async listerInterventions(filtres: FiltresInterventions, page: number): Promise<PageDe<Intervention>> {
     return versPage(await this.http.lire<PageInterventionsDto>(`${INTERVENTIONS}?${versRequeteInterventions(filtres, page, TAILLE_PAGE)}`));
+  }
+
+  async listerUnitesFiltre(): Promise<readonly UniteFiltre[]> {
+    return versUnitesFiltre(await this.http.lire<OptionsFiltresInterventionsDto>(`${INTERVENTIONS}/options`));
   }
 
   async lireIntervention(id: string): Promise<InterventionDetaillee> {

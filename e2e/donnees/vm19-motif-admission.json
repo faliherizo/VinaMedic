@@ -1,8 +1,8 @@
 {
   "libelles": {
     "suite": "VM-19 — motif d'admission reçu de l'ADT (EF-17)",
-    "filtre": "la liste de l'unité ne garde que les usagers du motif saisi (CA-3, CA-5)",
-    "refus": "un motif trop long est refusé sur son champ, en disant quoi corriger (CA-4, CA-5)",
+    "filtre": "la liste de l'unité ne garde que les usagers du motif coché (CA-3, CA-5 ; cases de VM-26)",
+    "refus": "un motif trop long reçu par l'adresse est refusé sur son filtre, en disant quoi corriger (CA-4, CA-5)",
     "sejours": "les séjours de l'installation se trient par raison d'admission (CA-1, CA-5)"
   },
   "listeUnite": "Médecine 4e est",
@@ -16,9 +16,9 @@
     "ouvrirListe": "Ouvrir la liste {nom}",
     "tableau": "Usagers de la liste",
     "pageSuivante": "Page suivante",
-    "filtre": "Filtre par motif d'admission",
-    "champMotif": "Motif d'admission (code)",
-    "filtrer": "Filtrer",
+    "filtre": "Filtrer les usagers de la liste",
+    "champMotif": "Motif d'admission",
+    "filtrer": "Appliquer les filtres",
     "refusMotif": "Le motif d'admission compte au plus 20 caractères : saisissez le code transmis par l'ADT (ex. PNEU).",
     "ecranSejours": "/parcours/sejours",
     "tri": "Trier par",

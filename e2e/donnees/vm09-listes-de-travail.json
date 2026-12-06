@@ -24,6 +24,7 @@
     "tableau": "Usagers de la liste",
     "ficheUsager": "Fiche de l'usager {court}",
     "enTeteAge": "Âge",
+    "colonneSexeAge": "Sexe, âge",
     "creer": "Créer une liste de travail",
     "titreCreation": "Nouvelle liste de travail",
     "champNom": "Nom de la liste",

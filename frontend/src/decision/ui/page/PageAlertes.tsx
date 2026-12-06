@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router";
+import { enRequete, siPageSuivante } from "../../../commun/domaine/regle/parametresUrl";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { Pagination } from "../../../commun/ui/composant/Pagination";
-import { useAlertes, usePriorites } from "../../application/cas-utilisation/useAlertes";
-import type { Alerte, FiltresAlertes, Priorite } from "../../domaine/modele/Decision";
-import { AUCUN_FILTRE, nombreNouvellesDuJour } from "../../domaine/regle/alertes";
+import { useAlertes, useOptionsFiltresAlertes, usePriorites } from "../../application/cas-utilisation/useAlertes";
+import type { Alerte, FiltresAlertes, OptionsFiltresAlertes, Priorite } from "../../domaine/modele/Decision";
+import { filtresAlertesDepuisAdresse, nombreNouvellesDuJour, parametresDesFiltresAlertes } from "../../domaine/regle/alertes";
 import { FiltresDesAlertes } from "../composant/FiltresDesAlertes";
 import { type ActionAlerte, TableauAlertes } from "../composant/TableauAlertes";
 import { ModaleActionAlerte } from "../modale/ModaleActionAlerte";
@@ -55,22 +57,39 @@ function ListeAlertes({ filtres, page, onPage, priorites, peutTraiter, peutInter
   );
 }
 
-/** Alertes du tenant (VM-10, EF-11) : priorité lisible sans la couleur, nouvelles du jour écrites et annoncées, actions en modale. */
+const SANS_OPTIONS: OptionsFiltresAlertes = { unites: [], regles: [] };
+
+/** Filtres et page portés par l'adresse (VM-26) : un rechargement ou un lien partagé rend la même liste, page comprise. */
+function useFiltresDeLAdresse() {
+  const [adresse, setAdresse] = useSearchParams();
+  const { filtres, page } = filtresAlertesDepuisAdresse(adresse);
+  const naviguer = (nouveaux: FiltresAlertes, nouvellePage: number) => {
+    setAdresse(enRequete([...parametresDesFiltresAlertes(nouveaux), ...siPageSuivante(nouvellePage)]));
+  };
+  return { filtres, page, appliquer: (nouveaux: FiltresAlertes) => { naviguer(nouveaux, 1); },
+    changerDePage: (nouvelle: number) => { naviguer(filtres, nouvelle); } };
+}
+
+/**
+ * Alertes du tenant (VM-10, EF-11) : priorité lisible sans la couleur, nouvelles du jour écrites et annoncées, actions en modale ;
+ * filtres combinés portés par l'adresse (EF-04, VM-26).
+ */
 export function PageAlertes({ peutTraiter, peutIntervenir }: Proprietes) {
   const { t } = useTranslation();
-  const [filtres, setFiltres] = useState<FiltresAlertes>(AUCUN_FILTRE);
-  const [page, setPage] = useState(1);
+  const { filtres, page, appliquer, changerDePage } = useFiltresDeLAdresse();
   const [action, setAction] = useState<{ readonly alerte: Alerte; readonly action: ActionAlerte } | null>(null);
   const priorites = usePriorites();
+  const options = useOptionsFiltresAlertes();
   return (
     <main>
       <h1>{t("decision.alertes.titre")}</h1>
       <p>{t("decision.alertes.explication")}</p>
       {priorites.isError && <AlerteErreur erreur={priorites.error} />}
-      <FiltresDesAlertes filtres={filtres} priorites={priorites.data ?? []}
-        onAppliquer={(nouveaux) => { setFiltres(nouveaux); setPage(1); }} />
-      <ListeAlertes filtres={filtres} page={page} onPage={setPage} priorites={priorites.data ?? []} peutTraiter={peutTraiter} peutIntervenir={peutIntervenir}
-        onAction={(alerte, nature) => setAction({ alerte, action: nature })} />
+      {options.isError && <AlerteErreur erreur={options.error} />}
+      <FiltresDesAlertes key={JSON.stringify(filtres)} filtres={filtres} priorites={priorites.data ?? []}
+        options={options.data ?? SANS_OPTIONS} onAppliquer={appliquer} />
+      <ListeAlertes filtres={filtres} page={page} onPage={changerDePage} priorites={priorites.data ?? []} peutTraiter={peutTraiter}
+        peutIntervenir={peutIntervenir} onAction={(alerte, nature) => setAction({ alerte, action: nature })} />
       {action !== null && <ModaleActionAlerte alerte={action.alerte} action={action.action} onFermer={() => setAction(null)} />}
     </main>
   );

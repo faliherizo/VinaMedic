@@ -8,6 +8,7 @@ import ca.vinaitsolution.vinamedic.decision.application.port.AlerteLecture;
 import ca.vinaitsolution.vinamedic.decision.application.vue.AlerteVue;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.AlerteId;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.EtatAlerte;
+import ca.vinaitsolution.vinamedic.decision.domaine.valeur.FiltresAlertes;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.PatientRef;
 import ca.vinaitsolution.vinamedic.decision.infrastructure.persistance.mappeur.DecisionLigneMappeur;
 import ca.vinaitsolution.vinamedic.decision.infrastructure.persistance.sql.DecisionSql;
@@ -18,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.sql.Types;
 import java.time.LocalDate;
 import java.util.Optional;
+import java.util.Set;
 
 /** Liste et lecture des alertes en SQL (CQRS, ADR 0003) : deux requêtes par page (total, page), index {@code alerte_liste_ix}. */
 @Repository
@@ -54,10 +56,14 @@ public class AlerteLectureAdaptateur implements AlerteLecture {
 
     private static JdbcClient.StatementSpec filtrer(JdbcClient.StatementSpec requete, LocataireId locataire,
                                                     CriteresAlertes criteres) {
+        FiltresAlertes filtres = criteres.filtres();
         return requete.param("locataire", locataire.valeur())
-                .param("etat", criteres.etat().map(EtatAlerte::name).orElse(null), Types.VARCHAR)
-                .param("priorite", criteres.priorite().orElse(null), Types.VARCHAR)
+                .param("etats", filtres.etats().stream().map(EtatAlerte::name).sorted().toArray(String[]::new))
+                .param("priorites", filtres.priorites().stream().sorted().toArray(String[]::new))
+                .param("regles", filtres.regles().stream().sorted().toArray(String[]::new))
                 .param("nouvellesDuJour", criteres.nouvellesDuJour()).param("jour", criteres.jour())
-                .param("patient", criteres.patient().map(PatientRef::valeur).orElse(null), Types.OTHER);
+                .param("patient", criteres.patient().map(PatientRef::valeur).orElse(null), Types.OTHER)
+                .param("restreintUsagers", criteres.parmiUsagers().isPresent())
+                .param("usagers", criteres.parmiUsagers().orElse(Set.of()).stream().map(usager -> usager.valeur().toString()).toArray(String[]::new));
     }
 }

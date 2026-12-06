@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { violations } from "../../../test/accessibilite";
 import { ConfigurationMemoire, TOUTES_PERMISSIONS } from "../../../test/ConfigurationMemoire";
-import { AJOUTE, EN_ALERTE, listesGarnies } from "../../../test/donneesListesTravail";
+import { AJOUTE, EN_ALERTE, ENCORE_LA, listesGarnies } from "../../../test/donneesListesTravail";
 import { ListesTravailMemoire } from "../../../test/ListesTravailMemoire";
 import { rendreRoute } from "../../../test/rendu";
 
@@ -14,9 +14,20 @@ function gestionnaire(): ConfigurationMemoire {
   return configuration;
 }
 
-function rendre(listesTravail = listesGarnies(), langue = "fr-CA") {
+function rendre(listesTravail = listesGarnies(), langue = "fr-CA", adresse = "") {
   return { listesTravail, utilisateur: userEvent.setup(),
-    ...rendreRoute("/listes-travail", { listesTravail, langue, configuration: gestionnaire() }) };
+    ...rendreRoute(`/listes-travail${adresse}`, { listesTravail, langue, configuration: gestionnaire() }) };
+}
+
+/** Liste ouverte par une adresse partagée (VM-26) : liste, tri, filtres et page. */
+async function ouvrirParLAdresse(adresse: string, listesTravail = listesGarnies()) {
+  const rendu = rendre(listesTravail, "fr-CA", adresse);
+  await screen.findByRole("table", { name: "Usagers de la liste" });
+  return rendu;
+}
+
+function filtres(): HTMLElement {
+  return screen.getByRole("form", { name: "Filtrer les usagers de la liste" });
 }
 
 async function ouvrirListe(nom = "Médecine 4e est", listesTravail = listesGarnies()) {
@@ -69,6 +80,19 @@ const ETATS: readonly (readonly [string, () => Promise<{ container: HTMLElement 
     return rendu;
   }],
   ["conflit d'annotation", conflitDAnnotation],
+  ["filtres combinés portés par l'adresse", async () => {
+    const rendu = await ouvrirParLAdresse("?liste=l-med&medecin=M-12&motif=PNEU&enAlerte=true");
+    await within(filtres()).findByRole("checkbox", { name: "Dre Lemieux (M-12)" });
+    return rendu;
+  }],
+  ["filtre refusé par le serveur", async () => {
+    const memoire = listesGarnies();
+    memoire.consulterUsagers = () => Promise.reject(new ErreurApi(400, "commun.validation.invalide",
+      [{ champ: "motif", code: "suivi.liste-travail.filtre.trop-de-valeurs" }]));
+    const rendu = rendre(memoire, "fr-CA", "?liste=l-med&motif=PNEU");
+    await screen.findByText(/au plus 50/);
+    return rendu;
+  }],
   ["modale de renommage", async () => {
     const rendu = await ouvrirListe();
     await rendu.utilisateur.click(screen.getByRole("button", { name: "Renommer la liste Médecine 4e est" }));
@@ -97,11 +121,11 @@ describe("écran des listes de travail (VM-09, EF-09, EF-17)", () => {
 
     // Assert
     expect(within(ligne).getByText(/Médecine 4e est \(Hôpital de Sept-Îles\)/)).toBeInTheDocument();
-    expect(within(ligne).getByText("10 jours")).toBeInTheDocument();
-    expect(within(ligne).getByText("Médecine interne")).toBeInTheDocument();
-    expect(within(ligne).getByText("Dre Lemieux")).toBeInTheDocument();
+    expect(within(ligne).getByText(/10 jours/)).toBeInTheDocument();
+    expect(within(ligne).getByText(/Médecine interne/)).toBeInTheDocument();
+    expect(within(ligne).getByText(/Dre Lemieux/)).toBeInTheDocument();
     expect(within(ligne).getByText("Pneumonie")).toBeInTheDocument();
-    expect(within(ligne).getByText("78 ans")).toBeInTheDocument();
+    expect(within(ligne).getByText(/78 ans/)).toBeInTheDocument();
     expect(within(ligne).getByText(/2 alertes ouvertes/)).toBeInTheDocument();
     expect(within(ligne).getByText("dont 1 nouvelle aujourd'hui")).toBeInTheDocument();
     expect(within(ligne).getByText(/Julie Roy, depuis le/)).toBeInTheDocument();
@@ -120,7 +144,7 @@ describe("écran des listes de travail (VM-09, EF-09, EF-17)", () => {
     // Assert
     expect(within(sorti).getByText(/Sorti le/)).toBeInTheDocument();
     expect(within(sorti).getByText("1 alerte ouverte")).toBeInTheDocument();
-    expect(within(screen.getByRole("rowheader", { name: /dddddddd/ }).closest("tr") as HTMLElement).getByText("Unité non précisée"))
+    expect(within(screen.getByRole("rowheader", { name: /dddddddd/ }).closest("tr") as HTMLElement).getByText(/Unité non précisée/))
       .toBeInTheDocument();
   });
 
@@ -135,49 +159,134 @@ describe("écran des listes de travail (VM-09, EF-09, EF-17)", () => {
     // Assert
     await waitFor(() => { expect(listesTravail.appels).toContain("usagers l-med AGE desc false 1"); });
     expect(listesTravail.appels).toContain("usagers l-med AGE asc false 1");
-    expect(screen.getByRole("columnheader", { name: /^Âge/ })).toHaveAttribute("aria-sort", "descending");
+    expect(screen.getByRole("columnheader", { name: /^Sexe, âge/ })).toHaveAttribute("aria-sort", "descending");
     expect(screen.getByRole("columnheader", { name: /^Alertes/ })).toHaveAttribute("aria-sort", "none");
   });
 
-  it("ne garde que les usagers en alerte quand le filtre est coché", async () => {
+  it("regroupe le tableau en neuf colonnes, chaque colonne regroupée gardant un bouton de tri par donnée (maquette 08)", async () => {
     // Arrange
-    const { utilisateur, listesTravail } = await ouvrirListe("Ma liste");
+    await ouvrirListe();
 
     // Act
-    await utilisateur.click(screen.getByRole("checkbox", { name: "Usagers en alerte seulement" }));
+    const entetes = screen.getAllByRole("columnheader");
+
+    // Assert
+    expect(entetes).toHaveLength(9);
+    expect(within(screen.getByRole("columnheader", { name: /^Sexe, âge/ })).getAllByRole("button")).toHaveLength(2);
+    expect(within(screen.getByRole("columnheader", { name: /^Lieu et durée/ })).getByRole("button", { name: /^Durée/ }))
+      .toBeInTheDocument();
+    expect(within(screen.getByRole("columnheader", { name: /^Service et médecin/ })).getByRole("button", { name: /^Service/ }))
+      .toBeInTheDocument();
+  });
+
+  it("porte le tri dans l'adresse, et l'omet quand il redevient celui par défaut", async () => {
+    // Arrange
+    const { utilisateur, routeur } = await ouvrirListe();
+    await utilisateur.click(screen.getByRole("button", { name: /^Durée/ }));
+
+    // Act
+    const trie = routeur.state.location.search;
+
+    // Assert
+    expect(trie).toBe("?liste=l-med&tri=DUREE&ordre=asc");
+    await utilisateur.click(screen.getByRole("button", { name: /^Alertes/ }));
+    expect(routeur.state.location.search).toBe("?liste=l-med");
+  });
+
+  it("ne garde que les usagers en alerte quand le filtre est coché puis appliqué", async () => {
+    // Arrange
+    const { utilisateur, listesTravail } = await ouvrirListe("Ma liste");
+    await utilisateur.click(within(filtres()).getByRole("checkbox", { name: "Usagers en alerte seulement" }));
+
+    // Act
+    await utilisateur.click(within(filtres()).getByRole("button", { name: "Appliquer les filtres" }));
 
     // Assert
     expect(await screen.findByText("Aucun usager ne figure dans cette liste.")).toBeInTheDocument();
     expect(listesTravail.appels).toContain("usagers l-perso PRIORITE asc true 1");
   });
 
-  it("ne garde que les usagers du motif d'admission saisi (VM-19, EF-17)", async () => {
+  it("combine médecin et motif proposés par la liste, « ou » dans un filtre, et les porte dans l'adresse (VM-26, EF-17)", async () => {
     // Arrange
-    const { utilisateur } = await ouvrirListe();
-    await utilisateur.type(screen.getByLabelText("Motif d'admission (code)"), " PNEU ");
+    const { utilisateur, routeur } = await ouvrirListe();
+    await utilisateur.click(await within(filtres()).findByRole("checkbox", { name: "Dre Lemieux (M-12)" }));
+    await utilisateur.click(within(filtres()).getByRole("checkbox", { name: "Pneumonie" }));
 
     // Act
-    await utilisateur.click(within(screen.getByRole("search", { name: "Filtre par motif d'admission" }))
-      .getByRole("button", { name: "Filtrer" }));
+    await utilisateur.click(within(filtres()).getByRole("button", { name: "Appliquer les filtres" }));
 
     // Assert
     await waitFor(() => { expect(screen.queryByRole("rowheader", { name: /cccccccc/ })).not.toBeInTheDocument(); });
     expect(screen.getByRole("rowheader", { name: /aaaaaaaa/ })).toBeInTheDocument();
+    expect(screen.getByRole("rowheader", { name: /dddddddd/ })).toBeInTheDocument();
+    expect(routeur.state.location.search).toBe("?liste=l-med&medecin=M-12&motif=PNEU");
+    expect(within(filtres()).getByRole("checkbox", { name: "Médecine interne" })).not.toBeChecked();
   });
 
-  it("relie au champ du motif le refus du serveur", async () => {
+  it("rend la même liste filtrée depuis une adresse partagée, une valeur que la liste ne porte plus restant décochable", async () => {
+    // Act
+    const { listesTravail } = await ouvrirParLAdresse("?liste=l-med&tri=AGE&ordre=desc&enAlerte=true&specialite=MED&specialite=CHI");
+
+    // Assert
+    expect(screen.getByRole("heading", { name: "Médecine 4e est" })).toBeInTheDocument();
+    expect(listesTravail.appels).toContain("usagers l-med AGE desc true 1");
+    expect(within(filtres()).getByRole("checkbox", { name: "Usagers en alerte seulement" })).toBeChecked();
+    expect(await within(filtres()).findByRole("checkbox", { name: "Médecine interne" })).toBeChecked();
+    expect(within(filtres()).getByRole("checkbox", { name: "CHI" })).toBeChecked();
+  });
+
+  it("efface les filtres d'un geste en gardant le tri", async () => {
+    // Arrange
+    const { utilisateur, routeur } = await ouvrirParLAdresse("?liste=l-med&tri=AGE&ordre=desc&enAlerte=true&motif=PNEU");
+
+    // Act
+    await utilisateur.click(within(filtres()).getByRole("button", { name: "Effacer les filtres" }));
+
+    // Assert
+    expect(routeur.state.location.search).toBe("?liste=l-med&tri=AGE&ordre=desc");
+    expect(within(filtres()).getByRole("checkbox", { name: "Usagers en alerte seulement" })).not.toBeChecked();
+  });
+
+  it("porte la page dans l'adresse et revient à la première quand un filtre change", async () => {
+    // Arrange
+    const memoire = listesGarnies();
+    memoire.usagers["l-med"] = Array.from({ length: 12 }, (_, rang) => ({ ...ENCORE_LA, patientId: `${String(rang).padStart(8, "0")}-p` }));
+    const { utilisateur, routeur } = await ouvrirParLAdresse("?liste=l-med", memoire);
+    await utilisateur.click(within(screen.getByRole("region", { name: "Médecine 4e est" })).getByRole("button", { name: "Page suivante" }));
+    await waitFor(() => { expect(routeur.state.location.search).toBe("?liste=l-med&page=2"); });
+
+    // Act
+    await utilisateur.click(within(filtres()).getByRole("button", { name: "Appliquer les filtres" }));
+
+    // Assert
+    expect(routeur.state.location.search).toBe("?liste=l-med");
+  });
+
+  it("change de liste en repartant des critères par défaut", async () => {
+    // Arrange
+    const { utilisateur, routeur } = await ouvrirParLAdresse("?liste=l-med&motif=PNEU&page=2");
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Ouvrir la liste Ma liste" }));
+
+    // Assert
+    expect(routeur.state.location.search).toBe("?liste=l-perso");
+  });
+
+  it("relie au groupe du filtre le refus du serveur, et annonce l'échec de lecture des valeurs proposées", async () => {
     // Arrange
     const memoire = listesGarnies();
     memoire.consulterUsagers = () => Promise.reject(new ErreurApi(400, "commun.validation.invalide",
-      [{ champ: "motif", code: "suivi.liste-travail.motif-trop-long" }]));
-    const { utilisateur } = rendre(memoire);
+      [{ champ: "medecin", code: "suivi.liste-travail.filtre.code-trop-long" }]));
+    memoire.lireValeursFiltres = () => Promise.reject(new ErreurApi(500, "commun.erreur-interne"));
 
     // Act
-    await utilisateur.click(await screen.findByRole("button", { name: "Ouvrir la liste Médecine 4e est" }));
+    rendre(memoire, "fr-CA", "?liste=l-med&medecin=MD-1");
 
     // Assert
-    await waitFor(() => { expect(screen.getByLabelText("Motif d'admission (code)")).toHaveAttribute("aria-invalid", "true"); });
-    expect(screen.getAllByText(/au plus 20 caractères : saisissez le code transmis par l'ADT/)).not.toHaveLength(0);
+    const groupe = await screen.findByRole("group", { name: "Médecin traitant" });
+    await waitFor(() => { expect(groupe).toHaveAccessibleDescription(/dépasse les 20 caractères/); });
+    expect(await within(screen.getByRole("form", { name: "Filtrer les usagers de la liste" })).findByRole("alert")).toBeInTheDocument();
   });
 
   it("annote un membre de la portée en lui créant son entrée", async () => {
@@ -254,7 +363,8 @@ describe("écran des listes de travail (VM-09, EF-09, EF-17)", () => {
     await utilisateur.click(screen.getByRole("button", { name: "Exporter vers Excel" }));
 
     // Assert
-    await waitFor(() => { expect(listesTravail.exports).toEqual([{ tri: "PRIORITE", ordre: "asc", enAlerte: false, motif: "" }]); });
+    await waitFor(() => { expect(listesTravail.exports).toEqual([{ tri: "PRIORITE", ordre: "asc", enAlerte: false, medecins: [],
+      motifs: [], specialites: [] }]); });
   });
 
   it("annonce l'échec d'un export", async () => {

@@ -1,3 +1,4 @@
+import { VALEURS_MAXIMUM_PAR_FILTRE } from "../../../commun/domaine/regle/parametresUrl";
 import type { AxeRegroupement, FiltresConsommation } from "../modele/Consommation";
 import type { ErreurSaisie, Periode } from "../modele/ErreurSaisie";
 import { jourDe, joursDeLaPeriode } from "./periode";
@@ -5,9 +6,8 @@ import { jourDe, joursDeLaPeriode } from "./periode";
 /** Axes dans l'ordre des lignes rendues par l'API (installation, unité, molécule, classe ATC, voie, médecin) : ordre des colonnes. */
 export const AXES: readonly AxeRegroupement[] = ["INSTALLATION", "UNITE", "MOLECULE", "CLASSE_ATC", "VOIE", "MEDECIN"];
 
-/** Bornes du contrat (VM-07 §5, API4) : période d'au plus 366 jours, au plus 50 valeurs par filtre. */
+/** Bornes du contrat (VM-07 §5, API4) : période d'au plus 366 jours ; au plus 50 valeurs par filtre (borne commune des listes). */
 export const JOURS_MAXIMUM_PERIODE = 366;
-export const VALEURS_MAXIMUM_PAR_FILTRE = 50;
 
 /** Préfixe ATC de 1 à 7 caractères, niveau par niveau (J, J01, J01D, J01DD, J01DD04). */
 const PREFIXE_ATC = /^[A-Z]([0-9]{2}([A-Z]([A-Z]([0-9]{2})?)?)?)?$/;

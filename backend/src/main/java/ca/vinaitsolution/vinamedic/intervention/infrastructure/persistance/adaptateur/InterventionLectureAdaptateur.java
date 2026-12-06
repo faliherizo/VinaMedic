@@ -9,6 +9,7 @@ import ca.vinaitsolution.vinamedic.intervention.application.port.InterventionLec
 import ca.vinaitsolution.vinamedic.intervention.application.vue.EntreeInterventionVue;
 import ca.vinaitsolution.vinamedic.intervention.application.vue.InterventionResumeVue;
 import ca.vinaitsolution.vinamedic.intervention.application.vue.InterventionVue;
+import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.FiltresInterventions;
 import ca.vinaitsolution.vinamedic.intervention.domaine.valeur.InterventionId;
 import ca.vinaitsolution.vinamedic.intervention.infrastructure.persistance.mappeur.InterventionLigneMappeur;
 import ca.vinaitsolution.vinamedic.intervention.infrastructure.persistance.sql.InterventionSql;
@@ -19,6 +20,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.sql.Types;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 
 /** Liste et lecture des interventions en SQL (CQRS, ADR 0003) : deux requêtes par page (total, page), deux par intervention. */
 @Repository
@@ -61,10 +64,14 @@ public class InterventionLectureAdaptateur implements InterventionLecture {
 
     private static JdbcClient.StatementSpec filtrer(JdbcClient.StatementSpec requete, LocataireId locataire,
                                                     CriteresInterventions criteres) {
+        FiltresInterventions filtres = criteres.filtres();
         return requete.param("locataire", locataire.valeur())
                 .param("patient", criteres.patient().orElse(null), Types.OTHER)
-                .param("type", criteres.type().orElse(null), Types.VARCHAR)
-                .param("resultat", criteres.resultat().orElse(null), Types.VARCHAR)
-                .param("enAttente", criteres.estEnAttente());
+                .param("types", filtres.types().stream().sorted().toArray(String[]::new))
+                .param("resultats", filtres.resultats().stream().sorted().toArray(String[]::new))
+                .param("du", filtres.du().orElse(null), Types.DATE).param("au", filtres.au().orElse(null), Types.DATE)
+                .param("enAttente", criteres.estEnAttente())
+                .param("restreintUsagers", criteres.parmiUsagers().isPresent())
+                .param("usagers", criteres.parmiUsagers().orElse(Set.of()).stream().map(UUID::toString).toArray(String[]::new));
     }
 }
