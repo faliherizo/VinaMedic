@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="575" viewBox="0 0 1280 575" role="img" aria-labelledby="titre desc" lang="fr-CA">
+<title id="titre">Maquette — Tableau de bord (1280 px)</title>
+<desc id="desc">Indicateurs choisis par l'organisation, filtrés par les permissions : flux d'interface livrés, puis indicateurs d'antibiogouvernance proposés (nouvelles alertes du jour, interventions en attente, usagers suivis).</desc>
+<style>text{font-family:system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-size:14px;fill:#1f2d3d}.s{fill:#3d4f63}.ti{fill:#10243a}.bl{fill:#ffffff}.pr{fill:#1d5fa8}.sp{fill:#ffffff}.er{fill:#a4262c}.li{fill:#1d5fa8;text-decoration:underline}.page{fill:#f4f6fa}.carte{fill:#ffffff;stroke:#c9d3df}.fond{fill:#ffffff}.entete{fill:#10243a}.actif{fill:#24476e}.accent{fill:#8cc0f5}.btn-p{fill:#1d5fa8}.btn-s{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.btn-d{fill:#ffffff;stroke:#a4262c;stroke-width:2}.btn-e{fill:none;stroke:#ffffff;stroke-width:2}.champ{fill:#ffffff;stroke:#6b7c89}.champ-er{fill:#ffffff;stroke:#a4262c;stroke-width:2}.sep{stroke:#6b7c89;stroke-width:1}.sep-l{stroke:#c9d3df;stroke-width:1}.trait{fill:none;stroke:#1f2d3d;stroke-width:2}.trait-bl{fill:none;stroke:#ffffff;stroke-width:2}.plein-p{fill:#1d5fa8}.coche{fill:none;stroke:#ffffff;stroke-width:2.5}.barre{fill:#1d5fa8}.barre-v{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.voile{fill:#000000;fill-opacity:0.5}.annot{fill:#6a1b9a}.sa{fill:#ffffff}.f-succes{fill:#e6f2e8}.c-succes{fill:#1b5e20}.b-succes{fill:none;stroke:#1b5e20;stroke-width:2}.f-attention{fill:#fdf1d6}.c-attention{fill:#6b4600}.b-attention{fill:none;stroke:#6b4600;stroke-width:2}.f-erreur{fill:#fbe9ea}.c-erreur{fill:#a4262c}.b-erreur{fill:none;stroke:#a4262c;stroke-width:2}.f-info{fill:#e6eef8}.c-info{fill:#1d5fa8}.b-info{fill:none;stroke:#1d5fa8;stroke-width:2}.f-neutre{fill:#eef1f5}.c-neutre{fill:#3d4f63}.b-neutre{fill:none;stroke:#3d4f63;stroke-width:2}</style>
+<rect x="0" y="0" width="1280" height="575" rx="0" class="page"/>
+<rect x="0" y="60" width="256" height="515" rx="0" class="entete"/>
+<text x="24" y="102" class="bl" style="font-weight:700;">▾ Vue d'ensemble</text>
+<rect x="8" y="120" width="240" height="44" rx="6" class="actif"/>
+<rect x="8" y="120" width="4" height="44" rx="0" class="accent"/>
+<text x="40" y="147" class="bl" style="font-weight:700;">Tableau de bord</text>
+<text x="40" y="191" class="bl">Aide</text>
+<text x="24" y="242" class="bl" style="font-weight:700;">▸ Mon compte</text>
+<text x="24" y="286" class="bl" style="font-weight:700;">▸ Patients</text>
+<text x="24" y="330" class="bl" style="font-weight:700;">▸ Antibiogouvernance</text>
+<rect x="0" y="0" width="1280" height="60" rx="0" class="entete"/>
+<rect x="16" y="8" width="73" height="44" rx="6" class="btn-e"/>
+<text x="52.5" y="35" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle">Menu</text>
+<rect x="1111.9" y="8" width="152.1" height="44" rx="6" class="btn-e"/>
+<text x="1188" y="35" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle">Se déconnecter</text>
+<rect x="1033.6" y="8" width="66.4" height="44" rx="6" class="btn-e"/>
+<text x="1066.8" y="35" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle">Aide</text>
+<text x="113" y="36" class="bl" style="font-size:16px;font-weight:700;">VinaMedic — plateforme d'antibiogouvernance</text>
+<text x="288" y="93" class="s" style="font-size:13px;">Accueil › Tableau de bord</text>
+<text x="288" y="133" class="ti" style="font-size:26px;font-weight:700;">Tableau de bord</text>
+<rect x="288" y="145" width="472" height="113" rx="10" class="carte"/>
+<text x="304" y="171" class="s">Messages en exception</text>
+<text x="304" y="209" class="ti" style="font-size:28px;font-weight:700;">3</text>
+<text x="304" y="236" class="s" style="font-size:13px;">À traiter</text>
+<rect x="776" y="145" width="472" height="113" rx="10" class="carte"/>
+<text x="792" y="171" class="s">Connecteurs actifs</text>
+<text x="792" y="209" class="ti" style="font-size:28px;font-weight:700;">5</text>
+<text x="792" y="236" class="s" style="font-size:13px;">Flux surveillés</text>
+<rect x="288" y="274" width="309.3" height="113" rx="10" class="carte"/>
+<text x="304" y="300" class="s">Nouvelles alertes aujourd'hui</text>
+<text x="304" y="338" class="ti" style="font-size:28px;font-weight:700;">7</text>
+<text x="304" y="365" class="s" style="font-size:13px;">dont 2 de priorité 1</text>
+<rect x="613.3" y="274" width="309.3" height="113" rx="10" class="carte"/>
+<text x="629.3" y="300" class="s">Interventions en attente de réponse</text>
+<text x="629.3" y="338" class="ti" style="font-size:28px;font-weight:700;">4</text>
+<text x="629.3" y="365" class="s" style="font-size:13px;">la plus ancienne : 2 jours</text>
+<rect x="938.7" y="274" width="309.3" height="113" rx="10" class="carte"/>
+<text x="954.7" y="300" class="s">Usagers que vous suivez</text>
+<text x="954.7" y="338" class="ti" style="font-size:28px;font-weight:700;">12</text>
+<text x="954.7" y="365" class="s" style="font-size:13px;">3 en alerte</text>
+<circle cx="1264" cy="287" r="11" class="annot"/>
+<text x="1264" y="292" class="sa" style="font-size:13px;font-weight:700;" text-anchor="middle">1</text>
+<text x="288" y="431" class="li">Alertes</text>
+<text x="288" y="475" class="li">Listes de travail</text>
+<text x="288" y="519" class="li">Interventions</text>
+</svg>

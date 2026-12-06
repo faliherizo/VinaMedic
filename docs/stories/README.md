@@ -61,7 +61,7 @@ parallèle.
 | VM-22 | Couverture des traductions : catalogue fr-CA complet et parité fr-CA / en-CA vérifiés côté client | EF-01 | frontend | — | F | À faire |
 | VM-23 | Conformité à la circulaire 2011-021 et au guide A.P.E.S. 2021 : indicateurs et règles exigés, prouvés | EF-19 | `decision`, `consommation`, `rapport` | VM-07, VM-10 | F | À faire |
 | VM-24 | Processus P1 à P6 de bout en bout (scénario BDD et e2e) | EF-20 | tous | VM-17 à VM-23 | F | À faire |
-| VM-25 | Maquettes de la solution (fiches .md et vues .svg par écran, rattachées aux EF) et écrans alignés | EF-01 à EF-34 | docs, frontend | — | F | À faire |
+| VM-25 | Maquettes de la solution (fiches .md et vues .svg par écran, rattachées aux EF) et écrans alignés | EF-01 à EF-34 | docs, frontend | — | F | Maquettes faites (branche) ; alignement des écrans : voir écarts — [fiche](VM-25.md), [maquettes](../maquettes/README.md) |
 | VM-BDD | Scénarios BDD d'acceptation (API réelle, `backend/src/bdd`) des stories fusionnées sans eux : VM-01, 02, 02b, 03, 04, 04b, 05, 06, 07, 08, 10, 14 ; README de `src/bdd` à recaler sur l'AO VinaMedic | EF de ces stories | `backend/src/bdd` | — | D | Fusionnée dans develop — fonctionnalités 13 à 21 de [`src/bdd`](../../backend/src/bdd/README.md) (requêtes décrites en JSON, `EtapesRequetes`) |
 
 EF-01 (français), EF-20 (programme complet) et EF-34 (journal immuable, déjà servi par `audit`) se vérifient à chaque story.

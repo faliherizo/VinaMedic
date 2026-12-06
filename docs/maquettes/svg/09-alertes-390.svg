@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="2039" viewBox="0 0 390 2039" role="img" aria-labelledby="titre desc" lang="fr-CA">
+<title id="titre">Maquette — Alertes (390 px)</title>
+<desc id="desc">Alertes du dépistage par priorité puis du constat le plus récent ; « Nouvelle » écrite et annoncée ; usager et lieu proposés ; actions : ouvrir le dossier, intervenir, marquer vue, reporter, déclarer impertinente.</desc>
+<style>text{font-family:system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-size:14px;fill:#1f2d3d}.s{fill:#3d4f63}.ti{fill:#10243a}.bl{fill:#ffffff}.pr{fill:#1d5fa8}.sp{fill:#ffffff}.er{fill:#a4262c}.li{fill:#1d5fa8;text-decoration:underline}.page{fill:#f4f6fa}.carte{fill:#ffffff;stroke:#c9d3df}.fond{fill:#ffffff}.entete{fill:#10243a}.actif{fill:#24476e}.accent{fill:#8cc0f5}.btn-p{fill:#1d5fa8}.btn-s{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.btn-d{fill:#ffffff;stroke:#a4262c;stroke-width:2}.btn-e{fill:none;stroke:#ffffff;stroke-width:2}.champ{fill:#ffffff;stroke:#6b7c89}.champ-er{fill:#ffffff;stroke:#a4262c;stroke-width:2}.sep{stroke:#6b7c89;stroke-width:1}.sep-l{stroke:#c9d3df;stroke-width:1}.trait{fill:none;stroke:#1f2d3d;stroke-width:2}.trait-bl{fill:none;stroke:#ffffff;stroke-width:2}.plein-p{fill:#1d5fa8}.coche{fill:none;stroke:#ffffff;stroke-width:2.5}.barre{fill:#1d5fa8}.barre-v{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.voile{fill:#000000;fill-opacity:0.5}.annot{fill:#6a1b9a}.sa{fill:#ffffff}.f-succes{fill:#e6f2e8}.c-succes{fill:#1b5e20}.b-succes{fill:none;stroke:#1b5e20;stroke-width:2}.f-attention{fill:#fdf1d6}.c-attention{fill:#6b4600}.b-attention{fill:none;stroke:#6b4600;stroke-width:2}.f-erreur{fill:#fbe9ea}.c-erreur{fill:#a4262c}.b-erreur{fill:none;stroke:#a4262c;stroke-width:2}.f-info{fill:#e6eef8}.c-info{fill:#1d5fa8}.b-info{fill:none;stroke:#1d5fa8;stroke-width:2}.f-neutre{fill:#eef1f5}.c-neutre{fill:#3d4f63}.b-neutre{fill:none;stroke:#3d4f63;stroke-width:2}</style>
+<rect x="0" y="0" width="390" height="2039" rx="0" class="page"/>
+<rect x="0" y="0" width="390" height="92" rx="0" class="entete"/>
+<rect x="16" y="8" width="73" height="44" rx="6" class="btn-e"/>
+<text x="52.5" y="35" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle">Menu</text>
+<rect x="221.9" y="8" width="152.1" height="44" rx="6" class="btn-e"/>
+<text x="298" y="35" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle">Se déconnecter</text>
+<rect x="143.6" y="8" width="66.4" height="44" rx="6" class="btn-e"/>
+<text x="176.8" y="35" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle">Aide</text>
+<text x="16" y="80" class="bl" style="font-weight:700;">VinaMedic — plateforme d'antibiogouvernance</text>
+<text x="16" y="125" class="s" style="font-size:13px;">Accueil › Antibiogouvernance › Alertes</text>
+<text x="16" y="161" class="ti" style="font-size:22px;font-weight:700;">Alertes</text>
+<text x="16" y="187" class="s">Opportunités d'intervention dépistées par les règles</text>
+<text x="16" y="207" class="s">en vigueur, par priorité puis du constat le plus</text>
+<text x="16" y="227" class="s">récent.</text>
+<text x="16" y="251" style="font-weight:700;">État</text>
+<rect x="16" y="259" width="358" height="44" rx="6" class="champ"/>
+<text x="28" y="287">Tous les états</text>
+<path d="M348 278 l6 6 l6 -6" class="trait"/>
+<text x="16" y="329" style="font-weight:700;">Priorité</text>
+<rect x="16" y="337" width="358" height="44" rx="6" class="champ"/>
+<text x="28" y="365">Toutes les priorités</text>
+<path d="M348 356 l6 6 l6 -6" class="trait"/>
+<rect x="16" y="407" width="24" height="24" rx="4" class="plein-p"/>
+<path d="M21 419 l5 5 l9 -10" class="coche"/>
+<text x="48" y="424">Nouvelles du jour seulement</text>
+<text x="16" y="467" style="font-weight:700;">Unité</text>
+<rect x="16" y="475" width="358" height="44" rx="6" class="champ"/>
+<text x="28" y="503">Toutes</text>
+<path d="M348 494 l6 6 l6 -6" class="trait"/>
+<text x="16" y="545" style="font-weight:700;">Règle</text>
+<rect x="16" y="553" width="358" height="44" rx="6" class="champ"/>
+<text x="28" y="581">Toutes</text>
+<path d="M348 572 l6 6 l6 -6" class="trait"/>
+<rect x="16" y="613" width="358" height="44" rx="6" class="btn-p"/>
+<text x="195" y="640" class="sp" style="font-size:15px;font-weight:700;" text-anchor="middle">Appliquer les filtres</text>
+<circle cx="382" cy="250" r="7" class="annot"/>
+<text x="382" y="254" class="sa" style="font-size:10px;font-weight:700;" text-anchor="middle">1</text>
+<text x="16" y="687" style="font-weight:700;">2 nouvelles alertes aujourd'hui sur cette page.</text>
+<text x="16" y="724" class="ti" style="font-size:15px;font-weight:700;">Alertes</text>
+<rect x="16" y="734" width="358" height="585" rx="10" class="carte"/>
+<text x="32" y="760" style="font-weight:700;">1 — Haute</text>
+<text x="32" y="785" class="s" style="font-size:13px;">Usager et lieu</text>
+<text x="32" y="813" class="li">5e080000</text>
+<text x="32" y="836" class="s" style="font-size:13px;">Soins intensifs (HBC)</text>
+<text x="32" y="862">Règle : Désescalade possible au vu de</text>
+<text x="32" y="882">l'antibiogramme</text>
+<text x="32" y="908">Motif : Méropénem en cours ; l'antibiogramme</text>
+<text x="32" y="928">montre Ceftriaxone sensible.</text>
+<text x="32" y="954">Suggestion : Proposer la ceftriaxone selon</text>
+<text x="32" y="974">l'antibiogramme.</text>
+<text x="32" y="999" class="s" style="font-size:13px;">État</text>
+<rect x="32" y="1013" width="77.6" height="26" rx="13" class="f-attention"/>
+<rect x="32" y="1013" width="77.6" height="26" rx="13" class="b-attention"/>
+<text x="42" y="1031" class="c-attention" style="font-size:13px;font-weight:700;">Nouvelle</text>
+<rect x="32" y="1051" width="326" height="44" rx="6" class="btn-s"/>
+<text x="195" y="1078" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Ouvrir le dossier</text>
+<rect x="32" y="1103" width="326" height="44" rx="6" class="btn-p"/>
+<text x="195" y="1130" class="sp" style="font-size:15px;font-weight:700;" text-anchor="middle">Intervenir</text>
+<rect x="32" y="1155" width="326" height="44" rx="6" class="btn-s"/>
+<text x="195" y="1182" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Marquer vue</text>
+<rect x="32" y="1207" width="326" height="44" rx="6" class="btn-s"/>
+<text x="195" y="1234" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Reporter</text>
+<rect x="32" y="1259" width="326" height="44" rx="6" class="btn-d"/>
+<text x="195" y="1286" class="er" style="font-size:15px;font-weight:700;" text-anchor="middle">Déclarer impertinente</text>
+<rect x="16" y="1331" width="358" height="574" rx="10" class="carte"/>
+<text x="32" y="1357" style="font-weight:700;">2 — Moyenne</text>
+<text x="32" y="1382" class="s" style="font-size:13px;">Usager et lieu</text>
+<text x="32" y="1410" class="li">5e080007</text>
+<text x="32" y="1433" class="s" style="font-size:13px;">Médecine 3e (HBC)</text>
+<text x="32" y="1458" class="s" style="font-size:13px;">Règle</text>
+<text x="32" y="1486">Prescription hors paramètres (avertissement)</text>
+<rect x="32" y="1496" width="225.8" height="26" rx="13" class="f-info"/>
+<rect x="32" y="1496" width="225.8" height="26" rx="13" class="b-info"/>
+<text x="42" y="1514" class="c-info" style="font-size:13px;font-weight:700;">Avertissement de prescription</text>
+<text x="32" y="1546">Motif : Vancomycine : dose de 3 g hors du</text>
+<text x="32" y="1566">paramètre dose maximale (2 g).</text>
+<text x="32" y="1592">Suggestion : Vérifier la dose avec le</text>
+<text x="32" y="1612">prescripteur.</text>
+<text x="32" y="1637" class="s" style="font-size:13px;">État</text>
+<rect x="32" y="1651" width="45.2" height="26" rx="13" class="f-neutre"/>
+<rect x="32" y="1651" width="45.2" height="26" rx="13" class="b-neutre"/>
+<text x="42" y="1669" class="c-neutre" style="font-size:13px;font-weight:700;">Vue</text>
+<rect x="32" y="1689" width="326" height="44" rx="6" class="btn-s"/>
+<text x="195" y="1716" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Ouvrir le dossier</text>
+<rect x="32" y="1741" width="326" height="44" rx="6" class="btn-p"/>
+<text x="195" y="1768" class="sp" style="font-size:15px;font-weight:700;" text-anchor="middle">Intervenir</text>
+<rect x="32" y="1793" width="326" height="44" rx="6" class="btn-s"/>
+<text x="195" y="1820" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Reporter</text>
+<rect x="32" y="1845" width="326" height="44" rx="6" class="btn-d"/>
+<text x="195" y="1872" class="er" style="font-size:15px;font-weight:700;" text-anchor="middle">Déclarer impertinente</text>
+<circle cx="382" cy="718" r="7" class="annot"/>
+<text x="382" y="722" class="sa" style="font-size:10px;font-weight:700;" text-anchor="middle">2</text>
+<text x="195" y="1943" style="font-weight:700;" text-anchor="middle">Page 1 sur 4</text>
+<rect x="16" y="1955" width="173" height="44" rx="6" class="btn-s"/>
+<text x="102.5" y="1982" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Page précédente</text>
+<rect x="201" y="1955" width="173" height="44" rx="6" class="btn-s"/>
+<text x="287.5" y="1982" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Page suivante</text>
+</svg>

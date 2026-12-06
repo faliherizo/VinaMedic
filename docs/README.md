@@ -26,6 +26,7 @@ conformité), `RG-x.yy` Régie, `CT-x.yy` Contrat, `FS-x` Formulaire.
 | Architecture logicielle du code (modules livrés et à bâtir, paquets, règles exécutables, contrat d'API, portes) | [architecture/02-architecture-logicielle.md](architecture/02-architecture-logicielle.md) |
 | Où va chaque classe | [architecture/06-guide-ddd-clean-cqrs.md](architecture/06-guide-ddd-clean-cqrs.md) |
 | Design, UX et accessibilité (WCAG 2.2 AA, SGQRI 008 3.0) | [architecture/03-design-ux-accessibilite.md](architecture/03-design-ux-accessibilite.md) |
+| **Maquettes de la solution** (une fiche et des vues SVG par écran, matrice EF → écrans, écarts avec les écrans livrés) | [maquettes/README.md](maquettes/README.md) |
 | Normes de développement | [normes/04-normes-de-developpement.md](normes/04-normes-de-developpement.md) |
 | Décisions d'architecture (ADR) | [adr/](adr/README.md) |
 | Vocabulaire | [glossaire.md](glossaire.md) |

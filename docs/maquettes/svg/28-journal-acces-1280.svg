@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="996" viewBox="0 0 1280 996" role="img" aria-labelledby="titre desc" lang="fr-CA">
+<title id="titre">Maquette — Journal des accès (cible VM-21) (1280 px)</title>
+<desc id="desc">Écran cible, absent de l'application : connexions réussies et refusées, déconnexions, consultations de dossiers, démasquages, exports, actions administratives, chaînés par empreinte ; filtres combinés, vérification d'intégrité, export ; lecture réservée à l'administrateur de l'organisme.</desc>
+<style>text{font-family:system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-size:14px;fill:#1f2d3d}.s{fill:#3d4f63}.ti{fill:#10243a}.bl{fill:#ffffff}.pr{fill:#1d5fa8}.sp{fill:#ffffff}.er{fill:#a4262c}.li{fill:#1d5fa8;text-decoration:underline}.page{fill:#f4f6fa}.carte{fill:#ffffff;stroke:#c9d3df}.fond{fill:#ffffff}.entete{fill:#10243a}.actif{fill:#24476e}.accent{fill:#8cc0f5}.btn-p{fill:#1d5fa8}.btn-s{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.btn-d{fill:#ffffff;stroke:#a4262c;stroke-width:2}.btn-e{fill:none;stroke:#ffffff;stroke-width:2}.champ{fill:#ffffff;stroke:#6b7c89}.champ-er{fill:#ffffff;stroke:#a4262c;stroke-width:2}.sep{stroke:#6b7c89;stroke-width:1}.sep-l{stroke:#c9d3df;stroke-width:1}.trait{fill:none;stroke:#1f2d3d;stroke-width:2}.trait-bl{fill:none;stroke:#ffffff;stroke-width:2}.plein-p{fill:#1d5fa8}.coche{fill:none;stroke:#ffffff;stroke-width:2.5}.barre{fill:#1d5fa8}.barre-v{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.voile{fill:#000000;fill-opacity:0.5}.annot{fill:#6a1b9a}.sa{fill:#ffffff}.f-succes{fill:#e6f2e8}.c-succes{fill:#1b5e20}.b-succes{fill:none;stroke:#1b5e20;stroke-width:2}.f-attention{fill:#fdf1d6}.c-attention{fill:#6b4600}.b-attention{fill:none;stroke:#6b4600;stroke-width:2}.f-erreur{fill:#fbe9ea}.c-erreur{fill:#a4262c}.b-erreur{fill:none;stroke:#a4262c;stroke-width:2}.f-info{fill:#e6eef8}.c-info{fill:#1d5fa8}.b-info{fill:none;stroke:#1d5fa8;stroke-width:2}.f-neutre{fill:#eef1f5}.c-neutre{fill:#3d4f63}.b-neutre{fill:none;stroke:#3d4f63;stroke-width:2}</style>
+<rect x="0" y="0" width="1280" height="996" rx="0" class="page"/>
+<rect x="0" y="60" width="256" height="936" rx="0" class="entete"/>
+<text x="24" y="102" class="bl" style="font-weight:700;">▸ Vue d'ensemble</text>
+<text x="24" y="146" class="bl" style="font-weight:700;">▸ Mon compte</text>
+<text x="24" y="190" class="bl" style="font-weight:700;">▸ Interopérabilité</text>
+<text x="24" y="234" class="bl" style="font-weight:700;">▸ Configuration VinaMedic</text>
+<text x="24" y="278" class="bl" style="font-weight:700;">▾ Administration</text>
+<text x="40" y="323" class="bl">Utilisateurs et rôles</text>
+<text x="40" y="367" class="bl">Annuaire et second facteur</text>
+<text x="40" y="411" class="bl">Installations et unités</text>
+<text x="40" y="455" class="bl">Journal de configuration</text>
+<rect x="8" y="472" width="240" height="44" rx="6" class="actif"/>
+<rect x="8" y="472" width="4" height="44" rx="0" class="accent"/>
+<text x="40" y="499" class="bl" style="font-weight:700;">Journal des accès</text>
+<text x="40" y="537" class="bl">Tableau de bord de</text>
+<text x="40" y="555" class="bl">l'organisation</text>
+<text x="40" y="593" class="bl">Notifications courriel</text>
+<text x="40" y="637" class="bl">Rétention des traces</text>
+<text x="40" y="681" class="bl">Archives</text>
+<text x="40" y="725" class="bl">Export complet des données</text>
+<text x="40" y="769" class="bl">Preuves de vérification</text>
+<text x="40" y="813" class="bl">Événements de sécurité</text>
+<rect x="0" y="0" width="1280" height="60" rx="0" class="entete"/>
+<rect x="16" y="8" width="73" height="44" rx="6" class="btn-e"/>
+<text x="52.5" y="35" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle">Menu</text>
+<rect x="1111.9" y="8" width="152.1" height="44" rx="6" class="btn-e"/>
+<text x="1188" y="35" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle">Se déconnecter</text>
+<rect x="1033.6" y="8" width="66.4" height="44" rx="6" class="btn-e"/>
+<text x="1066.8" y="35" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle">Aide</text>
+<text x="113" y="36" class="bl" style="font-size:16px;font-weight:700;">VinaMedic — plateforme d'antibiogouvernance</text>
+<text x="288" y="93" class="s" style="font-size:13px;">Accueil › Administration › Journal des accès</text>
+<text x="288" y="133" class="ti" style="font-size:26px;font-weight:700;">Journal des accès</text>
+<rect x="288" y="145" width="960" height="85" rx="6" class="f-info"/>
+<rect x="288" y="145" width="4" height="85" rx="0" class="c-info"/>
+<text x="308" y="172" class="c-info" style="font-size:15px;font-weight:700;">Écran cible (VM-21)</text>
+<text x="308" y="192">Aucun écran livré ne présente encore les accès et les tentatives ; le journal de configuration et les preuves de vérification en</text>
+<text x="308" y="212">couvrent une partie.</text>
+<circle cx="1264" cy="158" r="11" class="annot"/>
+<text x="1264" y="163" class="sa" style="font-size:13px;font-weight:700;" text-anchor="middle">1</text>
+<rect x="288" y="246" width="960" height="175" rx="10" class="carte"/>
+<text x="304" y="280" class="ti" style="font-size:18px;font-weight:700;">Intégrité du journal</text>
+<rect x="304" y="300" width="176.5" height="44" rx="6" class="btn-s"/>
+<text x="392.3" y="327" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Vérifier l'intégrité</text>
+<rect x="304" y="360" width="928" height="45" rx="6" class="f-succes"/>
+<rect x="304" y="360" width="4" height="45" rx="0" class="c-succes"/>
+<text x="324" y="387" class="c-succes" style="font-size:15px;font-weight:700;">Chaîne intègre : 52 118 entrées vérifiées.</text>
+<text x="288" y="451" style="font-weight:700;">Nature</text>
+<rect x="288" y="459" width="220" height="44" rx="6" class="champ"/>
+<text x="300" y="487">Toutes</text>
+<path d="M482 478 l6 6 l6 -6" class="trait"/>
+<text x="524" y="451" style="font-weight:700;">Résultat</text>
+<rect x="524" y="459" width="220" height="44" rx="6" class="champ"/>
+<text x="536" y="487">Refusées</text>
+<path d="M718 478 l6 6 l6 -6" class="trait"/>
+<text x="760" y="451" style="font-weight:700;">Acteur</text>
+<rect x="760" y="459" width="220" height="44" rx="6" class="champ"/>
+<text x="772" y="487" class="s"></text>
+<text x="996" y="451" style="font-weight:700;">Premier jour</text>
+<rect x="996" y="459" width="220" height="44" rx="6" class="champ"/>
+<text x="1008" y="487">2026-11-24</text>
+<text x="288" y="529" style="font-weight:700;">Dernier jour</text>
+<rect x="288" y="537" width="220" height="44" rx="6" class="champ"/>
+<text x="300" y="565">2026-11-25</text>
+<rect x="524" y="537" width="85.9" height="44" rx="6" class="btn-p"/>
+<text x="567" y="564" class="sp" style="font-size:15px;font-weight:700;" text-anchor="middle">Filtrer</text>
+<circle cx="1264" cy="454" r="11" class="annot"/>
+<text x="1264" y="459" class="sa" style="font-size:13px;font-weight:700;" text-anchor="middle">2</text>
+<text x="288" y="612" class="ti" style="font-size:15px;font-weight:700;">Accès, du plus récent au plus ancien</text>
+<rect x="288" y="622" width="960" height="40" rx="0" class="page"/>
+<text x="296" y="646" style="font-weight:700;">Rang</text>
+<text x="373.8" y="646" style="font-weight:700;">Moment</text>
+<text x="529.5" y="646" style="font-weight:700;">Nature</text>
+<text x="685.2" y="646" style="font-weight:700;">Acteur</text>
+<text x="840.9" y="646" style="font-weight:700;">Résultat</text>
+<text x="944.6" y="646" style="font-weight:700;">Origine</text>
+<text x="1100.3" y="646" style="font-weight:700;">Objet</text>
+<line x1="288" y1="662" x2="1248" y2="662" class="sep"/>
+<text x="296" y="686">52118</text>
+<text x="373.8" y="686">2026-11-25 10:44</text>
+<text x="529.5" y="686">Connexion</text>
+<text x="685.2" y="686">pharm.demo01</text>
+<rect x="840.9" y="672" width="73" height="26" rx="13" class="f-succes"/>
+<rect x="840.9" y="672" width="73" height="26" rx="13" class="b-succes"/>
+<text x="850.9" y="690" class="c-succes" style="font-size:13px;font-weight:700;">Réussie</text>
+<text x="944.6" y="686">Réseau interne</text>
+<text x="1100.3" y="686">—</text>
+<line x1="288" y1="712" x2="1248" y2="712" class="sep-l"/>
+<text x="296" y="736">52117</text>
+<text x="373.8" y="736">2026-11-25 10:41</text>
+<text x="529.5" y="736">Connexion</text>
+<text x="685.2" y="736">pharm.demo01</text>
+<rect x="840.9" y="722" width="73" height="26" rx="13" class="f-erreur"/>
+<rect x="840.9" y="722" width="73" height="26" rx="13" class="b-erreur"/>
+<text x="850.9" y="740" class="c-erreur" style="font-size:13px;font-weight:700;">Refusée</text>
+<text x="944.6" y="736">Hors réseau</text>
+<text x="1100.3" y="736">Second facteur</text>
+<text x="1100.3" y="756">invalide</text>
+<line x1="288" y1="772" x2="1248" y2="772" class="sep-l"/>
+<text x="296" y="796">52110</text>
+<text x="373.8" y="796">2026-11-25 10:30</text>
+<text x="529.5" y="796">Consultation d'une</text>
+<text x="529.5" y="816">ligne du temps</text>
+<text x="685.2" y="796">pharm.demo01</text>
+<rect x="840.9" y="782" width="73" height="26" rx="13" class="f-succes"/>
+<rect x="840.9" y="782" width="73" height="26" rx="13" class="b-succes"/>
+<text x="850.9" y="800" class="c-succes" style="font-size:13px;font-weight:700;">Réussie</text>
+<text x="944.6" y="796">Réseau interne</text>
+<text x="1100.3" y="796">Usager 5e080000</text>
+<line x1="288" y1="832" x2="1248" y2="832" class="sep-l"/>
+<circle cx="1264" cy="610" r="11" class="annot"/>
+<text x="1264" y="615" class="sa" style="font-size:13px;font-weight:700;" text-anchor="middle">3</text>
+<rect x="288" y="852" width="161" height="44" rx="6" class="btn-s"/>
+<text x="368.5" y="879" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Page précédente</text>
+<text x="461" y="880" style="font-weight:700;">Page 1 sur 120</text>
+<rect x="583.5" y="852" width="139.5" height="44" rx="6" class="btn-s"/>
+<text x="653.2" y="879" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Page suivante</text>
+<rect x="288" y="912" width="164.3" height="44" rx="6" class="btn-s"/>
+<text x="370.1" y="939" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Exporter en CSV</text>
+</svg>

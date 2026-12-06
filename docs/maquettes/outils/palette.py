@@ -1,0 +1,92 @@
+"""Palette des maquettes : jetons de frontend/src/app/demarrage/styles.css, plus les jetons d'état proposés par les maquettes.
+
+Les quinze premiers jetons reprennent la feuille de styles du client (thème clair et thème sombre). Les jetons d'état
+(succes, attention, info, neutre et leurs fonds, fond_erreur) n'existent pas encore dans la feuille : la première story qui
+affiche un état en pastille les y ajoute avec ces valeurs. Le violet « annotation » est réservé aux maquettes.
+Les ratios de contraste de chaque paire utilisée sont calculés par contrastes.py (README §2.2).
+"""
+
+CLAIR = {
+    "texte": "#1f2d3d",
+    "titre": "#10243a",
+    "fond": "#ffffff",
+    "page": "#f4f6fa",
+    "surface": "#f4f6fa",
+    "entete": "#10243a",
+    "sur_entete": "#ffffff",
+    "primaire": "#1d5fa8",
+    "sur_primaire": "#ffffff",
+    "bordure": "#6b7c89",
+    "carte": "#c9d3df",
+    "secondaire": "#3d4f63",
+    "actif": "#24476e",
+    "accent_entete": "#8cc0f5",
+    "erreur": "#a4262c",
+    "fond_erreur": "#fbe9ea",
+    "succes": "#1b5e20",
+    "fond_succes": "#e6f2e8",
+    "attention": "#6b4600",
+    "fond_attention": "#fdf1d6",
+    "info": "#1d5fa8",
+    "fond_info": "#e6eef8",
+    "neutre": "#3d4f63",
+    "fond_neutre": "#eef1f5",
+    "annotation": "#6a1b9a",
+    "sur_annotation": "#ffffff",
+}
+
+SOMBRE = {
+    "texte": "#e6edf3",
+    "titre": "#e6edf3",
+    "fond": "#1b252e",
+    "page": "#11181f",
+    "surface": "#1b252e",
+    "entete": "#0b1a2a",
+    "sur_entete": "#e6edf3",
+    "primaire": "#8cc0f5",
+    "sur_primaire": "#11181f",
+    "bordure": "#8a99a6",
+    "carte": "#3a4a58",
+    "secondaire": "#b8c4cf",
+    "actif": "#1f3d5e",
+    "accent_entete": "#8cc0f5",
+    "erreur": "#ff9c9c",
+    "fond_erreur": "#3d1f22",
+    "succes": "#9fdcae",
+    "fond_succes": "#1d3326",
+    "attention": "#f5c46b",
+    "fond_attention": "#3a2e14",
+    "info": "#8cc0f5",
+    "fond_info": "#1a2c40",
+    "neutre": "#b8c4cf",
+    "fond_neutre": "#26323d",
+    "annotation": "#e1bee7",
+    "sur_annotation": "#11181f",
+}
+
+# Paires vérifiées : (avant-plan, arrière-plan, seuil, usage). Le texte exige 4,5:1 (1.4.3), une limite de composant 3:1 (1.4.11).
+PAIRES = [
+    ("texte", "fond", 4.5, "texte courant sur une carte"),
+    ("texte", "page", 4.5, "texte courant sur la page"),
+    ("titre", "page", 4.5, "titres sur la page"),
+    ("secondaire", "fond", 4.5, "texte secondaire sur une carte"),
+    ("secondaire", "page", 4.5, "texte secondaire (fil d'Ariane) sur la page"),
+    ("primaire", "fond", 4.5, "liens et boutons secondaires sur une carte"),
+    ("primaire", "page", 4.5, "liens sur la page"),
+    ("sur_primaire", "primaire", 4.5, "libellé d'un bouton principal"),
+    ("sur_entete", "entete", 4.5, "bandeau et barre latérale"),
+    ("sur_entete", "actif", 4.5, "lien courant de la barre latérale"),
+    ("accent_entete", "entete", 3.0, "repère du lien courant (limite)"),
+    ("erreur", "fond", 4.5, "message d'erreur sur une carte"),
+    ("erreur", "fond_erreur", 4.5, "pastille ou bandeau d'erreur"),
+    ("succes", "fond_succes", 4.5, "pastille de succès (signée, acceptée, intègre)"),
+    ("attention", "fond_attention", 4.5, "pastille ou bandeau d'attention (en attente, avertissement)"),
+    ("texte", "fond_attention", 4.5, "texte courant dans un bandeau d'attention"),
+    ("info", "fond_info", 4.5, "pastille ou bandeau d'information"),
+    ("neutre", "fond_neutre", 4.5, "pastille neutre (brouillon, vue)"),
+    ("bordure", "fond", 3.0, "bordure de champ sur une carte (limite)"),
+    ("bordure", "page", 3.0, "bordure de champ sur la page (limite)"),
+    ("primaire", "fond", 3.0, "contour de focus et bordure de bouton (limite)"),
+    ("erreur", "fond", 3.0, "bordure d'un champ en erreur (limite)"),
+    ("sur_annotation", "annotation", 4.5, "pastille d'annotation (maquette seulement)"),
+]

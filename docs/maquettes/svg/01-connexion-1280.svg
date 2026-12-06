@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="836" viewBox="0 0 1280 836" role="img" aria-labelledby="titre desc" lang="fr-CA">
+<title id="titre">Maquette — Connexion (1280 px)</title>
+<desc id="desc">Page publique de connexion : choix du type de compte (établissement par Active Directory, ou compte local), identifiant, mot de passe, lien « Mot de passe oublié ? ». Le second facteur est demandé hors du réseau.</desc>
+<style>text{font-family:system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-size:14px;fill:#1f2d3d}.s{fill:#3d4f63}.ti{fill:#10243a}.bl{fill:#ffffff}.pr{fill:#1d5fa8}.sp{fill:#ffffff}.er{fill:#a4262c}.li{fill:#1d5fa8;text-decoration:underline}.page{fill:#f4f6fa}.carte{fill:#ffffff;stroke:#c9d3df}.fond{fill:#ffffff}.entete{fill:#10243a}.actif{fill:#24476e}.accent{fill:#8cc0f5}.btn-p{fill:#1d5fa8}.btn-s{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.btn-d{fill:#ffffff;stroke:#a4262c;stroke-width:2}.btn-e{fill:none;stroke:#ffffff;stroke-width:2}.champ{fill:#ffffff;stroke:#6b7c89}.champ-er{fill:#ffffff;stroke:#a4262c;stroke-width:2}.sep{stroke:#6b7c89;stroke-width:1}.sep-l{stroke:#c9d3df;stroke-width:1}.trait{fill:none;stroke:#1f2d3d;stroke-width:2}.trait-bl{fill:none;stroke:#ffffff;stroke-width:2}.plein-p{fill:#1d5fa8}.coche{fill:none;stroke:#ffffff;stroke-width:2.5}.barre{fill:#1d5fa8}.barre-v{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.voile{fill:#000000;fill-opacity:0.5}.annot{fill:#6a1b9a}.sa{fill:#ffffff}.f-succes{fill:#e6f2e8}.c-succes{fill:#1b5e20}.b-succes{fill:none;stroke:#1b5e20;stroke-width:2}.f-attention{fill:#fdf1d6}.c-attention{fill:#6b4600}.b-attention{fill:none;stroke:#6b4600;stroke-width:2}.f-erreur{fill:#fbe9ea}.c-erreur{fill:#a4262c}.b-erreur{fill:none;stroke:#a4262c;stroke-width:2}.f-info{fill:#e6eef8}.c-info{fill:#1d5fa8}.b-info{fill:none;stroke:#1d5fa8;stroke-width:2}.f-neutre{fill:#eef1f5}.c-neutre{fill:#3d4f63}.b-neutre{fill:none;stroke:#3d4f63;stroke-width:2}</style>
+<rect x="0" y="0" width="1280" height="836" rx="0" class="page"/>
+<rect x="0" y="0" width="1280" height="60" rx="0" class="entete"/>
+<text x="32" y="38" class="bl" style="font-size:20px;font-weight:700;">VinaMedic</text>
+<text x="360" y="106" class="ti" style="font-size:26px;font-weight:700;">Connexion</text>
+<text x="360" y="128" style="font-weight:700;">Type de compte</text>
+<rect x="360" y="146" width="24" height="24" rx="4" class="plein-p"/>
+<path d="M365 158 l5 5 l9 -10" class="coche"/>
+<text x="392" y="163">Compte de l'établissement (Active Directory)</text>
+<rect x="714.9" y="146" width="24" height="24" rx="4" class="champ"/>
+<text x="746.9" y="163">Compte local</text>
+<text x="360" y="206" style="font-weight:700;">Code de l'organisation</text>
+<rect x="360" y="214" width="560" height="44" rx="6" class="champ"/>
+<text x="372" y="242">CISSS-CN</text>
+<text x="360" y="284" style="font-weight:700;">Identifiant</text>
+<rect x="360" y="292" width="560" height="44" rx="6" class="champ"/>
+<text x="372" y="320">pharm.demo01</text>
+<text x="360" y="362" style="font-weight:700;">Mot de passe</text>
+<rect x="360" y="370" width="560" height="44" rx="6" class="champ"/>
+<text x="372" y="398">••••••••••</text>
+<circle cx="936" cy="209" r="11" class="annot"/>
+<text x="936" y="214" class="sa" style="font-size:13px;font-weight:700;" text-anchor="middle">1</text>
+<rect x="360" y="430" width="401.1" height="44" rx="6" class="btn-p"/>
+<text x="560.5" y="457" class="sp" style="font-size:15px;font-weight:700;" text-anchor="middle">Se connecter avec le compte de l'établissement</text>
+<text x="360" y="518" class="li">Mot de passe oublié ?</text>
+<rect x="360" y="550" width="560" height="85" rx="6" class="f-info"/>
+<rect x="360" y="550" width="4" height="85" rx="0" class="c-info"/>
+<text x="380" y="577" class="c-info" style="font-size:15px;font-weight:700;">Code de vérification requis</text>
+<text x="380" y="597">Vous vous connectez depuis l'extérieur du réseau de l'établissement :</text>
+<text x="380" y="617">saisissez le code de votre application d'authentification.</text>
+<circle cx="936" cy="563" r="11" class="annot"/>
+<text x="936" y="568" class="sa" style="font-size:13px;font-weight:700;" text-anchor="middle">2</text>
+<text x="360" y="661" style="font-weight:700;">Code de vérification</text>
+<rect x="360" y="669" width="560" height="44" rx="6" class="champ"/>
+<text x="372" y="697" class="s"></text>
+<text x="360" y="726" class="s" style="font-size:13px;">6 chiffres de votre application d'authentification, ou un code de secours.</text>
+<rect x="360" y="752" width="94.8" height="44" rx="6" class="btn-p"/>
+<text x="407.4" y="779" class="sp" style="font-size:15px;font-weight:700;" text-anchor="middle">Vérifier</text>
+<rect x="466.8" y="752" width="143.1" height="44" rx="6" class="btn-s"/>
+<text x="538.4" y="779" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Recommencer</text>
+</svg>

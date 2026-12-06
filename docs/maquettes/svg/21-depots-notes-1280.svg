@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="774" viewBox="0 0 1280 774" role="img" aria-labelledby="titre desc" lang="fr-CA">
+<title id="titre">Maquette — Dépôt des notes au dossier (1280 px)</title>
+<desc id="desc">Stratégie de dépôt des notes signées (aucun, HL7 MDM, récupération par l'API), moteur d'interface, liste des dépôts filtrée par statut, rejeu d'un dépôt en échec.</desc>
+<style>text{font-family:system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-size:14px;fill:#1f2d3d}.s{fill:#3d4f63}.ti{fill:#10243a}.bl{fill:#ffffff}.pr{fill:#1d5fa8}.sp{fill:#ffffff}.er{fill:#a4262c}.li{fill:#1d5fa8;text-decoration:underline}.page{fill:#f4f6fa}.carte{fill:#ffffff;stroke:#c9d3df}.fond{fill:#ffffff}.entete{fill:#10243a}.actif{fill:#24476e}.accent{fill:#8cc0f5}.btn-p{fill:#1d5fa8}.btn-s{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.btn-d{fill:#ffffff;stroke:#a4262c;stroke-width:2}.btn-e{fill:none;stroke:#ffffff;stroke-width:2}.champ{fill:#ffffff;stroke:#6b7c89}.champ-er{fill:#ffffff;stroke:#a4262c;stroke-width:2}.sep{stroke:#6b7c89;stroke-width:1}.sep-l{stroke:#c9d3df;stroke-width:1}.trait{fill:none;stroke:#1f2d3d;stroke-width:2}.trait-bl{fill:none;stroke:#ffffff;stroke-width:2}.plein-p{fill:#1d5fa8}.coche{fill:none;stroke:#ffffff;stroke-width:2.5}.barre{fill:#1d5fa8}.barre-v{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.voile{fill:#000000;fill-opacity:0.5}.annot{fill:#6a1b9a}.sa{fill:#ffffff}.f-succes{fill:#e6f2e8}.c-succes{fill:#1b5e20}.b-succes{fill:none;stroke:#1b5e20;stroke-width:2}.f-attention{fill:#fdf1d6}.c-attention{fill:#6b4600}.b-attention{fill:none;stroke:#6b4600;stroke-width:2}.f-erreur{fill:#fbe9ea}.c-erreur{fill:#a4262c}.b-erreur{fill:none;stroke:#a4262c;stroke-width:2}.f-info{fill:#e6eef8}.c-info{fill:#1d5fa8}.b-info{fill:none;stroke:#1d5fa8;stroke-width:2}.f-neutre{fill:#eef1f5}.c-neutre{fill:#3d4f63}.b-neutre{fill:none;stroke:#3d4f63;stroke-width:2}</style>
+<rect x="0" y="0" width="1280" height="774" rx="0" class="page"/>
+<rect x="0" y="60" width="256" height="714" rx="0" class="entete"/>
+<text x="24" y="102" class="bl" style="font-weight:700;">▸ Vue d'ensemble</text>
+<text x="24" y="146" class="bl" style="font-weight:700;">▸ Mon compte</text>
+<text x="24" y="190" class="bl" style="font-weight:700;">▾ Interopérabilité</text>
+<text x="40" y="235" class="bl">Flux et exceptions</text>
+<text x="40" y="279" class="bl">Laboratoire</text>
+<text x="40" y="323" class="bl">Migration des données</text>
+<rect x="8" y="340" width="240" height="44" rx="6" class="actif"/>
+<rect x="8" y="340" width="4" height="44" rx="0" class="accent"/>
+<text x="40" y="367" class="bl" style="font-weight:700;">Dépôt des notes au dossier</text>
+<text x="24" y="418" class="bl" style="font-weight:700;">▸ Configuration VinaMedic</text>
+<text x="24" y="462" class="bl" style="font-weight:700;">▸ Administration</text>
+<rect x="0" y="0" width="1280" height="60" rx="0" class="entete"/>
+<rect x="16" y="8" width="73" height="44" rx="6" class="btn-e"/>
+<text x="52.5" y="35" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle">Menu</text>
+<rect x="1111.9" y="8" width="152.1" height="44" rx="6" class="btn-e"/>
+<text x="1188" y="35" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle">Se déconnecter</text>
+<rect x="1033.6" y="8" width="66.4" height="44" rx="6" class="btn-e"/>
+<text x="1066.8" y="35" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle">Aide</text>
+<text x="113" y="36" class="bl" style="font-size:16px;font-weight:700;">VinaMedic — plateforme d'antibiogouvernance</text>
+<text x="288" y="93" class="s" style="font-size:13px;">Accueil › Interopérabilité › Dépôt des notes au dossier</text>
+<text x="288" y="133" class="ti" style="font-size:26px;font-weight:700;">Dépôt des notes au dossier de l'usager</text>
+<text x="288" y="159" class="s">Choisissez comment les notes évolutives signées rejoignent le dossier de l'usager, puis suivez chaque dépôt.</text>
+<rect x="288" y="173" width="960" height="270" rx="10" class="carte"/>
+<text x="304" y="207" class="ti" style="font-size:18px;font-weight:700;">Stratégie de l'organisme</text>
+<text x="304" y="237" style="font-weight:700;">Stratégie de dépôt</text>
+<rect x="304" y="255" width="24" height="24" rx="4" class="champ"/>
+<text x="336" y="272">Aucun dépôt automatique</text>
+<rect x="520.3" y="255" width="24" height="24" rx="4" class="plein-p"/>
+<path d="M525.3 267 l5 5 l9 -10" class="coche"/>
+<text x="552.3" y="272">Envoi HL7 MDM au moteur d'interface</text>
+<rect x="830.8" y="255" width="24" height="24" rx="4" class="champ"/>
+<text x="862.8" y="272">Récupération par le système du dossier</text>
+<text x="304" y="315" style="font-weight:700;">Hôte</text>
+<rect x="304" y="323" width="300" height="44" rx="6" class="champ"/>
+<text x="316" y="351">moteur.demo.local</text>
+<text x="620" y="315" style="font-weight:700;">Port</text>
+<rect x="620" y="323" width="120" height="44" rx="6" class="champ"/>
+<text x="632" y="351">6661</text>
+<rect x="756" y="315" width="24" height="24" rx="4" class="plein-p"/>
+<path d="M761 327 l5 5 l9 -10" class="coche"/>
+<text x="788" y="332">Chiffrer la connexion (TLS)</text>
+<rect x="304" y="383" width="219.5" height="44" rx="6" class="btn-p"/>
+<text x="413.8" y="410" class="sp" style="font-size:15px;font-weight:700;" text-anchor="middle">Enregistrer la stratégie</text>
+<text x="288" y="473" style="font-weight:700;">Statut</text>
+<rect x="288" y="481" width="220" height="44" rx="6" class="champ"/>
+<text x="300" y="509">Tous</text>
+<path d="M482 500 l6 6 l6 -6" class="trait"/>
+<text x="288" y="556" class="ti" style="font-size:15px;font-weight:700;">Dépôts des notes, du plus ancien au plus récent</text>
+<rect x="288" y="566" width="960" height="40" rx="0" class="page"/>
+<text x="296" y="590" style="font-weight:700;">Version</text>
+<text x="419.9" y="590" style="font-weight:700;">Nature</text>
+<text x="543.7" y="590" style="font-weight:700;">Statut</text>
+<text x="667.6" y="590" style="font-weight:700;">Tentatives</text>
+<text x="760.5" y="590" style="font-weight:700;">Dernier motif</text>
+<text x="946.3" y="590" style="font-weight:700;">Créé le</text>
+<text x="1070.2" y="590" style="font-weight:700;">Actions</text>
+<line x1="288" y1="606" x2="1248" y2="606" class="sep"/>
+<text x="296" y="630">Version 2</text>
+<text x="419.9" y="630">Original</text>
+<rect x="543.7" y="616" width="68.4" height="26" rx="13" class="f-succes"/>
+<rect x="543.7" y="616" width="68.4" height="26" rx="13" class="b-succes"/>
+<text x="553.7" y="634" class="c-succes" style="font-size:13px;font-weight:700;">Déposé</text>
+<text x="667.6" y="630">1</text>
+<text x="760.5" y="630">—</text>
+<text x="946.3" y="630">2026-11-25</text>
+<text x="946.3" y="650">10:45</text>
+<line x1="288" y1="666" x2="1248" y2="666" class="sep-l"/>
+<text x="296" y="690">Version 1</text>
+<text x="419.9" y="690">Original</text>
+<rect x="543.7" y="676" width="80.8" height="26" rx="13" class="f-erreur"/>
+<rect x="543.7" y="676" width="80.8" height="26" rx="13" class="b-erreur"/>
+<text x="553.7" y="694" class="c-erreur" style="font-size:13px;font-weight:700;">En échec</text>
+<text x="667.6" y="690">5</text>
+<text x="760.5" y="690">Connexion impossible</text>
+<text x="946.3" y="690">2026-11-24</text>
+<text x="946.3" y="710">09:10</text>
+<rect x="1070.2" y="676" width="159" height="44" rx="6" class="btn-s"/>
+<text x="1149.7" y="703" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Rejouer le dépôt</text>
+<line x1="288" y1="730" x2="1248" y2="730" class="sep-l"/>
+</svg>
