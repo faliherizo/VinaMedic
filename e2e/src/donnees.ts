@@ -56,6 +56,7 @@ import vm13d from "../donnees/vm13d-signature.json" with { type: "json" };
 import vm13e from "../donnees/vm13e-vinasign.json" with { type: "json" };
 import vm15 from "../donnees/vm15-rapports.json" with { type: "json" };
 import vm16 from "../donnees/vm16-correlations.json" with { type: "json" };
+import vm18 from "../donnees/vm18-medecin-prescripteur.json" with { type: "json" };
 import vm14 from "../donnees/vm14-antibiogramme-cumule.json" with { type: "json" };
 import vm07 from "../donnees/vm07-consommation.json" with { type: "json" };
 import vm08 from "../donnees/vm08-ligne-du-temps.json" with { type: "json" };
@@ -964,4 +965,21 @@ export const VM16 = {
   ...vm16,
   attendus: Object.fromEntries(Object.entries(vm16.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
     Readonly<Record<keyof typeof vm16.attendus, string>>,
+};
+
+/** VM-18 — médecin prescripteur (EF-04, EF-07) : RAS de VM-07 dont l'ORC porte ORC-12 (identifiant ^ famille ^ prénom). */
+exiger(vm18.ordre.split("|")[12] === "{medecin}^{famille}^{prenomMedecin}", "VM-18 : {medecin}^{famille}^{prenomMedecin} en ORC-12");
+exiger(vm07.administration.segments.filter((segment) => segment.startsWith("ORC|")).length === 1, "VM-18 : un seul ORC à remplacer");
+vm18.prescripteurs.forEach((prescripteur) => {
+  exiger(/^[A-Za-z0-9][A-Za-z0-9_.-]{0,59}$/.test(prescripteur.identifiant), `VM-18 : identifiant « ${prescripteur.identifiant} » conforme`);
+  exiger(prescripteur.administrations.every((rang) => vm07.administrations[rang] !== undefined),
+    `VM-18 : administrations de « ${prescripteur.identifiant} » prises dans le jeu VM-07`);
+  exiger(vm18.attendus.lignes.some((ligne) => ligne.entete === `${prescripteur.famille}, ${prescripteur.prenom} (${prescripteur.identifiant})`
+    && ligne.administrations === String(prescripteur.administrations.length)), `VM-18 : ligne attendue de « ${prescripteur.identifiant} »`);
+});
+export const VM18 = {
+  ...vm18,
+  /** Gabarit RAS de VM-07, l'ORC remplacé par celui qui porte le prescripteur. */
+  administration: { evenement: "O17", segments: vm07.administration.segments
+    .map((segment) => (segment.startsWith("ORC|") ? vm18.ordre : segment)) } satisfies GabaritHl7,
 };

@@ -5,7 +5,7 @@ import { ConsommationMemoire } from "./ConsommationMemoire";
 import { DIMENSIONS, INFECTION_P2, PAR_UNITE } from "./donneesConsommation";
 
 const FILTRES: FiltresConsommation = { du: "2026-07-01", au: "2026-07-10", installations: [], unites: [], molecules: [], classesAtc: [],
-  voies: [], regrouperPar: ["UNITE"], page: 1 };
+  voies: [], medecins: [], regrouperPar: ["UNITE"], page: 1 };
 
 const ONZE_LIGNES = { ...PAR_UNITE, lignes: Array.from({ length: 11 }, () => PAR_UNITE.lignes[0]).filter((ligne) => ligne !== undefined) };
 

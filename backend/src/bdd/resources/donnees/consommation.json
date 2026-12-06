@@ -48,6 +48,18 @@
     "les antibiotiques de l'usager P2 sur une fenêtre de 400 jours": {
       "methode": "GET",
       "chemin": "/api/v1/patients/${usager P2}/antibiotiques-infection?episodeLe=2026-07-06&joursAvant=400&joursPendant=3"
+    },
+    "les indicateurs de juillet 2026 par médecin prescripteur": {
+      "methode": "GET",
+      "chemin": "/api/v1/consommation/indicateurs?du=2026-07-01&au=2026-07-10&regrouperPar=MEDECIN"
+    },
+    "les indicateurs de juillet 2026 du médecin 7654321": {
+      "methode": "GET",
+      "chemin": "/api/v1/consommation/indicateurs?du=2026-07-01&au=2026-07-10&medecin=7654321"
+    },
+    "les indicateurs de juillet 2026 d'un médecin mal formé": {
+      "methode": "GET",
+      "chemin": "/api/v1/consommation/indicateurs?du=2026-07-01&au=2026-07-10&medecin=-12"
     }
   }
 }

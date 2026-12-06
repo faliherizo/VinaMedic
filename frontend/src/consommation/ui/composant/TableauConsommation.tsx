@@ -45,6 +45,8 @@ function useTexteDimension(): (axe: AxeRegroupement, ligne: LigneConsommation) =
     const textes: Readonly<Record<AxeRegroupement, string | null>> = {
       INSTALLATION: lieu(ligne.installation), UNITE: lieu(ligne.unite), CLASSE_ATC: ligne.classeAtc, VOIE: ligne.voie,
       MOLECULE: ligne.molecule === null ? null : libelleMolecule(ligne.molecule, i18n.language),
+      MEDECIN: ligne.medecin === null ? null : ligne.medecin.nom === null ? ligne.medecin.identifiant
+        : t("consommation.medecinNomme", { nom: ligne.medecin.nom, identifiant: ligne.medecin.identifiant }),
     };
     return textes[axe] ?? t("consommation.nonPrecise");
   };
@@ -61,7 +63,7 @@ function Ligne({ axes, ligne }: { readonly axes: readonly AxeRegroupement[]; rea
 }
 
 function cleDeLigne(axes: readonly AxeRegroupement[], ligne: LigneConsommation): string {
-  return JSON.stringify([axes, ligne.installation?.id, ligne.unite?.id, ligne.molecule?.code, ligne.classeAtc, ligne.voie]);
+  return JSON.stringify([axes, ligne.installation?.id, ligne.unite?.id, ligne.molecule?.code, ligne.classeAtc, ligne.voie, ligne.medecin?.identifiant]);
 }
 
 /** Lignes ventilées puis total de la population en pied de tableau ; sans ventilation, seul le total figure. */

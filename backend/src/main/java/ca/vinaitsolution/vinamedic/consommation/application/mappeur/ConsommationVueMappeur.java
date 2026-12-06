@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinamedic.consommation.application.mappeur;
 
+import ca.vinaitsolution.vinamedic.consommation.application.vue.MedecinConsommationVue;
 import ca.vinaitsolution.vinamedic.consommation.application.vue.AntibiotiquesInfectionVue;
 import ca.vinaitsolution.vinamedic.consommation.application.vue.ConsommationVue;
 import ca.vinaitsolution.vinamedic.consommation.application.vue.FenetreAntibiotiquesVue;
@@ -38,7 +39,8 @@ public final class ConsommationVueMappeur {
             .thenComparing(ligne -> code(ligne.unite()))
             .thenComparing(ligne -> ligne.molecule().map(MoleculeConsommationVue::code).orElse(""))
             .thenComparing(ligne -> ligne.classeAtc().orElse(""))
-            .thenComparing(ligne -> ligne.voie().orElse(""));
+            .thenComparing(ligne -> ligne.voie().orElse(""))
+            .thenComparing(ligne -> ligne.medecin().map(MedecinConsommationVue::identifiant).orElse(""));
 
     private ConsommationVueMappeur() {
     }
@@ -66,7 +68,8 @@ public final class ConsommationVueMappeur {
     private static LigneConsommationVue ligne(ResultatConsommation.Ligne ligne, Libelles libelles) {
         return new LigneConsommationVue(ligne.cle().installation().map(libelles::lieu), ligne.cle().unite().map(libelles::lieu),
                 ligne.cle().molecule().map(libelles::molecule), ligne.cle().classeAtc(), ligne.cle().voie(), ligne.joursPresence(),
-                indicateurs(ligne.indicateurs()));
+                indicateurs(ligne.indicateurs()), ligne.cle().medecin().map(medecin -> new MedecinConsommationVue(medecin.identifiant(),
+                        medecin.nom())));
     }
 
     private static IndicateursConsommationVue indicateurs(Indicateurs indicateurs) {

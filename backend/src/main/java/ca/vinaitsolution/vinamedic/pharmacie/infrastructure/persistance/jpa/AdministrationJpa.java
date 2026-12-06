@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinamedic.pharmacie.infrastructure.persistance.jpa;
 
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.Prescripteur;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.entite.Administration;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.AdministrationId;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.DoseAdministree;
@@ -82,6 +83,12 @@ public class AdministrationJpa {
     @Column(name = "ordonnance_source")
     private String ordonnanceSource;
 
+    @Column(name = "prescripteur_source")
+    private String prescripteurSource;
+
+    @Column(name = "prescripteur_nom")
+    private String prescripteurNom;
+
     @Column(name = "recue_le", nullable = false)
     private Instant recueLe;
 
@@ -118,6 +125,8 @@ public class AdministrationJpa {
         this.administreeLe = faits.administreeLe();
         this.frequence = faits.prescription().frequence().orElse(null);
         this.ordonnanceSource = faits.prescription().ordonnance().orElse(null);
+        this.prescripteurSource = faits.prescription().prescripteur().map(Prescripteur::identifiant).orElse(null);
+        this.prescripteurNom = faits.prescription().prescripteur().flatMap(Prescripteur::nom).orElse(null);
     }
 
     public UUID locataireId() {
@@ -190,6 +199,14 @@ public class AdministrationJpa {
 
     public String ordonnanceSource() {
         return ordonnanceSource;
+    }
+
+    public String prescripteurSource() {
+        return prescripteurSource;
+    }
+
+    public String prescripteurNom() {
+        return prescripteurNom;
     }
 
     public Instant recueLe() {

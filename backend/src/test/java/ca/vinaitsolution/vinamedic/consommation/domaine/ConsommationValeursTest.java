@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinamedic.consommation.domaine;
 
+import ca.vinaitsolution.vinamedic.consommation.domaine.valeur.Medecin;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinamedic.consommation.domaine.exception.ConversionDejaDefinie;
@@ -116,24 +117,29 @@ class ConsommationValeursTest {
                 Arguments.of(Set.of(AxeRegroupement.VOIE), false));
     }
 
+    /** Dose orale d'amoxicilline prescrite par la Dre Tremblay (VM-18). */
+    private static final Dose DOSE_PO = new Dose(UUID.randomUUID(), Optional.empty(), new Dose.Produit("AMOX", "PO", BigDecimal.ONE, "G"),
+            LocalDateTime.parse("2026-03-01T08:00"), Optional.of(new Medecin("1234567", Optional.of("Tremblay, Anne"))));
+
     @Test
     void doitConstruireLaCleDesSeulsAxesDemandes() {
         // Act
-        CleLigne cle = CleLigne.de(EnumSet.of(AxeRegroupement.UNITE, AxeRegroupement.CLASSE_ATC), LIEU_A, AMOX, "PO");
+        CleLigne cle = CleLigne.de(EnumSet.of(AxeRegroupement.UNITE, AxeRegroupement.CLASSE_ATC), LIEU_A, AMOX, DOSE_PO);
 
         // Assert
         assertThat(cle).isEqualTo(new CleLigne(Optional.empty(), Optional.of(A), Optional.empty(), Optional.of("J01CA"),
-                Optional.empty()));
+                Optional.empty(), Optional.empty()));
     }
 
     @Test
     void doitConstruireLaCleDeTousLesAxes() {
         // Act
-        CleLigne cle = CleLigne.de(EnumSet.allOf(AxeRegroupement.class), LIEU_A, AMOX, "PO");
+        CleLigne cle = CleLigne.de(EnumSet.allOf(AxeRegroupement.class), LIEU_A, AMOX, DOSE_PO);
 
         // Assert
         assertThat(cle).isEqualTo(new CleLigne(Optional.of(H1), Optional.of(A), Optional.of("AMOX"), Optional.of("J01CA"),
-                Optional.of("PO")));
+                Optional.of("PO"), Optional.of(new Medecin("1234567", Optional.empty()))));
+        assertThat(cle.medecin().flatMap(Medecin::nom)).contains("Tremblay, Anne");
     }
 
     @Test
@@ -143,20 +149,20 @@ class ConsommationValeursTest {
 
         // Assert
         assertThat(cle).isEqualTo(new CleLigne(Optional.of(H1), Optional.empty(), Optional.empty(), Optional.empty(),
-                Optional.empty()));
+                Optional.empty(), Optional.empty()));
     }
 
     @Test
     void doitOrdonnerLesClesAxeParAxe() {
         // Arrange
         List<CleLigne> cles = List.of(
-                new CleLigne(Optional.of(H2), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty()),
-                new CleLigne(Optional.of(H1), Optional.of(B), Optional.empty(), Optional.empty(), Optional.empty()),
-                new CleLigne(Optional.of(H1), Optional.of(A), Optional.of("VANCO"), Optional.empty(), Optional.empty()),
-                new CleLigne(Optional.of(H1), Optional.of(A), Optional.of("AMOX"), Optional.of("J01CA"), Optional.of("PO")),
-                new CleLigne(Optional.of(H1), Optional.of(A), Optional.of("AMOX"), Optional.of("J01CA"), Optional.of("IV")),
-                new CleLigne(Optional.of(H1), Optional.of(A), Optional.of("AMOX"), Optional.empty(), Optional.empty()),
-                new CleLigne(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty()));
+                new CleLigne(Optional.of(H2), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty()),
+                new CleLigne(Optional.of(H1), Optional.of(B), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty()),
+                new CleLigne(Optional.of(H1), Optional.of(A), Optional.of("VANCO"), Optional.empty(), Optional.empty(), Optional.empty()),
+                new CleLigne(Optional.of(H1), Optional.of(A), Optional.of("AMOX"), Optional.of("J01CA"), Optional.of("PO"), Optional.empty()),
+                new CleLigne(Optional.of(H1), Optional.of(A), Optional.of("AMOX"), Optional.of("J01CA"), Optional.of("IV"), Optional.empty()),
+                new CleLigne(Optional.of(H1), Optional.of(A), Optional.of("AMOX"), Optional.empty(), Optional.empty(), Optional.empty()),
+                new CleLigne(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty()));
 
         // Act
         List<CleLigne> ordonnees = new TreeSet<>(cles).stream().toList();
@@ -311,7 +317,7 @@ class ConsommationValeursTest {
 
         // Act
         FiltresConsommation filtres = new FiltresConsommation(uuids(50), uuids(50), codes, Set.of("J01", "J", "J01D", "J01DD",
-                "J01DD04"), codes);
+                "J01DD04"), codes, Set.of());
 
         // Assert
         assertThat(filtres.molecules()).hasSize(50);
@@ -322,7 +328,7 @@ class ConsommationValeursTest {
     void doitRefuserPlusDeCinquanteValeursSurChaqueFiltre() {
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new FiltresConsommation(uuids(51), uuids(51),
-                        codes(51), Set.of(), codes(51))).extracting(ValidationEchouee::erreurs).isEqualTo(List.of(
+                        codes(51), Set.of(), codes(51), Set.of())).extracting(ValidationEchouee::erreurs).isEqualTo(List.of(
                         new ErreurChamp("installation", "consommation.filtre.trop-de-valeurs"),
                         new ErreurChamp("unite", "consommation.filtre.trop-de-valeurs"),
                         new ErreurChamp("molecule", "consommation.filtre.trop-de-valeurs"),
@@ -333,10 +339,11 @@ class ConsommationValeursTest {
     void doitRefuserDesValeursMalFormeesSurChaqueFiltre() {
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new FiltresConsommation(Set.of(), Set.of(),
-                        Set.of("amox"), Set.of("J1"), Set.of("i v"))).extracting(ValidationEchouee::erreurs).isEqualTo(List.of(
-                        new ErreurChamp("molecule", "consommation.filtre.molecule-invalide"),
+                        Set.of("amox"), Set.of("J1"), Set.of("i v"), Set.of("dr tremblay"))).extracting(ValidationEchouee::erreurs)
+                .isEqualTo(List.of(new ErreurChamp("molecule", "consommation.filtre.molecule-invalide"),
                         new ErreurChamp("classeAtc", "consommation.filtre.classe-atc-invalide"),
-                        new ErreurChamp("voie", "consommation.filtre.voie-invalide")));
+                        new ErreurChamp("voie", "consommation.filtre.voie-invalide"),
+                        new ErreurChamp("medecin", "consommation.filtre.medecin-invalide")));
     }
 
     @ParameterizedTest
@@ -366,8 +373,8 @@ class ConsommationValeursTest {
                 Arguments.of(JeuReferenceDomaine.classes("J01D", "J01C"), AMOX, true),
                 Arguments.of(JeuReferenceDomaine.classes("J01D"), AMOX, false),
                 Arguments.of(JeuReferenceDomaine.classes("J01"), sansAtc, false),
-                Arguments.of(new FiltresConsommation(Set.of(), Set.of(), Set.of("AMOX"), Set.of("J01D"), Set.of()), AMOX, false),
-                Arguments.of(new FiltresConsommation(Set.of(), Set.of(), Set.of("AMOX"), Set.of("J01CA04"), Set.of()), AMOX,
+                Arguments.of(new FiltresConsommation(Set.of(), Set.of(), Set.of("AMOX"), Set.of("J01D"), Set.of(), Set.of()), AMOX, false),
+                Arguments.of(new FiltresConsommation(Set.of(), Set.of(), Set.of("AMOX"), Set.of("J01CA04"), Set.of(), Set.of()), AMOX,
                         true));
     }
 
@@ -387,7 +394,7 @@ class ConsommationValeursTest {
                 Arguments.of(JeuReferenceDomaine.installations(H2), false),
                 Arguments.of(JeuReferenceDomaine.unites(A, B), true),
                 Arguments.of(JeuReferenceDomaine.unites(B), false),
-                Arguments.of(new FiltresConsommation(Set.of(H1), Set.of(B), Set.of(), Set.of(), Set.of()), false));
+                Arguments.of(new FiltresConsommation(Set.of(H1), Set.of(B), Set.of(), Set.of(), Set.of(), Set.of()), false));
     }
 
     @ParameterizedTest

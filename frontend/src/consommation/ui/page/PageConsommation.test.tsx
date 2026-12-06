@@ -5,7 +5,7 @@ import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { violations } from "../../../test/accessibilite";
 import { ConfigurationMemoire, TOUTES_PERMISSIONS } from "../../../test/ConfigurationMemoire";
 import { ConsommationMemoire, type ResultatMemoire } from "../../../test/ConsommationMemoire";
-import { DIMENSIONS, H1, indicateurs, PAR_MOLECULE_ET_VOIE, PAR_UNITE, TOTAL } from "../../../test/donneesConsommation";
+import { DIMENSIONS, H1, indicateurs, PAR_MEDECIN, PAR_MOLECULE_ET_VOIE, PAR_UNITE, TOTAL } from "../../../test/donneesConsommation";
 import { rendreRoute } from "../../../test/rendu";
 
 const PERIODE = "du=2026-07-01&au=2026-07-10";
@@ -53,7 +53,7 @@ function filtres(): HTMLElement {
 
 const ONZE_UNITES: ResultatMemoire = { ...PAR_UNITE, lignes: Array.from({ length: 11 }, (_inutile, rang) => ({
   installation: H1, unite: { id: `u-${String(rang)}`, code: `U${String(rang).padStart(2, "0")}`, nom: null }, molecule: null, classeAtc: null,
-  voie: null, joursPresence: 2, indicateurs: indicateurs({ dot: 1, dotPour1000: 500 }) })) };
+  voie: null, medecin: null, joursPresence: 2, indicateurs: indicateurs({ dot: 1, dotPour1000: 500 }) })) };
 
 /** Chaque état de l'écran (CA-9), atteint comme l'utilisateur l'atteint, pour un contrôle axe-core distinct. */
 const ETATS: readonly (readonly [string, () => Promise<{ container: HTMLElement }>])[] = [
@@ -175,7 +175,7 @@ describe("PageConsommation", () => {
   it("nomme un lieu retiré de l'organisation et, sans ventilation, ne présente que le total", async () => {
     // Arrange
     const retire = { ...PAR_UNITE, lignes: [{ ...PAR_UNITE.lignes[0], installation: null, unite: { id: "u-z", code: null, nom: null },
-      molecule: null, classeAtc: null, voie: null, joursPresence: 9, indicateurs: TOTAL }] };
+      molecule: null, classeAtc: null, voie: null, medecin: null, joursPresence: 9, indicateurs: TOTAL }] };
 
     // Act
     rendre(`/consommation?${PERIODE}&regrouperPar=INSTALLATION&regrouperPar=UNITE&regrouperPar=CLASSE_ATC`, new ConsommationMemoire(retire));
@@ -230,6 +230,44 @@ describe("PageConsommation", () => {
       + "&voie=IV&regrouperPar=UNITE&page=1");
     expect(consommation.calculs.at(-1)).toMatchObject({ installations: ["h1"], unites: ["u-a", "u-b"], molecules: ["AMOX"],
       classesAtc: ["J01C", "J01X"], voies: ["IV"], regrouperPar: ["UNITE"] });
+  });
+
+  it("ventile par médecin prescripteur : nom et identifiant, identifiant seul sans nom, doses sans prescripteur annoncées (VM-18)", async () => {
+    // Act
+    rendre(`/consommation?${PERIODE}&regrouperPar=MEDECIN`, new ConsommationMemoire(PAR_MEDECIN, DIMENSIONS));
+
+    // Assert
+    const table = await screen.findByRole("table", { name: /ventilée par Médecin prescripteur/u });
+    expect(ligne(table, "Tremblay, Anne (1234567)")).toBeInTheDocument();
+    expect(ligne(table, "7654321")).toBeInTheDocument();
+    expect(within(table).getAllByRole("rowheader").map((entete) => entete.textContent).slice(0, 3))
+      .toEqual(["Tremblay, Anne (1234567)", "7654321", "Non précisé"]);
+    expect(await violations(document.body)).toEqual([]);
+  });
+
+  it("porte dans l'URL le filtre des médecins prescripteurs saisi (VM-18, EF-07)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { consommation, routeur } = rendre(`/consommation?${PERIODE}`);
+    await utilisateur.click(await screen.findByText(/^Affiner la population/));
+    await utilisateur.type(screen.getByLabelText("Médecins prescripteurs (identifiants)"), "1234567, 7654321");
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Afficher la consommation" }));
+
+    // Assert
+    expect(routeur.state.location.search).toBe(`?${PERIODE}&medecin=1234567&medecin=7654321&page=1`);
+    expect(consommation.calculs.at(-1)).toMatchObject({ medecins: ["1234567", "7654321"] });
+  });
+
+  it("refuse avant tout appel un identifiant de médecin mal formé, en disant quoi corriger (VM-18)", async () => {
+    // Act
+    const { consommation } = rendre(`/consommation?${PERIODE}&medecin=-12`);
+
+    // Assert
+    expect(await screen.findByLabelText("Médecins prescripteurs (identifiants)")).toHaveAccessibleDescription(/Corrigez l'identifiant\.$/u);
+    expect(consommation.calculs).toEqual([]);
+    expect(await violations(document.body)).toEqual([]);
   });
 
   it("déploie les filtres portés par l'URL, cases cochées, et le compte des filtres actifs", async () => {

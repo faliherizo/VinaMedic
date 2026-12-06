@@ -56,7 +56,7 @@ class AnalyseurPharmacieTest {
         assertThat(ras.patient().identifiants()).hasSize(1);
         assertThat(ras.doses()).containsExactly(new MessageAdministration.Dose("EXE-77-1", Optional.of("ORD-77"),
                 Optional.of("Q8H"), LocalDateTime.parse("2026-11-27T08:00"), new MessageAdministration.Produit("GX-PIPTAZ45",
-                new BigDecimal("4.5"), "g", "IV"), "CP", "A"));
+                new BigDecimal("4.5"), "g", "IV"), "CP", "A", Optional.empty()));
     }
 
     @Test
@@ -75,6 +75,32 @@ class AnalyseurPharmacieTest {
                 org.assertj.core.groups.Tuple.tuple("EXE-1-1", Optional.empty(), Optional.empty(), "IV"),
                 org.assertj.core.groups.Tuple.tuple("EXE-1-2", Optional.empty(), Optional.empty(), "IV"),
                 org.assertj.core.groups.Tuple.tuple("EXE-2-1", Optional.of("ORD-2"), Optional.of("Q12H"), "PO"));
+    }
+
+    /** ORC-12 (XCN) : identifiant, puis nom « famille, prénom » ; un nom partiel garde ce qui est transmis (VM-18). */
+    static Stream<Arguments> prescripteurs() {
+        return Stream.of(
+                Arguments.of("ORC|RE||EXE-1|||||||||1234567^Tremblay^Anne", Optional.of(new MessageAdministration.Prescripteur("1234567",
+                        Optional.of("Tremblay, Anne")))),
+                Arguments.of("ORC|RE||EXE-1|||||||||1234567^Tremblay", Optional.of(new MessageAdministration.Prescripteur("1234567",
+                        Optional.of("Tremblay")))),
+                Arguments.of("ORC|RE||EXE-1|||||||||1234567", Optional.of(new MessageAdministration.Prescripteur("1234567",
+                        Optional.empty()))),
+                Arguments.of("ORC|RE||EXE-1|||||||||^Tremblay^Anne", Optional.empty()),
+                Arguments.of("ORC|RE||EXE-1", Optional.empty()));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("prescripteurs")
+    void doitLireLeMedecinPrescripteurDeLOrdre(String orc, Optional<MessageAdministration.Prescripteur> attendu) {
+        // Arrange
+        String brut = message(orc, RXA, "RXR|IV");
+
+        // Act
+        MessageAdministration ras = (MessageAdministration) AnalyseurHl7.analyser(brut);
+
+        // Assert
+        assertThat(ras.doses().getFirst().prescripteur()).isEqualTo(attendu);
     }
 
     @Test
@@ -132,6 +158,7 @@ class AnalyseurPharmacieTest {
                 Arguments.of("RXA sans unité", message(orc, "RXA|0|1|202611270800||GX|1|", "RXR|IV")),
                 Arguments.of("statut trop long", message(orc, RXA + "|||||||||||||COMPLETE-XYZ", "RXR|IV")),
                 Arguments.of("ordonnance trop longue", message("ORC|RE|" + "O".repeat(61) + "|EXE-1", RXA, "RXR|IV")),
+                Arguments.of("prescripteur trop long", message("ORC|RE||EXE-1|||||||||" + "1".repeat(61), RXA, "RXR|IV")),
                 Arguments.of("fréquence trop longue", message(orc, "TQ1|1||" + "Q".repeat(21), RXA, "RXR|IV")),
                 Arguments.of("trop d'ordres", message(Stream.generate(() -> String.join("\r", orc, RXA, "RXR|IV")).limit(21)
                         .toArray(String[]::new))),

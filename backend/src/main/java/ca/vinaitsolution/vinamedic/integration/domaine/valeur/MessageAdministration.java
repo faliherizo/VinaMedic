@@ -24,10 +24,10 @@ public record MessageAdministration(String evenement, String controle, PatientTr
     /**
      * Une dose (RXA) : identifiant chez la source (ORC-3.1, à défaut ORC-2.1, et RXA-2), ordonnance (ORC-2.1), fréquence (TQ1-3.1,
      * à défaut RXE-1.2), instant administré (RXA-3), codes et quantité (RXA-5.1, RXA-6, RXA-7.1), voie (RXR-1.1), statut
-     * (RXA-20, table 0322) et action (RXA-21, table 0206) tels que reçus.
+     * (RXA-20, table 0322) et action (RXA-21, table 0206) tels que reçus ; médecin prescripteur (ORC-12, VM-18) s'il est transmis.
      */
     public record Dose(String identifiant, Optional<String> ordonnance, Optional<String> frequence, LocalDateTime administreeLe,
-                       Produit produit, String statut, String action) {
+                       Produit produit, String statut, String action, Optional<Prescripteur> prescripteur) {
 
         public Dose {
             Objects.requireNonNull(identifiant, "identifiant");
@@ -37,6 +37,16 @@ public record MessageAdministration(String evenement, String controle, PatientTr
             Objects.requireNonNull(produit, "produit");
             Objects.requireNonNull(statut, "statut");
             Objects.requireNonNull(action, "action");
+            Objects.requireNonNull(prescripteur, "prescripteur");
+        }
+    }
+
+    /** Médecin prescripteur (ORC-12, type XCN) : identifiant (ORC-12.1) et nom « famille, prénom » (ORC-12.2, ORC-12.3). */
+    public record Prescripteur(String identifiant, Optional<String> nom) {
+
+        public Prescripteur {
+            Objects.requireNonNull(identifiant, "identifiant");
+            Objects.requireNonNull(nom, "nom");
         }
     }
 

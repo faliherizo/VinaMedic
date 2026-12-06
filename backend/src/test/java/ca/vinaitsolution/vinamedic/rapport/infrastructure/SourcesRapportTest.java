@@ -9,6 +9,7 @@ import ca.vinaitsolution.vinamedic.consommation.application.vue.FenetreInfection
 import ca.vinaitsolution.vinamedic.consommation.application.vue.IndicateursConsommationVue;
 import ca.vinaitsolution.vinamedic.consommation.application.vue.LieuConsommationVue;
 import ca.vinaitsolution.vinamedic.consommation.application.vue.LigneConsommationVue;
+import ca.vinaitsolution.vinamedic.consommation.application.vue.MedecinConsommationVue;
 import ca.vinaitsolution.vinamedic.consommation.application.vue.MoleculeConsommationVue;
 import ca.vinaitsolution.vinamedic.decision.application.vue.CompteAlertesVue;
 import ca.vinaitsolution.vinamedic.intervention.application.vue.CompteInterventionsVue;
@@ -86,7 +87,7 @@ class SourcesRapportTest {
 
     private static LigneConsommationVue ligne(Optional<LieuConsommationVue> lieu, Optional<MoleculeConsommationVue> molecule,
                                               Optional<String> classeAtc) {
-        return new LigneConsommationVue(lieu, lieu, molecule, classeAtc, Optional.empty(), 300, INDICATEURS);
+        return new LigneConsommationVue(lieu, lieu, molecule, classeAtc, Optional.empty(), 300, INDICATEURS, Optional.empty());
     }
 
     @Test
@@ -126,6 +127,25 @@ class SourcesRapportTest {
         // Assert
         assertThat(tableau.colonnes().getFirst().code()).isEqualTo(colonne);
         assertThat(tableau.lignes().getFirst().getFirst()).isEqualTo(dimension);
+    }
+
+    @ParameterizedTest
+    @CsvSource(value = {"Tremblay, Anne|Tremblay, Anne (1234567)", "|1234567"}, delimiter = '|')
+    void doitRendreLaConsommationParMedecinSousSonNomEtSonIdentifiant(String nom, String dimension) {
+        // Arrange
+        MedecinConsommationVue medecin = new MedecinConsommationVue("1234567", Optional.ofNullable(nom));
+        LigneConsommationVue ligne = new LigneConsommationVue(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(),
+                Optional.empty(), 300, INDICATEURS, Optional.of(medecin));
+        SourceConsommationAdaptateur source = consommation(ligne);
+
+        // Act
+        TableauRapportVue tableau = source.produire(LOCATAIRE, execution(TypeRapport.CONSOMMATION,
+                Map.of("medecins", Set.of("1234567")), Optional.of("MEDECIN"), "fr-CA"));
+
+        // Assert
+        assertThat(tableau.colonnes().getFirst().code()).isEqualTo("medecin");
+        assertThat(tableau.lignes().getFirst().getFirst()).isEqualTo(dimension);
+        assertThat(criteresRecus.getFirst().medecins()).containsExactly("1234567");
     }
 
     @ParameterizedTest
@@ -179,8 +199,8 @@ class SourcesRapportTest {
         List<String> filtres = source.filtres();
 
         // Assert
-        assertThat(filtres).containsExactly("installations", "unites", "molecules", "classesAtc");
-        assertThat(source.regroupements()).containsExactly("MOLECULE", "CLASSE_ATC", "UNITE", "INSTALLATION");
+        assertThat(filtres).containsExactly("installations", "unites", "molecules", "classesAtc", "medecins");
+        assertThat(source.regroupements()).containsExactly("MOLECULE", "CLASSE_ATC", "UNITE", "INSTALLATION", "MEDECIN");
         assertThat(source.type()).isEqualTo(TypeRapport.CONSOMMATION);
     }
 

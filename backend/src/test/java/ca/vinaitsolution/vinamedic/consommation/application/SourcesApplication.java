@@ -63,7 +63,7 @@ final class SourcesApplication {
         LocalDateTime moment = LocalDateTime.parse(instant);
         String[] parties = produit.split(" ");
         sources.administrer(TENANT, new AdministrationPopulationVue(patient, Optional.empty(), parties[0], new BigDecimal(parties[1]),
-                "G", "IV", moment, moment.toLocalDate()));
+                "G", "IV", moment, moment.toLocalDate(), Optional.empty()));
     }
 
     static ConversionUnitesMemoire conversions() {
@@ -73,6 +73,6 @@ final class SourcesApplication {
     }
 
     static CriteresConsommationVue criteres(List<String> axes) {
-        return new CriteresConsommationVue(DU, AU, Set.of(), Set.of(), Set.of(), Set.of(), Set.of(), axes);
+        return new CriteresConsommationVue(DU, AU, Set.of(), Set.of(), Set.of(), Set.of(), Set.of(), axes, Set.of());
     }
 }

@@ -82,7 +82,7 @@ class RapportsControllerTest extends IntegrationPostgres {
         // Assert
         types.andExpect(status().isOk()).andExpect(jsonPath("$[*].type").value(org.hamcrest.Matchers.contains("CONSOMMATION", "ALERTES",
                         "INTERVENTIONS", "RESISTANCE", "CORRELATION")))
-                .andExpect(jsonPath("$[0].filtres", hasSize(4))).andExpect(jsonPath("$[0].regroupements[0]").value("MOLECULE"));
+                .andExpect(jsonPath("$[0].filtres", hasSize(5))).andExpect(jsonPath("$[0].regroupements[0]").value("MOLECULE"));
     }
 
     @Test

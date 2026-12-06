@@ -8,6 +8,7 @@ import ca.vinaitsolution.vinamedic.parcours.application.port.PresencesUnites;
 import ca.vinaitsolution.vinamedic.pharmacie.application.port.AdministrationsAntimicrobiens;
 import ca.vinaitsolution.vinamedic.pharmacie.application.port.CatalogueDdd;
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.DddVue;
+import ca.vinaitsolution.vinamedic.pharmacie.application.vue.PrescripteurVue;
 import ca.vinaitsolution.vinamedic.support.IntegrationPostgres;
 import org.junit.jupiter.api.AfterEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -84,14 +85,17 @@ class PortsPubliesVm07AdaptateursTest extends IntegrationPostgres implements Por
         UUID antimicrobien = antimicrobienDuCode(locataire, administration.code());
         proprietaire.sql("INSERT INTO pharmacie.administration (locataire_id, id, patient_id, sejour_id, connecteur, systeme_source, "
                         + "identifiant_source, controle, action, cloture_id, antimicrobien_id, antimicrobien_code, quantite, unite, voie, "
-                        + "administree_le, jour, recue_le) VALUES (:locataire, :id, :patient, :sejour, 'GX-ESSAI', 'GESPHARX', :source, "
-                        + ":source, 'AJOUT', NULL, :antimicrobien, :code, :quantite, :unite, :voie, :instant, :jour, now())")
+                        + "administree_le, jour, recue_le, prescripteur_source, prescripteur_nom) VALUES (:locataire, :id, :patient, :sejour, "
+                        + "'GX-ESSAI', 'GESPHARX', :source, :source, 'AJOUT', NULL, :antimicrobien, :code, :quantite, :unite, :voie, "
+                        + ":instant, :jour, now(), :prescripteur, :nom)")
                 .param("locataire", locataire.valeur()).param("id", id).param("patient", administration.patient())
                 .param("sejour", administration.sejour().orElse(null)).param("source", id.toString())
                 .param("antimicrobien", antimicrobien).param("code", administration.code())
                 .param("quantite", administration.quantite()).param("unite", administration.unite())
                 .param("voie", administration.voie()).param("instant", administration.instant())
-                .param("jour", administration.instant().toLocalDate()).update();
+                .param("jour", administration.instant().toLocalDate())
+                .param("prescripteur", administration.prescripteur().map(PrescripteurVue::identifiant).orElse(null), Types.VARCHAR)
+                .param("nom", administration.prescripteur().flatMap(PrescripteurVue::nom).orElse(null), Types.VARCHAR).update();
         return id;
     }
 
@@ -146,9 +150,10 @@ class PortsPubliesVm07AdaptateursTest extends IntegrationPostgres implements Por
         UUID id = UUID.randomUUID();
         proprietaire.sql("INSERT INTO pharmacie.administration (locataire_id, id, patient_id, sejour_id, connecteur, systeme_source, "
                         + "identifiant_source, controle, action, cloture_id, antimicrobien_id, antimicrobien_code, quantite, unite, voie, "
-                        + "administree_le, jour, recue_le) SELECT locataire_id, :id, patient_id, sejour_id, connecteur, systeme_source, "
-                        + "identifiant_source, controle || '-C', :action, id, antimicrobien_id, antimicrobien_code, "
-                        + "COALESCE(:quantite, quantite), unite, voie, administree_le, jour, now() FROM pharmacie.administration "
+                        + "administree_le, jour, recue_le, prescripteur_source, prescripteur_nom) SELECT locataire_id, :id, patient_id, "
+                        + "sejour_id, connecteur, systeme_source, identifiant_source, controle || '-C', :action, id, antimicrobien_id, "
+                        + "antimicrobien_code, COALESCE(:quantite, quantite), unite, voie, administree_le, jour, now(), "
+                        + "prescripteur_source, prescripteur_nom FROM pharmacie.administration "
                         + "WHERE locataire_id = :locataire AND id = :origine")
                 .param("locataire", locataire.valeur()).param("id", id).param("action", action)
                 .param("quantite", quantite, Types.NUMERIC).param("origine", administration).update();

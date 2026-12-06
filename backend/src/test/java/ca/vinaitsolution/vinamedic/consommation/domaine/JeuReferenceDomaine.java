@@ -132,23 +132,23 @@ final class JeuReferenceDomaine {
     }
 
     static FiltresConsommation unites(UUID... unites) {
-        return new FiltresConsommation(Set.of(), Set.of(unites), Set.of(), Set.of(), Set.of());
+        return new FiltresConsommation(Set.of(), Set.of(unites), Set.of(), Set.of(), Set.of(), Set.of());
     }
 
     static FiltresConsommation installations(UUID... installations) {
-        return new FiltresConsommation(Set.of(installations), Set.of(), Set.of(), Set.of(), Set.of());
+        return new FiltresConsommation(Set.of(installations), Set.of(), Set.of(), Set.of(), Set.of(), Set.of());
     }
 
     static FiltresConsommation molecules(String... codes) {
-        return new FiltresConsommation(Set.of(), Set.of(), Set.of(codes), Set.of(), Set.of());
+        return new FiltresConsommation(Set.of(), Set.of(), Set.of(codes), Set.of(), Set.of(), Set.of());
     }
 
     static FiltresConsommation classes(String... prefixes) {
-        return new FiltresConsommation(Set.of(), Set.of(), Set.of(), Set.of(prefixes), Set.of());
+        return new FiltresConsommation(Set.of(), Set.of(), Set.of(), Set.of(prefixes), Set.of(), Set.of());
     }
 
     static FiltresConsommation voies(String... voies) {
-        return new FiltresConsommation(Set.of(), Set.of(), Set.of(), Set.of(), Set.of(voies));
+        return new FiltresConsommation(Set.of(), Set.of(), Set.of(), Set.of(), Set.of(voies), Set.of());
     }
 
     /** « ddd dot lot ddd/1000 dot/1000 lot/1000 administrations sansDdd » ; un taux « - » est absent. */

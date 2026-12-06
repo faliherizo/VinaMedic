@@ -127,7 +127,7 @@ public class SourceCorrelationAdaptateur implements SourceRapport {
         FiltresRapport filtres = demande.filtres();
         List<LigneConsommationVue> niveaux = consommation.calculer(demande.locataire(), new CriteresConsommationVue(tranche.du(), tranche.au(),
                 filtres.de("installations"), filtres.de("unites"), filtres.de("molecules"), filtres.de("classesAtc"), Set.of(),
-                List.of(demande.axe()))).lignes().stream().filter(ligne -> lieu(demande, ligne).isPresent() && ligne.joursPresence() > 0)
+                List.of(demande.axe()), Set.of())).lignes().stream().filter(ligne -> lieu(demande, ligne).isPresent() && ligne.joursPresence() > 0)
                 .toList();
         if (niveaux.size() > NIVEAUX_MAXIMAUX) {
             throw new RapportTropVolumineux();

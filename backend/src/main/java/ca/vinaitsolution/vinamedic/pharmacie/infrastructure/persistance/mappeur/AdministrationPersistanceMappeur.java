@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinamedic.pharmacie.infrastructure.persistance.mappeur;
 
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.Prescripteur;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.entite.Administration;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.ActionAdministration;
@@ -30,7 +31,9 @@ public final class AdministrationPersistanceMappeur {
                 new UniteDose(ligne.unite()), new VoieAdministration(ligne.voie()));
         Administration.Faits faits = new Administration.Faits(new PatientRef(ligne.patientId()),
                 Optional.ofNullable(ligne.sejourId()).map(SejourRef::new), dose, ligne.administreeLe(),
-                new Prescription(Optional.ofNullable(ligne.frequence()), Optional.ofNullable(ligne.ordonnanceSource())));
+                new Prescription(Optional.ofNullable(ligne.frequence()), Optional.ofNullable(ligne.ordonnanceSource()),
+                        Optional.ofNullable(ligne.prescripteurSource()).map(identifiant -> new Prescripteur(identifiant,
+                                Optional.ofNullable(ligne.prescripteurNom())))));
         return new Administration(new AdministrationId(ligne.id()), new LocataireId(ligne.locataireId()),
                 new OrigineAdministration(new OrigineAdministration.CleSource(ligne.connecteur(), ligne.identifiantSource()),
                         ligne.systemeSource(), ligne.controle()),

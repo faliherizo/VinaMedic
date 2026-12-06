@@ -31,6 +31,7 @@ function versLigne(dto: LigneConsommationDto): LigneConsommation {
   return {
     installation: dto.installation == null ? null : versLieu(dto.installation), unite: dto.unite == null ? null : versLieu(dto.unite),
     molecule: dto.molecule == null ? null : versMolecule(dto.molecule), classeAtc: dto.classeAtc ?? null, voie: dto.voie ?? null,
+    medecin: dto.medecin == null ? null : { identifiant: dto.medecin.identifiant, nom: dto.medecin.nom ?? null },
     joursPresence: dto.joursPresence, indicateurs: versIndicateurs(dto.indicateurs),
   };
 }

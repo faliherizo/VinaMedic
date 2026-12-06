@@ -139,9 +139,18 @@ class ValeursFiltreEtExportModeleControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitProposerLesMedecinsPrescripteursDuTenant() throws Exception {
+        // Act
+        ResultActions medecins = valeurs(lecteur, "medecins");
+
+        // Assert
+        medecins.andExpect(status().isOk()).andExpect(jsonPath("$").isArray());
+    }
+
+    @Test
     void doitRefuserUnFiltreInconnu() throws Exception {
         // Act
-        ResultActions inconnu = valeurs(lecteur, "medecins");
+        ResultActions inconnu = valeurs(lecteur, "prescripteursExternes");
 
         // Assert
         inconnu.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("filtre"))

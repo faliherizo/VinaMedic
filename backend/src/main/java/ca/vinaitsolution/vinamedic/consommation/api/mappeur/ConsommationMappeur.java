@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinamedic.consommation.api.mappeur;
 
+import ca.vinaitsolution.vinamedic.consommation.api.dto.MedecinConsommationReponse;
 import ca.vinaitsolution.vinamedic.commun.api.dto.PageReponse;
 import ca.vinaitsolution.vinamedic.commun.application.pagination.Page;
 import ca.vinaitsolution.vinamedic.consommation.api.dto.AntibiotiquesInfectionReponse;
@@ -63,7 +64,8 @@ public final class ConsommationMappeur {
         return new LigneConsommationReponse(ligne.installation().map(ConsommationMappeur::lieu).orElse(null),
                 ligne.unite().map(ConsommationMappeur::lieu).orElse(null), ligne.molecule().map(ConsommationMappeur::molecule)
                 .orElse(null), ligne.classeAtc().orElse(null), ligne.voie().orElse(null), ligne.joursPresence(),
-                indicateurs(ligne.indicateurs()));
+                indicateurs(ligne.indicateurs()), ligne.medecin().map(medecin -> new MedecinConsommationReponse(medecin.identifiant(),
+                        medecin.nom().orElse(null))).orElse(null));
     }
 
     private static IndicateursConsommationReponse indicateurs(IndicateursConsommationVue vue) {

@@ -1,5 +1,8 @@
 package ca.vinaitsolution.vinamedic.consommation.domaine;
 
+import java.util.Set;
+import ca.vinaitsolution.vinamedic.consommation.domaine.valeur.Medecin;
+import ca.vinaitsolution.vinamedic.consommation.domaine.valeur.Dose;
 import ca.vinaitsolution.vinamedic.consommation.domaine.exception.VolumeDepasse;
 import ca.vinaitsolution.vinamedic.consommation.domaine.service.CalculConsommation;
 import ca.vinaitsolution.vinamedic.consommation.domaine.valeur.AxeRegroupement;
@@ -53,9 +56,9 @@ class CalculConsommationTest {
                 indicateurs("3.69 6 6 410.05 666.67 666.67 7 0"), indicateurs("5.41 8 7 416.21 615.38 538.46 10 2"));
         assertThat(resultat.lignes()).extracting(ResultatConsommation.Ligne::joursPresence).containsExactly(9L, 13L);
         assertThat(resultat.lignes()).extracting(ResultatConsommation.Ligne::cle).containsExactly(
-                new CleLigne(Optional.empty(), Optional.of(A), Optional.empty(), Optional.empty(), Optional.empty()),
+                new CleLigne(Optional.empty(), Optional.of(A), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty()),
                 new CleLigne(Optional.empty(), Optional.of(JeuReferenceDomaine.B), Optional.empty(), Optional.empty(),
-                        Optional.empty()));
+                        Optional.empty(), Optional.empty()));
     }
 
     @Test
@@ -232,7 +235,7 @@ class CalculConsommationTest {
 
         // Assert
         assertThat(resultat.lignes()).extracting(ResultatConsommation.Ligne::cle).containsExactly(new CleLigne(Optional.empty(),
-                Optional.of(A), Optional.of("CEFTRI"), Optional.empty(), Optional.empty()));
+                Optional.of(A), Optional.of("CEFTRI"), Optional.empty(), Optional.empty(), Optional.empty()));
         assertThat(resultat.lignes()).extracting(ResultatConsommation.Ligne::joursPresence).containsExactly(10L);
     }
 
@@ -328,5 +331,42 @@ class CalculConsommationTest {
         // Assert
         assertThat(resultat.total()).isEqualTo(indicateurs("0.00 0 0 0.00 0.00 0.00 0 0"));
         assertThat(resultat.joursPresence()).isEqualTo(10);
+    }
+
+    /** Jeu de référence dont les doses de P1 sont prescrites par la Dre Tremblay, celles de P2 par le Dr Gagnon (VM-18). */
+    private static SourcesCalcul sourcesAvecMedecins() {
+        SourcesCalcul reference = sources();
+        List<Dose> doses = reference.doses().stream().map(dose -> new Dose(dose.patient(), dose.sejour(), dose.produit(), dose.instant(),
+                dose.patient().equals(JeuReferenceDomaine.P1) ? Optional.of(new Medecin("1234567", Optional.of("Tremblay, Anne")))
+                        : dose.patient().equals(JeuReferenceDomaine.P2) ? Optional.of(new Medecin("7654321", Optional.empty()))
+                        : Optional.<Medecin>empty())).toList();
+        return new SourcesCalcul(doses, reference.molecules(), reference.conversions(), reference.presences());
+    }
+
+    @Test
+    void doitVentilerParMedecinPrescripteurSansRienPerdreDuTotal() {
+        // Act
+        ResultatConsommation resultat = CalculConsommation.calculer(demande(AUCUN, AxeRegroupement.MEDECIN), sourcesAvecMedecins());
+
+        // Assert
+        assertThat(resultat.lignes()).extracting(ligne -> ligne.cle().medecin().map(Medecin::identifiant).orElse("aucun"))
+                .containsExactly("aucun", "1234567", "7654321");
+        assertThat(resultat.lignes().stream().mapToLong(ligne -> ligne.indicateurs().administrations()).sum())
+                .isEqualTo(resultat.total().administrations());
+    }
+
+    @Test
+    void doitRestreindreLaPopulationAuMedecinFiltre() {
+        // Arrange
+        ResultatConsommation ventile = CalculConsommation.calculer(demande(AUCUN, AxeRegroupement.MEDECIN), sourcesAvecMedecins());
+        FiltresConsommation tremblay = new FiltresConsommation(Set.of(), Set.of(), Set.of(), Set.of(), Set.of(), Set.of("1234567"));
+
+        // Act
+        ResultatConsommation filtre = CalculConsommation.calculer(demande(tremblay), sourcesAvecMedecins());
+
+        // Assert
+        assertThat(filtre.total().administrations()).isPositive().isEqualTo(ventile.lignes().stream()
+                .filter(ligne -> ligne.cle().medecin().filter(medecin -> medecin.identifiant().equals("1234567")).isPresent())
+                .findFirst().orElseThrow().indicateurs().administrations());
     }
 }

@@ -13,6 +13,7 @@ import ca.vinaitsolution.vinamedic.pharmacie.application.vue.AdministrationPopul
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.AntimicrobienDddVue;
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.DddVue;
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.LotAdministrationsVue;
+import ca.vinaitsolution.vinamedic.pharmacie.application.vue.PrescripteurVue;
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.PeriodeAdministrationsVue;
 import org.junit.jupiter.api.Test;
 
@@ -70,16 +71,21 @@ public interface PortsPubliesVm07Contrat {
     record Installation(UUID id, String code, String nom, List<UniteVue> unites) {
     }
 
-    /** Administration reçue : usager, séjour transmis, produit, instant (le jour en découle). */
+    /** Administration reçue : usager, séjour transmis, produit, instant (le jour en découle), médecin prescripteur (ORC-12). */
     record Administration(UUID patient, Optional<UUID> sejour, String code, BigDecimal quantite, String unite, String voie,
-                          LocalDateTime instant) {
+                          LocalDateTime instant, Optional<PrescripteurVue> prescripteur) {
 
         public AdministrationPopulationVue vue() {
-            return new AdministrationPopulationVue(patient, sejour, code, quantite, unite, voie, instant, instant.toLocalDate());
+            return new AdministrationPopulationVue(patient, sejour, code, quantite, unite, voie, instant, instant.toLocalDate(),
+                    prescripteur);
         }
 
         public Administration de(BigDecimal autreQuantite) {
-            return new Administration(patient, sejour, code, autreQuantite, unite, voie, instant);
+            return new Administration(patient, sejour, code, autreQuantite, unite, voie, instant, prescripteur);
+        }
+
+        public Administration prescritePar(PrescripteurVue medecin) {
+            return new Administration(patient, sejour, code, quantite, unite, voie, instant, Optional.of(medecin));
         }
     }
 
@@ -96,7 +102,7 @@ public interface PortsPubliesVm07Contrat {
     }
 
     private static Administration dose(UUID patient, String code, LocalDateTime instant) {
-        return new Administration(patient, Optional.empty(), code, new BigDecimal("4"), "G", "IV", instant);
+        return new Administration(patient, Optional.empty(), code, new BigDecimal("4"), "G", "IV", instant, Optional.empty());
     }
 
     /** Période de présence couvrant ces jours, inclus. */
@@ -114,7 +120,7 @@ public interface PortsPubliesVm07Contrat {
         UUID patient = UUID.randomUUID();
         UUID sejour = UUID.randomUUID();
         Administration premiere = new Administration(patient, Optional.of(sejour), "PIP-TAZO", new BigDecimal("4.5"), "G", "IV",
-                le(1, 0));
+                le(1, 0), Optional.empty());
         Administration derniere = dose(patient, "VANCO", LocalDateTime.of(2026, 7, 3, 23, 59));
         administrer(tenant(), derniere);
         administrer(tenant(), dose(patient, "VANCO", LocalDateTime.of(2026, 6, 30, 23, 59)));
@@ -128,6 +134,26 @@ public interface PortsPubliesVm07Contrat {
         assertThat(lot.depasse()).isFalse();
         assertThat(lot.elements()).usingRecursiveFieldByFieldElementComparator(Comparaisons.DECIMAUX)
                 .containsExactly(premiere.vue(), derniere.vue());
+    }
+
+    @Test
+    default void doitRendreLeMedecinPrescripteurDeChaqueAdministration() {
+        // Arrange
+        UUID patient = UUID.randomUUID();
+        Administration nommee = dose(patient, "VANCO", le(1, 8))
+                .prescritePar(new PrescripteurVue("1234567", Optional.of("Tremblay, Anne")));
+        Administration sansNom = dose(patient, "VANCO", le(1, 9)).prescritePar(new PrescripteurVue("7654321", Optional.empty()));
+        Administration sansPrescripteur = dose(patient, "VANCO", le(1, 10));
+        administrer(tenant(), nommee);
+        administrer(tenant(), sansNom);
+        administrer(tenant(), sansPrescripteur);
+
+        // Act
+        LotAdministrationsVue lot = administrations().enVigueur(tenant(), PERIODE, Set.of(), LIMITE);
+
+        // Assert
+        assertThat(lot.elements()).usingRecursiveFieldByFieldElementComparator(Comparaisons.DECIMAUX)
+                .containsExactly(nommee.vue(), sansNom.vue(), sansPrescripteur.vue());
     }
 
     @Test
