@@ -59,7 +59,7 @@ parallèle.
 | VM-20 | Jeux de messages d'eClinibase, Med-Urge et Stat-Urgence : connecteurs paramétrés, acceptation prouvée par système | EF-22 | `integration`, `parcours` | VM-04 | F | Fusionnée dans develop — [fiche](VM-20.md) |
 | VM-21 | Journal des accès chaîné (empreintes) et écran de consultation | EF-34 | `identite`, `audit` | VM-06 | F | Fusionnée dans develop — [fiche](VM-21.md) |
 | VM-22 | Couverture des traductions : catalogue fr-CA complet et parité fr-CA / en-CA vérifiés côté client | EF-01 | frontend | — | F | Fusionnée dans develop — [fiche](VM-22.md) |
-| VM-23 | Conformité à la circulaire 2011-021 et au guide A.P.E.S. 2021 : indicateurs et règles exigés, prouvés | EF-19 | `decision`, `consommation`, `rapport` | VM-07, VM-10 | F | À faire |
+| VM-23 | Conformité à la circulaire 2011-021 et au guide A.P.E.S. 2021 : indicateurs et règles exigés, prouvés | EF-19 | `decision`, `consommation`, `rapport` | VM-07, VM-10 | F | Faite (branche) — [fiche](VM-23.md) |
 | VM-24 | Processus P1 à P6 de bout en bout (scénario BDD et e2e) | EF-20 | tous | VM-17 à VM-23 | F | À faire |
 | VM-25 | Maquettes de la solution (fiches .md et vues .svg par écran, rattachées aux EF) et écrans alignés | EF-01 à EF-34 | docs, frontend | — | F | Maquettes fusionnées dans develop ; alignement des écrans : voir écarts — [fiche](VM-25.md), [maquettes](../maquettes/README.md) |
 | VM-26 | Filtres combinés des listes cliniques (alertes, interventions, listes de travail) : valeurs multiples, unité, règle, médecin, période, portés par l'URL — écarts [E-04 à E-06](../maquettes/README.md) | EF-04, EF-17 | `decision`, `intervention`, `suivi`, client | VM-18, VM-19 | F | À faire |
@@ -71,6 +71,9 @@ parallèle.
 | VM-32 | Paramètres des règles de dépistage en listes de valeurs plutôt qu'en codes saisis — écart E-16 | EF-23 | `decision`, client | — | F | À faire |
 | VM-33 | Choix des médecins par cases sur l'écran de consommation (comme les rapports) — écart E-21, suite de VM-18 | EF-04 | `consommation`, client | VM-18 | F | À faire |
 | VM-34 | Journal des accès : empreinte à clé (HMAC, clé hors base) ou ancrage externe de la tête ; vérification incrémentale et asynchrone — limites de l'ADR 0064 | EF-34 | `identite` | VM-21 | M | À faire |
+| VM-35 | Définitions datées du référentiel : code ATC (révisions de l'OMS) et facteurs de conversion d'unités à date d'effet, sans réécrire le passé — écart de la [matrice de conformité](../analyse-metier/02-conformite-circulaire-2011-021-apes-2021.md) | EF-19 | `pharmacie`, `consommation` | VM-23 | M | À faire |
+| VM-36 | Conventions de calcul sélectionnables par le tenant et sourcées : paramètres du cumul à date d'effet, dénominateur, recomptage du premier isolat, tolérance de continuité par tenant — écart de la matrice de conformité | EF-19, EF-08, EF-18 | `consommation`, `microbiologie`, `suivi` | VM-23 | M | À faire |
+| VM-37 | Règle de dépistage des dosages sériques hors cible (vancomycine, aminosides), cibles versionnées — écart de la matrice de conformité | EF-10, EF-19, EF-23 | `decision`, `laboratoire` | VM-23 | M | À faire |
 | VM-BDD | Scénarios BDD d'acceptation (API réelle, `backend/src/bdd`) des stories fusionnées sans eux : VM-01, 02, 02b, 03, 04, 04b, 05, 06, 07, 08, 10, 14 ; README de `src/bdd` à recaler sur l'AO VinaMedic | EF de ces stories | `backend/src/bdd` | — | D | Fusionnée dans develop — fonctionnalités 13 à 21 de [`src/bdd`](../../backend/src/bdd/README.md) (requêtes décrites en JSON, `EtapesRequetes`) |
 
 EF-01 (français), EF-20 (programme complet) et EF-34 (journal immuable, déjà servi par `audit`) se vérifient à chaque story.

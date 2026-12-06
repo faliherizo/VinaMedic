@@ -29,6 +29,7 @@ conformité), `RG-x.yy` Régie, `CT-x.yy` Contrat, `FS-x` Formulaire.
 | **Maquettes de la solution** (une fiche et des vues SVG par écran, matrice EF → écrans, écarts avec les écrans livrés) | [maquettes/README.md](maquettes/README.md) |
 | Normes de développement | [normes/04-normes-de-developpement.md](normes/04-normes-de-developpement.md) |
 | Décisions d'architecture (ADR) | [adr/](adr/README.md) |
+| **Conformité réglementaire** (circulaire 2011-021, guide A.P.E.S. 2021 : critères, seuils versionnés, écarts) | [analyse-metier/02-conformite-circulaire-2011-021-apes-2021.md](analyse-metier/02-conformite-circulaire-2011-021-apes-2021.md) |
 | Vocabulaire | [glossaire.md](glossaire.md) |
 | Contrat d'API | [api/openapi.json](api/openapi.json) |
 
