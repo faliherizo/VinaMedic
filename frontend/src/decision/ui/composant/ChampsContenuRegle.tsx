@@ -88,7 +88,6 @@ function ChampStrategie({ strategies, code, erreur, onChoisir }: { readonly stra
  */
 export function ChampsContenuRegle({ strategies, priorites, erreur, depart, onStrategie }: Proprietes) {
   const { t, i18n } = useTranslation();
-  const idActive = useId();
   const valeurs = initiales(depart);
   const [code, setCode] = useState(valeurs.strategie);
   const choisie = strategies.find((strategie) => strategie.code === code);
@@ -111,10 +110,7 @@ export function ChampsContenuRegle({ strategies, priorites, erreur, depart, onSt
         valeurInitiale={valeurs.suggestionAnglais} />
       <ChampFormulaire libelle={t("decision.redaction.delai")} nom="delaiRearmementJours" type="number" erreur={erreur}
         valeurInitiale={valeurs.delai} />
-      <div className="champ champ-case">
-        <input id={idActive} type="checkbox" name="estActive" defaultChecked={valeurs.estActive} />
-        <label htmlFor={idActive}>{t("decision.redaction.estActive")}</label>
-      </div>
+      <label className="case"><input type="checkbox" name="estActive" defaultChecked={valeurs.estActive} />{t("decision.redaction.estActive")}</label>
     </>
   );
 }

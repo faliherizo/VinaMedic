@@ -1,4 +1,4 @@
-import { useId, type SyntheticEvent } from "react";
+import { type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { valeurDuChamp } from "../../../commun/ui/composant/ChampFormulaire";
 import { ChampSelection } from "../../../commun/ui/composant/ChampSelection";
@@ -20,7 +20,6 @@ function etatSaisi(valeur: string): EtatAlerte | "" {
 /** Filtres de la liste (EF-11) : état, priorité de l'échelle du tenant, nouvelles du jour ; appliqués à la demande. */
 export function FiltresDesAlertes({ filtres, priorites, onAppliquer }: Proprietes) {
   const { t, i18n } = useTranslation();
-  const idNouvelles = useId();
   const appliquer = (evenement: SyntheticEvent<HTMLFormElement>) => {
     evenement.preventDefault();
     const formulaire = new FormData(evenement.currentTarget);
@@ -35,10 +34,7 @@ export function FiltresDesAlertes({ filtres, priorites, onAppliquer }: Propriete
         optionVide={t("decision.filtres.toutesPriorites")} valeurInitiale={filtres.priorite}
         options={priorites.map((priorite) => ({ valeur: priorite.code,
           libelle: t("decision.alertes.rang", { rang: priorite.rang, libelle: libelleTraduit(priorite.libelles, i18n.language, priorite.code) }) }))} />
-      <div className="champ champ-case">
-        <input id={idNouvelles} type="checkbox" name="nouvellesDuJour" defaultChecked={filtres.nouvellesDuJour} />
-        <label htmlFor={idNouvelles}>{t("decision.filtres.nouvellesDuJour")}</label>
-      </div>
+      <label className="case"><input type="checkbox" name="nouvellesDuJour" defaultChecked={filtres.nouvellesDuJour} />{t("decision.filtres.nouvellesDuJour")}</label>
       <button type="submit">{t("decision.filtres.appliquer")}</button>
     </form>
   );

@@ -1,4 +1,4 @@
-import { useId, type SyntheticEvent } from "react";
+import { type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { valeurDuChamp } from "../../../commun/ui/composant/ChampFormulaire";
 import { ChampSelection } from "../../../commun/ui/composant/ChampSelection";
@@ -19,7 +19,6 @@ function options(valeurs: readonly ValeurProposee[], langue: string) {
 /** Filtres de la liste (EF-13) : type, résultat, en attente de réponse ; l'usager éventuel est gardé ; appliqués à la demande. */
 export function FiltresDesInterventions({ filtres, catalogues, onAppliquer }: Proprietes) {
   const { t, i18n } = useTranslation();
-  const idEnAttente = useId();
   const appliquer = (evenement: SyntheticEvent<HTMLFormElement>) => {
     evenement.preventDefault();
     const formulaire = new FormData(evenement.currentTarget);
@@ -33,10 +32,7 @@ export function FiltresDesInterventions({ filtres, catalogues, onAppliquer }: Pr
       <ChampSelection libelle={t("intervention.filtres.resultat")} nom="resultat" erreur={null}
         optionVide={t("intervention.filtres.tousResultats")} valeurInitiale={filtres.resultat}
         options={options(catalogues.resultats, i18n.language)} />
-      <div className="champ champ-case">
-        <input id={idEnAttente} type="checkbox" name="enAttente" defaultChecked={filtres.enAttente} />
-        <label htmlFor={idEnAttente}>{t("intervention.filtres.enAttente")}</label>
-      </div>
+      <label className="case"><input type="checkbox" name="enAttente" defaultChecked={filtres.enAttente} />{t("intervention.filtres.enAttente")}</label>
       <button type="submit">{t("intervention.filtres.appliquer")}</button>
     </form>
   );
