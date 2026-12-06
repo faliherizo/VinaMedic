@@ -4,6 +4,7 @@ import io.cucumber.spring.ScenarioScope;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -19,7 +20,7 @@ import java.util.regex.Pattern;
 public class Monde {
 
     private static final ZoneId FUSEAU = ZoneId.of("America/Toronto");
-    private static final Pattern JOUR_RELATIF = Pattern.compile("\\$\\{aujourdhui([+-]\\d+)?}");
+    private static final Pattern JOUR_RELATIF = Pattern.compile("\\$\\{aujourdhui([+-]\\d+)?(:hl7)?}");
     private final UUID locataire = UUID.randomUUID();
     private final Map<String, String> identifiants = new HashMap<>();
     private Reponse derniere;
@@ -41,7 +42,7 @@ public class Monde {
     /**
      * Remplace chaque {@code ${nom}} par l'identifiant retenu, {@code ${locataire}} par le tenant et {@code ${aujourdhui}},
      * {@code ${aujourdhui+5}}, {@code ${aujourdhui-3}} par le jour civil de la plateforme décalé (les dates d'effet admises dépendent
-     * du jour d'exécution).
+     * du jour d'exécution) ; le suffixe {@code :hl7} l'écrit au format HL7 v2 ({@code ${aujourdhui:hl7}} → {@code 20261206}).
      */
     public String remplir(String gabarit) {
         String rempli = jours(gabarit.replace("${locataire}", locataire.toString()));
@@ -59,7 +60,8 @@ public class Monde {
         StringBuilder rempli = new StringBuilder();
         while (jour.find()) {
             long decalage = jour.group(1) == null ? 0 : Long.parseLong(jour.group(1));
-            jour.appendReplacement(rempli, LocalDate.now(FUSEAU).plusDays(decalage).toString());
+            LocalDate date = LocalDate.now(FUSEAU).plusDays(decalage);
+            jour.appendReplacement(rempli, jour.group(2) == null ? date.toString() : date.format(DateTimeFormatter.BASIC_ISO_DATE));
         }
         return jour.appendTail(rempli).toString();
     }

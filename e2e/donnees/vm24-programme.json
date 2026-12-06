@@ -1,0 +1,10 @@
+{
+  "libelles": {
+    "suite": "VM-24 — programme complet d'antibiogouvernance, de bout en bout (EF-20)",
+    "programme": "d'une règle approuvée et d'une dose reçue de GespharX au rapport : alerte, intervention, note, rapport sur un même usager (P1 à P6)"
+  },
+  "attendus": {
+    "lienNotes": "Notes évolutives — {contexte}",
+    "ligneRapport": "Désescalade"
+  }
+}

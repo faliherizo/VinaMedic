@@ -157,5 +157,12 @@
     "pharmacie.reprendre",
     "referentiel.lire",
     "referentiel.administrer"
+  ],
+  "pharmacienne intervenante": [
+    "intervention.lire",
+    "intervention.creer",
+    "intervention.modifier",
+    "decision.alertes.lire",
+    "decision.alertes.traiter"
   ]
 }

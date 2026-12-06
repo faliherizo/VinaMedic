@@ -1,0 +1,136 @@
+{
+  "_description": "Programme complet d'antibiogouvernance (VM-24 : EF-20, DV-2.19) : P6 configuration (échelle de priorité, molécule sous surveillance, règle versionnée approuvée), P1 message HL7 RAS^O17 de GespharX daté du jour, P2 dépistage, P3 intervention en réponse à l'alerte, P4 note signée et déposée, P5 rapport. Codes fictifs.",
+  "requetes": {
+    "l'échelle de priorité de l'organisme": [
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues",
+        "corps": {
+          "code": "priorites",
+          "libelles": {
+            "fr-CA": "Priorités"
+          }
+        },
+        "retenir": "priorités"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${priorités}/valeurs",
+        "corps": {
+          "code": "URGENTE",
+          "libelles": {
+            "fr-CA": "Urgente",
+            "en-CA": "Urgent"
+          },
+          "ordre": 1,
+          "effetDu": "2020-01-01"
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${priorités}/valeurs",
+        "corps": {
+          "code": "FAIBLE",
+          "libelles": {
+            "fr-CA": "Faible",
+            "en-CA": "Low"
+          },
+          "ordre": 2,
+          "effetDu": "2020-01-01"
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/designations",
+        "corps": {
+          "role": "decision.priorites",
+          "catalogueId": "${priorités}"
+        }
+      }
+    ],
+    "la relecture de PIP-TAZO": {
+      "methode": "GET",
+      "chemin": "/api/v1/pharmacie/antimicrobiens",
+      "retenir": {
+        "nom": "PIP-TAZO",
+        "chemin": "$.elements[0].id"
+      }
+    },
+    "la mise sous surveillance de PIP-TAZO dès aujourd'hui": {
+      "methode": "POST",
+      "chemin": "/api/v1/pharmacie/antimicrobiens/${PIP-TAZO}/surveillance",
+      "corps": {
+        "effetDu": "${aujourdhui}"
+      }
+    },
+    "la rédaction de la règle de surveillance de PIP-TAZO": {
+      "methode": "POST",
+      "chemin": "/api/v1/decision/regles",
+      "corps": {
+        "code": "SURV-PIPTAZ",
+        "libelles": {
+          "fr-CA": "SURV-PIPTAZ"
+        },
+        "strategie": "MOLECULE_SURVEILLEE",
+        "parametres": {
+          "fenetreJours": "7",
+          "molecules": "PIP-TAZO"
+        },
+        "priorite": "URGENTE",
+        "effetDu": "${aujourdhui}",
+        "suggestion": {
+          "fr-CA": "Réévaluer la pipéracilline-tazobactam"
+        },
+        "delaiRearmementJours": 7
+      },
+      "retenir": "règle"
+    },
+    "l'approbation de la règle de surveillance": {
+      "methode": "POST",
+      "chemin": "/api/v1/decision/regles/${règle}/versions/1/approbation",
+      "entetes": {
+        "If-Match": "\"0\""
+      }
+    },
+    "la dose GX-000901 du jour": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/connecteurs/GESPHARX-HULL/messages",
+      "segments": [
+        "MSH|^~\\&|GESPHARX|PHARM|VinaMedic|SQO|${aujourdhui:hl7}000500||RAS^O17^RAS_O17|GX-000901|P|2.5.1",
+        "PID|1||TREJ85041299^^^RAMQ^JHN||Tremblay^Jeanne||19850412",
+        "PV1|1|I|||||||||||||||||",
+        "ORC|RE|ORD-901|EXE-901",
+        "TQ1|1||Q8H",
+        "RXE|^Q8H^^${aujourdhui:hl7}|GX-PIPTAZ45^Antibiotique|4.5||g",
+        "RXA|0|1|${aujourdhui:hl7}0000|${aujourdhui:hl7}0005|GX-PIPTAZ45^Antibiotique|4.5|g|||||||||||||CP|A",
+        "RXR|IV"
+      ]
+    },
+    "les alertes de l'usager": {
+      "methode": "GET",
+      "chemin": "/api/v1/decision/alertes?patientId=${usager}",
+      "retenir": {
+        "nom": "alerte",
+        "chemin": "$.elements[0].id"
+      }
+    },
+    "l'intervention de désescalade en réponse à l'alerte": {
+      "methode": "POST",
+      "chemin": "/api/v1/intervention/interventions",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "patientId": "${usager}",
+        "type": "DESESCALADE",
+        "recommandation": "Passer de la pipéracilline-tazobactam à la ceftriaxone au vu de l'antibiogramme",
+        "alerteId": "${alerte}"
+      },
+      "retenir": "intervention"
+    },
+    "l'alerte": {
+      "methode": "GET",
+      "chemin": "/api/v1/decision/alertes/${alerte}"
+    }
+  }
+}
