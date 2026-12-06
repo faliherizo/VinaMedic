@@ -75,6 +75,23 @@ public class EtapesListesTravail {
         api.lire(jeton(profil), LISTES + "/${liste " + liste + "}/usagers?motif=" + motif);
     }
 
+    @Quand("{texte} consulte la liste {texte} filtrée par {texte} du jeu")
+    public void consulterFiltree(String profil, String liste, String filtres) {
+        api.lire(jeton(profil), LISTES + "/${liste " + liste + "}/usagers?" + JEU.texte("/filtres/" + filtres));
+    }
+
+    @Quand("{texte} lit les valeurs des filtres de la liste {texte}")
+    public void lireLesValeursDesFiltres(String profil, String liste) {
+        api.lire(jeton(profil), LISTES + "/${liste " + liste + "}/valeurs-filtres");
+    }
+
+    @Quand("{texte} d'un autre tenant lit les valeurs des filtres de la liste {texte}")
+    public void lireLesValeursDesFiltresDAilleurs(String profil, String liste) {
+        UUID autreTenant = UUID.randomUUID();
+        Jetons.inscrire(autreTenant);
+        api.lire(Jetons.porteur(autreTenant, permissions(profil)), LISTES + "/${liste " + liste + "}/valeurs-filtres");
+    }
+
     @Quand("{texte} retire {texte} de la liste {texte}")
     public void retirer(String profil, String usager, String liste) {
         api.envoyer(jeton(profil), LISTES + "/${liste " + liste + "}/usagers", "{\"patientId\":\"${" + usager + "}\",\"estRetire\":true}");
@@ -217,11 +234,12 @@ public class EtapesListesTravail {
         LocalDateTime admission = LocalDateTime.parse(usager.get("admission").asString());
         ContexteBdd.base().sql("INSERT INTO patient.patient (locataire_id, id, nom, prenom, nom_normalise, date_naissance, etat_identite) "
                 + "VALUES (?, ?, 'Fictif', ?, 'FICTIF', DATE '1950-01-01', 'PROVISOIRE')").params(monde.locataire(), patient, nom).update();
+        String medecin = usager.get("medecin").asString();
         ContexteBdd.base().sql("INSERT INTO parcours.sejour (locataire_id, id, patient_id, installation_id, numero_visite, admis_le, "
-                        + "specialite_systeme, specialite_code, raison_systeme, raison_code, sexe_systeme, sexe_code, age_admission) "
-                        + "VALUES (?, ?, ?, ?, ?, ?, 'ADT', ?, 'ADT', ?, 'ADT', ?, ?)")
-                .params(monde.locataire(), sejour, patient, installation, "V-" + sejour.toString().substring(0, 8), admission,
-                        usager.get("specialite").asString(), usager.get("motif").asString(), usager.get("sexe").asString(),
+                        + "medecin_systeme, medecin_code, medecin_nom, specialite_systeme, specialite_code, raison_systeme, raison_code, "
+                        + "sexe_systeme, sexe_code, age_admission) VALUES (?, ?, ?, ?, ?, ?, 'ADT', ?, ?, 'ADT', ?, 'ADT', ?, 'ADT', ?, ?)")
+                .params(monde.locataire(), sejour, patient, installation, "V-" + sejour.toString().substring(0, 8), admission, medecin,
+                        "Dr " + medecin, usager.get("specialite").asString(), usager.get("motif").asString(), usager.get("sexe").asString(),
                         usager.get("age").asInt()).update();
         ContexteBdd.base().sql("INSERT INTO parcours.mouvement (locataire_id, sejour_id, rang, unite_id, debut, nature) "
                 + "VALUES (?, ?, 0, ?, ?, 'ADMISSION')").params(monde.locataire(), sejour, unite, admission).update();

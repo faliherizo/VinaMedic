@@ -1,0 +1,60 @@
+{
+  "_description": "VM-26 — filtres combinés des alertes et des interventions (EF-04, EF-17) : requêtes de préparation et de lecture. Les usagers fictifs sont ceux de listes-travail.json (Usager A, B, C dans l'unité HULL MED ; Usager hors unité en chirurgie à Gatineau). Aucune donnée réelle.",
+  "requetes": {
+    "les alertes urgentes ou élevées de la médecine de Hull": {
+      "methode": "GET",
+      "chemin": "/api/v1/decision/alertes?unite=${unité HULL MED}&priorite=P1&priorite=P2&etat=NOUVELLE&etat=VUE"
+    },
+    "les alertes de la chirurgie de Gatineau": {
+      "methode": "GET",
+      "chemin": "/api/v1/decision/alertes?unite=${unité GATINEAU CHIR}"
+    },
+    "les alertes aux filtres illisibles": {
+      "methode": "GET",
+      "chemin": "/api/v1/decision/alertes?etat=OUVERTE&unite=medecine-hull&priorite=P!"
+    },
+    "les options des filtres d'alertes": {
+      "methode": "GET",
+      "chemin": "/api/v1/decision/alertes/options"
+    },
+    "la désescalade de l'Usager A": {
+      "methode": "POST",
+      "chemin": "/api/v1/intervention/interventions",
+      "corps": {"patientId": "${Usager A}", "type": "DESESCALADE", "recommandation": "Passer à la ceftriaxone"}
+    },
+    "l'arrêt refusé de l'Usager B": {
+      "methode": "POST",
+      "chemin": "/api/v1/intervention/interventions",
+      "corps": {"patientId": "${Usager B}", "type": "ARRET", "recommandation": "Cesser la vancomycine", "resultat": "REFUSEE"}
+    },
+    "la désescalade de l'Usager hors unité": {
+      "methode": "POST",
+      "chemin": "/api/v1/intervention/interventions",
+      "corps": {"patientId": "${Usager hors unité}", "type": "DESESCALADE", "recommandation": "Passer à la céfazoline"}
+    },
+    "les désescalades et arrêts du jour en médecine à Hull": {
+      "methode": "GET",
+      "chemin": "/api/v1/intervention/interventions?type=DESESCALADE&type=ARRET&unite=${unité HULL MED}&du=${aujourdhui}&au=${aujourdhui}"
+    },
+    "les interventions acceptées ou refusées en médecine à Hull": {
+      "methode": "GET",
+      "chemin": "/api/v1/intervention/interventions?resultat=ACCEPTEE&resultat=REFUSEE&unite=${unité HULL MED}"
+    },
+    "les interventions à venir": {
+      "methode": "GET",
+      "chemin": "/api/v1/intervention/interventions?du=${aujourdhui+1}"
+    },
+    "les interventions d'une période inversée": {
+      "methode": "GET",
+      "chemin": "/api/v1/intervention/interventions?du=${aujourdhui}&au=${aujourdhui-1}"
+    },
+    "les interventions d'une date illisible": {
+      "methode": "GET",
+      "chemin": "/api/v1/intervention/interventions?du=hier&type=desescalade"
+    },
+    "les options des filtres d'interventions": {
+      "methode": "GET",
+      "chemin": "/api/v1/intervention/interventions/options"
+    }
+  }
+}
