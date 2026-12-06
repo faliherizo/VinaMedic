@@ -6,5 +6,7 @@ public enum ChampTriSejour {
     DUREE,
     SPECIALITE,
     MEDECIN,
-    AGE
+    AGE,
+    /** Raison d'admission (PV2-3), par code reçu (VM-19, EF-17). */
+    RAISON
 }

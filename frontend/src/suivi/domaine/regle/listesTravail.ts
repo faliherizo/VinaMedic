@@ -2,7 +2,7 @@ import type { ChampTriListe, CriteresListe, ListeTravail, NaturePortee } from ".
 
 export const NATURES: readonly NaturePortee[] = ["UNITE", "SPECIALITE", "PERSONNELLE"];
 
-export const CRITERES_PAR_DEFAUT: CriteresListe = { tri: "PRIORITE", ordre: "asc", enAlerte: false };
+export const CRITERES_PAR_DEFAUT: CriteresListe = { tri: "PRIORITE", ordre: "asc", enAlerte: false, motif: "" };
 
 /** Un clic sur l'en-tête déjà trié inverse l'ordre ; un autre en-tête trie en ordre ascendant. */
 export function trierPar(criteres: CriteresListe, champ: ChampTriListe): CriteresListe {
@@ -23,10 +23,16 @@ export function cibleDeLaPortee(liste: ListeTravail, unites: ReadonlyMap<string,
   return "";
 }
 
-/** Requête des usagers composés : tri, ordre, filtre « en alerte », page demandée (à partir de 1) et taille. */
-export function requeteUsagers(criteres: CriteresListe, page: number, taille: number): string {
-  const parametres = new URLSearchParams({ tri: criteres.tri, ordre: criteres.ordre });
+/** Paramètres des filtres communs à la page et à l'export : « en alerte », motif d'admission. */
+export function filtresUsagers(criteres: CriteresListe, parametres: URLSearchParams): URLSearchParams {
   if (criteres.enAlerte) parametres.set("enAlerte", "true");
+  if (criteres.motif !== "") parametres.set("motif", criteres.motif);
+  return parametres;
+}
+
+/** Requête des usagers composés : tri, ordre, filtres, page demandée (à partir de 1) et taille. */
+export function requeteUsagers(criteres: CriteresListe, page: number, taille: number): string {
+  const parametres = filtresUsagers(criteres, new URLSearchParams({ tri: criteres.tri, ordre: criteres.ordre }));
   parametres.set("page", String(page));
   parametres.set("taille", String(taille));
   return parametres.toString();

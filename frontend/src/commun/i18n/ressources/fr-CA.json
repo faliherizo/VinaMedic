@@ -469,6 +469,8 @@
       "suivi.liste-travail.usager-deja-inscrit": "Cet usager figure déjà dans cette liste.",
       "suivi.liste-travail.entree-introuvable": "Cet usager ne figure plus dans la liste : rechargez-la.",
       "suivi.liste-travail.annotation-trop-longue": "L'annotation dépasse 1 000 caractères : raccourcissez-la.",
+      "suivi.liste-travail.motif-trop-long": "Le motif d'admission compte au plus 20 caractères : saisissez le code transmis par l'ADT (ex. PNEU).",
+      "parcours.sejour.raison-trop-longue": "La raison d'admission compte au plus 20 caractères : saisissez le code transmis par l'ADT (ex. PNEU).",
       "suivi.liste-travail.tri-invalide": "Ce tri n'est pas proposé.",
       "suivi.suivi-introuvable": "Personne ne suit encore cet usager : prenez-le en charge d'abord.",
       "suivi.suivi.deja-pris-en-charge": "Quelqu'un suit déjà cet usager : transférez le suivi plutôt.",
@@ -1090,13 +1092,16 @@
         "specialite": "Spécialité",
         "medecin": "Médecin traitant",
         "-age": "Âge (plus âgé d'abord)",
-        "age": "Âge (plus jeune d'abord)"
+        "age": "Âge (plus jeune d'abord)",
+        "raison": "Raison d'admission (A → Z)",
+        "-raison": "Raison d'admission (Z → A)"
       },
       "sexe": "Code de sexe",
       "ageMin": "Âge minimal à l'admission (ans)",
       "ageMax": "Âge maximal à l'admission (ans)",
       "ans_one": "{{count}} an",
-      "ans_other": "{{count}} ans"
+      "ans_other": "{{count}} ans",
+      "raison": "Raison d'admission (code)"
     },
     "readmissions": {
       "titre": "Réadmissions",
@@ -3333,7 +3338,11 @@
       "transfertExplication": "Choisissez une personne habilitée ; le transfert est journalisé.",
       "destinataire": "Personne qui recevra le suivi",
       "transfertConfirmer": "Confirmer le transfert"
-    }
+    },
+    "filtreMotif": "Filtre par motif d'admission",
+    "motif": "Motif d'admission (code)",
+    "aideMotif": "Code du motif transmis par l'ADT, au plus 20 caractères (ex. PNEU) ; vide : tous les motifs.",
+    "filtrer": "Filtrer"
   },
   "intervention": {
     "autrePersonne": "une autre personne",

@@ -7,7 +7,7 @@ export const clesListesTravail = {
   liste: (locataire: string, id: string) => ["listes-travail", locataire, "liste", id] as const,
   options:(locataire: string) => ["listes-travail", locataire, "options"] as const,
   usagers: (locataire: string, liste: string, criteres: CriteresListe, page: number) =>
-    ["listes-travail", locataire, "usagers", liste, criteres.tri, criteres.ordre, criteres.enAlerte, page] as const,
+    ["listes-travail", locataire, "usagers", liste, criteres.tri, criteres.ordre, criteres.enAlerte, criteres.motif, page] as const,
   suivi: (locataire: string, patient: string) => ["listes-travail", locataire, "suivi", patient] as const,
   destinataires: (locataire: string, page: number) => ["listes-travail", locataire, "destinataires", page] as const,
 };

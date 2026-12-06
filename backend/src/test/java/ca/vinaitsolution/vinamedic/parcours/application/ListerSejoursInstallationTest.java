@@ -97,7 +97,7 @@ class ListerSejoursInstallationTest {
         // Arrange
         ListerSejoursInstallationRequete demande = new ListerSejoursInstallationRequete(locataire, hull, new CriteresSejours.Periode(
                 LocalDate.parse("2026-10-01"), LocalDate.parse("2026-11-19")), new CriteresSejours.Filtres(Optional.empty(), Optional.empty(),
-                Optional.empty(), Optional.empty(), new CriteresSejours.Profil(Optional.empty(), Optional.ofNullable(minimum), Optional.ofNullable(maximum))),
+                Optional.empty(), Optional.empty(), new CriteresSejours.Profil(Optional.empty(), Optional.ofNullable(minimum), Optional.ofNullable(maximum)), Optional.empty()),
                 new ListerSejoursInstallationRequete.Affichage(new CriteresSejours.Tri(ChampTriSejour.AGE, true), PAGE));
 
         // Act
@@ -112,7 +112,7 @@ class ListerSejoursInstallationTest {
         // Arrange
         ListerSejoursInstallationRequete demande = new ListerSejoursInstallationRequete(locataire, hull, new CriteresSejours.Periode(
                 LocalDate.parse("2026-10-01"), LocalDate.parse("2026-11-19")), new CriteresSejours.Filtres(Optional.empty(), Optional.empty(),
-                Optional.empty(), Optional.empty(), new CriteresSejours.Profil(Optional.of("F"), Optional.of(0), Optional.of(150))),
+                Optional.empty(), Optional.empty(), new CriteresSejours.Profil(Optional.of("F"), Optional.of(0), Optional.of(150)), Optional.empty()),
                 new ListerSejoursInstallationRequete.Affichage(new CriteresSejours.Tri(ChampTriSejour.AGE, false), PAGE));
 
         // Act

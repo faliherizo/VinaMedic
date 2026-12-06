@@ -6,6 +6,8 @@ import ca.vinaitsolution.vinamedic.support.Jetons;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
@@ -53,10 +55,10 @@ class SejoursControllerTest extends IntegrationPostgres {
         correspondance("MED", "MEDECINE");
         envoyer(administrateur, "/api/v1/referentiels/designations", "{\"role\": \"parcours.specialite\", \"catalogueId\": \"" + specialites
                 + "\"}").andExpect(status().isNoContent());
-        recevoir(clinique(Hl7Fabrique.adt("A01", "ADT-1").texte("202611020800"), "M123^Tremblay^Marie", "MED"))
+        recevoir(clinique(Hl7Fabrique.adt("A01", "ADT-1").texte("202611020800"), "M123^Tremblay^Marie", "MED", "ORTHO"))
                 .andExpect(jsonPath("$.statut").value("TRAITE"));
         recevoir(clinique(Hl7Fabrique.adt("A01", "ADT-2").identifiants("H-456^^^HULL^MR").visite("V-2002").naissance("19400510")
-                .texte("202610200800").replace("||19400510|F", "||19400510|M"), "M777^Martin^Paul", "CHIR")).andExpect(jsonPath("$.statut").value("TRAITE"));
+                .texte("202610200800").replace("||19400510|F", "||19400510|M"), "M777^Martin^Paul", "CHIR", "PNEU")).andExpect(jsonPath("$.statut").value("TRAITE"));
         recevoir(Hl7Fabrique.adt("A03", "ADT-3").identifiants("H-456^^^HULL^MR").visite("V-2002").texte("202610230800"))
                 .andExpect(jsonPath("$.statut").value("TRAITE"));
     }
@@ -91,7 +93,7 @@ class SejoursControllerTest extends IntegrationPostgres {
     @Test
     void doitCompleterLeSejourParUnA08() throws Exception {
         // Act
-        ResultActions reponse = recevoir(clinique(Hl7Fabrique.adt("A08", "ADT-4").texte("202611030900"), "M999^Gagnon^Luc", ""));
+        ResultActions reponse = recevoir(clinique(Hl7Fabrique.adt("A08", "ADT-4").texte("202611030900"), "M999^Gagnon^Luc", "", "ORTHO"));
 
         // Assert
         reponse.andExpect(jsonPath("$.statut").value("TRAITE"));
@@ -130,6 +132,49 @@ class SejoursControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(jsonPath("$.elements", hasSize(1))).andExpect(jsonPath("$.elements[0].numeroVisite").value("V-1001"));
+    }
+
+    @Test
+    void doitFiltrerParRaisonDAdmission() throws Exception {
+        // Act
+        ResultActions reponse = lire(lectrice, LISTE + "?installationId=" + installation + "&debut=2026-10-01&fin=2026-11-30&raison=PNEU");
+
+        // Assert
+        reponse.andExpect(jsonPath("$.elements", hasSize(1))).andExpect(jsonPath("$.elements[0].numeroVisite").value("V-2002"))
+                .andExpect(jsonPath("$.elements[0].clinique.raisonAdmission.code").value("PNEU"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"CHIR,1", "MED,0"})
+    void doitCombinerLaRaisonEtLaSpecialiteParEt(String specialite, int attendus) throws Exception {
+        // Act
+        ResultActions reponse = lire(lectrice, LISTE + "?installationId=" + installation + "&debut=2026-10-01&fin=2026-11-30&raison=PNEU"
+                + "&specialite=" + specialite);
+
+        // Assert
+        reponse.andExpect(jsonPath("$.elements", hasSize(attendus)));
+    }
+
+    @Test
+    void doitRefuserUneRaisonPlusLongueQueLaColonneEnNommantLeParametre() throws Exception {
+        // Act
+        ResultActions reponse = lire(lectrice, LISTE + "?installationId=" + installation + "&debut=2026-10-01&fin=2026-11-30&raison="
+                + "R".repeat(21));
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("raison"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("parcours.sejour.raison-trop-longue"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"raison,V-1001,V-2002", "-raison,V-2002,V-1001"})
+    void doitTrierParRaisonDAdmission(String tri, String premiere, String seconde) throws Exception {
+        // Act
+        ResultActions reponse = lire(lectrice, LISTE + "?installationId=" + installation + "&debut=2026-10-01&fin=2026-11-30&tri=" + tri);
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.elements[0].numeroVisite").value(premiere))
+                .andExpect(jsonPath("$.elements[1].numeroVisite").value(seconde));
     }
 
     @Test
@@ -235,7 +280,7 @@ class SejoursControllerTest extends IntegrationPostgres {
     }
 
     /** ADT enrichi : PV1-7 (médecin), PV1-10 (spécialité, vide : absente), PV2-3 (raison), DG1 de type A. */
-    private static String clinique(String brut, String medecin, String specialite) {
+    private static String clinique(String brut, String medecin, String specialite, String raison) {
         return Arrays.stream(brut.split("\\r")).map(segment -> {
             if (!segment.startsWith("PV1|")) {
                 return segment;
@@ -244,7 +289,7 @@ class SejoursControllerTest extends IntegrationPostgres {
             champs[7] = medecin;
             champs[10] = specialite;
             return String.join("|", champs);
-        }).collect(Collectors.joining("\r")) + "\rPV2|||ORTHO^Orthopedie\rDG1|1||A41.9^Sepsis^I10C|||A";
+        }).collect(Collectors.joining("\r")) + "\rPV2|||" + raison + "^Raison\rDG1|1||A41.9^Sepsis^I10C|||A";
     }
 
     private ResultActions recevoir(String contenu) throws Exception {

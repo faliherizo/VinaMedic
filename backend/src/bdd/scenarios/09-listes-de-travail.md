@@ -79,6 +79,18 @@ Fonctionnalité: Listes de travail, annotation et transfert du suivi
       | DUREE      |
       | SEXE       |
       | SPECIALITE |
+      | MOTIF      |
+
+  Scénario: La liste ne garde que les usagers du motif d'admission reçu de l'ADT (EF-17, VM-19)
+    Étant donné « pharmacienne d'unité » crée la liste « unité » du jeu
+    Quand « pharmacienne d'unité » consulte la liste « unité » du motif « PNEU »
+    Alors la liste présente, dans l'ordre, « Usager A »
+
+  Scénario: Un motif d'admission que l'ADT ne peut pas avoir transmis est refusé en nommant le paramètre (EF-17, VM-19)
+    Étant donné « pharmacienne d'unité » crée la liste « unité » du jeu
+    Quand « pharmacienne d'unité » consulte la liste « unité » du motif « MOTIF-BEAUCOUP-TROP-LONG »
+    Alors la réponse a le statut 400
+    Et l'erreur nomme le champ « motif » avec le code « suivi.liste-travail.motif-trop-long »
 
   Scénario: La liste s'exporte vers Excel (EF-17)
     Étant donné « pharmacienne d'unité » crée la liste « unité » du jeu

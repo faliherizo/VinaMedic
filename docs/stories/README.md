@@ -55,7 +55,7 @@ parallèle.
 | VM-13e | Signature des notes par le cachet VinaSign de l'organisation (empreinte seule, horodatée RFC 3161, vérifiée hors ligne ; PDF PAdES), troisième stratégie du tenant | EF-15 | `intervention` | VM-13d | E | Fusionnée dans develop — [fiche](VM-13e.md), [ADR 0062](../adr/0062-signature-des-notes-par-vinasign.md) |
 | VM-17 | Ajustement rénal à revoir : créatinine récente au seuil pendant une molécule visée (stratégie de dépistage, analyse désignée par le tenant) | EF-10 | `decision`, `laboratoire` | VM-10, VM-08 | F | Fusionnée dans develop — [fiche](VM-17.md) |
 | VM-18 | Médecin prescripteur reçu de la pharmacie (ORC-12) : filtre et tri par médecin dans la consommation et les rapports | EF-04, EF-07 | `pharmacie`, `consommation`, `rapport` | VM-04, VM-15 | F | Fusionnée dans develop — [fiche](VM-18.md) |
-| VM-19 | Motif d'admission reçu de l'ADT (PV2-3) : filtre et tri des séjours et des listes de travail par motif | EF-17 | `parcours`, `suivi` | VM-09 | F | À faire |
+| VM-19 | Motif d'admission reçu de l'ADT (PV2-3) : filtre et tri des séjours et des listes de travail par motif | EF-17 | `parcours`, `suivi` | VM-09 | F | Faite (branche) — [fiche](VM-19.md) |
 | VM-20 | Jeux de messages d'eClinibase, Med-Urge et Stat-Urgence : connecteurs paramétrés, acceptation prouvée par système | EF-22 | `integration`, `parcours` | VM-04 | F | À faire |
 | VM-21 | Journal des accès chaîné (empreintes) et écran de consultation | EF-34 | `identite`, `audit` | VM-06 | F | À faire |
 | VM-22 | Couverture des traductions : catalogue fr-CA complet et parité fr-CA / en-CA vérifiés côté client | EF-01 | frontend | — | F | À faire |

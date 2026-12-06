@@ -151,6 +151,35 @@ describe("écran des listes de travail (VM-09, EF-09, EF-17)", () => {
     expect(listesTravail.appels).toContain("usagers l-perso PRIORITE asc true 1");
   });
 
+  it("ne garde que les usagers du motif d'admission saisi (VM-19, EF-17)", async () => {
+    // Arrange
+    const { utilisateur } = await ouvrirListe();
+    await utilisateur.type(screen.getByLabelText("Motif d'admission (code)"), " PNEU ");
+
+    // Act
+    await utilisateur.click(within(screen.getByRole("search", { name: "Filtre par motif d'admission" }))
+      .getByRole("button", { name: "Filtrer" }));
+
+    // Assert
+    await waitFor(() => { expect(screen.queryByRole("rowheader", { name: /cccccccc/ })).not.toBeInTheDocument(); });
+    expect(screen.getByRole("rowheader", { name: /aaaaaaaa/ })).toBeInTheDocument();
+  });
+
+  it("relie au champ du motif le refus du serveur", async () => {
+    // Arrange
+    const memoire = listesGarnies();
+    memoire.consulterUsagers = () => Promise.reject(new ErreurApi(400, "commun.validation.invalide",
+      [{ champ: "motif", code: "suivi.liste-travail.motif-trop-long" }]));
+    const { utilisateur } = rendre(memoire);
+
+    // Act
+    await utilisateur.click(await screen.findByRole("button", { name: "Ouvrir la liste Médecine 4e est" }));
+
+    // Assert
+    await waitFor(() => { expect(screen.getByLabelText("Motif d'admission (code)")).toHaveAttribute("aria-invalid", "true"); });
+    expect(screen.getAllByText(/au plus 20 caractères : saisissez le code transmis par l'ADT/)).not.toHaveLength(0);
+  });
+
   it("annote un membre de la portée en lui créant son entrée", async () => {
     // Arrange
     const { utilisateur, listesTravail } = await ouvrirListe();
@@ -225,7 +254,7 @@ describe("écran des listes de travail (VM-09, EF-09, EF-17)", () => {
     await utilisateur.click(screen.getByRole("button", { name: "Exporter vers Excel" }));
 
     // Assert
-    await waitFor(() => { expect(listesTravail.exports).toEqual([{ tri: "PRIORITE", ordre: "asc", enAlerte: false }]); });
+    await waitFor(() => { expect(listesTravail.exports).toEqual([{ tri: "PRIORITE", ordre: "asc", enAlerte: false, motif: "" }]); });
   });
 
   it("annonce l'échec d'un export", async () => {

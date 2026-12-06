@@ -14,7 +14,7 @@ describe("règles des listes de travail", () => {
     const inverse = trierPar(parAge, "AGE");
 
     // Assert
-    expect(parAge).toEqual({ tri: "AGE", ordre: "asc", enAlerte: false });
+    expect(parAge).toEqual({ tri: "AGE", ordre: "asc", enAlerte: false, motif: "" });
     expect(inverse.ordre).toBe("desc");
     expect(trierPar(inverse, "AGE").ordre).toBe("asc");
   });
@@ -45,12 +45,12 @@ describe("règles des listes de travail", () => {
     expect(cibleDeLaPortee({ ...UNITE, nature: "PERSONNELLE" }, NOMS)).toBe("");
   });
 
-  it("compose la requête des usagers, le filtre « en alerte » seulement s'il est demandé", () => {
+  it("compose la requête des usagers, les filtres « en alerte » et motif seulement s'ils sont demandés", () => {
     // Act
-    const requete = requeteUsagers({ tri: "DUREE", ordre: "desc", enAlerte: true }, 2, 10);
+    const requete = requeteUsagers({ tri: "DUREE", ordre: "desc", enAlerte: true, motif: "PNEU" }, 2, 10);
 
     // Assert
-    expect(requete).toBe("tri=DUREE&ordre=desc&enAlerte=true&page=2&taille=10");
+    expect(requete).toBe("tri=DUREE&ordre=desc&enAlerte=true&motif=PNEU&page=2&taille=10");
     expect(requeteUsagers(CRITERES_PAR_DEFAUT, 1, 10)).toBe("tri=PRIORITE&ordre=asc&page=1&taille=10");
   });
 });

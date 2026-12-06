@@ -46,11 +46,11 @@ describe("ListesTravailGatewayHttp", () => {
   it("consulte et exporte les usagers selon le tri et le filtre", async () => {
     // Arrange
     const http = new ClientHttpFactice({
-      "/api/v1/listes-travail/l-1/usagers?tri=AGE&ordre=desc&enAlerte=true&page=1&taille=10": () => pageDe([USAGER]),
-      "/api/v1/listes-travail/l-1/export?format=xlsx&tri=AGE&ordre=desc&enAlerte=true": () => "classeur",
+      "/api/v1/listes-travail/l-1/usagers?tri=AGE&ordre=desc&enAlerte=true&motif=PNEU&page=1&taille=10": () => pageDe([USAGER]),
+      "/api/v1/listes-travail/l-1/export?format=xlsx&tri=AGE&ordre=desc&enAlerte=true&motif=PNEU": () => "classeur",
       "/api/v1/listes-travail/l-1/export?format=xlsx&tri=PRIORITE&ordre=asc": () => "classeur" });
     const gateway = new ListesTravailGatewayHttp(http);
-    const criteres = { tri: "AGE" as const, ordre: "desc" as const, enAlerte: true };
+    const criteres = { tri: "AGE" as const, ordre: "desc" as const, enAlerte: true, motif: "PNEU" };
 
     // Act
     const page = await gateway.consulterUsagers("l-1", criteres, 1);
@@ -58,7 +58,7 @@ describe("ListesTravailGatewayHttp", () => {
     // Assert
     expect(page.elements[0]?.sejour).toBeNull();
     expect((await gateway.exporter("l-1", criteres)).nom).toContain("export");
-    expect((await gateway.exporter("l-1", { ...criteres, tri: "PRIORITE", ordre: "asc", enAlerte: false })).nom).toContain("export");
+    expect((await gateway.exporter("l-1", { ...criteres, tri: "PRIORITE", ordre: "asc", enAlerte: false, motif: "" })).nom).toContain("export");
   });
 
   it("inscrit un usager puis modifie son entrée sur la version lue, une annotation vide valant aucune", async () => {

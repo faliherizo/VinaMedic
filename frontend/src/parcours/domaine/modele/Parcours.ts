@@ -61,7 +61,7 @@ export interface PageSejours {
   readonly total: number;
 }
 
-export type TriSejours = "-admission" | "admission" | "-duree" | "duree" | "specialite" | "medecin" | "-age" | "age";
+export type TriSejours = "-admission" | "admission" | "-duree" | "duree" | "specialite" | "medecin" | "-age" | "age" | "raison" | "-raison";
 
 /** Critères saisis ; une chaîne vide n'est pas transmise. */
 export interface CriteresSejours {
@@ -75,6 +75,8 @@ export interface CriteresSejours {
   readonly sexe: string;
   readonly ageMin: string;
   readonly ageMax: string;
+  /** Code de raison d'admission reçu (PV2-3, VM-19). */
+  readonly raison: string;
   readonly tri: TriSejours;
   readonly page: number;
 }

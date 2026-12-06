@@ -67,7 +67,7 @@ describe("ParcoursGatewayHttp", () => {
 
     // Act
     const page = await new ParcoursGatewayHttp(http).listerSejoursInstallation({ installationId: "i-1", debut: "2026-10-01",
-      fin: "2026-11-30", specialite: "", medecin: "", dureeMin: "2", dureeMax: "", sexe: "", ageMin: "", ageMax: "", tri: "-duree", page: 1 });
+      fin: "2026-11-30", specialite: "", medecin: "", dureeMin: "2", dureeMax: "", sexe: "", ageMin: "", ageMax: "", raison: "", tri: "-duree", page: 1 });
 
     // Assert
     expect(page).toEqual({ page: 1, totalPages: 1, total: 1, elements: [{ id: "s", patientId: "p", numeroVisite: "V-1",
@@ -85,7 +85,7 @@ describe("ParcoursGatewayHttp", () => {
 
     // Act
     const page = await new ParcoursGatewayHttp(http).listerSejoursInstallation({ installationId: "i-1", debut: "2026-10-01",
-      fin: "2026-11-30", specialite: "", medecin: "", dureeMin: "", dureeMax: "", sexe: "F", ageMin: "65", ageMax: "90", tri: "-age", page: 1 });
+      fin: "2026-11-30", specialite: "", medecin: "", dureeMin: "", dureeMax: "", sexe: "F", ageMin: "65", ageMax: "90", raison: "", tri: "-age", page: 1 });
 
     // Assert
     expect(page.elements[0]?.profil).toEqual({ sexe: "F", age: 86 });

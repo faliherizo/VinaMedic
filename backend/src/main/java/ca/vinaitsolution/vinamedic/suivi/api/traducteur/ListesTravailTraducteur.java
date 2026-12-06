@@ -20,6 +20,8 @@ public final class ListesTravailTraducteur {
 
     static final String TRI_INVALIDE = "suivi.liste-travail.tri-invalide";
     static final String FORMAT_INVALIDE = "commun.validation.format-invalide";
+    static final String MOTIF_TROP_LONG = "suivi.liste-travail.motif-trop-long";
+    static final int LONGUEUR_MOTIF = 20;
 
     private ListesTravailTraducteur() {
     }
@@ -32,7 +34,7 @@ public final class ListesTravailTraducteur {
                 nature == NaturePortee.SPECIALITE ? Optional.ofNullable(demande.specialiteCode()) : Optional.empty());
     }
 
-    /** @throws ValidationEchouee sur {@code tri} ou {@code ordre} */
+    /** @throws ValidationEchouee sur {@code tri}, {@code ordre} ou {@code motif} */
     public static CriteresListeTravail criteres(UsagersListeTravailDemande demande) {
         ChampTriListe tri = Optional.ofNullable(demande.tri()).filter(texte -> !texte.isBlank())
                 .map(texte -> Arrays.stream(ChampTriListe.values()).filter(champ -> champ.name().equals(texte)).findFirst()
@@ -42,7 +44,16 @@ public final class ListesTravailTraducteur {
         if (!ordre.equals("asc") && !ordre.equals("desc")) {
             throw ValidationEchouee.surLeChamp("ordre", FORMAT_INVALIDE);
         }
-        return new CriteresListeTravail(tri, ordre.equals("desc"), Boolean.TRUE.equals(demande.enAlerte()));
+        return new CriteresListeTravail(tri, ordre.equals("desc"), Boolean.TRUE.equals(demande.enAlerte()), motif(demande.motif()));
+    }
+
+    /** Code de motif reçu de l'ADT (colonne de 20 caractères) ; vide : aucun filtre. @throws ValidationEchouee sur {@code motif} */
+    static Optional<String> motif(String texte) {
+        Optional<String> motif = Optional.ofNullable(texte).map(String::strip).filter(code -> !code.isEmpty());
+        if (motif.filter(code -> code.length() > LONGUEUR_MOTIF).isPresent()) {
+            throw ValidationEchouee.surLeChamp("motif", MOTIF_TROP_LONG);
+        }
+        return motif;
     }
 
     public static Pagination pagination(UsagersListeTravailDemande demande) {

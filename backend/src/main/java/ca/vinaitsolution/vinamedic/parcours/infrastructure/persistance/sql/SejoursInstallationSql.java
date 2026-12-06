@@ -18,6 +18,7 @@ public final class SejoursInstallationSql {
     public static final String FILTRE_MEDECIN = " AND s.medecin_code = :medecin";
     public static final String FILTRE_DUREE_MINIMALE = " AND " + DUREE + " >= :dureeMinimale";
     public static final String FILTRE_DUREE_MAXIMALE = " AND " + DUREE + " <= :dureeMaximale";
+    public static final String FILTRE_RAISON = " AND s.raison_code = :raison";
     public static final String FILTRE_SEXE = " AND s.sexe_code = :sexe";
     public static final String FILTRE_AGE_MINIMAL = " AND s.age_admission >= :ageMinimal";
     public static final String FILTRE_AGE_MAXIMAL = " AND s.age_admission <= :ageMaximal";
@@ -28,7 +29,7 @@ public final class SejoursInstallationSql {
     public static final String PAGE = " LIMIT :limite OFFSET :decalage";
     private static final Map<ChampTriSejour, String> TRIS = Map.of(ChampTriSejour.ADMISSION, "s.admis_le",
             ChampTriSejour.DUREE, "duree_jours", ChampTriSejour.SPECIALITE, "s.specialite_code", ChampTriSejour.MEDECIN, "s.medecin_nom",
-            ChampTriSejour.AGE, "s.age_admission");
+            ChampTriSejour.AGE, "s.age_admission", ChampTriSejour.RAISON, "s.raison_code");
 
     private SejoursInstallationSql() {
     }

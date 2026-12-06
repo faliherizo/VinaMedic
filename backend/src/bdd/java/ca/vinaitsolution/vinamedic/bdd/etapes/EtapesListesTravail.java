@@ -70,6 +70,11 @@ public class EtapesListesTravail {
         api.lire(jeton(profil), LISTES + "/${liste " + liste + "}/usagers?enAlerte=true");
     }
 
+    @Quand("{texte} consulte la liste {texte} du motif {texte}")
+    public void consulterDuMotif(String profil, String liste, String motif) {
+        api.lire(jeton(profil), LISTES + "/${liste " + liste + "}/usagers?motif=" + motif);
+    }
+
     @Quand("{texte} retire {texte} de la liste {texte}")
     public void retirer(String profil, String usager, String liste) {
         api.envoyer(jeton(profil), LISTES + "/${liste " + liste + "}/usagers", "{\"patientId\":\"${" + usager + "}\",\"estRetire\":true}");

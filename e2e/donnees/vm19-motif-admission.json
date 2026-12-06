@@ -1,0 +1,27 @@
+{
+  "libelles": {
+    "suite": "VM-19 — motif d'admission reçu de l'ADT (EF-17)",
+    "filtre": "la liste de l'unité ne garde que les usagers du motif saisi (CA-3, CA-5)",
+    "refus": "un motif trop long est refusé sur son champ, en disant quoi corriger (CA-4, CA-5)",
+    "sejours": "les séjours de l'installation se trient par raison d'admission (CA-1, CA-5)"
+  },
+  "listeUnite": "Médecine 4e est",
+  "usagers": {
+    "pneumonie": "5e080000-0000-4000-8000-000000000001",
+    "orthopedie": "5e190001-0000-4000-8000-000000000001"
+  },
+  "motifs": { "retenu": "PNEU", "tropLong": "MOTIF-BEAUCOUP-TROP-LONG" },
+  "attendus": {
+    "ecran": "/listes-travail",
+    "ouvrirListe": "Ouvrir la liste {nom}",
+    "tableau": "Usagers de la liste",
+    "pageSuivante": "Page suivante",
+    "filtre": "Filtre par motif d'admission",
+    "champMotif": "Motif d'admission (code)",
+    "filtrer": "Filtrer",
+    "refusMotif": "Le motif d'admission compte au plus 20 caractères : saisissez le code transmis par l'ADT (ex. PNEU).",
+    "ecranSejours": "/parcours/sejours",
+    "tri": "Trier par",
+    "triRaison": "Raison d'admission (A → Z)"
+  }
+}

@@ -25,13 +25,17 @@ import java.util.UUID;
 
 /**
  * Liste des séjours d'une installation (ST-16 a, règle 6) : {@code tri} parmi {@code admission}, {@code duree}, {@code specialite},
- * {@code medecin}, précédé de « - » pour l'ordre décroissant ; filtres facultatifs.
+ * {@code medecin}, {@code age}, {@code raison}, précédé de « - » pour l'ordre décroissant ; filtres facultatifs, dont la raison
+ * d'admission (code PV2-3, VM-19).
  */
 @RestController
 @RequestMapping("/api/v1/parcours/sejours")
 public class SejoursInstallationController {
 
     static final String TRI_INVALIDE = "commun.pagination.tri-invalide";
+    static final String RAISON_TROP_LONGUE = "parcours.sejour.raison-trop-longue";
+    /** Longueur de la colonne {@code parcours.sejour.raison_code} (PV2-3) : un code plus long ne peut pas avoir été reçu. */
+    static final int LONGUEUR_RAISON = 20;
 
     private final ContexteLocataire contexte;
     private final ListerSejoursInstallationGestionnaire liste;
@@ -46,7 +50,8 @@ public class SejoursInstallationController {
     }
 
     /** Filtres de la liste, liés aux paramètres de même nom ; sexe et âge à l'admission (ST-20). */
-    public record Filtres(String specialite, String medecin, Integer dureeMin, Integer dureeMax, String sexe, Integer ageMin, Integer ageMax) {
+    public record Filtres(String specialite, String medecin, Integer dureeMin, Integer dureeMax, String sexe, Integer ageMin, Integer ageMax,
+                          String raison) {
     }
 
     /** Tri et page demandés, liés aux paramètres de même nom. */
@@ -63,10 +68,19 @@ public class SejoursInstallationController {
         Page<SejourListeVue> page = liste.traiter(new ListerSejoursInstallationRequete(contexte.locataireId(), installationId,
                 new CriteresSejours.Periode(periode.debut(), periode.fin()), new CriteresSejours.Filtres(texte(filtres.specialite()), texte(filtres.medecin()),
                 Optional.ofNullable(filtres.dureeMin()), Optional.ofNullable(filtres.dureeMax()), new CriteresSejours.Profil(texte(filtres.sexe()),
-                Optional.ofNullable(filtres.ageMin()), Optional.ofNullable(filtres.ageMax()))),
+                Optional.ofNullable(filtres.ageMin()), Optional.ofNullable(filtres.ageMax())), raison(filtres.raison())),
                 new ListerSejoursInstallationRequete.Affichage(tri(affichage.tri()), new Pagination(affichage.page(), affichage.taille()))));
         return new PageReponse<>(page.elements().stream().map(SejoursInstallationController::reponse).toList(), page.page(), page.taille(),
                 page.total(), page.totalPages());
+    }
+
+    /** @throws ValidationEchouee sur {@code raison} plus longue que la colonne reçue de l'ADT */
+    static Optional<String> raison(String brute) {
+        Optional<String> raison = texte(brute);
+        if (raison.filter(code -> code.length() > LONGUEUR_RAISON).isPresent()) {
+            throw ValidationEchouee.surLeChamp("raison", RAISON_TROP_LONGUE);
+        }
+        return raison;
     }
 
     static CriteresSejours.Tri tri(String tri) {

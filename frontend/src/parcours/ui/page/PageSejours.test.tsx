@@ -57,7 +57,7 @@ describe("PageSejours (ST-16 a)", () => {
     // Assert
     await screen.findByRole("table", { name: "Séjours de l'installation" });
     expect(parcours.demandes.at(-1)).toEqual({ installationId: "i-hull", debut: "2026-10-01", fin: "2026-11-30", specialite: "MED",
-      medecin: "", dureeMin: "5", dureeMax: "", sexe: "", ageMin: "", ageMax: "", tri: "-duree", page: 1 });
+      medecin: "", dureeMin: "5", dureeMax: "", sexe: "", ageMin: "", ageMax: "", raison: "", tri: "-duree", page: 1 });
   });
 
   it("transmet le sexe et les âges, et affiche le profil à l'admission (ST-20)", async () => {
@@ -73,6 +73,19 @@ describe("PageSejours (ST-16 a)", () => {
     expect(within(tableau).getByRole("cell", { name: "F" })).toBeInTheDocument();
     expect(within(tableau).getAllByRole("cell", { name: "—" })).toHaveLength(2);
     expect(parcours.demandes.at(-1)).toMatchObject({ sexe: "F", ageMin: "65", ageMax: "90" });
+  });
+
+  it("transmet la raison d'admission saisie et propose son tri (VM-19, EF-17)", async () => {
+    // Arrange
+    const parcours = memoire(SEJOUR);
+
+    // Act
+    await rechercher(parcours, { "Raison d'admission (code)": "PNEU" });
+
+    // Assert
+    await screen.findByRole("table", { name: "Séjours de l'installation" });
+    expect(parcours.demandes.at(-1)).toMatchObject({ raison: "PNEU" });
+    expect(screen.getByRole("option", { name: "Raison d'admission (Z → A)" })).toHaveValue("-raison");
   });
 
   it("explique des durées incohérentes", async () => {
