@@ -1346,7 +1346,12 @@
         "LIGNE_TEMPS": "Timeline consultation",
         "INTERVENTION_CONSIGNEE": "Intervention recorded",
         "INTERVENTION_SUIVIE": "Intervention follow-up",
-        "INTERVENTION_CORRIGEE": "Intervention correction"
+        "INTERVENTION_CORRIGEE": "Intervention correction",
+        "NOTE_GENEREE": "Progress note generated",
+        "NOTE_MODIFIEE": "Progress note modified",
+        "NOTE_SIGNEE": "Progress note signed",
+        "NOTE_IMPRIMEE": "Progress note printed",
+        "NOTE_DEPOSEE": "Progress note filed to the patient record"
       }
     },
     "isolement": {
@@ -1644,7 +1649,14 @@
       "patient": "Patients and identifiers",
       "portabilite": "Full data export",
       "referentiel": "Catalogues and identifier types",
-      "retention": "Trace retention"
+      "retention": "Trace retention",
+      "consommation": "Antimicrobial use (DDD, DOT, LOT)",
+      "decision": "Screening and alerts",
+      "intervention": "Interventions and progress notes",
+      "microbiologie": "Microbiology and antibiograms",
+      "pharmacie": "Pharmacy and antimicrobial reference list",
+      "rapport": "Reports",
+      "suivi": "Worklists and timeline"
     },
     "offres": {
       "titre": "Platform plans",
@@ -2539,6 +2551,47 @@
       "notions": [
         "Only a signed note is deposited; a new signature deposits a replacement of the previous version.",
         "Each handover of the document to the record is logged in the evidence journal."
+      ]
+    },
+    "connexion": {
+      "titre": "Sign-in",
+      "objet": "Open a VinaMedic session with the account your organization assigned to you.",
+      "etapes": [
+        "Choose your organization from the list, or open the sign-in link your administrator sent you: it already names your organization.",
+        "With the organization account, follow your organization's sign-in page; you are then brought back to VinaMedic.",
+        "With a username and password, choose the account type (facility or local), then enter the organization code, username and password.",
+        "Outside the facility network, enter the verification code from your authenticator app, or a backup code."
+      ],
+      "notions": [
+        "Facility account: username and password from your organization's directory (Active Directory).",
+        "Local account: username and password assigned in VinaMedic by your organization; if forgotten, the “Forgot your password?” link lets you set a new one.",
+        "Session: it closes after a period of inactivity; sign in again to return to the requested page."
+      ]
+    },
+    "motDePasseOublie": {
+      "titre": "Forgot password",
+      "objet": "Receive by email a link to set a new local account password.",
+      "etapes": [
+        "Enter your organization code and your username.",
+        "Choose “Send me a link”, then open the email and follow its link before it expires."
+      ],
+      "notions": [
+        "Same answer: the same message is shown whether or not an account matches, so that existing accounts are not revealed.",
+        "Facility account: its password is changed through your organization's IT support, not in VinaMedic.",
+        "Single-use link: it is valid for only a few minutes; request a new one if needed."
+      ]
+    },
+    "reinitialisationMotDePasse": {
+      "titre": "New password",
+      "objet": "Set the new password of your local account from the link received by email.",
+      "etapes": [
+        "Enter the new password, following the rules shown.",
+        "Enter it again in the confirmation field, then choose “Save the password”.",
+        "Return to sign-in and sign in with this new password."
+      ],
+      "notions": [
+        "Expired or used link: request a new link from “Forgot password”.",
+        "Rules: length, uppercase letter, lowercase letter, digit and special character; the password must not contain your username."
       ]
     }
   },

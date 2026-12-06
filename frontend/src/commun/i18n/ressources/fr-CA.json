@@ -1346,7 +1346,12 @@
         "LIGNE_TEMPS": "Consultation d'une ligne du temps",
         "INTERVENTION_CONSIGNEE": "Intervention consignée",
         "INTERVENTION_SUIVIE": "Suivi d'une intervention",
-        "INTERVENTION_CORRIGEE": "Correction d'une intervention"
+        "INTERVENTION_CORRIGEE": "Correction d'une intervention",
+        "NOTE_GENEREE": "Génération d'une note évolutive",
+        "NOTE_MODIFIEE": "Modification d'une note évolutive",
+        "NOTE_SIGNEE": "Signature d'une note évolutive",
+        "NOTE_IMPRIMEE": "Impression d'une note évolutive",
+        "NOTE_DEPOSEE": "Dépôt d'une note au dossier de l'usager"
       }
     },
     "isolement": {
@@ -1644,7 +1649,14 @@
       "patient": "Patients et identifiants",
       "portabilite": "Export complet des données",
       "referentiel": "Catalogues et types d'identifiant",
-      "retention": "Rétention des traces"
+      "retention": "Rétention des traces",
+      "consommation": "Consommation des antimicrobiens (DDD, DOT, LOT)",
+      "decision": "Dépistage et alertes",
+      "intervention": "Interventions et notes évolutives",
+      "microbiologie": "Microbiologie et antibiogrammes",
+      "pharmacie": "Pharmacie et référentiel des antimicrobiens",
+      "rapport": "Rapports",
+      "suivi": "Listes de travail et ligne du temps"
     },
     "offres": {
       "titre": "Offres de la plateforme",
@@ -2539,6 +2551,47 @@
       "notions": [
         "Seule une note signée est déposée ; une nouvelle signature dépose un remplacement de la version précédente.",
         "Chaque remise du document au dossier est consignée au journal de preuve."
+      ]
+    },
+    "connexion": {
+      "titre": "Connexion",
+      "objet": "Ouvrir une session dans VinaMedic avec le compte que votre organisation vous a attribué.",
+      "etapes": [
+        "Choisissez votre organisation dans la liste, ou ouvrez le lien de connexion reçu de votre administrateur : il désigne déjà votre organisation.",
+        "Avec le compte de l'organisation, suivez la page de connexion de votre organisation ; vous êtes ensuite ramené à VinaMedic.",
+        "Avec un identifiant et un mot de passe, choisissez le type de compte (établissement ou local), puis saisissez le code de l'organisation, l'identifiant et le mot de passe.",
+        "Hors du réseau de l'établissement, saisissez le code de vérification de votre application d'authentification, ou un code de secours."
+      ],
+      "notions": [
+        "Compte de l'établissement : identifiant et mot de passe de l'annuaire de votre organisation (Active Directory).",
+        "Compte local : identifiant et mot de passe attribués dans VinaMedic par votre organisation ; s'il est oublié, le lien « Mot de passe oublié ? » permet d'en définir un nouveau.",
+        "Session : elle se ferme après une période d'inactivité ; reconnectez-vous pour revenir à la page demandée."
+      ]
+    },
+    "motDePasseOublie": {
+      "titre": "Mot de passe oublié",
+      "objet": "Recevoir par courriel un lien pour définir un nouveau mot de passe de compte local.",
+      "etapes": [
+        "Saisissez le code de votre organisation et votre identifiant.",
+        "Choisissez « Recevoir un lien », puis ouvrez le courriel reçu et suivez son lien avant qu'il n'expire."
+      ],
+      "notions": [
+        "Réponse identique : le même message s'affiche, qu'un compte corresponde ou non, pour ne pas révéler quels comptes existent.",
+        "Compte de l'établissement : son mot de passe se change auprès du soutien informatique de votre organisation, pas dans VinaMedic.",
+        "Lien à usage unique : il n'est valide que quelques minutes ; au besoin, demandez-en un nouveau."
+      ]
+    },
+    "reinitialisationMotDePasse": {
+      "titre": "Nouveau mot de passe",
+      "objet": "Définir le nouveau mot de passe de votre compte local à partir du lien reçu par courriel.",
+      "etapes": [
+        "Saisissez le nouveau mot de passe en respectant les règles affichées.",
+        "Saisissez-le de nouveau dans le champ de confirmation, puis choisissez « Enregistrer le mot de passe ».",
+        "Retournez à la connexion et connectez-vous avec ce nouveau mot de passe."
+      ],
+      "notions": [
+        "Lien expiré ou déjà utilisé : demandez un nouveau lien depuis « Mot de passe oublié ».",
+        "Règles : longueur, majuscule, minuscule, chiffre et caractère spécial ; le mot de passe ne doit pas contenir votre identifiant."
       ]
     }
   },

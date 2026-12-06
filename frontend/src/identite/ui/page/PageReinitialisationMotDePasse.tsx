@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useSearchParams } from "react-router";
+import { AidePublique } from "../../../commun/ui/composant/AidePublique";
 import { cheminAvecOrganisation, CHEMIN_MOT_DE_PASSE_OUBLIE } from "../../domaine/regle/cheminConnexionLocale";
 import { jetonDuFragment } from "../../domaine/regle/motDePasse";
 import { NouveauMotDePasse } from "../composant/NouveauMotDePasse";
@@ -30,6 +31,7 @@ export function PageReinitialisationMotDePasse() {
             <p><Link to={cheminAvecOrganisation(CHEMIN_MOT_DE_PASSE_OUBLIE, organisation)}>{t("connexion.reinitialisation.nouveauLien")}</Link></p>
           </div>
         ) : <NouveauMotDePasse organisation={organisation} jeton={jeton} />}
+        <AidePublique cle="reinitialisationMotDePasse" />
       </main>
     </>
   );

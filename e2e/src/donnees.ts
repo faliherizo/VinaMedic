@@ -64,8 +64,13 @@ import vm09 from "../donnees/vm09-listes-de-travail.json" with { type: "json" };
 import vm11 from "../donnees/vm11-antibioprophylaxie.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
-/** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
-export interface Ecran { readonly nom: string; readonly chemin: string; readonly titre: string; readonly estAvecAide: boolean }
+/**
+ * Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11) ; `aidePublique` :
+ * résumé de l'aide repliée d'un écran public (VM-22), `null` sans elle.
+ */
+export interface Ecran {
+  readonly nom: string; readonly chemin: string; readonly titre: string; readonly estAvecAide: boolean; readonly aidePublique: string | null;
+}
 export interface IdentifiantGabarit {
   readonly codeType: string; readonly libelle: string; readonly gabaritValeur: string; readonly visibles: number;
   readonly installationId?: string;
@@ -92,6 +97,7 @@ function valeursAuGabarit(gabarit: string): void {
 export const ECRANS: readonly Ecran[] = ecrans.ecrans.map((ecran) => ({
   nom: texte(ecran.nom, "ecrans[].nom"), chemin: texte(ecran.chemin, "ecrans[].chemin"), titre: texte(ecran.titre, "ecrans[].titre"),
   estAvecAide: ecran.aide !== false,
+  aidePublique: "aidePublique" in ecran ? texte(ecran.aidePublique, "ecrans[].aidePublique") : null,
 }));
 
 const PATIENTS_ST13 = st13.patients.map((patient): PatientGabarit => {

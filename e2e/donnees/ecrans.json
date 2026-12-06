@@ -144,19 +144,22 @@
       "nom": "Connexion",
       "chemin": "/connexion",
       "titre": "Connexion",
-      "aide": false
+      "aide": false,
+      "aidePublique": "Aide — Connexion"
     },
     {
       "nom": "Mot de passe oublié",
       "chemin": "/connexion/mot-de-passe-oublie",
       "titre": "Mot de passe oublié",
-      "aide": false
+      "aide": false,
+      "aidePublique": "Aide — Mot de passe oublié"
     },
     {
       "nom": "Réinitialisation du mot de passe",
       "chemin": "/connexion/reinitialisation",
       "titre": "Nouveau mot de passe",
-      "aide": false
+      "aide": false,
+      "aidePublique": "Aide — Nouveau mot de passe"
     },
     {
       "nom": "Vitrine",
