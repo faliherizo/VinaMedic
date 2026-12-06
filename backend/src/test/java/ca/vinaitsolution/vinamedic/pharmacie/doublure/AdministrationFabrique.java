@@ -37,7 +37,7 @@ public final class AdministrationFabrique {
 
     public static Administration.Faits faits(PatientRef patient, Antimicrobien antimicrobien, LocalDateTime administreeLe) {
         return new Administration.Faits(patient, Optional.of(new SejourRef(UUID.randomUUID())), dose(antimicrobien, "4.5"),
-                administreeLe, new Prescription(Optional.of("Q8H"), Optional.of("ORD-77")));
+                administreeLe, new Prescription(Optional.of("Q8H"), Optional.of("ORD-77"), Optional.empty()));
     }
 
     /** Clé de l'administration {@code identifiant} reçue par le connecteur d'essai. */

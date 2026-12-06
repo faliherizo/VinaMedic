@@ -100,6 +100,6 @@ Rapports : `target/bdd/rapport.html` (lisible) et `target/bdd/rapport.json`.
 | [16-administrations-gespharx](scenarios/16-administrations-gespharx.md) | RAS de GespharX au jour près, correspondances, quarantaine, rejeu, annulation | EF-21, EF-22, EF-25 | VM-04, VM-04b |
 | [17-antibiogrammes](scenarios/17-antibiogrammes.md) | ORU de Softmic, versions préliminaire, finale, corrigée ; quarantaine et rejeu | EF-22, EF-18 | VM-05 |
 | [18-antibiogrammes-cumules](scenarios/18-antibiogrammes-cumules.md) | Premier isolat, seuil minimal, filtres, exports, paramètres | EF-18, EF-03 | VM-14 |
-| [19-consommation](scenarios/19-consommation.md) | DDD, DOT, LOT pour 1 000 jours-présence ; antibiotiques avant et pendant l'infection | EF-08, EF-26 | VM-07 |
+| [19-consommation](scenarios/19-consommation.md) | DDD, DOT, LOT pour 1 000 jours-présence ; par médecin prescripteur ; antibiotiques avant et pendant l'infection | EF-08, EF-26, EF-04, EF-07 | VM-07, VM-18 |
 | [20-ligne-du-temps](scenarios/20-ligne-du-temps.md) | Séjours, antibiotiques, cultures, analyses suivies ; consultation consignée | EF-12, EF-34 | VM-08 |
 | [21-depistage](scenarios/21-depistage.md) | Règles versionnées approuvées par une autre personne, alertes, avertissements, actions | EF-10, EF-11, EF-23, EF-24, EF-29, EF-03 | VM-10 |

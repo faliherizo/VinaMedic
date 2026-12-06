@@ -12,13 +12,13 @@ const FENETRE = { du: "2026-07-01", au: "2026-07-05", lot: 0, molecules: [] };
 describe("ConsommationGatewayHttp", () => {
   it("calcule avec les filtres en paramètres répétés, encodés, et la taille de page commune", async () => {
     // Arrange
-    const chemin = "/api/v1/consommation/indicateurs?du=2026-07-01&au=2026-07-10&unite=a&unite=b+c&classeAtc=J01D&regrouperPar=UNITE&page=2"
+    const chemin = "/api/v1/consommation/indicateurs?du=2026-07-01&au=2026-07-10&unite=a&unite=b+c&classeAtc=J01D&medecin=1234567&regrouperPar=UNITE&page=2"
       + "&taille=10";
     const http = new ClientHttpFactice({ [chemin]: () => VIDE });
 
     // Act
     const consommation = await new ConsommationGatewayHttp(http).calculer({ du: "2026-07-01", au: "2026-07-10", installations: [],
-      unites: ["a", "b c"], molecules: [], classesAtc: ["J01D"], voies: [], regrouperPar: ["UNITE"], page: 2 });
+      unites: ["a", "b c"], molecules: [], classesAtc: ["J01D"], voies: [], medecins: ["1234567"], regrouperPar: ["UNITE"], page: 2 });
 
     // Assert
     expect(consommation).toMatchObject({ joursPresence: 22, lignes: { page: 2, total: 0 } });
@@ -57,6 +57,6 @@ describe("ConsommationGatewayHttp", () => {
 
     // Act & Assert
     await expect(new ConsommationGatewayHttp(http).calculer({ du: "2026-07-01", au: "2026-07-10", installations: [], unites: [], molecules: [],
-      classesAtc: [], voies: [], regrouperPar: [], page: 1 })).rejects.toMatchObject({ statut: 400, erreurs: [{ champ: "au" }] });
+      classesAtc: [], voies: [], medecins: [], regrouperPar: [], page: 1 })).rejects.toMatchObject({ statut: 400, erreurs: [{ champ: "au" }] });
   });
 });

@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinamedic.commun.domaine.exception.ValidationEchouee;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -15,7 +16,7 @@ import java.util.regex.Pattern;
  * plus {@value #VALEURS_MAXIMUM} valeurs par filtre ; toutes les erreurs sont rapportées en une fois, champ par champ.
  */
 public record FiltresConsommation(Set<UUID> installations, Set<UUID> unites, Set<String> molecules, Set<String> classesAtc,
-                                  Set<String> voies) {
+                                  Set<String> voies, Set<String> medecins) {
 
     public static final int VALEURS_MAXIMUM = 50;
     static final String TROP_DE_VALEURS = "consommation.filtre.trop-de-valeurs";
@@ -30,19 +31,21 @@ public record FiltresConsommation(Set<UUID> installations, Set<UUID> unites, Set
         molecules = Set.copyOf(molecules);
         classesAtc = Set.copyOf(classesAtc);
         voies = Set.copyOf(voies);
+        medecins = Set.copyOf(medecins);
         List<ErreurChamp> erreurs = new ArrayList<>();
         borner(erreurs, "installation", installations);
         borner(erreurs, "unite", unites);
         verifier(erreurs, "molecule", molecules, new Forme(CodeDimension::estValide, MOLECULE_INVALIDE));
         verifier(erreurs, "classeAtc", classesAtc, new Forme(prefixe -> PREFIXE_ATC.matcher(prefixe).matches(), CLASSE_INVALIDE));
         verifier(erreurs, "voie", voies, new Forme(CodeDimension::estValide, VOIE_INVALIDE));
+        verifier(erreurs, "medecin", medecins, new Forme(Medecin::estValide, Medecin.INVALIDE));
         if (!erreurs.isEmpty()) {
             throw new ValidationEchouee(erreurs);
         }
     }
 
     public static FiltresConsommation aucun() {
-        return new FiltresConsommation(Set.of(), Set.of(), Set.of(), Set.of(), Set.of());
+        return new FiltresConsommation(Set.of(), Set.of(), Set.of(), Set.of(), Set.of(), Set.of());
     }
 
     /** La molécule (code et code ATC) appartient-elle à la population des molécules demandées ? */
@@ -59,6 +62,11 @@ public record FiltresConsommation(Set<UUID> installations, Set<UUID> unites, Set
     /** Un filtre de molécule ou de classe ATC restreint-il les antimicrobiens lus ? */
     public boolean restreintLesMolecules() {
         return !molecules.isEmpty() || !classesAtc.isEmpty();
+    }
+
+    /** Sous un filtre de médecin, une dose sans prescripteur transmis n'appartient pas à la population (VM-18). */
+    public boolean retientMedecin(Optional<Medecin> medecin) {
+        return medecins.isEmpty() || medecin.filter(prescripteur -> medecins.contains(prescripteur.identifiant())).isPresent();
     }
 
     public boolean retientVoie(String voie) {

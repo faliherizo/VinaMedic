@@ -23,3 +23,9 @@ databaseChangeLog:
   - include:
       file: schema-004-reprise.sql
       relativeToChangelogFile: true
+  - include:
+      file: schema-005-prescripteur.sql
+      relativeToChangelogFile: true
+  - include:
+      file: demo-vm18-prescripteurs.sql
+      relativeToChangelogFile: true

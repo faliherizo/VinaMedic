@@ -3127,14 +3127,17 @@
       "afficher": "Afficher la consommation",
       "aucuneValeur": "Aucune valeur proposée.",
       "installationDe": "{{code}} — {{nom}}",
-      "uniteDe": "{{installation}} — {{unite}}"
+      "uniteDe": "{{installation}} — {{unite}}",
+      "medecin": "Médecins prescripteurs (identifiants)",
+      "aideMedecin": "Un ou plusieurs identifiants de médecin transmis par la pharmacie, séparés par des espaces ou des virgules (ex. 1234567)."
     },
     "axe": {
       "INSTALLATION": "Installation",
       "UNITE": "Unité",
       "MOLECULE": "Molécule",
       "CLASSE_ATC": "Classe ATC",
-      "VOIE": "Voie"
+      "VOIE": "Voie",
+      "MEDECIN": "Médecin prescripteur"
     },
     "colonne": {
       "population": "Population",
@@ -3182,7 +3185,8 @@
       "classeAtcInvalide": "Chaque préfixe ATC suit les niveaux de l'ATC, de 1 à 7 caractères (J, J01, J01D, J01DD, J01DD04) : corrigez le préfixe.",
       "tropDeValeurs": "Choisissez au plus 50 valeurs pour ce filtre.",
       "joursHorsBornes": "Saisissez un nombre entier de jours, de 1 à 365.",
-      "filtreRefuse": "Valeur refusée : corrigez ce filtre."
+      "filtreRefuse": "Valeur refusée : corrigez ce filtre.",
+      "medecinInvalide": "Chaque identifiant de médecin compte de 1 à 60 caractères : lettres, chiffres, point, tiret ou soulignement. Corrigez l'identifiant."
     },
     "infection": {
       "titre": "Antibiotiques avant et pendant l'infection",
@@ -3215,7 +3219,8 @@
         "voies": "Voies"
       }
     },
-    "noteAttribution": "La somme des lignes par unité peut différer du total : une dose est attribuée à l'unité où se trouvait l'usager à l'instant de l'administration, un jour-présence à l'unité où il se trouvait à minuit ; DOT et LOT d'une journée partagée entre deux unités comptent dans chacune, une seule fois au total."
+    "noteAttribution": "La somme des lignes par unité peut différer du total : une dose est attribuée à l'unité où se trouvait l'usager à l'instant de l'administration, un jour-présence à l'unité où il se trouvait à minuit ; DOT et LOT d'une journée partagée entre deux unités comptent dans chacune, une seule fois au total.",
+    "medecinNomme": "{{nom}} ({{identifiant}})"
   },
   "listesTravail": {
     "titre": "Listes de travail",
@@ -3632,7 +3637,8 @@
       "types": "Types d'intervention",
       "organismes": "Organismes",
       "antimicrobiens": "Antimicrobiens testés",
-      "evenements": "Organismes événements (ex. C. difficile)"
+      "evenements": "Organismes événements (ex. C. difficile)",
+      "medecins": "Médecins prescripteurs"
     },
     "regroupement": {
       "MOLECULE": "Par antimicrobien",
@@ -3645,13 +3651,15 @@
       "INSTALLATION_TRIMESTRE": "Par installation et trimestre",
       "INSTALLATION_MOIS": "Par installation et mois",
       "UNITE_TRIMESTRE": "Par unité et trimestre",
-      "UNITE_MOIS": "Par unité et mois"
+      "UNITE_MOIS": "Par unité et mois",
+      "MEDECIN": "Par médecin prescripteur"
     },
     "colonne": {
       "molecule": "Antimicrobien",
       "classe_atc": "Classe ATC",
       "unite": "Unité de soins",
       "installation": "Installation",
+      "medecin": "Médecin prescripteur",
       "ddd": "DDD",
       "dot": "DOT",
       "lot": "LOT",

@@ -4,7 +4,7 @@ import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { valeurDuChamp } from "../../../commun/ui/composant/ChampFormulaire";
 import { useDimensionsConsommation } from "../../application/cas-utilisation/useConsommation";
 import type { DimensionsConsommation, FiltresConsommation } from "../../domaine/modele/Consommation";
-import { AXES, axesRetenus, classesAtcSaisies } from "../../domaine/regle/filtres";
+import { AXES, axesRetenus, classesAtcSaisies, medecinsSaisis } from "../../domaine/regle/filtres";
 import { libelleLieu, libelleMolecule } from "../../domaine/regle/formatage";
 import { ChampSaisie } from "./ChampSaisie";
 import { GroupeCases } from "./GroupeCases";
@@ -19,7 +19,7 @@ interface Proprietes {
 }
 
 /** Filtres de la population, repliables ; ouverts d'office dès qu'un filtre est actif ou refusé. */
-const FILTRES_POPULATION = ["installation", "unite", "molecule", "classeAtc", "voie"] as const;
+const FILTRES_POPULATION = ["installation", "unite", "molecule", "classeAtc", "voie", "medecin"] as const;
 
 /** Les cases cochées d'un filtre : `getAll` rend des textes (le formulaire ne porte aucun fichier). */
 function filtresSoumis(donnees: FormData): FiltresConsommation {
@@ -27,7 +27,7 @@ function filtresSoumis(donnees: FormData): FiltresConsommation {
   return {
     du: valeurDuChamp(donnees, "du"), au: valeurDuChamp(donnees, "au"), installations: valeurs("installation"), unites: valeurs("unite"),
     molecules: valeurs("molecule"), classesAtc: classesAtcSaisies(valeurDuChamp(donnees, "classeAtc")), voies: valeurs("voie"),
-    regrouperPar: axesRetenus(valeurs("regrouperPar")), page: 1,
+    medecins: medecinsSaisis(valeurDuChamp(donnees, "medecin")), regrouperPar: axesRetenus(valeurs("regrouperPar")), page: 1,
   };
 }
 
@@ -54,7 +54,7 @@ function CasesDimensions({ dimensions, filtres, messages }: { readonly dimension
 function FiltresPopulation({ filtres, messages }: { readonly filtres: FiltresConsommation; readonly messages: Messages }) {
   const { t } = useTranslation();
   const dimensions = useDimensionsConsommation();
-  const actifs = [filtres.installations, filtres.unites, filtres.molecules, filtres.classesAtc, filtres.voies]
+  const actifs = [filtres.installations, filtres.unites, filtres.molecules, filtres.classesAtc, filtres.voies, filtres.medecins]
     .filter((valeurs) => valeurs.length > 0).length;
   const estOuvert = actifs > 0 || FILTRES_POPULATION.some((nom) => messages[nom] !== undefined);
   return (
@@ -65,6 +65,8 @@ function FiltresPopulation({ filtres, messages }: { readonly filtres: FiltresCon
       {dimensions.data !== undefined && <CasesDimensions dimensions={dimensions.data} filtres={filtres} messages={messages} />}
       <ChampSaisie libelle={t("consommation.filtres.classeAtc")} nom="classeAtc" defaultValue={filtres.classesAtc.join(" ")}
         aide={t("consommation.filtres.aideClasseAtc")} message={messages["classeAtc"]} />
+      <ChampSaisie libelle={t("consommation.filtres.medecin")} nom="medecin" defaultValue={filtres.medecins.join(" ")}
+        aide={t("consommation.filtres.aideMedecin")} message={messages["medecin"]} />
     </details>
   );
 }

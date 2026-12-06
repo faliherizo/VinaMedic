@@ -10,8 +10,8 @@ const CONSOMMATION: ConsommationDto = {
   total: { ddd: 9.1, dot: 13, lot: 12, administrations: 17, administrationsSansDdd: 2 },
   lignes: { page: 1, taille: 10, total: 2, totalPages: 1, elements: [
     { installation: { id: "h1", code: "H1", nom: "Hôpital 1" }, unite: { id: "u-a" }, molecule: { code: "AMOX" }, classeAtc: "J01CA04",
-      voie: "PO", joursPresence: 9, indicateurs: INDICATEURS },
-    { installation: null, joursPresence: 0, indicateurs: { ...INDICATEURS, dddPour1000: null } },
+      voie: "PO", medecin: { identifiant: "1234567", nom: "Tremblay, Anne" }, joursPresence: 9, indicateurs: INDICATEURS },
+    { installation: null, medecin: { identifiant: "7654321" }, joursPresence: 0, indicateurs: { ...INDICATEURS, dddPour1000: null } },
   ] },
   nonCalculables: [{ motif: "DDD_ABSENTE", administrations: 1, molecules: ["FOSFO"] }],
 };
@@ -34,11 +34,11 @@ describe("mappeurConsommation", () => {
 
     // Assert
     expect(complete).toEqual({ installation: { id: "h1", code: "H1", nom: "Hôpital 1" }, unite: { id: "u-a", code: null, nom: null },
-      molecule: { code: "AMOX", abreviation: null, libelles: {}, classeAtc: null }, classeAtc: "J01CA04", voie: "PO", joursPresence: 9,
-      indicateurs: { ddd: 3.69, dot: 6, lot: 6, dddPour1000: 410.05, dotPour1000: 666.67, lotPour1000: 666.67, administrations: 7,
+      molecule: { code: "AMOX", abreviation: null, libelles: {}, classeAtc: null }, classeAtc: "J01CA04", voie: "PO",
+      medecin: { identifiant: "1234567", nom: "Tremblay, Anne" }, joursPresence: 9, indicateurs: { ddd: 3.69, dot: 6, lot: 6, dddPour1000: 410.05, dotPour1000: 666.67, lotPour1000: 666.67, administrations: 7,
         administrationsSansDdd: 0 } });
     expect(partielle).toMatchObject({ installation: null, unite: null, molecule: null, classeAtc: null, voie: null,
-      indicateurs: { dddPour1000: null } });
+      medecin: { identifiant: "7654321", nom: null }, indicateurs: { dddPour1000: null } });
   });
 
   it("convertit les dimensions proposées aux filtres", () => {

@@ -25,7 +25,7 @@ export function indicateurs(valeurs: Partial<IndicateursConsommation>): Indicate
 }
 
 function ligne(valeurs: Partial<LigneConsommation>): LigneConsommation {
-  return { installation: null, unite: null, molecule: null, classeAtc: null, voie: null, joursPresence: 22, indicateurs: indicateurs({}),
+  return { installation: null, unite: null, molecule: null, classeAtc: null, voie: null, medecin: null, joursPresence: 22, indicateurs: indicateurs({}),
     ...valeurs };
 }
 
@@ -55,6 +55,16 @@ export const PAR_MOLECULE_ET_VOIE: ResultatMemoire = {
     ligne({ molecule: AMOX, voie: "PO", indicateurs: indicateurs({ ddd: 4, dddPour1000: 181.82, dot: 4, dotPour1000: 181.82, lot: 4,
       lotPour1000: 181.82, administrations: 5 }) }),
     ligne({ molecule: VANCO, voie: null, indicateurs: indicateurs({ ddd: 1.625, dddPour1000: 73.86, dot: 2, administrations: 3 }) }),
+  ],
+};
+
+/** Ventilé par médecin prescripteur (VM-18) : un médecin nommé, un médecin sans nom transmis, des doses sans prescripteur. */
+export const PAR_MEDECIN: ResultatMemoire = {
+  joursPresence: 22, total: TOTAL, nonCalculables: [],
+  lignes: [
+    ligne({ medecin: { identifiant: "1234567", nom: "Tremblay, Anne" }, indicateurs: indicateurs({ ddd: 4, dot: 4, administrations: 8 }) }),
+    ligne({ medecin: { identifiant: "7654321", nom: null }, indicateurs: indicateurs({ ddd: 3, dot: 3, administrations: 6 }) }),
+    ligne({ medecin: null, indicateurs: indicateurs({ ddd: 2.1, dot: 6, administrations: 3 }) }),
   ],
 };
 

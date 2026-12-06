@@ -8,6 +8,7 @@ import ca.vinaitsolution.vinamedic.integration.domaine.valeur.MessagePharmacieIn
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -33,6 +34,7 @@ final class AnalyseurPharmacie {
     static final int LONGUEUR_CODE = 100;
     static final int LONGUEUR_QUANTITE = 20;
     static final int LONGUEUR_TABLE = 10;
+    static final int LONGUEUR_NOM = 120;
 
     private AnalyseurPharmacie() {
     }
@@ -84,7 +86,7 @@ final class AnalyseurPharmacie {
         String execute = exiger(premiere(orc, 3), LONGUEUR_CODE);
         String voie = segment(ordre, "RXR").map(rxr -> premiere(rxr, 1)).filter(code -> !code.isEmpty())
                 .orElseThrow(AnalyseurHl7::illisible);
-        Contexte contexte = new Contexte(execute, ordonnance, frequence(ordre), exiger(voie, LONGUEUR_CODE));
+        Contexte contexte = new Contexte(execute, ordonnance, frequence(ordre), exiger(voie, LONGUEUR_CODE), prescripteur(orc));
         List<MessageAdministration.Dose> doses = ordre.stream().filter(segment -> "RXA".equals(segment[0]))
                 .map(rxa -> dose(contexte, rxa)).toList();
         if (doses.isEmpty()) {
@@ -98,7 +100,20 @@ final class AnalyseurPharmacie {
         MessageAdministration.Produit produit = new MessageAdministration.Produit(exiger(premiere(rxa, 5), LONGUEUR_CODE),
                 quantite(champ(rxa, 6)), exiger(premiere(rxa, 7), LONGUEUR_CODE), contexte.voie());
         return new MessageAdministration.Dose(identifiant, contexte.ordonnance(), contexte.frequence(),
-                AnalyseurHl7.horodatage(champ(rxa, 3)), produit, table(premiere(rxa, 20)), table(premiere(rxa, 21)));
+                AnalyseurHl7.horodatage(champ(rxa, 3)), produit, table(premiere(rxa, 20)), table(premiere(rxa, 21)),
+                contexte.prescripteur());
+    }
+
+    /**
+     * Médecin prescripteur de l'ordre (ORC-12, XCN) : identifiant (ORC-12.1, borné), nom « famille, prénom » (ORC-12.2, ORC-12.3,
+     * borné) ; absent si ORC-12.1 est vide. Un champ trop long rend le message illisible, comme les autres identifiants.
+     */
+    static Optional<MessageAdministration.Prescripteur> prescripteur(String[] orc) {
+        String[] composantes = composantes(champ(orc, 12));
+        Optional<String> identifiant = borne(composantes[0], LONGUEUR_ORDONNANCE);
+        Optional<String> nom = borne(String.join(", ", Arrays.stream(composantes).skip(1).limit(2)
+                .filter(partie -> !partie.isBlank()).toList()), LONGUEUR_NOM);
+        return identifiant.map(code -> new MessageAdministration.Prescripteur(code, nom));
     }
 
     /**
@@ -153,6 +168,7 @@ final class AnalyseurPharmacie {
     }
 
     /** Ce que l'ordre (ORC, TQ1/RXE, RXR) apporte à chacune de ses doses. */
-    private record Contexte(String execute, Optional<String> ordonnance, Optional<String> frequence, String voie) {
+    private record Contexte(String execute, Optional<String> ordonnance, Optional<String> frequence, String voie,
+                            Optional<MessageAdministration.Prescripteur> prescripteur) {
     }
 }

@@ -9,7 +9,8 @@ package ca.vinaitsolution.vinamedic.pharmacie.infrastructure.persistance.sql;
 public final class AdministrationsPopulationSql {
 
     private static final String COLONNES = "SELECT a.patient_id, a.sejour_id, a.antimicrobien_code, a.quantite, a.unite, a.voie, "
-            + "a.administree_le, a.jour FROM pharmacie.administration a WHERE a.locataire_id = :locataire ";
+            + "a.administree_le, a.jour, a.prescripteur_source, a.prescripteur_nom FROM pharmacie.administration a "
+            + "WHERE a.locataire_id = :locataire ";
 
     private static final String EN_VIGUEUR = "AND a.action <> 'ANNULATION' AND a.jour BETWEEN :du AND :au "
             + "AND NOT EXISTS (SELECT 1 FROM pharmacie.administration c WHERE c.locataire_id = a.locataire_id "

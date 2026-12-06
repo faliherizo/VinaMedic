@@ -51,7 +51,7 @@ public class ConsommationController {
         ConsommationVue vue = calcul.traiter(new CalculerConsommationRequete(contexte.locataireId(),
                 new CriteresConsommationVue(du, au, Set.copyOf(filtres.installation()), Set.copyOf(filtres.unite()),
                         Set.copyOf(filtres.molecule()), Set.copyOf(filtres.classeAtc()), Set.copyOf(filtres.voie()),
-                        filtres.regrouperPar())));
+                        filtres.regrouperPar(), Set.copyOf(filtres.medecin()))));
         return ConsommationMappeur.consommation(vue, vue.page(pagination));
     }
 

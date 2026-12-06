@@ -68,7 +68,7 @@ class SourceCorrelationTest {
         Optional<LieuConsommationVue> nomme = Optional.of(new LieuConsommationVue(lieu, Optional.of("7N"), Optional.of("Hôpital Nord")));
         return new LigneConsommationVue(nomme, nomme, Optional.empty(), Optional.empty(), Optional.empty(), joursPresence,
                 new IndicateursConsommationVue(BigDecimal.ONE, 1, 1, Optional.empty(), Optional.ofNullable(dot).map(BigDecimal::new),
-                        Optional.empty(), 1, 0));
+                        Optional.empty(), 1, 0), Optional.empty());
     }
 
     /** Consommation simulée : la ligne de chaque tranche, rang par rang (la dernière se répète). */
@@ -156,7 +156,7 @@ class SourceCorrelationTest {
     void doitIgnorerLesLignesSansLieuNiJoursPresenceEtRegrouperParInstallationEtTrimestreParDefaut() {
         // Arrange
         LigneConsommationVue sansLieu = new LigneConsommationVue(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(),
-                Optional.empty(), 100, ligne(NORD, 1, "1").indicateurs());
+                Optional.empty(), 100, ligne(NORD, 1, "1").indicateurs(), Optional.empty());
         SourceCorrelationAdaptateur source = new SourceCorrelationAdaptateur(consommation(rang -> List.of(sansLieu, ligne(NORD, 0, "1"),
                 ligne(NORD, 10, "2"))), new ResistancesFixes(filtres -> List.of(), filtres -> List.of()), AUCUN_EVENEMENT);
 

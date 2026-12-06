@@ -11,7 +11,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const JOURS_MAXIMAUX = 366;
 
 export const TYPES: readonly TypeRapport[] = [
-  { type: "CONSOMMATION", filtres: ["installations", "unites", "molecules", "classesAtc"], regroupements: ["MOLECULE", "CLASSE_ATC", "UNITE", "INSTALLATION"] },
+  { type: "CONSOMMATION", filtres: ["installations", "unites", "molecules", "classesAtc", "medecins"],
+    regroupements: ["MOLECULE", "CLASSE_ATC", "UNITE", "INSTALLATION", "MEDECIN"] },
   { type: "ALERTES", filtres: ["regles"], regroupements: ["REGLE"] },
   { type: "INTERVENTIONS", filtres: ["types"], regroupements: ["TYPE_RESULTAT"] },
   { type: "RESISTANCE", filtres: ["organismes", "antimicrobiens"], regroupements: ["ORGANISME_ANTIMICROBIEN"] },
@@ -39,6 +40,7 @@ export const CORRELATIONS: TableauRapport = { type: "CORRELATION",
 export const VALEURS: Readonly<Record<string, readonly ValeurFiltre[]>> = {
   installations: [{ valeur: "11111111-1111-4111-8111-111111111111", libelles: { "fr-CA": "Hôpital Nord" } }],
   unites: [], molecules: [], classesAtc: [], antimicrobiens: [], evenements: [],
+  medecins: [{ valeur: "1234567", libelles: { "fr-CA": "Tremblay, Anne (1234567)" } }],
   regles: [{ valeur: "DUREE", libelles: { "fr-CA": "Durée de traitement" } }, { valeur: "DOSE", libelles: { "fr-CA": "Dose" } }],
   organismes: [{ valeur: "22222222-2222-4222-8222-222222222222", libelles: { "fr-CA": "Escherichia coli", "en-CA": "Escherichia coli" } }],
   types: [["DESESCALADE", "Désescalade"], ["ARRET", "Arrêt du traitement"], ["VOIE", "Changement de voie"], ["DOSE", "Ajustement de dose"],

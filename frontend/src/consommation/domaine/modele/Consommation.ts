@@ -1,14 +1,15 @@
 import type { Libelles } from "../../../commun/domaine/modele/Libelles";
 
 /** Axes de ventilation du calcul (VM-07 §5) : ensemble fermé défini par le code, jamais une donnée du tenant (ADR 0005). */
-export type AxeRegroupement = "INSTALLATION" | "UNITE" | "MOLECULE" | "CLASSE_ATC" | "VOIE";
+export type AxeRegroupement = "INSTALLATION" | "UNITE" | "MOLECULE" | "CLASSE_ATC" | "VOIE" | "MEDECIN";
 
 /** Motifs d'une administration non calculable (VM-07 §1) : ensemble fermé du calcul. */
 export type MotifNonCalculable = "DDD_ABSENTE" | "UNITE_NON_CONVERTIBLE" | "SEJOUR_INCONNU" | "HORS_SEJOUR_NON_ATTRIBUABLE";
 
 /**
  * Filtres combinés de l'écran (EF-04), portés par l'URL : en ET entre eux, en OU entre les valeurs d'un même filtre. Dates ISO
- * (jours inclus), identifiants d'installation et d'unité, codes d'antimicrobien, préfixes ATC, codes de voie.
+ * (jours inclus), identifiants d'installation et d'unité, codes d'antimicrobien, préfixes ATC, codes de voie, identifiants de
+ * médecin prescripteur (VM-18, EF-07).
  */
 export interface FiltresConsommation {
   readonly du: string;
@@ -18,6 +19,7 @@ export interface FiltresConsommation {
   readonly molecules: readonly string[];
   readonly classesAtc: readonly string[];
   readonly voies: readonly string[];
+  readonly medecins: readonly string[];
   readonly regrouperPar: readonly AxeRegroupement[];
   readonly page: number;
 }
@@ -35,6 +37,12 @@ export interface MoleculeConsommation {
   readonly abreviation: string | null;
   readonly libelles: Libelles;
   readonly classeAtc: string | null;
+}
+
+/** Médecin prescripteur transmis par la pharmacie (ORC-12) : identifiant chez la source, nom s'il a été transmis. */
+export interface MedecinConsommation {
+  readonly identifiant: string;
+  readonly nom: string | null;
 }
 
 /** Numérateurs et indicateurs pour 1 000 jours-présence ; un indicateur est nul quand le dénominateur l'est. */
@@ -56,6 +64,7 @@ export interface LigneConsommation {
   readonly molecule: MoleculeConsommation | null;
   readonly classeAtc: string | null;
   readonly voie: string | null;
+  readonly medecin: MedecinConsommation | null;
   readonly joursPresence: number;
   readonly indicateurs: IndicateursConsommation;
 }

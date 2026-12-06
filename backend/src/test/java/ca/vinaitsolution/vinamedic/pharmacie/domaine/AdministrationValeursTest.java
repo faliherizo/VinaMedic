@@ -9,6 +9,7 @@ import ca.vinaitsolution.vinamedic.pharmacie.domaine.exception.UsagerIntrouvable
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.ActionAdministration;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.OrigineAdministration;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.PeriodeJours;
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.Prescripteur;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.Prescription;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.QuantiteAdministree;
 import org.junit.jupiter.api.Test;
@@ -126,11 +127,28 @@ class AdministrationValeursTest {
     @Test
     void doitAdmettreUnePrescriptionAbsenteOuBornee() {
         // Act
-        Prescription prescription = new Prescription(Optional.of("Q8H"), Optional.of("X".repeat(60)));
+        Prescription prescription = new Prescription(Optional.of("Q8H"), Optional.of("X".repeat(60)), Optional.empty());
 
         // Assert
         assertThat(prescription.frequence()).contains("Q8H");
         assertThat(Prescription.AUCUNE.ordonnance()).isEmpty();
+    }
+
+    @ParameterizedTest(name = "prescripteur « {0} », « {1} » refusé")
+    @CsvSource({"'',Tremblay", "1234567,''"})
+    void doitRefuserUnPrescripteurInvalide(String identifiant, String nom) {
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new Prescripteur(identifiant, Optional.of(nom)))
+                .extracting(ValidationEchouee::erreurs).asList().containsExactly(new ErreurChamp("prescripteur", Prescripteur.INVALIDE));
+    }
+
+    @Test
+    void doitAccepterUnPrescripteurSansNom() {
+        // Act
+        Prescripteur prescripteur = new Prescripteur("1234567", Optional.empty());
+
+        // Assert
+        assertThat(new Prescription(Optional.empty(), Optional.empty(), Optional.of(prescripteur)).prescripteur()).contains(prescripteur);
     }
 
     @ParameterizedTest(name = "{2} refusée")
@@ -138,7 +156,7 @@ class AdministrationValeursTest {
     void doitRefuserUnePrescriptionInvalideEnNommantLeChamp(String frequence, String ordonnance, String champ) {
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class)
-                .isThrownBy(() -> new Prescription(Optional.of(frequence), Optional.of(ordonnance)))
+                .isThrownBy(() -> new Prescription(Optional.of(frequence), Optional.of(ordonnance), Optional.empty()))
                 .extracting(ValidationEchouee::erreurs).asList().containsExactly(new ErreurChamp(champ, Prescription.INVALIDE));
     }
 

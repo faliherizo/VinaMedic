@@ -107,7 +107,7 @@ class RecevoirAdministrationGestionnaireTest {
 
     private AdministrationRecueVue recue(String action, boolean estAdministree, AdministrationRecueVue.Dose dose) {
         return new AdministrationRecueVue(patient, Optional.of(sejour), new AdministrationRecueVue.Source("GESPHARX-HULL",
-                "GESPHARX", "EXE-77-1", "MSG-" + action), action, estAdministree, dose, MATIN, Optional.of("Q8H"), Optional.of("ORD-77"));
+                "GESPHARX", "EXE-77-1", "MSG-" + action), action, estAdministree, dose, MATIN, Optional.of("Q8H"), Optional.of("ORD-77"), Optional.empty());
     }
 
     private static AdministrationRecueVue.Dose dose(String medicament, String quantite, String unite, String voie) {
@@ -148,7 +148,7 @@ class RecevoirAdministrationGestionnaireTest {
         // Arrange
         AdministrationRecueVue sansSejour = new AdministrationRecueVue(patient, Optional.empty(),
                 new AdministrationRecueVue.Source("GESPHARX-HULL", "GESPHARX", "EXE-9", "MSG-9"), "AJOUT", true, dose(), MATIN, Optional.empty(),
-                Optional.empty());
+                Optional.empty(), Optional.empty());
 
         // Act
         recevoir(sansSejour);

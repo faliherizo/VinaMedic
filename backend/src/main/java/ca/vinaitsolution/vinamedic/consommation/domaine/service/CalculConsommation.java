@@ -57,7 +57,8 @@ public final class CalculConsommation {
     private void ajouter(Dose dose) {
         FiltresConsommation filtres = demande.filtres();
         Molecule molecule = sources.molecule(dose.molecule());
-        if (!demande.periode().contient(dose.jour()) || !filtres.retient(molecule) || !filtres.retientVoie(dose.voie())) {
+        if (!demande.periode().contient(dose.jour()) || !filtres.retient(molecule) || !filtres.retientVoie(dose.voie())
+                || !filtres.retientMedecin(dose.medecin())) {
             return;
         }
         Optional<Lieu> lieu = attribution.lieuDe(dose);
@@ -84,7 +85,7 @@ public final class CalculConsommation {
         valorisation.motif().ifPresent(motif -> signaler(motif, molecule));
         total.ajouter(dose, valorisation);
         if (!demande.axes().isEmpty()) {
-            lignes.computeIfAbsent(CleLigne.de(demande.axes(), lieu, molecule, dose.voie()), cle -> new Cumul())
+            lignes.computeIfAbsent(CleLigne.de(demande.axes(), lieu, molecule, dose), cle -> new Cumul())
                     .ajouter(dose, valorisation);
         }
     }

@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinamedic.integration.application.commande.gestionnaire;
 
+import ca.vinaitsolution.vinamedic.pharmacie.application.vue.PrescripteurVue;
 import ca.vinaitsolution.vinamedic.commun.domaine.exception.ExceptionMetier;
 import ca.vinaitsolution.vinamedic.integration.domaine.entite.Connecteur;
 import ca.vinaitsolution.vinamedic.integration.domaine.exception.DoseNonPriseEnCharge;
@@ -92,7 +93,8 @@ public class TraitementPharmacieGestionnaire {
         return new AdministrationRecueVue(porteur.usager().patient(), porteur.usager().sejour(), new AdministrationRecueVue.Source(
                 porteur.connecteur(), porteur.systemeSource(), dose.identifiant(), porteur.controle()), action, estAdministree,
                 new AdministrationRecueVue.Dose(produit.codeMedicament(), produit.quantite(), produit.codeUnite(),
-                        produit.codeVoie()), dose.administreeLe(), dose.frequence(), dose.ordonnance());
+                        produit.codeVoie()), dose.administreeLe(), dose.frequence(), dose.ordonnance(),
+                dose.prescripteur().map(prescripteur -> new PrescripteurVue(prescripteur.identifiant(), prescripteur.nom())));
     }
 
     private String sejour(Connecteur connecteur, String numero, String patient) {

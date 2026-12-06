@@ -19,13 +19,13 @@ import java.util.Set;
 
 /**
  * Rapport de consommation (EF-07, DV-2.4) : DDD, DOT, LOT et leurs taux pour 1 000 jours-présence, triés par antibiotique, classe
- * ATC, unité ou installation ; le calcul de VM-07 (ADR 0047), lu par son port publié.
+ * ATC, unité, installation ou médecin prescripteur (VM-18) ; le calcul de VM-07 (ADR 0047), lu par son port publié.
  */
 @Component
 public class SourceConsommationAdaptateur implements SourceRapport {
 
-    static final List<String> FILTRES = List.of("installations", "unites", "molecules", "classesAtc");
-    static final List<String> REGROUPEMENTS = List.of("MOLECULE", "CLASSE_ATC", "UNITE", "INSTALLATION");
+    static final List<String> FILTRES = List.of("installations", "unites", "molecules", "classesAtc", "medecins");
+    static final List<String> REGROUPEMENTS = List.of("MOLECULE", "CLASSE_ATC", "UNITE", "INSTALLATION", "MEDECIN");
     private static final List<String> MESURES = List.of("ddd", "dot", "lot", "dddPour1000", "dotPour1000", "lotPour1000", "joursPresence");
 
     private final ConsommationAntimicrobiens consommation;
@@ -55,7 +55,7 @@ public class SourceConsommationAdaptateur implements SourceRapport {
         FiltresRapport filtres = execution.criteres().filtres();
         ConsommationVue calcul = consommation.calculer(locataire, new CriteresConsommationVue(execution.periode().du(),
                 execution.periode().au(), filtres.de("installations"), filtres.de("unites"), filtres.de("molecules"),
-                filtres.de("classesAtc"), Set.of(), List.of(axe)));
+                filtres.de("classesAtc"), Set.of(), List.of(axe), filtres.de("medecins")));
         List<TableauRapportVue.Colonne> colonnes = new ArrayList<>(List.of(new TableauRapportVue.Colonne(axe.toLowerCase(java.util.Locale.ROOT),
                 TableauRapportVue.Nature.TEXTE)));
         MESURES.forEach(mesure -> colonnes.add(new TableauRapportVue.Colonne(mesure, TableauRapportVue.Nature.NOMBRE)));
@@ -75,6 +75,8 @@ public class SourceConsommationAdaptateur implements SourceRapport {
             case "MOLECULE" -> ligne.molecule().map(molecule -> Cellules.libelle(molecule.libelles(), langue, molecule.code())).orElse("");
             case "CLASSE_ATC" -> ligne.classeAtc().orElse("");
             case "UNITE" -> Cellules.lieu(ligne.unite());
+            case "MEDECIN" -> ligne.medecin().map(medecin -> medecin.nom().map(nom -> nom + " (" + medecin.identifiant() + ")")
+                    .orElse(medecin.identifiant())).orElse("");
             default -> Cellules.lieu(ligne.installation());
         };
     }

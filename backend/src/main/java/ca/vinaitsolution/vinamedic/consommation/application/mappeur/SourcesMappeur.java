@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinamedic.consommation.application.mappeur;
 
+import ca.vinaitsolution.vinamedic.consommation.domaine.valeur.Medecin;
 import ca.vinaitsolution.vinamedic.consommation.domaine.valeur.DddDatee;
 import ca.vinaitsolution.vinamedic.consommation.domaine.valeur.Dose;
 import ca.vinaitsolution.vinamedic.consommation.domaine.valeur.Lieu;
@@ -33,7 +34,8 @@ public final class SourcesMappeur {
 
     public static Dose dose(AdministrationPopulationVue administration) {
         return new Dose(administration.patientId(), administration.sejourId(), new Dose.Produit(administration.antimicrobienCode(),
-                administration.voie(), administration.quantite(), administration.unite()), administration.administreeLe());
+                administration.voie(), administration.quantite(), administration.unite()), administration.administreeLe(),
+                administration.prescripteur().map(prescripteur -> new Medecin(prescripteur.identifiant(), prescripteur.nom())));
     }
 
     public static Presence presence(PresenceUniteVue presence) {

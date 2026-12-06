@@ -2,7 +2,7 @@
 
 | Exigences couvertes | Jeu de données | Étapes |
 |---|---|---|
-| EF-08 (DV-2.7), EF-26 (DV-2.25) — story [VM-07](../../../docs/stories/VM-07.md), [ADR 0047](../../../docs/adr/0047-consommation-calculee-a-la-lecture.md) | [`consommation.json`](../resources/donnees/consommation.json) | `EtapesConsommation`, `EtapesRequetes`, `EtapesCommunes` |
+| EF-08 (DV-2.7), EF-26 (DV-2.25), EF-04 et EF-07 par médecin prescripteur — stories [VM-07](../../../docs/stories/VM-07.md), [VM-18](../../../docs/stories/VM-18.md), [ADR 0047](../../../docs/adr/0047-consommation-calculee-a-la-lecture.md) | [`consommation.json`](../resources/donnees/consommation.json) | `EtapesConsommation`, `EtapesRequetes`, `EtapesCommunes` |
 
 **Ce que le client attend.** La consommation des antimicrobiens en DDD, DOT et LOT pour 1 000 jours-présence, par période,
 unité, molécule, classe ATC et voie (EF-08) ; pour un usager, les antibiotiques reçus avant une infection et pendant son
@@ -103,6 +103,31 @@ Fonctionnalité: Consommation des antimicrobiens pour 1 000 jours-présence
   Scénario: EF-08 — sans la permission de la consommation, les indicateurs sont refusés
     Quand « pharmacienne administrations » effectue « les indicateurs de juillet 2026 » du jeu « consommation »
     Alors la réponse a le statut 403
+```
+
+## Par médecin prescripteur (EF-04, EF-07 — VM-18)
+
+Le jeu de référence porte le médecin transmis en ORC-12 : la pipéracilline-tazobactam est prescrite par « Tremblay, Anne »
+(1234567), la vancomycine par 7654321 sans nom transmis ; les autres doses n'ont pas de prescripteur.
+
+```gherkin
+  Scénario: EF-07 — la consommation se ventile par médecin prescripteur, les doses sans prescripteur en tête
+    Quand « lectrice consommation » effectue « les indicateurs de juillet 2026 par médecin prescripteur » du jeu « consommation »
+    Alors la réponse a le statut 200
+    Et le champ « $.lignes.elements » compte 3 éléments
+    Et le champ « $.lignes.elements[*].medecin.identifiant » vaut « ["1234567","7654321"] »
+    Et le champ « $.lignes.elements[1].medecin.nom » vaut « Tremblay, Anne »
+    Et le champ « $.total.dddPour1000 » vaut « 413.69 »
+
+  Scénario: EF-04 — le filtre d'un médecin restreint la population à ses doses
+    Quand « lectrice consommation » effectue « les indicateurs de juillet 2026 du médecin 7654321 » du jeu « consommation »
+    Alors la réponse a le statut 200
+    Et le champ « $.total.dot » vaut « 2 »
+
+  Scénario: EF-04 — un identifiant de médecin mal formé est refusé sur son champ
+    Quand « lectrice consommation » effectue « les indicateurs de juillet 2026 d'un médecin mal formé » du jeu « consommation »
+    Alors la réponse a le statut 400
+    Et l'erreur nomme le champ « medecin » avec le code « consommation.filtre.medecin-invalide »
 ```
 
 ## Antibiotiques avant et pendant l'infection (EF-26)

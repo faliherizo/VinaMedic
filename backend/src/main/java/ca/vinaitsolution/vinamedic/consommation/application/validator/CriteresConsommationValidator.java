@@ -29,7 +29,7 @@ public final class CriteresConsommationValidator {
         Set<UUID> installations = identifiants(erreurs, "installation", criteres.installations());
         Set<UUID> unites = identifiants(erreurs, "unite", criteres.unites());
         Optional<FiltresConsommation> filtres = erreurs.champ(() -> new FiltresConsommation(installations, unites,
-                criteres.molecules(), criteres.classesAtc(), criteres.voies()));
+                criteres.molecules(), criteres.classesAtc(), criteres.voies(), criteres.medecins()));
         Optional<Set<AxeRegroupement>> axes = erreurs.champ(() -> AxeRegroupement.lire(criteres.axes()));
         erreurs.verifier();
         return new DemandeConsommation(periode.orElseThrow(), filtres.orElseThrow(), axes.orElseThrow());

@@ -12,7 +12,7 @@ import java.util.Set;
  * donnée du tenant (ADR 0005) : les valeurs de chaque dimension, elles, sont des données.
  */
 public enum AxeRegroupement {
-    INSTALLATION, UNITE, MOLECULE, CLASSE_ATC, VOIE;
+    INSTALLATION, UNITE, MOLECULE, CLASSE_ATC, VOIE, MEDECIN;
 
     static final String INVALIDE = "consommation.regroupement.invalide";
 

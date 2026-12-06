@@ -268,7 +268,7 @@ class JeuReferenceConsommationTest extends IntegrationPostgres {
     void doitServirLeMemeCalculAuPortPublie() {
         // Arrange
         CriteresConsommationVue criteres = new CriteresConsommationVue(LocalDate.of(2026, 7, 1), LocalDate.of(2026, 7, 10),
-                Set.of(), Set.of(), Set.of(), Set.of(), Set.of(), List.of("UNITE"));
+                Set.of(), Set.of(), Set.of(), Set.of(), Set.of(), List.of("UNITE"), Set.of());
 
         // Act
         ConsommationVue vue = port.calculer(new LocataireId(tenant), criteres);

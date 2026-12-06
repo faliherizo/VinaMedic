@@ -3127,14 +3127,17 @@
       "afficher": "Show antimicrobial use",
       "aucuneValeur": "No value available.",
       "installationDe": "{{code}} — {{nom}}",
-      "uniteDe": "{{installation}} — {{unite}}"
+      "uniteDe": "{{installation}} — {{unite}}",
+      "medecin": "Prescribing physicians (identifiers)",
+      "aideMedecin": "One or more physician identifiers sent by the pharmacy, separated by spaces or commas (e.g. 1234567)."
     },
     "axe": {
       "INSTALLATION": "Facility",
       "UNITE": "Unit",
       "MOLECULE": "Molecule",
       "CLASSE_ATC": "ATC class",
-      "VOIE": "Route"
+      "VOIE": "Route",
+      "MEDECIN": "Prescribing physician"
     },
     "colonne": {
       "population": "Population",
@@ -3182,7 +3185,8 @@
       "classeAtcInvalide": "Each ATC prefix follows the ATC levels, 1 to 7 characters (J, J01, J01D, J01DD, J01DD04): correct the prefix.",
       "tropDeValeurs": "Choose at most 50 values for this filter.",
       "joursHorsBornes": "Enter a whole number of days, from 1 to 365.",
-      "filtreRefuse": "Value rejected: correct this filter."
+      "filtreRefuse": "Value rejected: correct this filter.",
+      "medecinInvalide": "Each physician identifier has 1 to 60 characters: letters, digits, period, hyphen or underscore. Correct the identifier."
     },
     "infection": {
       "titre": "Antibiotics before and during the infection",
@@ -3215,7 +3219,8 @@
         "voies": "Routes"
       }
     },
-    "noteAttribution": "The sum of the unit rows may differ from the total: a dose is attributed to the unit where the patient was at the time of administration, a patient-day to the unit where the patient was at midnight; DOT and LOT of a day split between two units count in each, once in the total."
+    "noteAttribution": "The sum of the unit rows may differ from the total: a dose is attributed to the unit where the patient was at the time of administration, a patient-day to the unit where the patient was at midnight; DOT and LOT of a day split between two units count in each, once in the total.",
+    "medecinNomme": "{{nom}} ({{identifiant}})"
   },
   "listesTravail": {
     "titre": "Work lists",
@@ -3632,7 +3637,8 @@
       "types": "Intervention types",
       "organismes": "Organisms",
       "antimicrobiens": "Tested antimicrobials",
-      "evenements": "Event organisms (e.g. C. difficile)"
+      "evenements": "Event organisms (e.g. C. difficile)",
+      "medecins": "Prescribing physicians"
     },
     "regroupement": {
       "MOLECULE": "By antimicrobial",
@@ -3645,13 +3651,15 @@
       "INSTALLATION_TRIMESTRE": "By facility and quarter",
       "INSTALLATION_MOIS": "By facility and month",
       "UNITE_TRIMESTRE": "By unit and quarter",
-      "UNITE_MOIS": "By unit and month"
+      "UNITE_MOIS": "By unit and month",
+      "MEDECIN": "By prescribing physician"
     },
     "colonne": {
       "molecule": "Antimicrobial",
       "classe_atc": "ATC class",
       "unite": "Care unit",
       "installation": "Facility",
+      "medecin": "Prescribing physician",
       "ddd": "DDD",
       "dot": "DOT",
       "lot": "LOT",

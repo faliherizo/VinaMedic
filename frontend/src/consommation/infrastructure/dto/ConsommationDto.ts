@@ -4,7 +4,12 @@
  */
 export type DecimalDto = number | string;
 
-export type AxeDto = "INSTALLATION" | "UNITE" | "MOLECULE" | "CLASSE_ATC" | "VOIE";
+export type AxeDto = "INSTALLATION" | "UNITE" | "MOLECULE" | "CLASSE_ATC" | "VOIE" | "MEDECIN";
+
+export interface MedecinConsommationDto {
+  readonly identifiant: string;
+  readonly nom?: string | null;
+}
 
 export interface LieuConsommationDto {
   readonly id: string;
@@ -36,6 +41,7 @@ export interface LigneConsommationDto {
   readonly molecule?: MoleculeConsommationDto | null;
   readonly classeAtc?: string | null;
   readonly voie?: string | null;
+  readonly medecin?: MedecinConsommationDto | null;
   readonly joursPresence: number;
   readonly indicateurs: IndicateursConsommationDto;
 }

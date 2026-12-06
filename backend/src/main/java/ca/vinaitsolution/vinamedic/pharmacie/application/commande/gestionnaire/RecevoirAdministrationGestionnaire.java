@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinamedic.pharmacie.application.commande.gestionnaire;
 
+import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.Prescripteur;
 import ca.vinaitsolution.vinamedic.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
 import ca.vinaitsolution.vinamedic.commun.application.port.PublicateurEvenements;
@@ -90,7 +91,8 @@ public class RecevoirAdministrationGestionnaire {
     private Administration.Faits faits(LocataireId locataire, AdministrationRecueVue recue) {
         return new Administration.Faits(new PatientRef(UUID.fromString(recue.patientId())),
                 recue.sejourId().map(sejour -> new SejourRef(UUID.fromString(sejour))), traduction.traduire(locataire, recue),
-                recue.administreeLe(), new Prescription(recue.frequence(), recue.ordonnance()));
+                recue.administreeLe(), new Prescription(recue.frequence(), recue.ordonnance(),
+                recue.prescripteur().map(prescripteur -> new Prescripteur(prescripteur.identifiant(), prescripteur.nom()))));
     }
 
     private AdministrationId nouvelId() {

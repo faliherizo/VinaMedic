@@ -112,7 +112,7 @@ class RecevoirAdministrationRasTest {
         assertThat(voisins.administrations()).containsExactly(new AdministrationRecueVue(usager, Optional.empty(),
                 new AdministrationRecueVue.Source("GESPHARX-HULL", "CLINIBASE", "EXE-77-1", "GX-1"), "AJOUT", true,
                 new AdministrationRecueVue.Dose("GX-PIPTAZ45", new BigDecimal("4.5"), "g", "IV"), ADMINISTREE_LE,
-                Optional.of("Q8H"), Optional.of("ORD-77")));
+                Optional.of("Q8H"), Optional.of("ORD-77"), Optional.empty()));
         assertThat(voisins.inscrits()).isEmpty();
     }
 

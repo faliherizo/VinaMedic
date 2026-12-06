@@ -1,0 +1,21 @@
+{
+  "libelles": {
+    "suite": "VM-18 — consommation par médecin prescripteur",
+    "ventilation": "la consommation de l'unité se ventile par médecin prescripteur transmis en ORC-12, nom et identifiant (EF-07)",
+    "filtre": "le filtre des médecins saisi à l'écran est porté par l'URL et restreint la population (EF-04)"
+  },
+  "ordre": "ORC|RE|{ordonnance}|{ordre}|||||||||{medecin}^{famille}^{prenomMedecin}",
+  "prescripteurs": [
+    { "identifiant": "E2E-1001", "famille": "Tremblay", "prenom": "Anne", "administrations": [0, 1] },
+    { "identifiant": "E2E-1002", "famille": "Gagnon", "prenom": "Louis", "administrations": [2] }
+  ],
+  "attendus": {
+    "axe": "Médecin prescripteur",
+    "champ": "Médecins prescripteurs (identifiants)",
+    "colonneAdministrations": 7,
+    "lignes": [
+      { "entete": "Tremblay, Anne (E2E-1001)", "administrations": "2" },
+      { "entete": "Gagnon, Louis (E2E-1002)", "administrations": "1" }
+    ]
+  }
+}

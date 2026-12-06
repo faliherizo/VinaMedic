@@ -12,7 +12,8 @@ import java.util.Optional;
  */
 public record AdministrationRecueVue(String patientId, Optional<String> sejourId, Source source, String action,
                                      boolean estAdministree, Dose dose, LocalDateTime administreeLe,
-                                     Optional<String> frequence, Optional<String> ordonnance) {
+                                     Optional<String> frequence, Optional<String> ordonnance,
+                                     Optional<PrescripteurVue> prescripteur) {
 
     /**
      * Connecteur récepteur (code), son système source (clé des correspondances), identifiant de l'administration chez la source
@@ -31,5 +32,6 @@ public record AdministrationRecueVue(String patientId, Optional<String> sejourId
         Objects.requireNonNull(dose, "dose");
         Objects.requireNonNull(frequence, "frequence");
         Objects.requireNonNull(ordonnance, "ordonnance");
+        Objects.requireNonNull(prescripteur, "prescripteur");
     }
 }

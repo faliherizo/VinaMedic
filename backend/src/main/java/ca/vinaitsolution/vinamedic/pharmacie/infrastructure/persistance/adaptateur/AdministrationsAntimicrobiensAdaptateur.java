@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinamedic.pharmacie.application.port.AdministrationsAnt
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.AdministrationPopulationVue;
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.LotAdministrationsVue;
 import ca.vinaitsolution.vinamedic.pharmacie.application.vue.PeriodeAdministrationsVue;
+import ca.vinaitsolution.vinamedic.pharmacie.application.vue.PrescripteurVue;
 import ca.vinaitsolution.vinamedic.pharmacie.domaine.valeur.CodeAntimicrobien;
 import ca.vinaitsolution.vinamedic.pharmacie.infrastructure.persistance.sql.AdministrationsPopulationSql;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -74,10 +75,13 @@ public class AdministrationsAntimicrobiensAdaptateur implements AdministrationsA
     }
 
     private static AdministrationPopulationVue administration(ResultSet ligne) throws SQLException {
+        Optional<String> prescripteur = Optional.ofNullable(ligne.getString("prescripteur_source"));
+        Optional<String> nom = Optional.ofNullable(ligne.getString("prescripteur_nom"));
         return new AdministrationPopulationVue(ligne.getObject("patient_id", UUID.class),
                 Optional.ofNullable(ligne.getObject("sejour_id", UUID.class)), ligne.getString("antimicrobien_code"),
                 quantite(ligne.getBigDecimal("quantite")), ligne.getString("unite"), ligne.getString("voie"),
-                ligne.getObject("administree_le", LocalDateTime.class), ligne.getObject("jour", LocalDate.class));
+                ligne.getObject("administree_le", LocalDateTime.class), ligne.getObject("jour", LocalDate.class),
+                prescripteur.map(identifiant -> new PrescripteurVue(identifiant, nom)));
     }
 
     /** 1000.0000 se lit 1000 : jamais d'échelle négative. */

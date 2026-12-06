@@ -49,11 +49,15 @@ VALUES ('{{tenant}}', md5('{{tenant}}' || 'MG-G')::uuid, 'MG', 'G', 0.001, TIMES
 -- Administrations reçues (ajouts) : #, usager, séjour transmis (P1 seulement), instant, molécule, quantité, unité, voie.
 INSERT INTO pharmacie.administration (locataire_id, id, patient_id, sejour_id, connecteur, systeme_source, identifiant_source,
                                       controle, action, cloture_id, antimicrobien_id, antimicrobien_code, quantite, unite, voie,
-                                      administree_le, jour, recue_le)
+                                      administree_le, jour, recue_le, prescripteur_source, prescripteur_nom)
 SELECT '{{tenant}}', md5('{{tenant}}' || 'ADM' || n)::uuid, md5('{{tenant}}' || usager)::uuid,
        CASE WHEN usager = 'P1' THEN md5('{{tenant}}' || 'S1')::uuid END, 'GX-REFERENCE', 'GESPHARX', 'REF-' || n, 'REF-' || n,
        'AJOUT', NULL, md5('{{tenant}}' || molecule)::uuid, molecule, quantite, unite, voie, instant, instant::date,
-       instant + INTERVAL '1 hour'
+       instant + INTERVAL '1 hour',
+       -- VM-18 : médecin prescripteur (ORC-12) — pipéracilline-tazobactam nommée, vancomycine sans nom transmis, autres sans
+       -- prescripteur ; aucun indicateur existant n'en dépend.
+       CASE molecule WHEN 'PIP-TAZO' THEN '1234567' WHEN 'VANCO' THEN '7654321' END,
+       CASE molecule WHEN 'PIP-TAZO' THEN 'Tremblay, Anne' END
 FROM (VALUES (1, 'P1', TIMESTAMP '2026-07-01 08:00', 'PIP-TAZO', 4, 'G', 'IV'),
              (2, 'P1', TIMESTAMP '2026-07-01 16:00', 'PIP-TAZO', 4, 'G', 'IV'),
              (3, 'P1', TIMESTAMP '2026-07-02 08:00', 'PIP-TAZO', 4, 'G', 'IV'),
@@ -79,10 +83,10 @@ FROM (VALUES (1, 'P1', TIMESTAMP '2026-07-01 08:00', 'PIP-TAZO', 4, 'G', 'IV'),
 -- #6 remplacée par 1 250 mg (RXA-21 U), #18 annulée (RXA-21 D) : lignes en ajout seul qui clôturent (ADR 0042).
 INSERT INTO pharmacie.administration (locataire_id, id, patient_id, sejour_id, connecteur, systeme_source, identifiant_source,
                                       controle, action, cloture_id, antimicrobien_id, antimicrobien_code, quantite, unite, voie,
-                                      administree_le, jour, recue_le)
+                                      administree_le, jour, recue_le, prescripteur_source, prescripteur_nom)
 SELECT locataire_id, md5(id::text || 'CORR')::uuid, patient_id, sejour_id, connecteur, systeme_source, identifiant_source,
        controle || '-C', CASE WHEN identifiant_source = 'REF-6' THEN 'REMPLACEMENT' ELSE 'ANNULATION' END, id, antimicrobien_id,
        antimicrobien_code, CASE WHEN identifiant_source = 'REF-6' THEN 1250 ELSE quantite END, unite, voie, administree_le, jour,
-       recue_le + INTERVAL '2 hours'
+       recue_le + INTERVAL '2 hours', prescripteur_source, prescripteur_nom
 FROM pharmacie.administration
 WHERE locataire_id = '{{tenant}}' AND identifiant_source IN ('REF-6', 'REF-18');

@@ -9,7 +9,7 @@ import java.util.Optional;
  */
 public record FiltresIndicateursDemande(List<String> installation, List<String> unite, List<String> molecule,
                                         List<String> classeAtc, List<String> voie, List<String> regrouperPar, Integer page,
-                                        Integer taille) {
+                                        Integer taille, List<String> medecin) {
 
     public FiltresIndicateursDemande {
         installation = valeurs(installation);
@@ -18,6 +18,7 @@ public record FiltresIndicateursDemande(List<String> installation, List<String> 
         classeAtc = valeurs(classeAtc);
         voie = valeurs(voie);
         regrouperPar = valeurs(regrouperPar);
+        medecin = valeurs(medecin);
     }
 
     private static List<String> valeurs(List<String> valeurs) {

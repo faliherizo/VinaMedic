@@ -83,7 +83,7 @@ class CalculerConsommationGestionnaireTest {
     void doitNommerLaMoleculeDuReferentielEtOrdonnerLesAxesDemandes() {
         // Arrange
         sources.administrer(TENANT, new AdministrationPopulationVue(P2, Optional.empty(), "CEFTRI", new BigDecimal("100"), "ML",
-                "IV", LocalDateTime.of(2026, 7, 3, 8, 0), LocalDate.of(2026, 7, 3)));
+                "IV", LocalDateTime.of(2026, 7, 3, 8, 0), LocalDate.of(2026, 7, 3), Optional.empty()));
 
         // Act
         ConsommationVue vue = gestionnaire().traiter(new CalculerConsommationRequete(TENANT,
@@ -113,7 +113,7 @@ class CalculerConsommationGestionnaireTest {
         // Act
         ConsommationVue vue = gestionnaire().traiter(new CalculerConsommationRequete(TENANT,
                 new CriteresConsommationVue(SourcesApplication.DU, SourcesApplication.AU, Set.of(), Set.of(retiree.toString()), Set.of(),
-                        Set.of(), Set.of(), List.of("UNITE", "MOLECULE"))));
+                        Set.of(), Set.of(), List.of("UNITE", "MOLECULE"), Set.of())));
 
         // Assert
         assertThat(vue.joursPresence()).isEqualTo(2);
@@ -134,7 +134,7 @@ class CalculerConsommationGestionnaireTest {
         // Act
         ConsommationVue vue = gestionnaire().traiter(new CalculerConsommationRequete(TENANT,
                 new CriteresConsommationVue(SourcesApplication.DU, SourcesApplication.AU, Set.of(), Set.of(), Set.of(),
-                        Set.of("J01D"), Set.of(), List.of())));
+                        Set.of("J01D"), Set.of(), List.of(), Set.of())));
 
         // Assert
         assertThat(vue.total().administrations()).isEqualTo(1);
@@ -150,7 +150,7 @@ class CalculerConsommationGestionnaireTest {
         // Act
         ConsommationVue vue = gestionnaire.traiter(new CalculerConsommationRequete(TENANT,
                 new CriteresConsommationVue(SourcesApplication.DU, SourcesApplication.AU, Set.of(), Set.of(UNITE_A.toString()),
-                        Set.of("ABSENTE"), Set.of(), Set.of(), List.of())));
+                        Set.of("ABSENTE"), Set.of(), Set.of(), List.of(), Set.of())));
 
         // Assert
         assertThat(vue.total().administrations()).isZero();
@@ -181,7 +181,7 @@ class CalculerConsommationGestionnaireTest {
     void doitRapporterToutesLesErreursDesCriteresEnUneFois() {
         // Arrange
         CriteresConsommationVue criteres = new CriteresConsommationVue(null, LocalDate.of(2026, 7, 1), Set.of(), Set.of(),
-                Set.of("minuscule"), Set.of(), Set.of(), List.of("SEXE"));
+                Set.of("minuscule"), Set.of(), Set.of(), List.of("SEXE"), Set.of());
 
         // Act & Assert
         assertThatThrownBy(() -> gestionnaire().traiter(new CalculerConsommationRequete(TENANT, criteres)))
@@ -209,7 +209,7 @@ class CalculerConsommationGestionnaireTest {
         // Act
         ConsommationVue vue = gestionnaire().traiter(new CalculerConsommationRequete(TENANT,
                 new CriteresConsommationVue(SourcesApplication.DU, SourcesApplication.AU, Set.of(), Set.of(UNITE_A.toString()),
-                        Set.of(), Set.of(), Set.of(), List.of())));
+                        Set.of(), Set.of(), Set.of(), List.of(), Set.of())));
 
         // Assert
         assertThat(vue.total().administrations()).isEqualTo(1);
@@ -221,7 +221,7 @@ class CalculerConsommationGestionnaireTest {
     void doitRefuserUnIdentifiantDeLieuIllisibleSurSonChamp() {
         // Arrange
         CriteresConsommationVue criteres = new CriteresConsommationVue(SourcesApplication.DU, SourcesApplication.AU,
-                Set.of("H1"), Set.of(UNITE_A.toString(), "A"), Set.of(), Set.of(), Set.of(), List.of());
+                Set.of("H1"), Set.of(UNITE_A.toString(), "A"), Set.of(), Set.of(), Set.of(), List.of(), Set.of());
 
         // Act & Assert
         assertThatThrownBy(() -> gestionnaire().traiter(new CalculerConsommationRequete(TENANT, criteres)))
