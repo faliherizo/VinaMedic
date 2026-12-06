@@ -11,6 +11,15 @@ import ca.vinaitsolution.vinamedic.intervention.domaine.entite.Intervention;
 import ca.vinaitsolution.vinamedic.intervention.domaine.port.InterventionRepository;
 import ca.vinaitsolution.vinamedic.intervention.doublure.InterventionFabrique;
 import ca.vinaitsolution.vinamedic.intervention.infrastructure.DonneesInterventionEssai;
+import ca.vinaitsolution.vinamedic.parcours.domaine.entite.Sejour;
+import ca.vinaitsolution.vinamedic.parcours.domaine.port.SejourRepository;
+import ca.vinaitsolution.vinamedic.parcours.domaine.valeur.ContexteSejour;
+import ca.vinaitsolution.vinamedic.parcours.domaine.valeur.InstallationRef;
+import ca.vinaitsolution.vinamedic.parcours.domaine.valeur.Mouvement;
+import ca.vinaitsolution.vinamedic.parcours.domaine.valeur.NatureMouvement;
+import ca.vinaitsolution.vinamedic.parcours.domaine.valeur.NumeroVisite;
+import ca.vinaitsolution.vinamedic.parcours.domaine.valeur.SejourId;
+import ca.vinaitsolution.vinamedic.parcours.domaine.valeur.UniteRef;
 import ca.vinaitsolution.vinamedic.support.IntegrationPostgres;
 import ca.vinaitsolution.vinamedic.support.Jetons;
 import com.jayway.jsonpath.JsonPath;
@@ -23,11 +32,12 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.UUID;
 
-import static org.hamcrest.Matchers.hasSize;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -62,6 +72,9 @@ class InterventionsControllerTest extends IntegrationPostgres {
 
     @Autowired
     private InterventionRepository interventions;
+
+    @Autowired
+    private SejourRepository sejours;
 
     @BeforeEach
     void preparer() {
@@ -367,6 +380,55 @@ class InterventionsControllerTest extends IntegrationPostgres {
         reponse.andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
                 .andExpect(jsonPath("$.elements[0].id").value(enAttente))
                 .andExpect(jsonPath("$.elements[0].entrees").value(1));
+    }
+
+    @Test
+    void doitCombinerTypesResultatsPeriodeEtUniteDeLUsager() throws Exception {
+        // Arrange
+        UUID unite = UUID.randomUUID();
+        sejours.ajouter(Sejour.admettre(new SejourId(UUID.randomUUID()), new LocataireId(locataire), new ContexteSejour(
+                new ca.vinaitsolution.vinamedic.parcours.domaine.valeur.PatientRef(patient), new InstallationRef(UUID.randomUUID()),
+                new NumeroVisite("V-" + UUID.randomUUID().toString().substring(0, 8))), new Mouvement(new UniteRef(unite),
+                LocalDateTime.parse("2026-11-01T09:00"), NatureMouvement.ADMISSION)));
+        String retenue = consignee();
+        envoyer(pharmacienne, INTERVENTIONS, null, corps(patient, null, "ARRET", "REFUSEE"));
+        UUID ailleurs = UUID.randomUUID();
+        donnees.usager(ailleurs);
+        envoyer(pharmacienne, INTERVENTIONS, null, corps(ailleurs, null, "DESESCALADE", null));
+
+        // Act
+        ResultActions reponse = lire(lectrice, INTERVENTIONS + "?type=DESESCALADE&type=SUSPENSION&unite=" + unite + "&du=" + AUJOURDHUI
+                + "&au=" + AUJOURDHUI);
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1)).andExpect(jsonPath("$.elements[0].id").value(retenue));
+        lire(lectrice, INTERVENTIONS + "?au=" + AUJOURDHUI.minusDays(1)).andExpect(jsonPath("$.total").value(0));
+        lire(voisine, INTERVENTIONS + "?unite=" + unite).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
+    }
+
+    @Test
+    void doitRefuserUneDateIllisibleEtUnePeriodeInverseeEnNommantLesChamps() throws Exception {
+        // Act
+        ResultActions reponse = lire(lectrice, INTERVENTIONS + "?du=2026-13-01&type=minuscule&unite=illisible");
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs", hasSize(3)))
+                .andExpect(jsonPath("$.erreurs[?(@.champ == 'du')].code").value("intervention.filtre.date-invalide"))
+                .andExpect(jsonPath("$.erreurs[?(@.champ == 'type')].code").value("intervention.filtre.type-invalide"))
+                .andExpect(jsonPath("$.erreurs[?(@.champ == 'unite')].code").value("intervention.filtre.unite-invalide"));
+        lire(lectrice, INTERVENTIONS + "?du=" + AUJOURDHUI + "&au=" + AUJOURDHUI.minusDays(1)).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[0].champ").value("au"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("intervention.filtre.periode-inversee"));
+    }
+
+    @Test
+    void doitProposerLesUnitesDuTenantAuxFiltres() throws Exception {
+        // Act
+        ResultActions reponse = lire(lectrice, INTERVENTIONS + "/options");
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.unites").isArray());
+        lire(Jetons.porteur(locataire, "decision.alertes.lire"), INTERVENTIONS + "/options").andExpect(status().isForbidden());
     }
 
     @Test

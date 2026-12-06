@@ -11,6 +11,7 @@ import ca.vinaitsolution.vinamedic.decision.application.port.AlertesUsagers;
 import ca.vinaitsolution.vinamedic.decision.application.port.RegleLecture;
 import ca.vinaitsolution.vinamedic.decision.application.vue.AlertePublieeVue;
 import ca.vinaitsolution.vinamedic.decision.application.vue.AlerteVue;
+import ca.vinaitsolution.vinamedic.decision.application.vue.CodeRegleVue;
 import ca.vinaitsolution.vinamedic.decision.application.vue.RegleVue;
 import ca.vinaitsolution.vinamedic.decision.domaine.entite.Alerte;
 import ca.vinaitsolution.vinamedic.decision.domaine.entite.RegleDepistage;
@@ -22,6 +23,7 @@ import ca.vinaitsolution.vinamedic.decision.domaine.valeur.AlerteId;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.CleAlerte;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.Emission;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.EtatAlerte;
+import ca.vinaitsolution.vinamedic.decision.domaine.valeur.FiltresAlertes;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.Motif;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.PatientRef;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.PrioriteAlerte;
@@ -34,6 +36,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -249,8 +252,8 @@ public interface DecisionContrat {
         alertes().enregistrer(urgente);
 
         // Act
-        Page<AlerteVue> toutes = lectureAlertes().lister(locataire, new CriteresAlertes(Optional.empty(), Optional.empty(), false,
-                Optional.empty(), AUJOURDHUI, new Pagination(1, 20)));
+        Page<AlerteVue> toutes = lectureAlertes().lister(locataire, CriteresAlertes.deLUsager(Optional.empty(), AUJOURDHUI,
+                new Pagination(1, 20)));
 
         // Assert
         assertThat(toutes.elements()).extracting(AlerteVue::id).containsExactly(urgente.id().valeur(), faible.id().valeur());
@@ -261,12 +264,58 @@ public interface DecisionContrat {
             assertThat(vue.suggestion()).isEqualTo(SUGGESTION.parLangue());
             assertThat(vue.reporteeAu()).isEmpty();
         });
-        assertThat(lectureAlertes().lister(locataire, new CriteresAlertes(Optional.of(EtatAlerte.VUE), Optional.of("P1"), true,
-                Optional.of(patient), AUJOURDHUI, new Pagination(1, 20))).total()).isZero();
-        assertThat(lectureAlertes().lister(locataire, new CriteresAlertes(Optional.empty(), Optional.of("P3"), true,
-                Optional.of(patient), AUJOURDHUI, new Pagination(1, 20))).elements()).hasSize(1);
+        assertThat(lectureAlertes().lister(locataire, new CriteresAlertes(new FiltresAlertes(Set.of(EtatAlerte.VUE), Set.of("P1"),
+                Set.of(), Set.of()), true, Optional.of(patient), Optional.empty(), AUJOURDHUI, new Pagination(1, 20))).total()).isZero();
+        assertThat(lectureAlertes().lister(locataire, new CriteresAlertes(new FiltresAlertes(Set.of(), Set.of("P3"), Set.of(),
+                Set.of()), true, Optional.of(patient), Optional.empty(), AUJOURDHUI, new Pagination(1, 20))).elements()).hasSize(1);
         assertThat(lectureAlertes().parId(locataire, urgente.id(), AUJOURDHUI)).map(AlerteVue::version).contains(1L);
         assertThat(lectureAlertes().parId(new LocataireId(UUID.randomUUID()), urgente.id(), AUJOURDHUI)).isEmpty();
+    }
+
+    @Test
+    default void doitCombinerLesFiltresAValeursMultiplesEtLesUsagersDesUnites() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        PatientRef premier = new PatientRef(UUID.randomUUID());
+        PatientRef second = new PatientRef(UUID.randomUUID());
+        RegleDepistage duree = regleEnregistree(locataire, "DUREE");
+        RegleDepistage dose = regleEnregistree(locataire, "DOSE");
+        Alerte urgente = alerteEnregistree(locataire, premier, duree, 1);
+        Alerte moyenne = alerteEnregistree(locataire, second, dose, 2);
+        alerteEnregistree(locataire, second, regleEnregistree(locataire, "AUTRE"), 3);
+        FiltresAlertes filtres = new FiltresAlertes(Set.of(EtatAlerte.NOUVELLE, EtatAlerte.VUE), Set.of("P1", "P2"),
+                Set.of("DUREE", "DOSE"), Set.of(UUID.randomUUID()));
+
+        // Act
+        Page<AlerteVue> combinees = lectureAlertes().lister(locataire, new CriteresAlertes(filtres, false, Optional.empty(),
+                Optional.of(Set.of(premier, second)), AUJOURDHUI, new Pagination(1, 20)));
+
+        // Assert
+        assertThat(combinees.elements()).extracting(AlerteVue::id).containsExactly(urgente.id().valeur(), moyenne.id().valeur());
+        assertThat(lectureAlertes().lister(locataire, new CriteresAlertes(filtres, false, Optional.empty(), Optional.of(Set.of(second)),
+                AUJOURDHUI, new Pagination(1, 20))).elements()).extracting(AlerteVue::id).containsExactly(moyenne.id().valeur());
+        assertThat(lectureAlertes().lister(locataire, new CriteresAlertes(filtres, false, Optional.empty(), Optional.of(Set.of()),
+                AUJOURDHUI, new Pagination(1, 20))).total()).isZero();
+        assertThat(lectureAlertes().lister(locataire, new CriteresAlertes(new FiltresAlertes(Set.of(), Set.of(), Set.of("INCONNUE"),
+                Set.of()), false, Optional.empty(), Optional.empty(), AUJOURDHUI, new Pagination(1, 20))).total()).isZero();
+        assertThat(lectureAlertes().lister(new LocataireId(UUID.randomUUID()), new CriteresAlertes(filtres, false, Optional.empty(),
+                Optional.of(Set.of(premier, second)), AUJOURDHUI, new Pagination(1, 20))).total()).isZero();
+    }
+
+    @Test
+    default void doitRendreLesCodesDesReglesDuTenantParCode() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        regleEnregistree(locataire, "DUREE");
+        regleEnregistree(locataire, "AUTRE");
+
+        // Act
+        List<CodeRegleVue> codes = lectureRegles().codes(locataire);
+
+        // Assert
+        assertThat(codes).extracting(CodeRegleVue::code).containsExactly("AUTRE", "DUREE");
+        assertThat(codes.getFirst().libelles()).isNotEmpty();
+        assertThat(lectureRegles().codes(new LocataireId(UUID.randomUUID()))).isEmpty();
     }
 
     @Test

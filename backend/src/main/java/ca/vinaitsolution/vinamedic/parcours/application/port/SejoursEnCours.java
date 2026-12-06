@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinamedic.parcours.application.vue.CliniqueVue;
 import ca.vinaitsolution.vinamedic.parcours.application.vue.LotSejoursEnCoursVue;
 import ca.vinaitsolution.vinamedic.parcours.application.vue.SejourEnCoursVue;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -21,6 +22,22 @@ public interface SejoursEnCours {
 
     /** Séjours en cours dont le dernier mouvement effectif est dans cette unité, par admission croissante. */
     LotSejoursEnCoursVue dansLUnite(LocataireId locataire, String uniteId, int limite);
+
+    /**
+     * Séjours en cours de ces unités (VM-26 : filtre par unité des alertes et des interventions), unité par unité dans l'ordre des
+     * identifiants ; au plus {@code limite} séjours au total : au-delà, le lot est marqué {@code depasse} (l'appelant refuse).
+     */
+    default LotSejoursEnCoursVue dansLesUnites(LocataireId locataire, Set<String> unites, int limite) {
+        List<SejourEnCoursVue> sejours = new ArrayList<>();
+        for (String unite : unites.stream().sorted().toList()) {
+            LotSejoursEnCoursVue lot = dansLUnite(locataire, unite, limite);
+            sejours.addAll(lot.sejours());
+            if (lot.depasse() || sejours.size() > limite) {
+                return new LotSejoursEnCoursVue(sejours.subList(0, Math.min(limite, sejours.size())), true);
+            }
+        }
+        return new LotSejoursEnCoursVue(sejours, false);
+    }
 
     /** Séjours en cours portant ce code de spécialité (tel que reçu de l'ADT), par admission croissante. */
     LotSejoursEnCoursVue deLaSpecialite(LocataireId locataire, String specialiteCode, int limite);

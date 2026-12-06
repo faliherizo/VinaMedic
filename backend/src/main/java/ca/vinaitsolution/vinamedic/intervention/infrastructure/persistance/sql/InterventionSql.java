@@ -19,11 +19,15 @@ public final class InterventionSql {
     private static final String COLONNES = "i.id, i.patient_id, i.alerte_id, i.du, i.type_code, i.resultat_code, i.recommandation, "
             + "i.consignee_le, i.consignee_par, i.dernier_suivi_du, i.entrees, i.version FROM intervention.intervention i ";
 
+    /** Filtres combinés (VM-26) : un tableau vide ne restreint rien ; valeurs d'un filtre en OU, filtres en ET ; bornes incluses. */
     private static final String FILTRES = "WHERE i.locataire_id = :locataire "
             + "AND (CAST(:patient AS uuid) IS NULL OR i.patient_id = CAST(:patient AS uuid)) "
-            + "AND (CAST(:type AS varchar) IS NULL OR i.type_code = CAST(:type AS varchar)) "
-            + "AND (CAST(:resultat AS varchar) IS NULL OR i.resultat_code = CAST(:resultat AS varchar)) "
-            + "AND (NOT :enAttente OR i.resultat_code IS NULL) ";
+            + "AND (cardinality(CAST(:types AS varchar[])) = 0 OR i.type_code = ANY(CAST(:types AS varchar[]))) "
+            + "AND (cardinality(CAST(:resultats AS varchar[])) = 0 OR i.resultat_code = ANY(CAST(:resultats AS varchar[]))) "
+            + "AND (CAST(:du AS date) IS NULL OR i.du >= CAST(:du AS date)) "
+            + "AND (CAST(:au AS date) IS NULL OR i.du <= CAST(:au AS date)) "
+            + "AND (NOT :enAttente OR i.resultat_code IS NULL) "
+            + "AND (NOT :restreintUsagers OR i.patient_id = ANY(CAST(CAST(:usagers AS varchar[]) AS uuid[]))) ";
 
     public static final String TOTAL = "SELECT count(*) FROM intervention.intervention i " + FILTRES;
 

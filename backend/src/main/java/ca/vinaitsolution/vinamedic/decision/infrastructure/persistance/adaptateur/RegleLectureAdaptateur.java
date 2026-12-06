@@ -1,15 +1,17 @@
 package ca.vinaitsolution.vinamedic.decision.infrastructure.persistance.adaptateur;
 
+import ca.vinaitsolution.vinamedic.commun.application.annotation.ReferentielBorne;
 import ca.vinaitsolution.vinamedic.commun.application.pagination.Page;
 import ca.vinaitsolution.vinamedic.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.vinamedic.decision.application.port.RegleLecture;
+import ca.vinaitsolution.vinamedic.decision.application.vue.CodeRegleVue;
 import ca.vinaitsolution.vinamedic.decision.application.vue.RegleVue;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.RegleId;
-import ca.vinaitsolution.vinamedic.decision.infrastructure.persistance.mappeur.DecisionLigneMappeur;
 import ca.vinaitsolution.vinamedic.decision.infrastructure.persistance.mappeur.DecisionLigneMappeur.EnteteRegle;
 import ca.vinaitsolution.vinamedic.decision.infrastructure.persistance.mappeur.DecisionLigneMappeur.LigneVersion;
+import ca.vinaitsolution.vinamedic.decision.infrastructure.persistance.mappeur.DecisionLigneMappeur;
 import ca.vinaitsolution.vinamedic.decision.infrastructure.persistance.sql.DecisionSql;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -53,6 +55,16 @@ public class RegleLectureAdaptateur implements RegleLecture {
         return jdbc.sql(DecisionSql.REGLE).param("locataire", locataire.valeur()).param("id", id.valeur())
                 .query((ligne, rang) -> mappeur.entete(ligne)).optional()
                 .map(entete -> DecisionLigneMappeur.regle(entete, versions(locataire, List.of(entete.id()))));
+    }
+
+    @Override
+    @ReferentielBorne
+    @Transactional(readOnly = true)
+    public List<CodeRegleVue> codes(LocataireId locataire) {
+        portee.appliquer(locataire);
+        return jdbc.sql(DecisionSql.CODES_REGLES).param("locataire", locataire.valeur()).param("limite", ReferentielBorne.MAXIMUM)
+                .query((ligne, rang) -> mappeur.entete(ligne)).list().stream()
+                .map(entete -> new CodeRegleVue(entete.code(), entete.libelles())).toList();
     }
 
     private List<LigneVersion> versions(LocataireId locataire, List<UUID> regles) {

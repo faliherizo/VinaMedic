@@ -85,6 +85,75 @@ public interface SejoursEnCoursContrat {
     }
 
     @Test
+    default void doitReunirLesSejoursEnCoursDePlusieursUnites() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        UUID medecine = UUID.randomUUID();
+        UUID chirurgie = UUID.randomUUID();
+        Sejour premier = admettre(locataire, UUID.randomUUID(), medecine, "2026-11-01T09:00");
+        Sejour second = admettre(locataire, UUID.randomUUID(), chirurgie, "2026-11-02T09:00");
+        admettre(locataire, UUID.randomUUID(), UUID.randomUUID(), "2026-11-03T09:00");
+
+        // Act
+        LotSejoursEnCoursVue lot = port().dansLesUnites(locataire, Set.of(medecine.toString(), chirurgie.toString(), "illisible"), 10);
+
+        // Assert
+        assertThat(lot.depasse()).isFalse();
+        assertThat(lot.sejours()).extracting(SejourEnCoursVue::id)
+                .containsExactlyInAnyOrder(premier.id().valeur(), second.id().valeur());
+    }
+
+    @Test
+    default void doitMarquerDepasseLeLotDePlusieursUnitesAuDelaDeLaLimiteTotale() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        UUID medecine = UUID.randomUUID();
+        UUID chirurgie = UUID.randomUUID();
+        admettre(locataire, UUID.randomUUID(), medecine, "2026-11-01T09:00");
+        admettre(locataire, UUID.randomUUID(), medecine, "2026-11-02T09:00");
+        admettre(locataire, UUID.randomUUID(), chirurgie, "2026-11-03T09:00");
+
+        // Act
+        LotSejoursEnCoursVue lot = port().dansLesUnites(locataire, Set.of(medecine.toString(), chirurgie.toString()), 2);
+
+        // Assert
+        assertThat(lot.depasse()).isTrue();
+        assertThat(lot.sejours()).hasSize(2);
+    }
+
+    @Test
+    default void doitMarquerDepasseLeLotDUneSeuleUniteAuDelaDeLaLimite() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        UUID medecine = UUID.randomUUID();
+        admettre(locataire, UUID.randomUUID(), medecine, "2026-11-01T09:00");
+        admettre(locataire, UUID.randomUUID(), medecine, "2026-11-02T09:00");
+
+        // Act
+        LotSejoursEnCoursVue lot = port().dansLesUnites(locataire, Set.of(medecine.toString()), 1);
+
+        // Assert
+        assertThat(lot.depasse()).isTrue();
+        assertThat(lot.sejours()).hasSize(1);
+    }
+
+    @Test
+    default void doitRendreUnLotVideSansUniteNiPourUnAutreTenant() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        UUID medecine = UUID.randomUUID();
+        admettre(locataire, UUID.randomUUID(), medecine, "2026-11-01T09:00");
+
+        // Act
+        LotSejoursEnCoursVue ailleurs = port().dansLesUnites(new LocataireId(UUID.randomUUID()), Set.of(medecine.toString()), 10);
+
+        // Assert
+        assertThat(ailleurs.sejours()).isEmpty();
+        assertThat(ailleurs.depasse()).isFalse();
+        assertThat(port().dansLesUnites(locataire, Set.of(), 10).sejours()).isEmpty();
+    }
+
+    @Test
     default void doitRendreLesSejoursEnCoursDeLaSpecialiteAvecLeurContexteClinique() {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());

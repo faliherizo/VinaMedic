@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.Revision;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinamedic.decision.application.port.RegleLecture;
+import ca.vinaitsolution.vinamedic.decision.application.vue.CodeRegleVue;
 import ca.vinaitsolution.vinamedic.decision.application.vue.RegleVue;
 import ca.vinaitsolution.vinamedic.decision.application.vue.VersionRegleVue;
 import ca.vinaitsolution.vinamedic.decision.domaine.entite.RegleDepistage;
@@ -109,6 +110,12 @@ public final class ReglesMemoire implements RegleRepository {
             @Override
             public Optional<RegleVue> parId(LocataireId locataire, RegleId id) {
                 return ligne(locataire, id).map(ReglesMemoire::vue);
+            }
+
+            @Override
+            public List<CodeRegleVue> codes(LocataireId locataire) {
+                return lister(locataire, new Pagination(1, Pagination.TAILLE_MAXIMALE)).elements().stream()
+                        .map(regle -> new CodeRegleVue(regle.code(), regle.libelles())).toList();
             }
         };
     }

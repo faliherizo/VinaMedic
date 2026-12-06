@@ -10,24 +10,29 @@ import ca.vinaitsolution.vinamedic.decision.application.commande.ReporterAlerteC
 import ca.vinaitsolution.vinamedic.decision.application.commande.gestionnaire.DeclarerAlerteImpertinenteGestionnaire;
 import ca.vinaitsolution.vinamedic.decision.application.commande.gestionnaire.MarquerAlerteVueGestionnaire;
 import ca.vinaitsolution.vinamedic.decision.application.commande.gestionnaire.ReporterAlerteGestionnaire;
-import ca.vinaitsolution.vinamedic.decision.application.requete.ListerAlertesRequete;
 import ca.vinaitsolution.vinamedic.decision.application.requete.LireAlerteRequete;
+import ca.vinaitsolution.vinamedic.decision.application.requete.ListerAlertesRequete;
 import ca.vinaitsolution.vinamedic.decision.application.requete.gestionnaire.LireAlerteGestionnaire;
 import ca.vinaitsolution.vinamedic.decision.application.requete.gestionnaire.ListerAlertesGestionnaire;
+import ca.vinaitsolution.vinamedic.decision.application.service.UsagersDesUnites;
 import ca.vinaitsolution.vinamedic.decision.application.vue.AlerteVue;
 import ca.vinaitsolution.vinamedic.decision.domaine.entite.Alerte;
 import ca.vinaitsolution.vinamedic.decision.domaine.entite.RegleDepistage;
 import ca.vinaitsolution.vinamedic.decision.domaine.exception.AlerteIntrouvable;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.AlerteId;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.EtatAlerte;
+import ca.vinaitsolution.vinamedic.decision.domaine.valeur.FiltresAlertes;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.PatientRef;
 import ca.vinaitsolution.vinamedic.decision.doublure.AlertesMemoire;
 import ca.vinaitsolution.vinamedic.decision.doublure.DecisionFabrique;
 import ca.vinaitsolution.vinamedic.decision.doublure.ReglesMemoire;
+import ca.vinaitsolution.vinamedic.parcours.doublure.SejourRepositoryMemoire;
+import ca.vinaitsolution.vinamedic.parcours.doublure.SejoursEnCoursMemoire;
 import ca.vinaitsolution.vinamedic.support.HorlogeReglable;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import static ca.vinaitsolution.vinamedic.decision.doublure.DecisionFabrique.AUJOURDHUI;
@@ -116,11 +121,12 @@ class AlertesGestionnairesTest {
     @Test
     void doitListerLesNouvellesDuJourAuJourDeLHorloge() {
         // Arrange
-        ListerAlertesGestionnaire liste = new ListerAlertesGestionnaire(alertes, horloge);
+        ListerAlertesGestionnaire liste = new ListerAlertesGestionnaire(alertes, new UsagersDesUnites(new SejoursEnCoursMemoire(new SejourRepositoryMemoire()),
+                locataire -> Set.of()), horloge);
 
         // Act
-        Page<AlerteVue> page = liste.traiter(new ListerAlertesRequete(locataire, Optional.of(EtatAlerte.NOUVELLE),
-                Optional.of("URGENTE"), true, Optional.of(patient), new Pagination(1, 20)));
+        Page<AlerteVue> page = liste.traiter(new ListerAlertesRequete(locataire, new FiltresAlertes(Set.of(EtatAlerte.NOUVELLE),
+                Set.of("URGENTE"), Set.of(), Set.of()), true, Optional.of(patient), new Pagination(1, 20)));
 
         // Assert
         assertThat(page.elements()).singleElement().satisfies(vue -> {

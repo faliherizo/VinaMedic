@@ -3,6 +3,11 @@ package ca.vinaitsolution.vinamedic.intervention.infrastructure.config;
 import ca.vinaitsolution.vinamedic.commun.application.port.AnnuaireAuteurs;
 import ca.vinaitsolution.vinamedic.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinamedic.commun.application.port.Horloge;
+import ca.vinaitsolution.vinamedic.commun.application.port.ModulesInactifs;
+import ca.vinaitsolution.vinamedic.intervention.application.requete.gestionnaire.LireOptionsFiltresInterventionsGestionnaire;
+import ca.vinaitsolution.vinamedic.intervention.application.service.UsagersDesUnites;
+import ca.vinaitsolution.vinamedic.organisation.application.port.RepertoireInstallations;
+import ca.vinaitsolution.vinamedic.parcours.application.port.SejoursEnCours;
 import ca.vinaitsolution.vinamedic.commun.application.port.PublicateurEvenements;
 import ca.vinaitsolution.vinamedic.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.vinamedic.decision.application.port.TraitementAlertes;
@@ -75,8 +80,14 @@ public class ConfigurationIntervention {
     }
 
     @Bean
-    ListerInterventionsGestionnaire listerInterventionsGestionnaire(InterventionLecture lecture, Habillage habillage) {
-        return new ListerInterventionsGestionnaire(lecture, habillage);
+    ListerInterventionsGestionnaire listerInterventionsGestionnaire(InterventionLecture lecture, SejoursEnCours sejours,
+                                                                    ModulesInactifs modules, Habillage habillage) {
+        return new ListerInterventionsGestionnaire(lecture, new UsagersDesUnites(sejours, modules), habillage);
+    }
+
+    @Bean
+    LireOptionsFiltresInterventionsGestionnaire lireOptionsFiltresInterventionsGestionnaire(RepertoireInstallations structure) {
+        return new LireOptionsFiltresInterventionsGestionnaire(structure);
     }
 
     @Bean

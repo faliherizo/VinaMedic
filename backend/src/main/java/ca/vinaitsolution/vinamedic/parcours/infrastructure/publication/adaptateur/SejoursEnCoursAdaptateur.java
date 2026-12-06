@@ -59,6 +59,13 @@ public class SejoursEnCoursAdaptateur implements SejoursEnCours {
         return lot(locataire, SejoursEnCoursSql.DANS_L_UNITE, Map.entry("unite", UUID.fromString(uniteId)), limite);
     }
 
+    /** Toutes les unités dans une seule transaction en lecture (la portée du tenant l'exige ; une transaction plutôt qu'une par unité). */
+    @Override
+    @Transactional(readOnly = true)
+    public LotSejoursEnCoursVue dansLesUnites(LocataireId locataire, Set<String> unites, int limite) {
+        return SejoursEnCours.super.dansLesUnites(locataire, unites, limite);
+    }
+
     @Override
     @Transactional(readOnly = true)
     public LotSejoursEnCoursVue deLaSpecialite(LocataireId locataire, String specialiteCode, int limite) {

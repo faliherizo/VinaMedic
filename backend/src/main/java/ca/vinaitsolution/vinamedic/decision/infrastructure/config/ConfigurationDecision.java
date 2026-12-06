@@ -25,6 +25,10 @@ import ca.vinaitsolution.vinamedic.decision.application.port.BoiteDepistage;
 import ca.vinaitsolution.vinamedic.decision.application.requete.gestionnaire.LireAlerteGestionnaire;
 import ca.vinaitsolution.vinamedic.decision.application.requete.gestionnaire.LireRegleGestionnaire;
 import ca.vinaitsolution.vinamedic.decision.application.requete.gestionnaire.ListerAlertesGestionnaire;
+import ca.vinaitsolution.vinamedic.decision.application.requete.gestionnaire.LireOptionsFiltresAlertesGestionnaire;
+import ca.vinaitsolution.vinamedic.decision.application.service.UsagersDesUnites;
+import ca.vinaitsolution.vinamedic.organisation.application.port.RepertoireInstallations;
+import ca.vinaitsolution.vinamedic.parcours.application.port.SejoursEnCours;
 import ca.vinaitsolution.vinamedic.decision.application.requete.gestionnaire.ListerPrioritesGestionnaire;
 import ca.vinaitsolution.vinamedic.decision.application.requete.gestionnaire.ListerReglesGestionnaire;
 import ca.vinaitsolution.vinamedic.decision.application.requete.gestionnaire.ListerStrategiesGestionnaire;
@@ -125,8 +129,14 @@ public class ConfigurationDecision {
     }
 
     @Bean
-    ListerAlertesGestionnaire listerAlertesGestionnaire(AlerteLecture lecture, Horloge horloge) {
-        return new ListerAlertesGestionnaire(lecture, horloge);
+    ListerAlertesGestionnaire listerAlertesGestionnaire(AlerteLecture lecture, SejoursEnCours sejours, ModulesInactifs modules,
+                                                        Horloge horloge) {
+        return new ListerAlertesGestionnaire(lecture, new UsagersDesUnites(sejours, modules), horloge);
+    }
+
+    @Bean
+    LireOptionsFiltresAlertesGestionnaire lireOptionsFiltresAlertesGestionnaire(RepertoireInstallations structure, RegleLecture regles) {
+        return new LireOptionsFiltresAlertesGestionnaire(structure, regles);
     }
 
     @Bean

@@ -97,10 +97,11 @@ public final class AlertesMemoire implements AlerteRepository, AlerteLecture, Al
     @Override
     public Page<AlerteVue> lister(LocataireId locataire, CriteresAlertes criteres) {
         List<AlerteVue> retenues = duTenant(locataire)
-                .filter(ligne -> criteres.etat().map(etat -> etat == ligne.suivi().etat()).orElse(true))
-                .filter(ligne -> criteres.priorite().map(ligne.emission().priorite().code()::equals).orElse(true))
+                .filter(ligne -> criteres.filtres().retient(ligne.suivi().etat(), ligne.emission().priorite().code(),
+                        codeDeRegle(ligne)))
                 .filter(ligne -> !criteres.nouvellesDuJour() || alerte(ligne).estNouvelleDuJour(criteres.jour()))
                 .filter(ligne -> criteres.patient().map(ligne.identite().cle().patient()::equals).orElse(true))
+                .filter(ligne -> criteres.retientUsager(ligne.identite().cle().patient()))
                 .sorted(ordre()).map(ligne -> vue(ligne, criteres.jour())).toList();
         return page(retenues, criteres.pagination());
     }
@@ -147,6 +148,10 @@ public final class AlertesMemoire implements AlerteRepository, AlerteLecture, Al
         return Comparator.comparingInt((Ligne ligne) -> ligne.emission().priorite().rang())
                 .thenComparing((Ligne ligne) -> ligne.suivi().constateLe(), Comparator.reverseOrder())
                 .thenComparing(ligne -> ligne.identite().id().valeur());
+    }
+
+    private String codeDeRegle(Ligne ligne) {
+        return regles.parId(ligne.identite().cle().locataire(), ligne.identite().cle().regle()).orElseThrow().identite().code().valeur();
     }
 
     private AlerteVue vue(Ligne ligne, LocalDate jour) {

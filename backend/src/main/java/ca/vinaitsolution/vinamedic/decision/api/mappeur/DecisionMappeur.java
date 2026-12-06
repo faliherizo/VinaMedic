@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinamedic.commun.application.pagination.Page;
 import ca.vinaitsolution.vinamedic.decision.api.dto.AlerteReponse;
 import ca.vinaitsolution.vinamedic.decision.api.dto.MotifAlerteReponse;
 import ca.vinaitsolution.vinamedic.decision.api.dto.NouvelleRegleDemande;
+import ca.vinaitsolution.vinamedic.decision.api.dto.OptionsFiltresAlertesReponse;
 import ca.vinaitsolution.vinamedic.decision.api.dto.ParametreStrategieReponse;
 import ca.vinaitsolution.vinamedic.decision.api.dto.PrioriteAlerteReponse;
 import ca.vinaitsolution.vinamedic.decision.api.dto.RangPrioriteReponse;
@@ -15,6 +16,7 @@ import ca.vinaitsolution.vinamedic.decision.api.dto.VersionRegleDemande;
 import ca.vinaitsolution.vinamedic.decision.api.dto.VersionRegleReponse;
 import ca.vinaitsolution.vinamedic.decision.application.commande.RedigerVersionCommande;
 import ca.vinaitsolution.vinamedic.decision.application.vue.AlerteVue;
+import ca.vinaitsolution.vinamedic.decision.application.vue.OptionsFiltresAlertesVue;
 import ca.vinaitsolution.vinamedic.decision.application.vue.PrioriteVue;
 import ca.vinaitsolution.vinamedic.decision.application.vue.RegleVue;
 import ca.vinaitsolution.vinamedic.decision.application.vue.StrategieVue;
@@ -37,6 +39,14 @@ public final class DecisionMappeur {
                 new RangPrioriteReponse(alerte.prioriteCode(), alerte.prioriteRang()), alerte.etat(), alerte.estNouvelleDuJour(),
                 alerte.reporteeAu().orElse(null), new MotifAlerteReponse(alerte.motifCode(), alerte.motifArguments()),
                 alerte.suggestion(), alerte.emiseLe(), alerte.constateLe(), alerte.version());
+    }
+
+    /** Choix des filtres des alertes (VM-26). */
+    public static OptionsFiltresAlertesReponse options(OptionsFiltresAlertesVue options) {
+        return new OptionsFiltresAlertesReponse(options.unites().stream().map(unite -> new OptionsFiltresAlertesReponse.UniteReponse(
+                unite.id(), unite.nom(), unite.installationId(), unite.installationNom())).toList(),
+                options.regles().stream().map(regle -> new OptionsFiltresAlertesReponse.RegleReponse(regle.code(), regle.libelles()))
+                        .toList());
     }
 
     public static PrioriteAlerteReponse priorite(PrioriteVue priorite) {

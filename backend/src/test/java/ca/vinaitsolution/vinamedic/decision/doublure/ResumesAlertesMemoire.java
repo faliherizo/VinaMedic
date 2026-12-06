@@ -43,8 +43,8 @@ public final class ResumesAlertesMemoire implements ResumesAlertes {
     }
 
     private Optional<ResumeAlertesVue> resume(LocataireId locataire, UUID patient, LocalDate jour) {
-        List<AlerteVue> ouvertes = alertes.lister(locataire, new CriteresAlertes(Optional.empty(), Optional.empty(), false,
-                Optional.of(new PatientRef(patient)), jour, new Pagination(1, Pagination.TAILLE_MAXIMALE))).elements().stream()
+        List<AlerteVue> ouvertes = alertes.lister(locataire, CriteresAlertes.deLUsager(Optional.of(new PatientRef(patient)), jour,
+                new Pagination(1, Pagination.TAILLE_MAXIMALE))).elements().stream()
                 .filter(alerte -> OUVERTES.contains(alerte.etat())).toList();
         return ouvertes.stream().min(Comparator.comparingInt(AlerteVue::prioriteRang).thenComparing(AlerteVue::prioriteCode))
                 .map(haute -> new ResumeAlertesVue(ouvertes.size(), (int) ouvertes.stream().filter(AlerteVue::estNouvelleDuJour).count(),
