@@ -58,6 +58,7 @@ import vm15 from "../donnees/vm15-rapports.json" with { type: "json" };
 import vm16 from "../donnees/vm16-correlations.json" with { type: "json" };
 import vm18 from "../donnees/vm18-medecin-prescripteur.json" with { type: "json" };
 import vm19 from "../donnees/vm19-motif-admission.json" with { type: "json" };
+import vm20 from "../donnees/vm20-jeux-messages.json" with { type: "json" };
 import vm14 from "../donnees/vm14-antibiogramme-cumule.json" with { type: "json" };
 import vm07 from "../donnees/vm07-consommation.json" with { type: "json" };
 import vm08 from "../donnees/vm08-ligne-du-temps.json" with { type: "json" };
@@ -1002,4 +1003,15 @@ export const VM19 = {
   courts: { pneumonie: vm19.usagers.pneumonie.slice(0, 8), orthopedie: vm19.usagers.orthopedie.slice(0, 8) },
   attendus: Object.fromEntries(Object.entries(vm19.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
     Readonly<Record<keyof typeof vm19.attendus, string>>,
+};
+
+exiger(Object.values(vm20.connecteurs).every((connecteur) => /^[A-Z0-9][A-Z0-9_-]{0,29}$/.test(connecteur.code)
+  && /^[A-Z0-9][A-Z0-9_-]{0,29}$/.test(connecteur.systemeSource)), "VM-20 : codes de connecteur et systèmes sources au format du serveur");
+exiger(vm20.connecteurs.medUrge.systemeSource !== vm20.connecteurs.eClinibase.systemeSource, "VM-20 : un système source par connecteur");
+export const VM20 = {
+  ...vm20,
+  tenant: texte(vm20.tenant, "tenant"),
+  inscription: gabaritHl7(vm20.inscription, "inscription"),
+  admission: gabaritHl7(vm20.admission, "admission"),
+  annulation: gabaritHl7(vm20.annulation, "annulation"),
 };

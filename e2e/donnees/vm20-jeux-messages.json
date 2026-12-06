@@ -1,0 +1,70 @@
+{
+  "libelles": {
+    "suite": "VM-20 — jeux de messages des systèmes sources (EF-22)",
+    "medUrge": "l'inscription à l'urgence (A04) reçue de Med-Urge ouvre un séjour présent à l'urgence (CA-1, CA-5)",
+    "eClinibase": "l'annulation de l'admission (A11) reçue d'eClinibase présente le séjour comme annulé (CA-2, CA-5)"
+  },
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "installation": {
+    "code": "E2E-JM",
+    "nom": "Hôpital E2E (jeux de messages)"
+  },
+  "unite": {
+    "code": "URG",
+    "nom": "Urgence"
+  },
+  "connecteurs": {
+    "medUrge": {
+      "code": "E2E-MEDURGE",
+      "nom": "Med-Urge E2E",
+      "systemeSource": "MEDURGE",
+      "typeDossier": "DOSSIER",
+      "typeProvincial": "NAM"
+    },
+    "eClinibase": {
+      "code": "E2E-ECLINIBASE",
+      "nom": "eClinibase E2E",
+      "systemeSource": "CLINIBASE",
+      "typeDossier": "DOSSIER",
+      "typeProvincial": "NAM"
+    }
+  },
+  "patient": {
+    "gabaritDossier": "JM-######",
+    "nom": "E2E-Jeux-",
+    "prenom": "Démo",
+    "naissance": "19500101",
+    "gabaritVisite": "VJM-######"
+  },
+  "inscription": {
+    "evenement": "A04",
+    "segments": [
+      "MSH|^~\\&|MEDURGE|E2E|VinaMedic|SQO|20261102080000||ADT^A04|{controle}|P|2.5",
+      "EVN|A04|202611020800",
+      "PID|1||{dossier}^^^E2E^MR||{nom}^{prenom}||{naissance}|F",
+      "PV1|1|E|URG^^^E2E||||||||||||||||{visite}|||||||||||||||||||||||||202611020800|"
+    ]
+  },
+  "admission": {
+    "evenement": "A01",
+    "segments": [
+      "MSH|^~\\&|ECLINIBASE|E2E|VinaMedic|SQO|20261102080000||ADT^A01|{controle}|P|2.5",
+      "EVN|A01|202611020800",
+      "PID|1||{dossier}^^^E2E^MR||{nom}^{prenom}||{naissance}|F",
+      "PV1|1|I|URG^^^E2E||||||||||||||||{visite}|||||||||||||||||||||||||202611020800|"
+    ]
+  },
+  "annulation": {
+    "evenement": "A11",
+    "segments": [
+      "MSH|^~\\&|ECLINIBASE|E2E|VinaMedic|SQO|20261102090000||ADT^A11|{controle}|P|2.5",
+      "EVN|A11|202611020900",
+      "PID|1||{dossier}^^^E2E^MR||{nom}^{prenom}||{naissance}|F",
+      "PV1|1|I|URG^^^E2E||||||||||||||||{visite}"
+    ]
+  },
+  "attendus": {
+    "present": "Présent : URG — Urgence",
+    "annule": "Séjour annulé : son admission a été annulée par l'ADT (A11)"
+  }
+}

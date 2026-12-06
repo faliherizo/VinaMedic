@@ -69,6 +69,23 @@ class PresencesUnitesAdaptateurTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitTaireLesPresencesDUnSejourDontLAdmissionEstAnnulee() {
+        // Arrange
+        Sejour annule = Sejour.admettre(new SejourId(UUID.randomUUID()), locataire, new ContexteSejour(new PatientRef(UUID.randomUUID()),
+                new InstallationRef(installation), new NumeroVisite("V-" + UUID.randomUUID().toString().substring(0, 8))),
+                new Mouvement(uniteA, MATIN.plusDays(1), NatureMouvement.ADMISSION));
+        sejours.ajouter(annule);
+        annule.annuler(NatureMouvement.ADMISSION, MATIN.plusDays(1).plusHours(1));
+        sejours.mettreAJour(annule);
+
+        // Act
+        LotPresencesVue lues = presences.presences(locataire, PresencesUnites.Perimetre.unites(Set.of(uniteA.valeur().toString())), MARS, 10);
+
+        // Assert
+        assertThat(lues.elements()).containsExactly(presence(uniteA, MATIN, MATIN.plusDays(2)));
+    }
+
+    @Test
     void doitBornerLaPresenceALaPeriode() {
         // Arrange
         PresencesUnites.Periode journee = new PresencesUnites.Periode(MATIN.plusDays(1), MATIN.plusDays(1).plusHours(12));

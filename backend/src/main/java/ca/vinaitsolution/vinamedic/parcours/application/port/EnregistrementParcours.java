@@ -14,7 +14,7 @@ public interface EnregistrementParcours {
     /** Transfert si le passage porte une unité, sortie sinon. */
     void passer(LocataireId locataire, PassageVue passage);
 
-    /** Annule le dernier transfert ({@code TRANSFERT}, A12) ou la sortie ({@code SORTIE}, A13) du séjour. */
+    /** Annule l'admission ({@code ADMISSION}, A11 : le séjour entier), le dernier transfert ({@code TRANSFERT}, A12) ou la sortie ({@code SORTIE}, A13) du séjour. */
     void annuler(LocataireId locataire, AnnulationVue annulation);
 
     /** ST-16 a : complète le contexte clinique du séjour ; faux si le séjour est inconnu (le message est alors sans effet). */

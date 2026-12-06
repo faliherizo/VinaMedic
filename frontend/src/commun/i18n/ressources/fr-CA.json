@@ -1040,6 +1040,7 @@
     "visite": "visite {{numero}}",
     "present": "Présent : {{unite}}",
     "sorti": "Sorti",
+    "sejourAnnule": "Séjour annulé : son admission a été annulée par l'ADT (A11)",
     "annule": "annulé le {{moment}}",
     "nature": {
       "ADMISSION": "Admission",

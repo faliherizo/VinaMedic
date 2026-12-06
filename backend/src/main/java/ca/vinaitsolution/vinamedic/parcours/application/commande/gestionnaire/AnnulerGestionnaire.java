@@ -11,7 +11,7 @@ import ca.vinaitsolution.vinamedic.parcours.domaine.valeur.NumeroVisite;
 
 import java.util.UUID;
 
-/** Annulation d'un transfert (A12) ou d'une sortie (A13) : le mouvement reste dans l'historique, marqué annulé (ST-04, CA-3). */
+/** Annulation d'une admission (A11, VM-20 : le séjour entier), d'un transfert (A12) ou d'une sortie (A13) : le mouvement reste dans l'historique, marqué annulé (ST-04, CA-3). */
 public class AnnulerGestionnaire {
 
     private final SejourRepository sejours;

@@ -40,6 +40,21 @@ describe("SectionParcours", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("présente comme annulé le séjour dont l'admission a été annulée par l'ADT (VM-20, A11)", async () => {
+    // Arrange
+    const annule: Sejour = { ...GATINEAU, uniteCourante: null, mouvements: [
+      { unite: "SI — Soins intensifs", debut: "2026-11-06T09:00:00", nature: "ADMISSION", annuleLe: "2026-11-06T10:00:00" }] };
+
+    // Act
+    const { container } = rendre(new ParcoursMemoire({ "p-1": [annule] }));
+
+    // Assert
+    const carte = await screen.findByRole("article", { name: "GAT — Hôpital de Gatineau · visite V-2002" });
+    expect(within(carte).getByText("Séjour annulé : son admission a été annulée par l'ADT (A11)")).toBeInTheDocument();
+    expect(within(carte).queryByText("Sorti")).not.toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("indique l'absence de séjour visible", async () => {
     // Act
     rendre(new ParcoursMemoire());

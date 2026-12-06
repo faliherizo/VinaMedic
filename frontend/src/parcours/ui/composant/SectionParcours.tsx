@@ -3,6 +3,7 @@ import { useParams } from "react-router";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { useSejours } from "../../application/cas-utilisation/useSejours";
 import type { Clinique, CodeClinique, Mouvement, Sejour } from "../../domaine/modele/Parcours";
+import { estSejourAnnule } from "../../domaine/regle/estSejourAnnule";
 import { libelleClinique } from "../../domaine/regle/libelleClinique";
 
 function LigneMouvement({ mouvement }: { readonly mouvement: Mouvement }) {
@@ -42,12 +43,19 @@ function ContexteClinique({ clinique }: { readonly clinique: Clinique }) {
   );
 }
 
+/** VM-20 : un séjour dont l'admission est annulée (A11) n'est ni présent ni sorti. */
+function EtatSejour({ sejour }: { readonly sejour: Sejour }) {
+  const { t } = useTranslation();
+  if (estSejourAnnule(sejour)) return <p>{t("parcours.sejourAnnule")}</p>;
+  return <p>{sejour.uniteCourante === null ? t("parcours.sorti") : t("parcours.present", { unite: sejour.uniteCourante })}</p>;
+}
+
 function CarteSejour({ sejour }: { readonly sejour: Sejour }) {
   const { t } = useTranslation();
   return (
     <article aria-labelledby={`sejour-${sejour.id}`}>
       <h4 id={`sejour-${sejour.id}`}>{`${sejour.installation} · ${t("parcours.visite", { numero: sejour.numeroVisite })}`}</h4>
-      <p>{sejour.uniteCourante === null ? t("parcours.sorti") : t("parcours.present", { unite: sejour.uniteCourante })}</p>
+      <EtatSejour sejour={sejour} />
       <ContexteClinique clinique={sejour.clinique} />
       <ol>{sejour.mouvements.map((mouvement) => <LigneMouvement key={`${mouvement.nature}-${mouvement.debut}`} mouvement={mouvement} />)}</ol>
     </article>

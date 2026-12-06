@@ -140,6 +140,36 @@ class IntegrationControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$[0].mouvements[1].annuleLe").value("2026-11-05T12:00:00"));
     }
 
+    /** VM-20 (EF-22) : l'A11 annule le séjour entier sans l'effacer ; il ne reçoit plus d'événement. */
+    @Test
+    void doitAnnulerLeSejourParUnA11PuisRefuserToutEvenementUlterieur() throws Exception {
+        // Arrange
+        recevoir(Hl7Fabrique.adt("A01", "MSG-0001").texte(), moteur);
+        recevoir(Hl7Fabrique.adt("A11", "MSG-0002").texte("202611021000"), moteur);
+
+        // Act
+        ResultActions sortie = recevoir(Hl7Fabrique.adt("A03", "MSG-0003").texte("202611051130"), moteur);
+
+        // Assert
+        sortie.andExpect(jsonPath("$.statut").value("EXCEPTION")).andExpect(jsonPath("$.motif").value("parcours.sejour.annule"));
+        sejours(patientParDossier("H-123")).andExpect(jsonPath("$[0].mouvements", hasSize(1)))
+                .andExpect(jsonPath("$[0].mouvements[0].annuleLe").value("2026-11-02T10:00:00"))
+                .andExpect(jsonPath("$[0].uniteCouranteId").doesNotExist())
+                .andExpect(jsonPath("$[0].sortiLe").doesNotExist());
+    }
+
+    /** VM-20 (EF-22) : l'inscription à l'urgence (A04 de Med-Urge ou Stat-Urgence) ouvre un séjour dans l'unité transmise. */
+    @Test
+    void doitOuvrirUnSejourParUnA04() throws Exception {
+        // Act
+        ResultActions reponse = recevoir(Hl7Fabrique.adt("A04", "MSG-0001").texte(), moteur);
+
+        // Assert
+        reponse.andExpect(jsonPath("$.statut").value("TRAITE"));
+        sejours(patientParDossier("H-123")).andExpect(jsonPath("$[0].uniteCouranteId").value(urgence))
+                .andExpect(jsonPath("$[0].mouvements[0].nature").value("ADMISSION"));
+    }
+
     @Test
     void doitMettreEnExceptionUneAnnulationSansTransfert() throws Exception {
         // Arrange

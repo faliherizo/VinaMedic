@@ -50,7 +50,7 @@ public class SejoursEnCoursMemoire implements SejoursEnCours {
         if (patients.size() > LIMITE_MAXIMALE) {
             throw new IllegalArgumentException("trop d'usagers");
         }
-        Map<String, Sejour> derniers = sejours.tous().stream().filter(sejour -> sejour.locataire().equals(locataire))
+        Map<String, Sejour> derniers = sejours.actifs().stream().filter(sejour -> sejour.locataire().equals(locataire))
                 .filter(sejour -> patients.contains(sejour.contexte().patient().valeur().toString()))
                 .collect(Collectors.toMap(sejour -> sejour.contexte().patient().valeur().toString(), sejour -> sejour,
                         (premier, second) -> admission(premier).isAfter(admission(second)) ? premier : second));
@@ -60,14 +60,14 @@ public class SejoursEnCoursMemoire implements SejoursEnCours {
 
     @Override
     public List<CliniqueVue.CodeVue> specialitesEnCours(LocataireId locataire) {
-        return sejours.tous().stream().filter(sejour -> sejour.locataire().equals(locataire) && sejour.sortie().isEmpty())
+        return sejours.actifs().stream().filter(sejour -> sejour.locataire().equals(locataire) && sejour.sortie().isEmpty())
                 .map(sejour -> sejour.clinique().specialite()).flatMap(Optional::stream).distinct()
                 .sorted(Comparator.comparing(CodeSource::code).thenComparing(CodeSource::systeme))
                 .map(code -> new CliniqueVue.CodeVue(code.systeme(), code.code(), Map.of())).toList();
     }
 
     private LotSejoursEnCoursVue lot(LocataireId locataire, Predicate<Sejour> filtre, int limite) {
-        List<SejourEnCoursVue> trouves = sejours.tous().stream()
+        List<SejourEnCoursVue> trouves = sejours.actifs().stream()
                 .filter(sejour -> sejour.locataire().equals(locataire) && sejour.sortie().isEmpty()).filter(filtre)
                 .sorted(Comparator.comparing(SejoursEnCoursMemoire::admission).thenComparing(sejour -> sejour.id().valeur()))
                 .map(SejoursEnCoursMemoire::vue).toList();

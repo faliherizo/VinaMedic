@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** Entité JPA de {@code parcours.sejour} et de ses mouvements ordonnés (ADR 0009) ; {@code sorti_le} : projection calculée. */
+/** Entité JPA de {@code parcours.sejour} et de ses mouvements ordonnés (ADR 0009) ; {@code sorti_le} et {@code annule_le} : projections calculées. */
 @Entity
 @Table(schema = "parcours", name = "sejour")
 public class SejourJpa {
@@ -42,6 +42,9 @@ public class SejourJpa {
 
     @Column(name = "sorti_le")
     private LocalDateTime sortiLe;
+    /** VM-20 : projection de l'annulation de l'admission (A11) ; un séjour annulé est exclu des lectures. */
+    @Column(name = "annule_le")
+    private LocalDateTime annuleLe;
 
     @Embedded
     private ContexteCliniqueJpa clinique;
@@ -71,6 +74,7 @@ public class SejourJpa {
         this.numeroVisite = sejour.contexte().numero().valeur();
         this.admisLe = sejour.historique().mouvements().getFirst().debut();
         this.sortiLe = sejour.sortie().orElse(null);
+        this.annuleLe = sejour.historique().mouvements().getFirst().annuleLe().orElse(null);
         this.clinique = clinique;
         this.sexeSysteme = sejour.profil().sexe().map(CodeSource::systeme).orElse(null);
         this.sexeCode = sejour.profil().sexe().map(CodeSource::code).orElse(null);

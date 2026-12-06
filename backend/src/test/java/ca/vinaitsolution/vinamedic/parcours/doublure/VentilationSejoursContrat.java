@@ -132,6 +132,21 @@ public interface VentilationSejoursContrat {
     }
 
     @Test
+    default void doitExclureLeSejourAnnuleDesPatientsJours() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        Sejour annule = sejour(locataire, HULL, "2026-03-20T22:00", specialite("MED"));
+        annule.annuler(NatureMouvement.ADMISSION, LocalDateTime.parse("2026-03-20T23:00"));
+        sejours().mettreAJour(annule);
+
+        // Act
+        List<PresenceAxeVue> presences = ventilation().patientsJours(locataire, AxeSejourVue.SPECIALITE, MARS);
+
+        // Assert
+        assertThat(presences).isEmpty();
+    }
+
+    @Test
     default void doitBornerLesPatientsJoursALaPeriodeEtALInstallation() {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());

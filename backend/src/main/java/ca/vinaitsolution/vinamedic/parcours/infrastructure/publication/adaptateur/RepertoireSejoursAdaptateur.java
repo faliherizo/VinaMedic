@@ -13,7 +13,10 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Implémente le port publié dans la portée du tenant (Spring Data JPA, ADR 0009). */
+/**
+ * Implémente le port publié dans la portée du tenant (Spring Data JPA, ADR 0009). Un séjour annulé (A11, ADR 0063) n'est jamais
+ * rendu : un résultat ou une dose qui le vise est mis en exception (séjour inconnu), rejouable.
+ */
 @Component
 public class RepertoireSejoursAdaptateur implements RepertoireSejours {
 
@@ -29,7 +32,7 @@ public class RepertoireSejoursAdaptateur implements RepertoireSejours {
     @Transactional(readOnly = true)
     public Optional<SejourRefVue> parNumero(LocataireId locataire, String installationId, String numeroVisite) {
         portee.appliquer(locataire);
-        return depot.findByLocataireIdAndInstallationIdAndNumeroVisite(locataire.valeur(), UUID.fromString(installationId),
+        return depot.findByLocataireIdAndInstallationIdAndNumeroVisiteAndAnnuleLeIsNull(locataire.valeur(), UUID.fromString(installationId),
                 numeroVisite).map(RepertoireSejoursAdaptateur::vue);
     }
 
@@ -37,7 +40,7 @@ public class RepertoireSejoursAdaptateur implements RepertoireSejours {
     @Transactional(readOnly = true)
     public Optional<SejourRefVue> parId(LocataireId locataire, String sejourId) {
         portee.appliquer(locataire);
-        return depot.findByLocataireIdAndId(locataire.valeur(), UUID.fromString(sejourId)).map(RepertoireSejoursAdaptateur::vue);
+        return depot.findByLocataireIdAndIdAndAnnuleLeIsNull(locataire.valeur(), UUID.fromString(sejourId)).map(RepertoireSejoursAdaptateur::vue);
     }
 
     @Override
