@@ -24,7 +24,7 @@ Revoir les opportunités d'intervention dépistées, par priorité, et décider 
 | EF-11 | Système d'alertes : liste, nouvelles du jour signalées, priorité (échelle), alertes impertinentes limitées, report à une date choisie | Priorité configurable ; « nouvelle » visible et annoncée (WCAG) ; suppression des doublons et délai de réarmement ; report remet l'alerte à la date | liste, nouvelles du jour signalées et annoncées, priorité (échelle), impertinence avec réarmement, report à une date |
 | EF-29 | Avertissement lorsqu'une prescription ne respecte pas les paramètres définis | Une prescription hors paramètres produit un avertissement nommant le paramètre | avertissement de prescription nommant le paramètre hors limites |
 | EF-24 | Sélection des antibiotiques sous surveillance | Liste configurable ; une molécule retirée cesse d'alerter | les molécules sous surveillance produisent leurs alertes |
-| EF-04 | Toute liste se filtre par plusieurs critères simultanés, chacun à valeurs multiples | Filtres combinés (unité × classe ATC × période × médecin) ; l'URL porte les filtres | filtres combinés (proposés) |
+| EF-04 | Toute liste se filtre par plusieurs critères simultanés, chacun à valeurs multiples | Filtres combinés (unité × classe ATC × période × médecin) ; l'URL porte les filtres | filtres combinés, portés par l'URL (livrés, VM-26) |
 | EF-17 | Localiser l'usager en alerte et suivre son parcours (lieu, durée, service, médecin) ; corréler ; trier par caractéristiques ; exporter vers Excel ; transférer le suivi entre utilisateurs | Parcours depuis l'ADT ; tri par âge, sexe, spécialité, motif, durée ; transfert journalisé | localiser l'usager en alerte (proposé) |
 
 ## Rôles et opérations
@@ -70,5 +70,5 @@ Dans l'ordre de lecture (et de tabulation) :
 
 Pastilles violettes numérotées de la maquette (non affichées par l'application) :
 
-1. Filtres à valeur unique et non portés par l'URL dans l'écran livré ; unité et règle proposées (écart E-04).
+1. Filtres état, priorité, règle et unité à valeurs multiples, portés par l'URL (écart E-04 comblé par VM-26) ; le médecin, absent de cette maquette, n'est pas un filtre des alertes.
 2. Colonne « Usager et lieu » absente de l'écran livré (écart E-09) ; portée « son unité » du pharmacien d'unité non appliquée (écart E-12).
