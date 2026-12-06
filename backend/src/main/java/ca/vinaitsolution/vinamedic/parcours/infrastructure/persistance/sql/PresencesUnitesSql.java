@@ -12,7 +12,8 @@ public final class PresencesUnitesSql {
             WITH sejours AS (
                 SELECT s.id, s.patient_id, s.installation_id
                 FROM parcours.sejour s
-                WHERE s.locataire_id = :locataire AND COALESCE(s.sorti_le, 'infinity'::timestamp) > :debut AND s.admis_le < :fin
+                WHERE s.locataire_id = :locataire AND s.annule_le IS NULL AND COALESCE(s.sorti_le, 'infinity'::timestamp) > :debut
+                  AND s.admis_le < :fin
                   AND (:toutes OR EXISTS (SELECT 1 FROM parcours.mouvement m WHERE m.locataire_id = s.locataire_id
                        AND m.sejour_id = s.id AND m.unite_id = ANY(string_to_array(:unites, ',')::uuid[])))),
             mouvements AS (

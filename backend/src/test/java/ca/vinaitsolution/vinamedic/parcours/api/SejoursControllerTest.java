@@ -125,6 +125,19 @@ class SejoursControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.elements[0].clinique.diagnostic").doesNotExist());
     }
 
+    /** VM-20 : un séjour dont l'admission est annulée (A11) disparaît de la liste de l'installation. */
+    @Test
+    void doitRetirerDeLaListeLeSejourDontLAdmissionEstAnnulee() throws Exception {
+        // Arrange
+        recevoir(Hl7Fabrique.adt("A11", "ADT-11").texte("202611021000"));
+
+        // Act
+        ResultActions reponse = lire(lectrice, LISTE + "?installationId=" + installation + "&debut=2026-10-01&fin=2026-11-30");
+
+        // Assert
+        reponse.andExpect(jsonPath("$.elements", hasSize(1))).andExpect(jsonPath("$.elements[0].numeroVisite").value("V-2002"));
+    }
+
     @Test
     void doitFiltrerParSpecialite() throws Exception {
         // Act

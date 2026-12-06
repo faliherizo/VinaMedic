@@ -102,6 +102,7 @@
 | Consultation sensible | Entrée du journal de consultation (preuve) | `ConsultationSensible` |
 | État d'identité | Provisoire, confirmée ou fusionnée selon le rapprochement des sources | `EtatIdentite` |
 | Séjour index | Séjour sorti dans la période étudiée, point de départ du calcul de réadmission | `ReadmissionVue.sejourIndex` |
+| Séjour annulé | Séjour dont l'admission a été annulée par l'ADT (A11) : conservé dans l'historique du patient, exclu de toute lecture et de tout indicateur ; il ne reçoit plus d'événement | `Sejour.estAnnule`, `SejourAnnule`, colonne `parcours.sejour.annule_le` (VM-20, ADR 0063) |
 | Réadmission | Première admission ultérieure du même patient, dans toute installation du tenant, dans le délai de réadmission suivant la sortie d'un séjour index | `ReadmissionVue`, `MesureReadmissions` |
 | Délai de réadmission | Nombre de jours après la sortie (1 à 365, 30 par défaut) dans lequel une admission compte comme réadmission | `DelaiReadmission` |
 | Taux de réadmission | Réadmissions ÷ séjours index × 100, à deux décimales ; absent sans séjour index | `TauxReadmission` |

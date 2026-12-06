@@ -63,6 +63,25 @@ class ArchivageAdaptateurTest extends IntegrationPostgres {
                 .extracting(ContenuArchiveVue::contenu).asString().contains("\"mouvements\"").contains("\"ADMISSION\"");
     }
 
+    /** VM-20 (ADR 0063) : un séjour annulé (A11) n'a pas de sortie ; il est archivé à l'échéance de son annulation. */
+    @Test
+    void doitArchiverLesSejoursAnnulesAvantLaLimite() {
+        // Arrange
+        UUID annuleAncien = sejour(locataire, "2024-01-10 08:00", null);
+        annuler(annuleAncien, "2024-01-10 09:00");
+        UUID annuleRecent = sejour(locataire, "2025-12-01 08:00", null);
+        annuler(annuleRecent, "2025-12-01 09:00");
+
+        // Act
+        int archivees = archivage.archiver(new LocataireId(locataire), "SEJOURS_CLOS", LIMITE, 1000);
+
+        // Assert
+        assertThat(archivees).isEqualTo(1);
+        assertThat(archive.lister(new LocataireId(locataire), Optional.of("SEJOURS_CLOS"), new Pagination(1, 20)).elements())
+                .singleElement().extracting(DocumentArchiveVue::sourceId).isEqualTo(annuleAncien);
+        assertThat(compter("parcours.sejour", locataire)).isEqualTo(1);
+    }
+
     @Test
     void doitArchiverLesTracesTermineesEtNeRienMontrerAUnAutreTenant() {
         // Arrange
@@ -209,6 +228,13 @@ class ArchivageAdaptateurTest extends IntegrationPostgres {
         proprietaire().sql("INSERT INTO parcours.mouvement (locataire_id, sejour_id, rang, unite_id, debut, nature) "
                 + "VALUES (?, ?, 1, ?, ?::timestamp, 'ADMISSION')").params(tenant, id, UUID.randomUUID(), admission).update();
         return id;
+    }
+
+    private void annuler(UUID sejour, String moment) {
+        proprietaire().sql("UPDATE parcours.sejour SET annule_le = ?::timestamp WHERE locataire_id = ? AND id = ?")
+                .params(moment, locataire, sejour).update();
+        proprietaire().sql("UPDATE parcours.mouvement SET annule_le = ?::timestamp WHERE locataire_id = ? AND sejour_id = ?")
+                .params(moment, locataire, sejour).update();
     }
 
     private void consultation(UUID tenant, String horodatage) {

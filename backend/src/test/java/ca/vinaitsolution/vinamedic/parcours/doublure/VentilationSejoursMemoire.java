@@ -34,7 +34,7 @@ public final class VentilationSejoursMemoire implements VentilationSejours {
 
     @Override
     public Map<UUID, ValeurAxeVue> valeurs(LocataireId locataire, AxeSejourVue axe, Set<UUID> identifiants) {
-        return sejours.tous().stream().filter(sejour -> sejour.locataire().equals(locataire) && identifiants.contains(sejour.id().valeur()))
+        return sejours.actifs().stream().filter(sejour -> sejour.locataire().equals(locataire) && identifiants.contains(sejour.id().valeur()))
                 .filter(sejour -> code(sejour, axe).isPresent())
                 .collect(Collectors.toMap(sejour -> sejour.id().valeur(), sejour -> valeur(code(sejour, axe).orElseThrow(), nom(sejour, axe))));
     }
@@ -42,7 +42,7 @@ public final class VentilationSejoursMemoire implements VentilationSejours {
     @Override
     public List<PresenceAxeVue> patientsJours(LocataireId locataire, AxeSejourVue axe, PeriodePresenceVue periode) {
         LocalDate apres = periode.fin().plusDays(1);
-        Map<CodeSource, List<Sejour>> parValeur = sejours.tous().stream().filter(sejour -> sejour.locataire().equals(locataire)
+        Map<CodeSource, List<Sejour>> parValeur = sejours.actifs().stream().filter(sejour -> sejour.locataire().equals(locataire)
                         && sejour.contexte().installation().valeur().equals(periode.installationId()) && code(sejour, axe).isPresent()
                         && admission(sejour).isBefore(apres) && sortie(sejour).map(sortie -> sortie.isAfter(periode.debut())).orElse(true))
                 .collect(Collectors.groupingBy(sejour -> code(sejour, axe).orElseThrow()));

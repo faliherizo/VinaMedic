@@ -7,7 +7,7 @@ import java.util.Arrays;
  * dossier « MR » et provincial « JHN », unité URG, admission (PV1-44) et événement (EVN-2) au 2026-11-02 08:30.
  */
 public record Hl7Fabrique(String evenement, String controle, String unite, String identifiants, String naissance,
-                          String visite) {
+                          String visite, String emetteur) {
 
     public static final String MOMENT = "202611020830";
     private static final int PV1_UNITE = 3;
@@ -16,23 +16,29 @@ public record Hl7Fabrique(String evenement, String controle, String unite, Strin
     private static final int PV1_SORTIE = 45;
 
     public static Hl7Fabrique adt(String evenement, String controle) {
-        return new Hl7Fabrique(evenement, controle, "URG", "H-123^^^HULL^MR~TREJ85041299^^^RAMQ^JHN", "19850412", "V-1001");
+        return new Hl7Fabrique(evenement, controle, "URG", "H-123^^^HULL^MR~TREJ85041299^^^RAMQ^JHN", "19850412", "V-1001",
+                "CLINIBASE|HULL");
     }
 
     public Hl7Fabrique unite(String code) {
-        return new Hl7Fabrique(evenement, controle, code, identifiants, naissance, visite);
+        return new Hl7Fabrique(evenement, controle, code, identifiants, naissance, visite, emetteur);
     }
 
     public Hl7Fabrique identifiants(String pid3) {
-        return new Hl7Fabrique(evenement, controle, unite, pid3, naissance, visite);
+        return new Hl7Fabrique(evenement, controle, unite, pid3, naissance, visite, emetteur);
     }
 
     public Hl7Fabrique naissance(String pid7) {
-        return new Hl7Fabrique(evenement, controle, unite, identifiants, pid7, visite);
+        return new Hl7Fabrique(evenement, controle, unite, identifiants, pid7, visite, emetteur);
     }
 
     public Hl7Fabrique visite(String pv119) {
-        return new Hl7Fabrique(evenement, controle, unite, identifiants, naissance, pv119);
+        return new Hl7Fabrique(evenement, controle, unite, identifiants, naissance, pv119, emetteur);
+    }
+
+    /** MSH-3 et MSH-4 du système émetteur (VM-20 : eClinibase, Med-Urge, Stat-Urgence), « application|établissement ». */
+    public Hl7Fabrique emetteur(String application) {
+        return new Hl7Fabrique(evenement, controle, unite, identifiants, naissance, visite, application);
     }
 
     public String texte(String moment) {
@@ -45,7 +51,7 @@ public record Hl7Fabrique(String evenement, String controle, String unite, Strin
     }
 
     public String entete() {
-        return "MSH|^~\\&|CLINIBASE|HULL|VinaMedic|SQO|20261102083000||ADT^" + evenement + "|" + controle + "|P|2.5";
+        return "MSH|^~\\&|" + emetteur + "|VinaMedic|SQO|20261102083000||ADT^" + evenement + "|" + controle + "|P|2.5";
     }
 
     public String pv1(String admission, String sortie) {

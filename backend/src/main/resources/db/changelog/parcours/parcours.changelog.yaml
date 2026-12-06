@@ -12,6 +12,9 @@ databaseChangeLog:
       file: schema-vm19-index-raison.sql
       relativeToChangelogFile: true
   - include:
+      file: schema-vm20-sejour-annule.sql
+      relativeToChangelogFile: true
+  - include:
       file: volume.sql
       relativeToChangelogFile: true
   - include:

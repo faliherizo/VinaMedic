@@ -1040,6 +1040,7 @@
     "visite": "visit {{numero}}",
     "present": "Present: {{unite}}",
     "sorti": "Discharged",
+    "sejourAnnule": "Stay cancelled: its admission was cancelled by the ADT (A11)",
     "annule": "cancelled on {{moment}}",
     "nature": {
       "ADMISSION": "Admission",

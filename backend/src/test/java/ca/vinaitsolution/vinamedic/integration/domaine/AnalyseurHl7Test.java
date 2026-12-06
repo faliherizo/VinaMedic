@@ -9,6 +9,7 @@ import ca.vinaitsolution.vinamedic.integration.domaine.valeur.PatientTransmis;
 import ca.vinaitsolution.vinamedic.integration.doublure.Hl7Fabrique;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -107,11 +108,12 @@ class AnalyseurHl7Test {
         assertThat(contexte).isEqualTo(ContexteCliniqueTransmis.VIDE);
     }
 
-    @Test
-    void doitPrendreLeMomentDAdmissionDuPv1PourUnA01() {
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"A01", "A04"})
+    void doitPrendreLeMomentDAdmissionDuPv1PourUneAdmissionOuUneInscription(String evenement) {
         // Arrange
-        Hl7Fabrique fabrique = Hl7Fabrique.adt("A01", "M1");
-        String brut = String.join("\n", fabrique.entete(), "EVN|A01|202611020900", "PID|1||H-1^^^HULL^MR",
+        Hl7Fabrique fabrique = Hl7Fabrique.adt(evenement, "M1");
+        String brut = String.join("\n", fabrique.entete(), "EVN|" + evenement + "|202611020900", "PID|1||H-1^^^HULL^MR",
                 fabrique.pv1("202611020815", ""));
 
         // Act

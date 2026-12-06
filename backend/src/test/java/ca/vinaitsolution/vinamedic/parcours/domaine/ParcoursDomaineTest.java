@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.parcours.domaine.entite.Sejour;
 import ca.vinaitsolution.vinamedic.parcours.domaine.exception.AnnulationImpossible;
 import ca.vinaitsolution.vinamedic.parcours.domaine.exception.ChronologieInvalide;
+import ca.vinaitsolution.vinamedic.parcours.domaine.exception.SejourAnnule;
 import ca.vinaitsolution.vinamedic.parcours.domaine.exception.SejourClos;
 import ca.vinaitsolution.vinamedic.parcours.domaine.valeur.ContexteSejour;
 import ca.vinaitsolution.vinamedic.parcours.domaine.valeur.InstallationRef;
@@ -21,6 +22,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -28,6 +30,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -183,7 +186,7 @@ class ParcoursDomaineTest {
     }
 
     @ParameterizedTest(name = "annuler {0}")
-    @EnumSource(NatureMouvement.class)
+    @EnumSource(value = NatureMouvement.class, names = {"TRANSFERT", "SORTIE"})
     void doitRefuserDAnnulerUnMouvementQuiNEstPasLeDernierEffectif(NatureMouvement nature) {
         // Act & Assert
         assertThatExceptionOfType(AnnulationImpossible.class).isThrownBy(() -> sejour.annuler(nature, ADMISSION.plusHours(1)))
@@ -218,10 +221,79 @@ class ParcoursDomaineTest {
     }
 
     @Test
-    void doitRefuserUnHistoriqueDontLAdmissionEstAnnulee() {
+    void doitAnnulerLeSejourEntierALAnnulationDeSonAdmission() {
+        // Act
+        sejour.annuler(NatureMouvement.ADMISSION, ADMISSION.plusHours(1));
+
+        // Assert
+        assertThat(sejour.estAnnule()).isTrue();
+        assertThat(sejour.localisation()).isEmpty();
+        assertThat(sejour.sortie()).isEmpty();
+        assertThat(sejour.historique().mouvements()).singleElement().extracting(Mouvement::annuleLe)
+                .isEqualTo(Optional.of(ADMISSION.plusHours(1)));
+    }
+
+    @Test
+    void doitAnnulerLAdmissionUneFoisLeTransfertAnnule() {
+        // Arrange
+        sejour.transferer(new UniteRef(UUID.randomUUID()), ADMISSION.plusHours(4));
+        sejour.annuler(NatureMouvement.TRANSFERT, ADMISSION.plusHours(5));
+
+        // Act
+        sejour.annuler(NatureMouvement.ADMISSION, ADMISSION.plusHours(6));
+
+        // Assert
+        assertThat(sejour.estAnnule()).isTrue();
+        assertThat(sejour.historique().mouvements()).noneMatch(Mouvement::estEffectif);
+    }
+
+    @Test
+    void doitRefuserDAnnulerLAdmissionDUnSejourQuiADejaBouge() {
+        // Arrange
+        sejour.transferer(new UniteRef(UUID.randomUUID()), ADMISSION.plusHours(4));
+
+        // Act & Assert
+        assertThatExceptionOfType(AnnulationImpossible.class)
+                .isThrownBy(() -> sejour.annuler(NatureMouvement.ADMISSION, ADMISSION.plusHours(5)));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("evenementsApresAnnulation")
+    void doitRefuserToutEvenementAUnSejourAnnule(String evenement, Consumer<Sejour> action) {
+        // Arrange
+        sejour.annuler(NatureMouvement.ADMISSION, ADMISSION.plusHours(1));
+
+        // Act & Assert
+        assertThatExceptionOfType(SejourAnnule.class).isThrownBy(() -> action.accept(sejour))
+                .extracting(SejourAnnule::code).isEqualTo("parcours.sejour.annule");
+    }
+
+    static Stream<Arguments> evenementsApresAnnulation() {
+        Consumer<Sejour> transfert = annule -> annule.transferer(new UniteRef(UUID.randomUUID()), ADMISSION.plusDays(1));
+        Consumer<Sejour> sortie = annule -> annule.sortir(ADMISSION.plusDays(1));
+        Consumer<Sejour> annulation = annule -> annule.annuler(NatureMouvement.ADMISSION, ADMISSION.plusDays(1));
+        return Stream.of(Arguments.of("transfert", transfert), Arguments.of("sortie", sortie), Arguments.of("seconde annulation", annulation));
+    }
+
+    @Test
+    void doitReconstituerUnSejourAnnule() {
         // Arrange
         List<Mouvement> mouvements = List.of(new Mouvement(new UniteRef(UUID.randomUUID()), ADMISSION,
                 NatureMouvement.ADMISSION, Optional.of(ADMISSION.plusHours(1))));
+
+        // Act
+        Sejour.Historique historique = new Sejour.Historique(mouvements);
+
+        // Assert
+        assertThat(historique.mouvements()).isEqualTo(mouvements);
+    }
+
+    @Test
+    void doitRefuserUnHistoriqueDontLAdmissionAnnuleeEstSuivieDUnMouvementEffectif() {
+        // Arrange
+        List<Mouvement> mouvements = List.of(new Mouvement(new UniteRef(UUID.randomUUID()), ADMISSION,
+                NatureMouvement.ADMISSION, Optional.of(ADMISSION.plusHours(1))),
+                new Mouvement(new UniteRef(UUID.randomUUID()), ADMISSION.plusHours(2), NatureMouvement.TRANSFERT));
 
         // Act & Assert
         assertThatIllegalArgumentException().isThrownBy(() -> new Sejour.Historique(mouvements));

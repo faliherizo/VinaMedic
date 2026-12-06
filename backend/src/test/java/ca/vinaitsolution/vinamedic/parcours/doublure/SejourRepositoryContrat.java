@@ -56,6 +56,25 @@ public interface SejourRepositoryContrat {
         assertThat(relu).get().extracting(Sejour::profil).isEqualTo(profil);
     }
 
+    /** VM-20 (ADR 0063) : un séjour annulé se relit annulé, historique intact, pour refuser l'événement suivant. */
+    @Test
+    default void doitRelireUnSejourAnnuleAvecSonHistorique() {
+        // Arrange
+        Sejour sejour = ParcoursFabrique.sejour(new LocataireId(UUID.randomUUID()), new InstallationRef(UUID.randomUUID()), "V-1011");
+        sejours().ajouter(sejour);
+        sejour.annuler(NatureMouvement.ADMISSION, ParcoursFabrique.ADMISSION.plusHours(1));
+        sejours().mettreAJour(sejour);
+
+        // Act
+        Optional<Sejour> relu = sejours().parNumero(sejour.locataire(), sejour.contexte().installation(), sejour.contexte().numero());
+
+        // Assert
+        assertThat(relu).get().satisfies(annule -> {
+            assertThat(annule.estAnnule()).isTrue();
+            assertThat(annule.historique()).isEqualTo(sejour.historique());
+        });
+    }
+
     @Test
     default void doitRefuserUnNumeroDeVisiteDejaPresentDansLInstallation() {
         // Arrange

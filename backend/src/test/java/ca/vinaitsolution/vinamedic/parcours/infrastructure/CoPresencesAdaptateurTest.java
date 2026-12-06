@@ -155,6 +155,23 @@ class CoPresencesAdaptateurTest extends IntegrationPostgres {
         assertThat(repertoire.parId(locataire, UUID.randomUUID().toString())).isEmpty();
     }
 
+    @Test
+    void doitTaireLeSejourAnnuleAuRepertoireEtAuxCoPresences() {
+        // Arrange
+        Sejour annule = admettre(locataire, new PatientRef(UUID.randomUUID()), uniteA, MATIN.plusHours(1));
+        annule.annuler(NatureMouvement.ADMISSION, MATIN.plusHours(2));
+        sejours.mettreAJour(annule);
+
+        // Act
+        Optional<SejourRefVue> parId = repertoire.parId(locataire, annule.id().valeur().toString());
+
+        // Assert
+        assertThat(parId).isEmpty();
+        assertThat(repertoire.parNumero(locataire, HULL.valeur().toString(), annule.contexte().numero().valeur())).isEmpty();
+        assertThat(coPresences.coPresences(locataire, index.valeur().toString(), JOURNEE)).extracting(CoPresenceVue::patientId)
+                .doesNotContain(annule.contexte().patient().valeur());
+    }
+
     @ParameterizedTest
     @ValueSource(longs = {-1, 8 * 60})
     void doitIgnorerUnMomentHorsDuSejour(long minutesApresAdmission) {

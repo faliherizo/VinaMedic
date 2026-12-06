@@ -180,6 +180,27 @@ public interface SejoursEnCoursContrat {
     }
 
     @Test
+    default void doitExclureLeSejourDontLAdmissionEstAnnulee() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        UUID unite = UUID.randomUUID();
+        UUID patient = UUID.randomUUID();
+        Sejour annule = admettre(locataire, patient, unite, "2026-11-01T09:00");
+        specialite(annule, "MED");
+        annule.annuler(NatureMouvement.ADMISSION, LocalDateTime.parse("2026-11-01T10:00"));
+        sejours().mettreAJour(annule);
+
+        // Act
+        LotSejoursEnCoursVue unitee = port().dansLUnite(locataire, unite.toString(), 10);
+
+        // Assert
+        assertThat(unitee.sejours()).isEmpty();
+        assertThat(port().deLaSpecialite(locataire, "MED", 10).sejours()).isEmpty();
+        assertThat(port().derniersDe(locataire, Set.of(patient.toString()))).isEmpty();
+        assertThat(port().specialitesEnCours(locataire)).isEmpty();
+    }
+
+    @Test
     default void doitRefuserUneLimiteHorsBornes() {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());

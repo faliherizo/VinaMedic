@@ -46,7 +46,7 @@ public class SejourRepositoryMemoire implements SejourRepository, SejoursPatient
 
     @Override
     public List<SejourPublieVue> chevauchant(LocataireId locataire, String patientId, LocalDate du, LocalDate au) {
-        return sejours.stream().filter(sejour -> sejour.locataire().equals(locataire)
+        return actifs().stream().filter(sejour -> sejour.locataire().equals(locataire)
                         && sejour.contexte().patient().valeur().toString().equals(patientId))
                 .map(sejour -> new SejourPublieVue(sejour.id().valeur(), sejour.contexte().installation().valeur(),
                         sejour.historique().mouvements().getFirst().debut(), sejour.sortie()))
@@ -56,6 +56,11 @@ public class SejourRepositoryMemoire implements SejourRepository, SejoursPatient
 
     public List<Sejour> tous() {
         return List.copyOf(sejours);
+    }
+
+    /** Séjours lus par les ports de lecture : un séjour annulé (A11, VM-20) en est exclu, comme en SQL ({@code annule_le IS NULL}). */
+    public List<Sejour> actifs() {
+        return sejours.stream().filter(sejour -> !sejour.estAnnule()).toList();
     }
 
     private static Sejour copie(Sejour sejour) {

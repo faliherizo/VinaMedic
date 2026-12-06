@@ -63,6 +63,22 @@ public interface SejoursPatientContrat {
     }
 
     @Test
+    default void doitTaireLeSejourDontLAdmissionEstAnnulee() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        UUID patient = UUID.randomUUID();
+        Sejour annule = admettre(locataire, patient, "2026-11-15T09:00");
+        annule.annuler(NatureMouvement.ADMISSION, LocalDateTime.parse("2026-11-15T10:00"));
+        sejours().mettreAJour(annule);
+
+        // Act
+        List<SejourPublieVue> lus = port().chevauchant(locataire, patient.toString(), DU, AU);
+
+        // Assert
+        assertThat(lus).isEmpty();
+    }
+
+    @Test
     default void doitTaireLesSejoursDUnAutreTenantDUnAutreUsagerOuDUnUsagerMalForme() {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());

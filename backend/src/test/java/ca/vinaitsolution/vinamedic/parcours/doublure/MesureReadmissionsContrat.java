@@ -101,6 +101,23 @@ public interface MesureReadmissionsContrat {
     }
 
     @Test
+    default void doitIgnorerUneAdmissionAnnuleeCommeReadmission() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        UUID patient = UUID.randomUUID();
+        sejours().ajouter(sorti(locataire, patient, "2026-10-10T10:00"));
+        Sejour annulee = admis(locataire, patient, GATINEAU, "2026-10-20T09:00");
+        annulee.annuler(NatureMouvement.ADMISSION, LocalDateTime.parse("2026-10-20T10:00"));
+        sejours().ajouter(annulee);
+
+        // Act
+        long readmissions = mesure().readmissions(locataire, octobre(30, new Pagination(1, 20)));
+
+        // Assert
+        assertThat(readmissions).isZero();
+    }
+
+    @Test
     default void doitIgnorerLesAdmissionsHorsDelaiDUnAutrePatientOuDUnAutreTenant() {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());

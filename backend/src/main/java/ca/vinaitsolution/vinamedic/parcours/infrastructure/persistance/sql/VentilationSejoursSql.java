@@ -20,7 +20,7 @@ public final class VentilationSejoursSql {
             " GROUP BY s.medecin_systeme, s.medecin_code");
     private static final String JOURS = "COALESCE(SUM(GREATEST(0, LEAST(COALESCE(CAST(s.sorti_le AS date), :apres), :apres) "
             + "- GREATEST(CAST(s.admis_le AS date), :debut))), 0) AS jours";
-    private static final String PERIODE = " FROM parcours.sejour s WHERE s.locataire_id = :locataire AND s.installation_id = :installation "
+    private static final String PERIODE = " FROM parcours.sejour s WHERE s.locataire_id = :locataire AND s.installation_id = :installation AND s.annule_le IS NULL "
             + "AND CAST(s.admis_le AS date) < :apres AND (s.sorti_le IS NULL OR CAST(s.sorti_le AS date) > :debut)";
 
     private VentilationSejoursSql() {

@@ -1,0 +1,46 @@
+{
+  "_description": "VM-20 (EF-22, DV-2.21) : jeu de messages ADT de chaque système source (architecture, intégrations HL7 §1), rejoué dans l'ordre sur un connecteur configuré par la pilote. Codes, visites et moments fictifs ; versions exactes et segments Z à obtenir (Q-04).",
+  "systemes": {
+    "eClinibase": {
+      "connecteur": {"code": "ECLINIBASE-HULL", "nom": "eClinibase (ADT) Hull", "systemeSource": "CLINIBASE", "installation": "HULL"},
+      "emetteur": "ECLINIBASE|HULL",
+      "identifiants": "H-123^^^HULL^MR~TREJ85041299^^^RAMQ^JHN",
+      "messages": [
+        {"evenement": "A01", "visite": "V-EC-1", "unite": "URG", "moment": "202611020830", "statut": "TRAITE"},
+        {"evenement": "A08", "visite": "V-EC-1", "unite": "URG", "moment": "202611020900", "statut": "SANS_EFFET"},
+        {"evenement": "A02", "visite": "V-EC-1", "unite": "MED", "moment": "202611031000", "statut": "TRAITE"},
+        {"evenement": "A12", "visite": "V-EC-1", "unite": "MED", "moment": "202611031030", "statut": "TRAITE"},
+        {"evenement": "A02", "visite": "V-EC-1", "unite": "SI", "moment": "202611031100", "statut": "TRAITE"},
+        {"evenement": "A03", "visite": "V-EC-1", "unite": "SI", "moment": "202611051400", "statut": "TRAITE"},
+        {"evenement": "A13", "visite": "V-EC-1", "unite": "SI", "moment": "202611051430", "statut": "TRAITE"},
+        {"evenement": "A03", "visite": "V-EC-1", "unite": "SI", "moment": "202611061000", "statut": "TRAITE"},
+        {"evenement": "A04", "visite": "V-EC-2", "unite": "URG", "moment": "202611100800", "statut": "TRAITE"},
+        {"evenement": "A11", "visite": "V-EC-2", "unite": "URG", "moment": "202611100900", "statut": "TRAITE"},
+        {"evenement": "A40", "visite": "V-EC-1", "unite": "URG", "moment": "202611110800", "statut": "EXCEPTION", "motif": "integration.fusion-a-valider"}
+      ],
+      "sejours": {"V-EC-1": "SORTI", "V-EC-2": "ANNULE"}
+    },
+    "Med-Urge": {
+      "connecteur": {"code": "MEDURGE-HULL", "nom": "Med-Urge (urgence) Hull", "systemeSource": "MEDURGE", "installation": "HULL"},
+      "emetteur": "MEDURGE|HULL",
+      "identifiants": "H-123^^^HULL^MR~TREJ85041299^^^RAMQ^JHN",
+      "messages": [
+        {"evenement": "A04", "visite": "V-MU-1", "unite": "URG", "moment": "202611020830", "statut": "TRAITE"},
+        {"evenement": "A08", "visite": "V-MU-1", "unite": "URG", "moment": "202611020930", "statut": "SANS_EFFET"},
+        {"evenement": "A03", "visite": "V-MU-1", "unite": "URG", "moment": "202611021400", "statut": "TRAITE"}
+      ],
+      "sejours": {"V-MU-1": "SORTI"}
+    },
+    "Stat-Urgence": {
+      "connecteur": {"code": "STATURGENCE-GATINEAU", "nom": "Stat-Urgence (urgence) Gatineau", "systemeSource": "STATURGENCE", "installation": "GATINEAU"},
+      "emetteur": "STATURGENCE|GATINEAU",
+      "identifiants": "G-777^^^GATINEAU^MR~TREJ85041299^^^RAMQ^JHN",
+      "messages": [
+        {"evenement": "A04", "visite": "V-SU-1", "unite": "URG", "moment": "202611020830", "statut": "TRAITE"},
+        {"evenement": "A08", "visite": "V-SU-1", "unite": "URG", "moment": "202611020930", "statut": "SANS_EFFET"},
+        {"evenement": "A03", "visite": "V-SU-1", "unite": "URG", "moment": "202611021400", "statut": "TRAITE"}
+      ],
+      "sejours": {"V-SU-1": "SORTI"}
+    }
+  }
+}

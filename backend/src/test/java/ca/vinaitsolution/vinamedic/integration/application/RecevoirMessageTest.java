@@ -94,6 +94,21 @@ class RecevoirMessageTest {
         assertThat(unitesDeTravail).isEqualTo(1);
     }
 
+    /** VM-20 (EF-22) : l'inscription d'un usager à l'urgence ou en externe (A04 de Med-Urge, Stat-Urgence, eClinibase) ouvre un séjour. */
+    @Test
+    void doitOuvrirUnSejourALInscriptionDUnUsager() {
+        // Act
+        ReceptionVue vue = recevoir(Hl7Fabrique.adt("A04", "M1").texte());
+
+        // Assert
+        assertThat(vue).isEqualTo(new ReceptionVue("TRAITE", Optional.empty(), false));
+        assertThat(voisins.admissions()).singleElement().satisfies(admission -> {
+            assertThat(admission.numeroVisite()).isEqualTo("V-1001");
+            assertThat(admission.uniteId()).isEqualTo(urgence.toString());
+            assertThat(admission.moment()).isEqualTo(MOMENT);
+        });
+    }
+
     @Test
     void doitRapprocherLePatientParSonDossier() {
         // Arrange
@@ -181,7 +196,7 @@ class RecevoirMessageTest {
     }
 
     @ParameterizedTest(name = "{0} → annulation {1}")
-    @CsvSource({"A12, TRANSFERT", "A13, SORTIE"})
+    @CsvSource({"A11, ADMISSION", "A12, TRANSFERT", "A13, SORTIE"})
     void doitTransmettreLAnnulationAuParcours(String evenement, String nature) {
         // Act
         ReceptionVue vue = recevoir(Hl7Fabrique.adt(evenement, "M1").texte());
@@ -194,7 +209,7 @@ class RecevoirMessageTest {
 
     @ParameterizedTest
     @CsvSource({"A08,SANS_EFFET,", "A40,EXCEPTION,integration.fusion-a-valider",
-            "A04,EXCEPTION,integration.evenement-non-pris-en-charge"})
+            "A05,EXCEPTION,integration.evenement-non-pris-en-charge"})
     void doitTraiterChaqueEvenementSelonSaNature(String evenement, String statut, String motif) {
         // Act
         ReceptionVue vue = recevoir(Hl7Fabrique.adt(evenement, "M1").texte());

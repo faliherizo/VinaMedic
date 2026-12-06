@@ -12,7 +12,7 @@ public final class SejoursInstallationSql {
 
     /** Durée en jours entiers : sortie, ou {@code :maintenant} pour un séjour en cours, moins l'admission. */
     static final String DUREE = "FLOOR(EXTRACT(EPOCH FROM (COALESCE(s.sorti_le, :maintenant) - s.admis_le)) / 86400)";
-    static final String BASE = " FROM parcours.sejour s WHERE s.locataire_id = :locataire AND s.installation_id = :installation"
+    static final String BASE = " FROM parcours.sejour s WHERE s.locataire_id = :locataire AND s.installation_id = :installation AND s.annule_le IS NULL"
             + " AND s.admis_le >= :debut AND s.admis_le < :fin";
     public static final String FILTRE_SPECIALITE = " AND s.specialite_code = :specialite";
     public static final String FILTRE_MEDECIN = " AND s.medecin_code = :medecin";

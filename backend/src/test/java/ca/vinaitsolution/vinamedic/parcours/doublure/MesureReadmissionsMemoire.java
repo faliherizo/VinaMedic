@@ -46,7 +46,7 @@ public final class MesureReadmissionsMemoire implements MesureReadmissions {
     private Stream<Sejour> index(LocataireId locataire, CriteresReadmission criteres) {
         LocalDateTime debut = criteres.debut().atStartOfDay();
         LocalDateTime apres = criteres.fin().plusDays(1).atStartOfDay();
-        return sejours.tous().stream().filter(sejour -> sejour.locataire().equals(locataire)
+        return sejours.actifs().stream().filter(sejour -> sejour.locataire().equals(locataire)
                 && sejour.contexte().installation().valeur().equals(criteres.installation())
                 && sejour.sortie().filter(sortie -> !sortie.isBefore(debut) && sortie.isBefore(apres)).isPresent());
     }
@@ -60,7 +60,7 @@ public final class MesureReadmissionsMemoire implements MesureReadmissions {
 
     private Optional<Sejour> premiereReadmission(Sejour index, int delaiJours) {
         LocalDateTime sortie = index.sortie().orElseThrow();
-        return sejours.tous().stream().filter(sejour -> sejour.locataire().equals(index.locataire())
+        return sejours.actifs().stream().filter(sejour -> sejour.locataire().equals(index.locataire())
                         && sejour.contexte().patient().equals(index.contexte().patient()) && !sejour.id().equals(index.id())
                         && admission(sejour).isAfter(sortie) && !admission(sejour).isAfter(sortie.plusDays(delaiJours)))
                 .min(Comparator.comparing(MesureReadmissionsMemoire::admission).thenComparing(MesureReadmissionsMemoire::cle));
