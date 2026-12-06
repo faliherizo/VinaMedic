@@ -20,6 +20,7 @@ import ca.vinaitsolution.vinamedic.intervention.application.requete.gestionnaire
 import ca.vinaitsolution.vinamedic.intervention.application.requete.gestionnaire.ListerInterventionsGestionnaire;
 import ca.vinaitsolution.vinamedic.intervention.application.service.Ecritures;
 import ca.vinaitsolution.vinamedic.intervention.application.service.Habillage;
+import ca.vinaitsolution.vinamedic.intervention.application.service.LieuxDesUsagers;
 import ca.vinaitsolution.vinamedic.intervention.application.service.UnitesAutorisees;
 import ca.vinaitsolution.vinamedic.intervention.application.service.UsagersDesUnites;
 import ca.vinaitsolution.vinamedic.intervention.application.validator.SaisieInterventionValidator;
@@ -94,10 +95,18 @@ public class ConfigurationIntervention {
         return new UsagersDesUnites(sejours, modules, unitesAutoriseesInterventions);
     }
 
+    /** Lieu des usagers d'une page d'interventions : séjours des installations où la lecture des interventions vaut (VM-27, MT-07). */
+    @Bean
+    LieuxDesUsagers lieuxDesUsagersInterventions(SejoursEnCours sejours, ModulesInactifs modules,
+                                                 UnitesAutorisees unitesAutoriseesInterventions) {
+        return new LieuxDesUsagers(sejours, modules, unitesAutoriseesInterventions);
+    }
+
     @Bean
     ListerInterventionsGestionnaire listerInterventionsGestionnaire(InterventionLecture lecture,
-                                                                    UsagersDesUnites usagersDesUnitesInterventions, Habillage habillage) {
-        return new ListerInterventionsGestionnaire(lecture, usagersDesUnitesInterventions, habillage);
+                                                                    UsagersDesUnites usagersDesUnitesInterventions, Habillage habillage,
+                                                                    LieuxDesUsagers lieuxDesUsagersInterventions) {
+        return new ListerInterventionsGestionnaire(lecture, usagersDesUnitesInterventions, habillage, lieuxDesUsagersInterventions);
     }
 
     @Bean

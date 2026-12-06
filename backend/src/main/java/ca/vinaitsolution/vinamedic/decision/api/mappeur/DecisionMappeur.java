@@ -3,6 +3,7 @@ package ca.vinaitsolution.vinamedic.decision.api.mappeur;
 import ca.vinaitsolution.vinamedic.commun.api.dto.PageReponse;
 import ca.vinaitsolution.vinamedic.commun.application.pagination.Page;
 import ca.vinaitsolution.vinamedic.decision.api.dto.AlerteReponse;
+import ca.vinaitsolution.vinamedic.decision.api.dto.LieuAlerteReponse;
 import ca.vinaitsolution.vinamedic.decision.api.dto.MotifAlerteReponse;
 import ca.vinaitsolution.vinamedic.decision.api.dto.NouvelleRegleDemande;
 import ca.vinaitsolution.vinamedic.decision.api.dto.OptionsFiltresAlertesReponse.RegleFiltreAlertesReponse;
@@ -17,7 +18,9 @@ import ca.vinaitsolution.vinamedic.decision.api.dto.StrategieDepistageReponse;
 import ca.vinaitsolution.vinamedic.decision.api.dto.VersionRegleDemande;
 import ca.vinaitsolution.vinamedic.decision.api.dto.VersionRegleReponse;
 import ca.vinaitsolution.vinamedic.decision.application.commande.RedigerVersionCommande;
+import ca.vinaitsolution.vinamedic.decision.application.vue.AlerteLocaliseeVue;
 import ca.vinaitsolution.vinamedic.decision.application.vue.AlerteVue;
+import ca.vinaitsolution.vinamedic.decision.application.vue.LieuUsagerVue;
 import ca.vinaitsolution.vinamedic.decision.application.vue.OptionsFiltresAlertesVue;
 import ca.vinaitsolution.vinamedic.decision.application.vue.PrioriteVue;
 import ca.vinaitsolution.vinamedic.decision.application.vue.RegleVue;
@@ -30,17 +33,25 @@ public final class DecisionMappeur {
     private DecisionMappeur() {
     }
 
-    public static PageReponse<AlerteReponse> alertes(Page<AlerteVue> page) {
+    public static PageReponse<AlerteReponse> alertes(Page<AlerteLocaliseeVue> page) {
         return new PageReponse<>(page.elements().stream().map(DecisionMappeur::alerte).toList(), page.page(), page.taille(),
                 page.total(), page.totalPages());
     }
 
-    public static AlerteReponse alerte(AlerteVue alerte) {
+    /** Alerte et lieu de son usager s'il est connu et dans la portée (VM-27). */
+    public static AlerteReponse alerte(AlerteLocaliseeVue localisee) {
+        AlerteVue alerte = localisee.alerte();
         return new AlerteReponse(alerte.id(), alerte.patientId(), new RegleAlerteReponse(alerte.regle().id(), alerte.regle().code(),
                 alerte.regle().libelles()), alerte.versionRegle(), alerte.strategie(), alerte.nature(),
                 new RangPrioriteReponse(alerte.prioriteCode(), alerte.prioriteRang()), alerte.etat(), alerte.estNouvelleDuJour(),
                 alerte.reporteeAu().orElse(null), new MotifAlerteReponse(alerte.motifCode(), alerte.motifArguments()),
-                alerte.suggestion(), alerte.emiseLe(), alerte.constateLe(), alerte.version());
+                alerte.suggestion(), alerte.emiseLe(), alerte.constateLe(), alerte.version(),
+                localisee.lieu().map(DecisionMappeur::lieu).orElse(null));
+    }
+
+    private static LieuAlerteReponse lieu(LieuUsagerVue lieu) {
+        return new LieuAlerteReponse(lieu.installationId(), lieu.installationCode(),
+                lieu.unite().map(LieuUsagerVue.Unite::id).orElse(null), lieu.unite().map(LieuUsagerVue.Unite::nom).orElse(null));
     }
 
     /** Choix des filtres des alertes (VM-26). */

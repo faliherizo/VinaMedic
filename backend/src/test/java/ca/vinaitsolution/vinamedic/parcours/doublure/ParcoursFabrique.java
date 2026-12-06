@@ -26,4 +26,11 @@ public final class ParcoursFabrique {
                 new PatientRef(UUID.randomUUID()), installation, new NumeroVisite(numero)),
                 new Mouvement(new UniteRef(UUID.randomUUID()), ADMISSION, NatureMouvement.ADMISSION));
     }
+
+    /** Séjour en cours de cet usager, admis dans cette unité de cette installation (VM-27 : lieu de l'usager). */
+    public static Sejour enCours(LocataireId locataire, UUID patient, UUID installation, UUID unite) {
+        return Sejour.admettre(new SejourId(UUID.randomUUID()), locataire, new ContexteSejour(new PatientRef(patient),
+                new InstallationRef(installation), new NumeroVisite("V-" + patient.toString().substring(0, 8))),
+                new Mouvement(new UniteRef(unite), ADMISSION, NatureMouvement.ADMISSION));
+    }
 }

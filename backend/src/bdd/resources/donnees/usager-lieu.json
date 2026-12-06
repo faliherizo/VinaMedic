@@ -1,0 +1,40 @@
+{
+  "_description": "VM-27 — usager et lieu dans les alertes et les interventions, alertes ouvertes de l'usager (EF-11, EF-13, EF-17) : requêtes de préparation et de lecture. Les usagers fictifs sont ceux de listes-travail.json (Usager A, B, C en médecine à Hull ; Usager hors unité en chirurgie à Gatineau). Aucune donnée réelle.",
+  "requetes": {
+    "toutes les alertes": {
+      "methode": "GET",
+      "chemin": "/api/v1/decision/alertes"
+    },
+    "retenir l'alerte de rang 2 de l'Usager A": {
+      "methode": "GET",
+      "chemin": "/api/v1/decision/alertes?patientId=${Usager A}&priorite=P2",
+      "retenir": {"nom": "alerte P2 de l'Usager A", "chemin": "$.elements[0].id"}
+    },
+    "l'alerte de rang 2 de l'Usager A": {
+      "methode": "GET",
+      "chemin": "/api/v1/decision/alertes/${alerte P2 de l'Usager A}"
+    },
+    "l'alerte de rang 2 de l'Usager A déclarée impertinente": {
+      "methode": "POST",
+      "chemin": "/api/v1/decision/alertes/${alerte P2 de l'Usager A}/impertinence",
+      "corps": {"motif": "Traitement prolongé documenté au dossier"},
+      "entetes": {"If-Match": "\"0\""}
+    },
+    "les alertes ouvertes de l'Usager A": {
+      "methode": "GET",
+      "chemin": "/api/v1/decision/alertes?patientId=${Usager A}&etat=NOUVELLE&etat=VUE&etat=REPORTEE"
+    },
+    "les interventions de l'Usager A": {
+      "methode": "GET",
+      "chemin": "/api/v1/intervention/interventions?patientId=${Usager A}"
+    },
+    "les interventions de l'Usager hors unité": {
+      "methode": "GET",
+      "chemin": "/api/v1/intervention/interventions?patientId=${Usager hors unité}"
+    },
+    "toutes les interventions": {
+      "methode": "GET",
+      "chemin": "/api/v1/intervention/interventions"
+    }
+  }
+}

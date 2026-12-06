@@ -26,6 +26,12 @@ public record StructureEtSejoursEssai(JdbcClient proprietaire, UUID locataire) {
         peupler(installation, unite, patient, 1);
     }
 
+    /** Sortie effective du séjour en cours de cet usager (VM-27 : un usager sorti n'a plus de lieu). */
+    public void sortir(UUID patient) {
+        proprietaire.sql("UPDATE parcours.sejour SET sorti_le = TIMESTAMP '2026-11-05 10:00' WHERE locataire_id = ? AND patient_id = ?")
+                .params(locataire, patient).update();
+    }
+
     /** {@code nombre} usagers distincts admis dans cette unité (le premier est {@code premier}, les autres aléatoires). */
     public void peupler(UUID installation, UUID unite, UUID premier, int nombre) {
         String lot = UUID.randomUUID().toString().substring(0, 8);
