@@ -61,7 +61,15 @@ parallèle.
 | VM-22 | Couverture des traductions : catalogue fr-CA complet et parité fr-CA / en-CA vérifiés côté client | EF-01 | frontend | — | F | À faire |
 | VM-23 | Conformité à la circulaire 2011-021 et au guide A.P.E.S. 2021 : indicateurs et règles exigés, prouvés | EF-19 | `decision`, `consommation`, `rapport` | VM-07, VM-10 | F | À faire |
 | VM-24 | Processus P1 à P6 de bout en bout (scénario BDD et e2e) | EF-20 | tous | VM-17 à VM-23 | F | À faire |
-| VM-25 | Maquettes de la solution (fiches .md et vues .svg par écran, rattachées aux EF) et écrans alignés | EF-01 à EF-34 | docs, frontend | — | F | Maquettes faites (branche) ; alignement des écrans : voir écarts — [fiche](VM-25.md), [maquettes](../maquettes/README.md) |
+| VM-25 | Maquettes de la solution (fiches .md et vues .svg par écran, rattachées aux EF) et écrans alignés | EF-01 à EF-34 | docs, frontend | — | F | Maquettes fusionnées dans develop ; alignement des écrans : voir écarts — [fiche](VM-25.md), [maquettes](../maquettes/README.md) |
+| VM-26 | Filtres combinés des listes cliniques (alertes, interventions, listes de travail) : valeurs multiples, unité, règle, médecin, période, portés par l'URL — écarts [E-04 à E-06](../maquettes/README.md) | EF-04, EF-17 | `decision`, `intervention`, `suivi`, client | VM-18, VM-19 | F | À faire |
+| VM-27 | Usager et lieu dans les alertes et les interventions ; alertes ouvertes sur la fiche de l'usager — écarts E-09 à E-11 | EF-11, EF-13, EF-17 | `decision`, `intervention`, `patient`, client | — | F | À faire |
+| VM-28 | Portée par unité des alertes pour le pharmacien d'unité (matrice des opérations) — écart E-12, à confirmer par un essai | EF-11 | `decision`, `identite` | — | F | À faire |
+| VM-29 | Retrait des restes de PCI visibles (codes, aides, écran « Formulaires d'événement ») — écart E-03 | EF-01 | client, `configuration` | VM-22 | F | À faire |
+| VM-30 | Exports manquants : antibiogramme cumulé en PDF, consommation et séjours en Excel/PDF — écart E-14 | EF-06 | `microbiologie`, `consommation`, `parcours` | — | F | À faire |
+| VM-31 | Tableau de bord d'antibiogouvernance (alertes, interventions, acceptation, consommation) — écart E-15 | EF-11, EF-20 | `rapport`, client | VM-23 | F | À faire |
+| VM-32 | Paramètres des règles de dépistage en listes de valeurs plutôt qu'en codes saisis — écart E-16 | EF-23 | `decision`, client | — | F | À faire |
+| VM-33 | Choix des médecins par cases sur l'écran de consommation (comme les rapports) — écart E-21, suite de VM-18 | EF-04 | `consommation`, client | VM-18 | F | À faire |
 | VM-BDD | Scénarios BDD d'acceptation (API réelle, `backend/src/bdd`) des stories fusionnées sans eux : VM-01, 02, 02b, 03, 04, 04b, 05, 06, 07, 08, 10, 14 ; README de `src/bdd` à recaler sur l'AO VinaMedic | EF de ces stories | `backend/src/bdd` | — | D | Fusionnée dans develop — fonctionnalités 13 à 21 de [`src/bdd`](../../backend/src/bdd/README.md) (requêtes décrites en JSON, `EtapesRequetes`) |
 
 EF-01 (français), EF-20 (programme complet) et EF-34 (journal immuable, déjà servi par `audit`) se vérifient à chaque story.
