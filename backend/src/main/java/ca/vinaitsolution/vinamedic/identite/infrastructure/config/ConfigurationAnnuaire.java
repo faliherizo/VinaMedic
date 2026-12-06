@@ -12,7 +12,9 @@ import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.Re
 import ca.vinaitsolution.vinamedic.identite.application.commande.gestionnaire.RetirerPlageGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.application.port.AnnuaireLecture;
 import ca.vinaitsolution.vinamedic.identite.application.port.AuthentificationAnnuaire;
+import ca.vinaitsolution.vinamedic.identite.application.port.ChaineJournalAccesLecture;
 import ca.vinaitsolution.vinamedic.identite.application.port.EmetteurSessionLocale;
+import ca.vinaitsolution.vinamedic.identite.application.port.EmpreinteJournalAcces;
 import ca.vinaitsolution.vinamedic.identite.application.port.GenerateurJetonReinitialisation;
 import ca.vinaitsolution.vinamedic.identite.application.port.HachageMotDePasse;
 import ca.vinaitsolution.vinamedic.identite.application.port.JournalAcces;
@@ -21,6 +23,7 @@ import ca.vinaitsolution.vinamedic.identite.application.requete.gestionnaire.Lir
 import ca.vinaitsolution.vinamedic.identite.application.requete.gestionnaire.ListerCorrespondancesGroupeGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.application.requete.gestionnaire.ListerJournalAccesGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.application.requete.gestionnaire.ListerPlagesGestionnaire;
+import ca.vinaitsolution.vinamedic.identite.application.requete.gestionnaire.VerifierJournalAccesGestionnaire;
 import ca.vinaitsolution.vinamedic.identite.domaine.port.AttributionAnnuaireRepository;
 import ca.vinaitsolution.vinamedic.identite.domaine.port.CompteAnnuaireRepository;
 import ca.vinaitsolution.vinamedic.identite.domaine.port.CorrespondanceGroupeRepository;
@@ -36,6 +39,7 @@ import ca.vinaitsolution.vinamedic.identite.domaine.service.RechercheCompteAnnua
 import ca.vinaitsolution.vinamedic.identite.domaine.valeur.PlageReseau;
 import ca.vinaitsolution.vinamedic.identite.infrastructure.annuaire.adaptateur.AuthentificationAnnuaireLdapsAdaptateur;
 import ca.vinaitsolution.vinamedic.identite.infrastructure.annuaire.adaptateur.SecretsAnnuaireAdaptateur;
+import ca.vinaitsolution.vinamedic.identite.infrastructure.empreinte.adaptateur.EmpreinteJournalAccesAdaptateur;
 import ca.vinaitsolution.vinamedic.identite.infrastructure.proprietes.ProprietesAnnuaire;
 import ca.vinaitsolution.vinamedic.identite.infrastructure.transaction.adaptateur.UniteDeTravailIdentiteAdaptateur;
 import org.springframework.context.annotation.Bean;
@@ -203,5 +207,15 @@ public class ConfigurationAnnuaire {
     @Bean
     ListerJournalAccesGestionnaire listerJournalAccesGestionnaire(AnnuaireLecture lecture) {
         return new ListerJournalAccesGestionnaire(lecture);
+    }
+
+    @Bean
+    EmpreinteJournalAcces empreinteJournalAcces() {
+        return new EmpreinteJournalAccesAdaptateur(EmpreinteJournalAccesAdaptateur.SHA_256);
+    }
+
+    @Bean
+    VerifierJournalAccesGestionnaire verifierJournalAccesGestionnaire(ChaineJournalAccesLecture lecture, EmpreinteJournalAcces empreinte) {
+        return new VerifierJournalAccesGestionnaire(lecture, empreinte);
     }
 }

@@ -1,0 +1,22 @@
+{
+  "libelles": {
+    "suite": "VM-21 — journal des accès chaîné par empreintes (EF-34)",
+    "integrite": "la vérification de l'intégrité déclare la chaîne intègre (CA-2, CA-5)",
+    "filtres": "les filtres sont portés par l'adresse et relus à l'ouverture (CA-3, CA-5)",
+    "refus": "une période dont la fin précède le début est refusée sur son champ (CA-3, CA-5)"
+  },
+  "periodeInvalide": { "debut": "2026-12-05", "fin": "2026-12-01" },
+  "attendus": {
+    "ecran": "/administration/journal-acces",
+    "titre": "Journal des accès",
+    "verifier": "Vérifier l'intégrité",
+    "integre": "Chaîne intègre",
+    "filtres": "Filtres du journal des accès",
+    "nature": "Connexion refusée",
+    "natureCode": "CONNEXION_REFUSEE",
+    "debut": "Du",
+    "fin": "Au",
+    "filtrer": "Filtrer",
+    "refusPeriode": "La fin de la période doit suivre son début"
+  }
+}

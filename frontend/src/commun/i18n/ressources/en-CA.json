@@ -72,7 +72,8 @@
     "notesIntervention": "Progress notes",
     "rapports": "Reports",
     "modelesRapport": "Preset reports",
-    "depotsNotes": "Note deposit to the record"
+    "depotsNotes": "Note deposit to the record",
+    "journalAcces": "Access log"
   },
   "commun": {
     "chargement": "Loading…",
@@ -897,6 +898,60 @@
       "message": "{{nom}} will have to activate the second factor again from the facility network; the backup codes will no longer work.",
       "confirmer": "Reset the second factor",
       "reinitialise": "Second factor of {{nom}} reset."
+    },
+    "journalAcces": {
+      "titre": "Access log",
+      "explication": "Sign-ins, refused attempts, second factor and sign-outs in your organization. The log is append-only: nobody can modify or remove an entry.",
+      "filtres": "Access log filters",
+      "natures": "Kinds",
+      "sujet": "Sign-in identifier",
+      "sujetAide": "Exact identifier, as typed when signing in",
+      "debut": "From",
+      "fin": "To",
+      "filtrer": "Filter",
+      "tableau": "Access log entries, most recent first",
+      "rang": "Rank",
+      "moment": "Time",
+      "natureColonne": "Kind",
+      "resultat": "Outcome",
+      "origine": "Network origin",
+      "actions": "Actions",
+      "voirDetail": "Details of the {{nature}} entry of {{moment}}",
+      "voirDetailRang": "Details of entry {{rang}}",
+      "detail": "Entry details",
+      "methode": "Method",
+      "detailEntree": "Note",
+      "empreinte": "Hash",
+      "precedente": "Previous hash",
+      "inconnu": "Not specified",
+      "horsChaine": "Outside the chain",
+      "horsChaineExplication": "Entry recorded before the hash chain: its content has no hash.",
+      "aucune": "No access matches these criteria.",
+      "resultats": {
+        "REUSSI": "Succeeded",
+        "REFUSE": "Refused",
+        "INFORMATION": "Information"
+      },
+      "nature": {
+        "CONNEXION_REUSSIE": "Sign-in succeeded",
+        "CONNEXION_REFUSEE": "Sign-in refused",
+        "SECOND_FACTEUR_EXIGE": "Second factor required",
+        "SECOND_FACTEUR_REUSSI": "Second factor succeeded",
+        "SECOND_FACTEUR_REFUSE": "Second factor refused",
+        "SECOND_FACTEUR_ENROLE": "Second factor enrolled",
+        "SECOND_FACTEUR_REINITIALISE": "Second factor reset",
+        "ROLES_RETIRES_PAR_ANNUAIRE": "Roles removed by the directory",
+        "DECONNEXION": "Sign-out",
+        "REAUTHENTIFICATION_REFUSEE": "Password re-entry refused"
+      },
+      "verification": {
+        "titre": "Log integrity",
+        "explication": "Each entry is chained to the previous one by a SHA-256 hash: any alteration or removal is detected.",
+        "verifier": "Check integrity",
+        "integre_one": "Chain intact: {{count}} entry checked.",
+        "integre_other": "Chain intact: {{count}} entries checked.",
+        "altere": "Chain altered from entry {{rang}}."
+      }
     }
   },
   "integration": {
@@ -2598,6 +2653,20 @@
       "notions": [
         "Expired or used link: request a new link from “Forgot password”.",
         "Rules: length, uppercase letter, lowercase letter, digit and special character; the password must not contain your username."
+      ]
+    },
+    "journalAcces": {
+      "titre": "Access log",
+      "objet": "Trace who signed in, who failed and when, and prove that the log was not altered.",
+      "etapes": [
+        "Run the integrity check: it rereads the whole chain and names the first altered entry, if any.",
+        "Filter by kind, sign-in identifier or period; the page address keeps the filters and can be shared.",
+        "Open an entry's details to read its hash and the previous entry's hash."
+      ],
+      "notions": [
+        "Hash chain: each entry carries the previous entry's hash; modifying or removing an entry breaks the chain.",
+        "Outside the chain: entry recorded before the chain was introduced, shown without a rank.",
+        "Retention: the oldest entries are archived when the period set by your organization ends; the check starts from the oldest one kept."
       ]
     }
   },

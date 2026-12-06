@@ -3,6 +3,7 @@ package ca.vinaitsolution.vinamedic.identite.application.port;
 import ca.vinaitsolution.vinamedic.commun.application.pagination.Page;
 import ca.vinaitsolution.vinamedic.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinamedic.identite.application.critere.CriteresJournalAcces;
 import ca.vinaitsolution.vinamedic.identite.application.vue.CorrespondanceGroupeVue;
 import ca.vinaitsolution.vinamedic.identite.application.vue.EntreeJournalAccesVue;
 import ca.vinaitsolution.vinamedic.identite.application.vue.PlageReseauVue;
@@ -14,6 +15,6 @@ public interface AnnuaireLecture {
 
     Page<PlageReseauVue> plages(LocataireId locataire, Pagination pagination);
 
-    /** Du plus récent au plus ancien. */
-    Page<EntreeJournalAccesVue> journal(LocataireId locataire, Pagination pagination);
+    /** Journal des accès filtré (VM-21), du plus récent au plus ancien. */
+    Page<EntreeJournalAccesVue> journal(LocataireId locataire, CriteresJournalAcces criteres, Pagination pagination);
 }

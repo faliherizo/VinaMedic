@@ -24,6 +24,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.is;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -429,6 +431,31 @@ class AnnuaireSecondFacteurControllerTest extends IntegrationPostgres {
         reponse.andExpect(status().isOk()).andExpect(jsonPath("$.elements[0].nature").value("CONNEXION_REFUSEE"))
                 .andExpect(jsonPath("$.elements[0].origine").value("127.0.0.1"));
         mvc.perform(get("/api/v1/acces/journal-acces").header(HttpHeaders.AUTHORIZATION, lecteur)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/v1/acces/journal-acces/verification").header(HttpHeaders.AUTHORIZATION, lecteur))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void doitFiltrerLeJournalDesAccesEtEnVerifierLaChaine() throws Exception {
+        // Arrange
+        connecter("Mauvais-2026");
+
+        // Act
+        ResultActions reponse = mvc.perform(get("/api/v1/acces/journal-acces").param("nature", "CONNEXION_REFUSEE")
+                .header(HttpHeaders.AUTHORIZATION, administrateur));
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.elements[*].nature", everyItem(is("CONNEXION_REFUSEE"))))
+                .andExpect(jsonPath("$.elements[0].rang").isNumber()).andExpect(jsonPath("$.elements[0].empreinte").isString());
+        mvc.perform(get("/api/v1/acces/journal-acces/verification").header(HttpHeaders.AUTHORIZATION, administrateur))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.estIntegre").value(true));
+        mvc.perform(get("/api/v1/acces/journal-acces").param("nature", "INCONNUE").header(HttpHeaders.AUTHORIZATION, administrateur))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("nature"));
+        mvc.perform(get("/api/v1/acces/journal-acces").param("debut", "2026-12-05").param("fin", "2026-12-01")
+                .header(HttpHeaders.AUTHORIZATION, administrateur))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].code").value("identite.journal-acces.periode-invalide"));
+        mvc.perform(get("/api/v1/acces/journal-acces").param("sujet", "x".repeat(201)).header(HttpHeaders.AUTHORIZATION, administrateur))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("sujet"));
     }
 
     @Test

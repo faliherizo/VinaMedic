@@ -6,11 +6,14 @@ import ca.vinaitsolution.vinamedic.identite.api.dto.CorrespondanceGroupeReponse;
 import ca.vinaitsolution.vinamedic.identite.api.dto.EntreeJournalAccesReponse;
 import ca.vinaitsolution.vinamedic.identite.api.dto.ParametresAnnuaireReponse;
 import ca.vinaitsolution.vinamedic.identite.api.dto.PlageReseauReponse;
+import ca.vinaitsolution.vinamedic.identite.api.dto.VerificationJournalAccesReponse;
 import ca.vinaitsolution.vinamedic.identite.application.vue.CorrespondanceGroupeVue;
 import ca.vinaitsolution.vinamedic.identite.application.vue.EntreeJournalAccesVue;
 import ca.vinaitsolution.vinamedic.identite.application.vue.ParametresAnnuaireVue;
 import ca.vinaitsolution.vinamedic.identite.application.vue.PlageReseauVue;
+import ca.vinaitsolution.vinamedic.identite.application.vue.VerificationJournalAccesVue;
 
+import java.util.Optional;
 import java.util.function.Function;
 
 /** Vues de l'annuaire, des plages internes et du journal des accès → réponses HTTP. */
@@ -34,8 +37,20 @@ public final class AnnuaireMappeur {
     }
 
     public static PageReponse<EntreeJournalAccesReponse> journal(Page<EntreeJournalAccesVue> page) {
-        return pagine(page, vue -> new EntreeJournalAccesReponse(vue.horodatage(), vue.nature(), vue.sujet(), vue.methode(), vue.origine(),
-                vue.detail()));
+        return pagine(page, AnnuaireMappeur::entree);
+    }
+
+    public static VerificationJournalAccesReponse verification(VerificationJournalAccesVue vue) {
+        return new VerificationJournalAccesReponse(vue.estIntegre(), vue.maillons(), vue.premierRangAltere().orElse(null));
+    }
+
+    private static EntreeJournalAccesReponse entree(EntreeJournalAccesVue vue) {
+        EntreeJournalAccesVue.Contenu contenu = vue.contenu();
+        Optional<EntreeJournalAccesVue.Chainage> chainage = vue.chainage();
+        return new EntreeJournalAccesReponse(chainage.map(EntreeJournalAccesVue.Chainage::rang).orElse(null), vue.horodatage(),
+                contenu.nature(), contenu.sujet(), contenu.methode(), contenu.origine(), contenu.detail(),
+                chainage.map(EntreeJournalAccesVue.Chainage::precedente).orElse(null),
+                chainage.map(EntreeJournalAccesVue.Chainage::empreinte).orElse(null));
     }
 
     private static <V, R> PageReponse<R> pagine(Page<V> page, Function<V, R> conversion) {

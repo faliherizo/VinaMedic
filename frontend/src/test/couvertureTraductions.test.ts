@@ -8,6 +8,7 @@ import enCA from "../commun/i18n/ressources/en-CA.json";
 import frCA from "../commun/i18n/ressources/fr-CA.json";
 import { LANGUES_AIDE } from "../configuration/domaine/modele/Aide";
 import { cleAide } from "../configuration/domaine/regle/aide";
+import { NATURES_ACCES } from "../identite/domaine/modele/JournalAcces";
 import { FILTRES_MULTIPLES } from "../microbiologie/domaine/regle/filtresCumul";
 
 /*
@@ -44,6 +45,8 @@ const MOTIFS_ALERTE = ["duree-depassee", "desescalade-possible", "passage-iv-po"
  * chaque partie calculée ; ou, pour une clé passée toute faite, « fichier → expression ». Valeur : toutes les clés possibles.
  */
 const ENSEMBLES: Readonly<Record<string, readonly string[]>> = {
+  // Natures du journal des accès (VM-21) : liste fermée du serveur, reprise par NATURES_ACCES.
+  "identite.journalAcces.nature.*": cles("identite.journalAcces.nature.", NATURES_ACCES),
   "aide.*.titre": cles("aide.", CLES_AIDE, ".titre"),
   "aide.*.objet": cles("aide.", CLES_AIDE, ".objet"),
   "configuration/ui/composant/ContenuAide.tsx → cle": [...cles("aide.", CLES_AIDE, ".etapes"), ...cles("aide.", CLES_AIDE, ".notions")],

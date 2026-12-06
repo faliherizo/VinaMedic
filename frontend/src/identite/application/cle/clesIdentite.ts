@@ -21,4 +21,5 @@ export const clesIdentite = {
   utilisateurs: (locataire: string) => ["identite", locataire, "utilisateurs"] as const,
   attributions: (locataire: string, utilisateur: string) => ["identite", locataire, "utilisateurs", utilisateur, "attributions"] as const,
   installations: (locataire: string) => ["identite", locataire, "installations"] as const,
+  journalAcces: (locataire: string) => ["identite", locataire, "journal-acces"] as const,
 };

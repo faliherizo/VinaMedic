@@ -4,6 +4,7 @@ import ca.vinaitsolution.vinamedic.commun.application.pagination.Page;
 import ca.vinaitsolution.vinamedic.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinamedic.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinamedic.identite.application.port.AnnuaireLecture;
+import ca.vinaitsolution.vinamedic.identite.application.critere.CriteresJournalAcces;
 import ca.vinaitsolution.vinamedic.identite.application.port.JournalAcces;
 import ca.vinaitsolution.vinamedic.identite.application.vue.CorrespondanceGroupeVue;
 import ca.vinaitsolution.vinamedic.identite.application.vue.EntreeJournalAccesVue;
@@ -124,18 +125,13 @@ class AnnuaireAdaptateursTest extends IntegrationPostgres implements AnnuaireRep
                 Optional.empty(), Optional.empty(), "détail"));
 
         // Assert
-        Page<EntreeJournalAccesVue> page = lecture.journal(locataire, new Pagination(1, 10));
+        Page<EntreeJournalAccesVue> page = lecture.journal(locataire, CriteresJournalAcces.AUCUN, new Pagination(1, 10));
         assertThat(page.total()).isEqualTo(2);
-        assertThat(page.elements()).extracting(EntreeJournalAccesVue::nature).containsExactlyInAnyOrder("CONNEXION_REFUSEE",
-                "CONNEXION_REUSSIE");
-        assertThat(page.elements()).anySatisfy(entree -> {
-            assertThat(entree.origine()).isEqualTo("203.0.113.9");
-            assertThat(entree.methode()).isEqualTo("annuaire");
-            assertThat(entree.sujet()).isEmpty();
-            assertThat(entree.detail()).isEmpty();
-        });
-        assertThat(page.elements()).anySatisfy(entree -> assertThat(entree.detail()).isEqualTo("détail"));
-        assertThat(lecture.journal(new LocataireId(UUID.randomUUID()), new Pagination(1, 10)).total()).isZero();
+        assertThat(page.elements()).extracting(entree -> entree.contenu().nature()).containsExactly("CONNEXION_REUSSIE", "CONNEXION_REFUSEE");
+        assertThat(page.elements().getLast().contenu()).isEqualTo(new EntreeJournalAccesVue.Contenu("CONNEXION_REFUSEE", "", "annuaire",
+                "203.0.113.9", ""));
+        assertThat(page.elements().getFirst().contenu().detail()).isEqualTo("détail");
+        assertThat(lecture.journal(new LocataireId(UUID.randomUUID()), CriteresJournalAcces.AUCUN, new Pagination(1, 10)).total()).isZero();
     }
 
     @Test

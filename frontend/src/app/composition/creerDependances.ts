@@ -26,6 +26,8 @@ import type { SecondFacteurGateway } from "../../identite/application/port/Secon
 import { SecondFacteurGatewayHttp } from "../../identite/infrastructure/http/SecondFacteurGatewayHttp";
 import type { AnnuaireGateway } from "../../identite/application/port/AnnuaireGateway";
 import { AnnuaireGatewayHttp } from "../../identite/infrastructure/http/AnnuaireGatewayHttp";
+import type { JournalAccesGateway } from "../../identite/application/port/JournalAccesGateway";
+import { JournalAccesGatewayHttp } from "../../identite/infrastructure/http/JournalAccesGatewayHttp";
 import type { FournisseurIdentite } from "../../identite/application/port/FournisseurIdentite";
 import { FournisseurIdentiteHttp } from "../../identite/infrastructure/http/FournisseurIdentiteHttp";
 import { AccesGatewayHttp } from "../../identite/infrastructure/http/AccesGatewayHttp";
@@ -74,6 +76,8 @@ export interface Dependances {
   readonly secondFacteur: SecondFacteurGateway;
   /** Administration de l'annuaire, des groupes et des plages internes (VM-06). */
   readonly annuaire: AnnuaireGateway;
+  /** Journal des accès chaîné par empreintes (EF-34, VM-21). */
+  readonly journalAcces: JournalAccesGateway;
   /** Fournisseur d'identité de l'organisation (ST-14, ADR 0026). */
   readonly fournisseurIdentite: FournisseurIdentite;
   readonly patients: PatientGateway;
@@ -123,6 +127,7 @@ export function creerDependances(session: Session, langue: () => string, transpo
     connexionAnnuaire: new ConnexionAnnuaireGatewayHttp(http),
     secondFacteur: new SecondFacteurGatewayHttp(http),
     annuaire: new AnnuaireGatewayHttp(http),
+    journalAcces: new JournalAccesGatewayHttp(http),
     fournisseurIdentite: fournisseurIdentite(),
     integration: new IntegrationGatewayHttp(http),
     laboratoire: new LaboratoireGatewayHttp(http),

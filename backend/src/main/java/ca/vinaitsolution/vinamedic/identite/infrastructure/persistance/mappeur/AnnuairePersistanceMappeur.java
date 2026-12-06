@@ -117,8 +117,9 @@ public final class AnnuairePersistanceMappeur {
     }
 
     public static EntreeJournalAccesVue vue(JournalAccesJpa ligne) {
-        return new EntreeJournalAccesVue(ligne.horodatage(), ligne.nature(), vide(ligne.sujet()), vide(ligne.methode()),
-                vide(ligne.origine()), vide(ligne.detail()));
+        return new EntreeJournalAccesVue(ligne.horodatage(), new EntreeJournalAccesVue.Contenu(ligne.nature(), vide(ligne.sujet()),
+                vide(ligne.methode()), vide(ligne.origine()), vide(ligne.detail())), Optional.ofNullable(ligne.rang())
+                .map(rang -> new EntreeJournalAccesVue.Chainage(rang, ligne.precedente(), ligne.empreinte())));
     }
 
     private static String vide(String valeur) {

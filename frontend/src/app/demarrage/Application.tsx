@@ -9,6 +9,7 @@ import { ContexteConnexionLocale } from "../../identite/application/cas-utilisat
 import { ContexteConnexionAnnuaire } from "../../identite/application/cas-utilisation/useConnexionAnnuaireGateway";
 import { ContexteSecondFacteur } from "../../identite/application/cas-utilisation/useSecondFacteurGateway";
 import { ContexteAnnuaire } from "../../identite/application/cas-utilisation/useAnnuaireGateway";
+import { ContexteJournalAcces } from "../../identite/application/cas-utilisation/useJournalAccesGateway";
 import { ContexteFournisseurIdentite } from "../../identite/application/cas-utilisation/useFournisseurIdentite";
 import { ContexteIntegration } from "../../integration/application/cas-utilisation/useIntegrationGateway";
 import { ContexteLaboratoire } from "../../laboratoire/application/cas-utilisation/useLaboratoireGateway";
@@ -53,7 +54,7 @@ function enveloppes(dependances: Dependances): readonly Enveloppe[] {
     avec(ContexteTypesIdentifiant, dependances.typesIdentifiant), avec(ContexteOrganisation, dependances.organisation),
     avec(ContexteCatalogues, dependances.catalogues), avec(ContexteAcces, dependances.acces), avec(ContexteConnexion, dependances.connexion),
     avec(ContexteConnexionLocale, dependances.connexionLocale), avec(ContexteConnexionAnnuaire, dependances.connexionAnnuaire),
-    avec(ContexteSecondFacteur, dependances.secondFacteur), avec(ContexteAnnuaire, dependances.annuaire),
+    avec(ContexteSecondFacteur, dependances.secondFacteur), avec(ContexteAnnuaire, dependances.annuaire), avec(ContexteJournalAcces, dependances.journalAcces),
     avec(ContexteFournisseurIdentite, dependances.fournisseurIdentite), avec(ContexteIntegration, dependances.integration),
     avec(ContexteLaboratoire, dependances.laboratoire), avec(ContextePharmacie, dependances.pharmacie), avec(ContexteParcours, dependances.parcours),
     avec(ContexteMicrobiologie, dependances.microbiologie), avec(ContexteConsommation, dependances.consommation),

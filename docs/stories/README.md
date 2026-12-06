@@ -57,7 +57,7 @@ parallèle.
 | VM-18 | Médecin prescripteur reçu de la pharmacie (ORC-12) : filtre et tri par médecin dans la consommation et les rapports | EF-04, EF-07 | `pharmacie`, `consommation`, `rapport` | VM-04, VM-15 | F | Fusionnée dans develop — [fiche](VM-18.md) |
 | VM-19 | Motif d'admission reçu de l'ADT (PV2-3) : filtre et tri des séjours et des listes de travail par motif | EF-17 | `parcours`, `suivi` | VM-09 | F | Fusionnée dans develop — [fiche](VM-19.md) |
 | VM-20 | Jeux de messages d'eClinibase, Med-Urge et Stat-Urgence : connecteurs paramétrés, acceptation prouvée par système | EF-22 | `integration`, `parcours` | VM-04 | F | Fusionnée dans develop — [fiche](VM-20.md) |
-| VM-21 | Journal des accès chaîné (empreintes) et écran de consultation | EF-34 | `identite`, `audit` | VM-06 | F | À faire |
+| VM-21 | Journal des accès chaîné (empreintes) et écran de consultation | EF-34 | `identite`, `audit` | VM-06 | F | Faite (branche) — [fiche](VM-21.md) |
 | VM-22 | Couverture des traductions : catalogue fr-CA complet et parité fr-CA / en-CA vérifiés côté client | EF-01 | frontend | — | F | Fusionnée dans develop — [fiche](VM-22.md) |
 | VM-23 | Conformité à la circulaire 2011-021 et au guide A.P.E.S. 2021 : indicateurs et règles exigés, prouvés | EF-19 | `decision`, `consommation`, `rapport` | VM-07, VM-10 | F | À faire |
 | VM-24 | Processus P1 à P6 de bout en bout (scénario BDD et e2e) | EF-20 | tous | VM-17 à VM-23 | F | À faire |
@@ -70,6 +70,7 @@ parallèle.
 | VM-31 | Tableau de bord d'antibiogouvernance (alertes, interventions, acceptation, consommation) — écart E-15 | EF-11, EF-20 | `rapport`, client | VM-23 | F | À faire |
 | VM-32 | Paramètres des règles de dépistage en listes de valeurs plutôt qu'en codes saisis — écart E-16 | EF-23 | `decision`, client | — | F | À faire |
 | VM-33 | Choix des médecins par cases sur l'écran de consommation (comme les rapports) — écart E-21, suite de VM-18 | EF-04 | `consommation`, client | VM-18 | F | À faire |
+| VM-34 | Journal des accès : empreinte à clé (HMAC, clé hors base) ou ancrage externe de la tête ; vérification incrémentale et asynchrone — limites de l'ADR 0064 | EF-34 | `identite` | VM-21 | M | À faire |
 | VM-BDD | Scénarios BDD d'acceptation (API réelle, `backend/src/bdd`) des stories fusionnées sans eux : VM-01, 02, 02b, 03, 04, 04b, 05, 06, 07, 08, 10, 14 ; README de `src/bdd` à recaler sur l'AO VinaMedic | EF de ces stories | `backend/src/bdd` | — | D | Fusionnée dans develop — fonctionnalités 13 à 21 de [`src/bdd`](../../backend/src/bdd/README.md) (requêtes décrites en JSON, `EtapesRequetes`) |
 
 EF-01 (français), EF-20 (programme complet) et EF-34 (journal immuable, déjà servi par `audit`) se vérifient à chaque story.

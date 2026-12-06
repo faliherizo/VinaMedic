@@ -76,6 +76,11 @@
       "titre": "Annuaire et second facteur"
     },
     {
+      "nom": "Journal des accès",
+      "chemin": "/administration/journal-acces",
+      "titre": "Journal des accès"
+    },
+    {
       "nom": "Second facteur du compte",
       "chemin": "/compte/second-facteur",
       "titre": "Second facteur d'authentification"
