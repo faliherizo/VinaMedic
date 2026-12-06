@@ -23,7 +23,7 @@ Consigner chaque intervention auprès du prescripteur, suivre la réponse, corri
 | EF-13 | Documenter chaque intervention et en garder la trace (notes évolutives) | Intervention typée, résultat (acceptée, refusée, sans réponse), suivi daté ; historique immuable | intervention typée, résultat (acceptée, refusée, sans réponse), suivi daté ; historique immuable |
 | EF-08 | Calcul et rapports DDD, DOT, LOT par période, unité, molécule, classe (ATC) ; types d'intervention et taux d'acceptation | Jeu de référence : valeurs attendues calculées à la main, égalité au centième | types d'intervention et taux d'acceptation (proposé) |
 | EF-04 | Toute liste se filtre par plusieurs critères simultanés, chacun à valeurs multiples | Filtres combinés (unité × classe ATC × période × médecin) ; l'URL porte les filtres | filtres combinés, portés par l'URL (livrés, VM-26) |
-| EF-17 | Localiser l'usager en alerte et suivre son parcours (lieu, durée, service, médecin) ; corréler ; trier par caractéristiques ; exporter vers Excel ; transférer le suivi entre utilisateurs | Parcours depuis l'ADT ; tri par âge, sexe, spécialité, motif, durée ; transfert journalisé | usager et lieu de chaque intervention (proposé) |
+| EF-17 | Localiser l'usager en alerte et suivre son parcours (lieu, durée, service, médecin) ; corréler ; trier par caractéristiques ; exporter vers Excel ; transférer le suivi entre utilisateurs | Parcours depuis l'ADT ; tri par âge, sexe, spécialité, motif, durée ; transfert journalisé | usager et lieu de chaque intervention (livré, VM-27) |
 
 ## Rôles et opérations
 
@@ -38,7 +38,7 @@ Dans l'ordre de lecture (et de tabulation) :
 
 1. Filtres : type, résultat, « En attente de réponse seulement » (livrés) ; période, unité (proposés).
 2. Indicateurs de la sélection : nombre, taux d'acceptation (proposés).
-3. Tableau : date, usager et lieu (proposé), type, recommandation, résultat, dernier suivi, consignée par, actions « Historique », « Ajouter un suivi », « Corriger », « Notes évolutives ».
+3. Tableau : date, usager et lieu (livré, VM-27 : lien « Fiche de l'usager … » puis lieu), type, recommandation, résultat, dernier suivi, consignée par, actions « Historique », « Ajouter un suivi », « Corriger », « Notes évolutives ».
 4. Pagination.
 
 ## États
@@ -69,4 +69,4 @@ Pastilles violettes numérotées de la maquette (non affichées par l'applicatio
 
 1. Filtres type, résultat et unité à valeurs multiples, période du/au, portés par l'URL (écart E-05 comblé par VM-26) ; le médecin, absent de cette maquette, n'est pas un filtre des interventions.
 2. Taux d'acceptation absent de l'écran et du rapport (écart E-13).
-3. Colonne « Usager et lieu » absente de l'écran livré (écart E-10).
+3. Colonne « Usager et lieu » livrée (écart E-10 comblé par VM-27) : lien vers la fiche par l'identifiant court, lieu du séjour en cours dans la portée de l'utilisateur.

@@ -1,4 +1,5 @@
 import type { Libelles } from "../../../commun/domaine/modele/Libelles";
+import type { LieuUsager } from "../../../commun/domaine/modele/LieuUsager";
 
 /** Page d'une liste paginée côté serveur. */
 export interface PageDe<T> {
@@ -30,7 +31,8 @@ export type NatureEntree = "CONSIGNATION" | "SUIVI" | "CORRECTION";
 
 /**
  * Intervention (EF-13) et son état courant, projection de l'historique : type, résultat (`null` : en attente de réponse),
- * recommandation, dernier suivi ; version d'agrégat (ETag, ADR 0040).
+ * recommandation, dernier suivi ; version d'agrégat (ETag, ADR 0040) ; lieu où l'usager séjourne aujourd'hui (VM-27, `null` : sans
+ * séjour en cours, hors de la portée de l'utilisateur, ou lecture du détail).
  */
 export interface Intervention {
   readonly id: string;
@@ -46,6 +48,7 @@ export interface Intervention {
   readonly dernierSuiviDu: string | null;
   readonly entrees: number;
   readonly version: number;
+  readonly lieu: LieuUsager | null;
 }
 
 /** Entrée de l'historique (ajout seul) : datée, nommée, avec les valeurs qu'elle porte. */

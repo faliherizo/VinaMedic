@@ -1,3 +1,5 @@
+import type { LieuUsagerDto } from "../../../commun/infrastructure/dto/LieuUsagerDto";
+
 /** Formes JSON de l'API du module decision (VM-10), telles que reçues ; les champs facultatifs nuls sont omis par le serveur. */
 export interface AlerteDto {
   readonly id: string;
@@ -13,6 +15,7 @@ export interface AlerteDto {
   readonly suggestion: Readonly<Record<string, string>>;
   readonly constateLe: string;
   readonly version: number;
+  readonly lieu?: LieuUsagerDto;
 }
 
 export interface PageDto<T> {

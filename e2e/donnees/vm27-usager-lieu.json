@@ -1,0 +1,23 @@
+{
+  "libelles": {
+    "suite": "VM-27 — usager et lieu dans les alertes, les interventions et la fiche (EF-11, EF-13, EF-17)",
+    "alertes": "chaque alerte désigne l'usager par son identifiant court et écrit son lieu, écran conforme (CA-1, CA-3, CA-10)",
+    "fiche": "la fiche montre les alertes ouvertes de l'usager et ouvre la liste filtrée sur lui, qui le dit (CA-6, CA-7, CA-10)",
+    "interventions": "chaque intervention désigne l'usager, mène à sa fiche et écrit son lieu (CA-4, CA-10)"
+  },
+  "longueurIdentifiantCourt": 8,
+  "attendus": {
+    "ecranAlertes": "/antibiogouvernance/alertes",
+    "ecranInterventions": "/antibiogouvernance/interventions",
+    "ecranFiche": "/patients/{patientId}",
+    "colonneAlertes": "Usager et lieu",
+    "colonneInterventions": "Usager et lieu",
+    "lieuInconnu": "Lieu non disponible",
+    "sectionFiche": "Alertes ouvertes de l'usager",
+    "nombreUneAlerte": "1 alerte ouverte.",
+    "lienToutes": "Toutes les alertes de l'usager",
+    "bandeauUsager": "Seules les alertes de l'usager {usager} sont affichées.",
+    "tousUsagers": "Afficher les alertes de tous les usagers",
+    "lienFiche": "Fiche de l'usager {usager}"
+  }
+}

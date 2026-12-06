@@ -57,6 +57,12 @@
       "aide": false
     },
     {
+      "nom": "Alertes filtrées sur un usager (bandeau de l'usager)",
+      "chemin": "/antibiogouvernance/alertes?patientId=5e080000-0000-4000-8000-000000000001",
+      "titre": "Alertes",
+      "aide": false
+    },
+    {
       "nom": "Antibioprophylaxie chirurgicale",
       "chemin": "/antibiogouvernance/antibioprophylaxie",
       "titre": "Antibioprophylaxie chirurgicale"
@@ -205,7 +211,7 @@
       "titre": "Consommation des antimicrobiens"
     },
     {
-      "nom": "Fiche de l'usager — ligne du temps",
+      "nom": "Fiche de l'usager — alertes ouvertes et ligne du temps",
       "chemin": "/patients/5e080000-0000-4000-8000-000000000001",
       "titre": "Fiche patient"
     },

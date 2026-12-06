@@ -41,10 +41,12 @@ Fonctionnalité: Usager et lieu dans les alertes, les interventions et la fiche 
     Alors la réponse a le statut 200
     Et le champ « $.total » vaut « 2 »
     Et le champ « $.elements[0].lieu.uniteNom » vaut « Médecine »
-    Et le champ « $.elements[*].lieu » compte 1 élément
+    Et le champ « $.elements[1].lieu » vaut « null »
+    Et le champ « $.elements[*].lieu.installationCode » compte 1 élément
     Quand « lectrice alertes » limitée à « installation GATINEAU » effectue « toutes les alertes » du jeu « usager-lieu »
     Alors le champ « $.elements[1].lieu.uniteNom » vaut « Chirurgie »
-    Et le champ « $.elements[*].lieu » compte 1 élément
+    Et le champ « $.elements[0].lieu » vaut « null »
+    Et le champ « $.elements[*].lieu.installationCode » compte 1 élément
 
   Scénario: EF-11 — Une alerte lue seule porte le lieu de son usager ; celle d'un autre organisme est introuvable
     Étant donné une alerte ouverte de rang 2 pour « Usager A »
@@ -71,7 +73,7 @@ Fonctionnalité: Usager et lieu dans les alertes, les interventions et la fiche 
     Quand « pharmacienne intervenante » limitée à « installation HULL » effectue « les interventions de l'Usager hors unité » du jeu « usager-lieu »
     Alors la réponse a le statut 200
     Et le champ « $.total » vaut « 1 »
-    Et le champ « $.elements[*].lieu » compte 0 élément
+    Et le champ « $.elements[0].lieu » vaut « null »
 
   Scénario: EF-13 — Un autre organisme ne voit ni les interventions ni le lieu des usagers
     Étant donné les types et les résultats d'intervention désignés par l'organisme

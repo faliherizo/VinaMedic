@@ -106,7 +106,7 @@ export class InterventionMemoire implements InterventionGateway {
     const id = `i-${String(this.interventions.length + 1)}`;
     const resultat = valeur(nouvelle.resultat, CATALOGUES.resultats);
     this.interventions.unshift({ id, patientId: nouvelle.patientId, alerteId: alerte?.id ?? null, du: AUJOURDHUI, type, resultat,
-      recommandation: nouvelle.recommandation, consigneeLe: MAINTENANT, consigneePar: AUTEUR, dernierSuiviDu: null, entrees: 1, version: 0,
+      recommandation: nouvelle.recommandation, consigneeLe: MAINTENANT, consigneePar: AUTEUR, dernierSuiviDu: null, entrees: 1, version: 0, lieu: null,
       historique: [{ rang: 1, nature: "CONSIGNATION", datee: AUJOURDHUI, le: MAINTENANT, par: AUTEUR, type, resultat,
         texte: nouvelle.recommandation, motif: null }] });
     return Promise.resolve(id);

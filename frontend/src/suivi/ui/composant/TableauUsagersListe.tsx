@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { identifiantCourt } from "../../../commun/domaine/regle/identifiantCourt";
 import { libelleTraduit } from "../../../commun/domaine/regle/libelleTraduit";
 import type { ChampTriListe, CodeTraduit, CriteresListe, UniteProposee, UsagerListe } from "../../domaine/modele/ListesTravail";
 import { sensAnnonce } from "../../domaine/regle/listesTravail";
@@ -16,11 +17,6 @@ interface Proprietes {
   readonly unites: readonly UniteProposee[];
   readonly onTrier: (champ: ChampTriListe) => void;
   readonly onAction: (usager: UsagerListe, action: ActionUsager) => void;
-}
-
-/** Identifiant court de l'usager (identifiant interne, jamais un NAM ni un no de dossier) : la fiche fait le reste. */
-export function identifiantCourt(patientId: string): string {
-  return patientId.slice(0, 8);
 }
 
 function useFormats() {

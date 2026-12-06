@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
+import { identifiantCourt } from "../../../commun/domaine/regle/identifiantCourt";
 import { enRequete, siPageSuivante } from "../../../commun/domaine/regle/parametresUrl";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { Pagination } from "../../../commun/ui/composant/Pagination";
@@ -59,6 +60,17 @@ function ListeAlertes({ filtres, page, onPage, priorites, peutTraiter, peutInter
 
 const SANS_OPTIONS: OptionsFiltresAlertes = { unites: [], regles: [] };
 
+/** Liste ouverte sur un usager (lien de sa fiche, VM-27) : elle le dit, et rend la liste de tous les usagers d'un geste. */
+function BandeauUsager({ patientId, onTousUsagers }: { readonly patientId: string; readonly onTousUsagers: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <div className="actions">
+      <p>{t("decision.alertes.usagerFiltre", { usager: identifiantCourt(patientId) })}</p>
+      <button type="button" onClick={onTousUsagers}>{t("decision.alertes.tousUsagers")}</button>
+    </div>
+  );
+}
+
 /** Filtres et page portés par l'adresse (VM-26) : un rechargement ou un lien partagé rend la même liste, page comprise. */
 function useFiltresDeLAdresse() {
   const [adresse, setAdresse] = useSearchParams();
@@ -72,7 +84,7 @@ function useFiltresDeLAdresse() {
 
 /**
  * Alertes du tenant (VM-10, EF-11) : priorité lisible sans la couleur, nouvelles du jour écrites et annoncées, actions en modale ;
- * filtres combinés portés par l'adresse (EF-04, VM-26).
+ * filtres combinés portés par l'adresse (EF-04, VM-26), dont l'usager ouvert depuis sa fiche (VM-27).
  */
 export function PageAlertes({ peutTraiter, peutIntervenir }: Proprietes) {
   const { t } = useTranslation();
@@ -86,6 +98,7 @@ export function PageAlertes({ peutTraiter, peutIntervenir }: Proprietes) {
       <p>{t("decision.alertes.explication")}</p>
       {priorites.isError && <AlerteErreur erreur={priorites.error} />}
       {options.isError && <AlerteErreur erreur={options.error} />}
+      {filtres.patientId !== "" && <BandeauUsager patientId={filtres.patientId} onTousUsagers={() => { appliquer({ ...filtres, patientId: "" }); }} />}
       <FiltresDesAlertes key={JSON.stringify(filtres)} filtres={filtres} priorites={priorites.data ?? []}
         options={options.data ?? SANS_OPTIONS} onAppliquer={appliquer} />
       <ListeAlertes filtres={filtres} page={page} onPage={changerDePage} priorites={priorites.data ?? []} peutTraiter={peutTraiter}

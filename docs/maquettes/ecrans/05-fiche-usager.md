@@ -45,7 +45,7 @@ Dans l'ordre de lecture (et de tabulation) :
 
 1. Identité : nom, date de naissance, sexe ; identifiants masqués, bouton « Afficher <type> ».
 2. Parcours : mouvements (admission, transfert, sortie), unité, médecin traitant ; spécialité, raison et diagnostic d'admission.
-3. Alertes ouvertes de l'usager (proposé) : priorité, règle, motif, état, lien vers les alertes filtrées.
+3. Alertes ouvertes de l'usager (livré, VM-27, avec `decision.alertes.lire`) : nombre annoncé, priorité, règle, motif, état (nouvelle, vue, reportée), lien vers les alertes filtrées.
 4. Antibiotiques administrés : administré le, molécule, quantité, voie, fréquence, état (en vigueur, remplacée, annulée).
 5. Ligne du temps : « Période précédente », « Période suivante », graphique (un jour par colonne) avec sa légende écrite, puis le tableau jour par jour.
 6. Suivi de l'usager : responsable, « Ajouter à une liste de travail », « Prendre en charge le suivi », « Transférer le suivi ».
@@ -82,4 +82,4 @@ Dans l'ordre de lecture (et de tabulation) :
 Pastilles violettes numérotées de la maquette (non affichées par l'application) :
 
 1. Raison d'admission : vide tant que PV2-3 n'est pas lu (écart E-08, VM-19).
-2. Section « Alertes ouvertes de l'usager » absente de l'écran livré (écart E-11).
+2. Section « Alertes ouvertes de l'usager » livrée après le parcours (écart E-11 comblé par VM-27).

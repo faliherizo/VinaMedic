@@ -1,12 +1,15 @@
 import { libelleTraduit } from "../../../commun/domaine/regle/libelleTraduit";
 import {
-  estCochee, type LecteurParametres, type Parametre, pageDeLAdresse, repetes, siCochee, valeursRepetees,
+  estCochee, type LecteurParametres, type Parametre, pageDeLAdresse, repetes, siCochee, siPresent, texteDeLAdresse, valeursRepetees,
 } from "../../../commun/domaine/regle/parametresUrl";
 import type { Alerte, EtatAlerte, FiltresAlertes, Priorite } from "../modele/Decision";
 
 export const ETATS: readonly EtatAlerte[] = ["NOUVELLE", "VUE", "REPORTEE", "TRAITEE", "IMPERTINENTE"];
 
-export const AUCUN_FILTRE: FiltresAlertes = { etats: [], priorites: [], regles: [], unites: [], nouvellesDuJour: false };
+/** États d'une alerte encore ouverte : elle attend une décision (fiche de l'usager, actions permises). */
+export const ETATS_OUVERTS: readonly EtatAlerte[] = ["NOUVELLE", "VUE", "REPORTEE"];
+
+export const AUCUN_FILTRE: FiltresAlertes = { patientId: "", etats: [], priorites: [], regles: [], unites: [], nouvellesDuJour: false };
 
 function estEtat(valeur: string): valeur is EtatAlerte {
   return (ETATS as readonly string[]).includes(valeur);
@@ -15,7 +18,7 @@ function estEtat(valeur: string): valeur is EtatAlerte {
 /** Filtres et page portés par l'adresse de l'écran (VM-26) ; un état inconnu n'est pas retenu, les autres codes vont à l'API. */
 export function filtresAlertesDepuisAdresse(parametres: LecteurParametres): { readonly filtres: FiltresAlertes; readonly page: number } {
   return {
-    filtres: { etats: valeursRepetees(parametres, "etat").filter(estEtat), priorites: valeursRepetees(parametres, "priorite"),
+    filtres: { patientId: texteDeLAdresse(parametres, "patientId"), etats: valeursRepetees(parametres, "etat").filter(estEtat), priorites: valeursRepetees(parametres, "priorite"),
       regles: valeursRepetees(parametres, "regle"), unites: valeursRepetees(parametres, "unite"),
       nouvellesDuJour: estCochee(parametres, "nouvellesDuJour") },
     page: pageDeLAdresse(parametres),
@@ -24,7 +27,7 @@ export function filtresAlertesDepuisAdresse(parametres: LecteurParametres): { re
 
 /** Paramètres des filtres, communs à l'adresse de l'écran et à la requête de l'API (`?etat=VUE&etat=REPORTEE`). */
 export function parametresDesFiltresAlertes(filtres: FiltresAlertes): readonly Parametre[] {
-  return [...repetes("etat", filtres.etats), ...repetes("priorite", filtres.priorites), ...repetes("regle", filtres.regles),
+  return [...siPresent("patientId", filtres.patientId), ...repetes("etat", filtres.etats), ...repetes("priorite", filtres.priorites), ...repetes("regle", filtres.regles),
     ...repetes("unite", filtres.unites), ...siCochee("nouvellesDuJour", filtres.nouvellesDuJour)];
 }
 
@@ -57,6 +60,6 @@ export function aujourdhui(maintenant: Date): string {
 
 /** Actions permises selon l'état : vue pour une nouvelle ; report et impertinence pour une alerte ouverte. */
 export function actionsPermises(alerte: Alerte): { readonly vue: boolean; readonly report: boolean; readonly impertinence: boolean } {
-  const ouverte = alerte.etat === "NOUVELLE" || alerte.etat === "VUE" || alerte.etat === "REPORTEE";
+  const ouverte = ETATS_OUVERTS.includes(alerte.etat);
   return { vue: alerte.etat === "NOUVELLE", report: ouverte, impertinence: ouverte };
 }

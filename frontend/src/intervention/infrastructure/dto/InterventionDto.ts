@@ -1,3 +1,5 @@
+import type { LieuUsagerDto } from "../../../commun/infrastructure/dto/LieuUsagerDto";
+
 /**
  * Formes JSON de l'API du module intervention (VM-12), telles que reçues ; un champ facultatif nul peut être omis par le
  * serveur ou rendu `null`.
@@ -29,6 +31,7 @@ export interface InterventionResumeDto {
   readonly dernierSuiviDu?: string | null;
   readonly entrees: number;
   readonly version: number;
+  readonly lieu?: LieuUsagerDto | null;
 }
 
 export interface EntreeInterventionDto {
