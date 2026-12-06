@@ -11,6 +11,24 @@ Tout part du [dossier d'analyse](SQCN-SRI-2026-5126-01_Dossier_Analyse/README.md
 [la validation de l'appel d'offres](SQCN-SRI-2026-5126-01_Dossier_Analyse/01_analyse/03_validation_appel_offres.md) — deux
 critères bloquants (DV-1.2, DV-4.1) décident de la soumission.
 
+## Série VM-17 à VM-24 close (6 décembre 2026) — écarts EF-01, EF-04/07, EF-10, EF-17, EF-19, EF-20, EF-22, EF-34
+
+- Fusionnées dans develop : VM-17 (EF-10), VM-18 (EF-04/07), VM-19 (EF-17), VM-20 (EF-22), VM-21 (EF-34, journal des accès
+  chaîné, ADR 0064), VM-22 (EF-01), VM-23 (EF-19, [matrice de conformité](analyse-metier/02-conformite-circulaire-2011-021-apes-2021.md)),
+  VM-24 (EF-20, BDD 24 : P6 → P5 sur un même usager), VM-25 (maquettes).
+- Fin de série : `mvn verify -Dopenapi.regenerer=true` vert (6 564 essais, toutes portes JaCoCo), `npm run verifier` vert
+  (1 716 essais, portes par fichier), BDD 305/305.
+- **Reste de la fin de série** : e2e des specs vm18, vm19, vm20, vm21, vm24 et `ecrans.spec.ts` aux 4 largeurs, contre la pile
+  reconstruite (`docker compose up -d --build`, puis `docker compose --profile e2e run --rm e2e tests/vm18-… …`) — **non
+  exécutés** : charge du poste à 100 dans la nuit du 6 décembre.
+- Nouveau carnet : VM-34 (journal des accès : empreinte à clé, vérification incrémentale), VM-35 à VM-37 (écarts EF-19).
+- Signalé, non traité :
+  - `PlanVolumeAntibiogrammeCumuleTest` dépasse son budget de 2 s sous forte charge (2 des 4 vérifications complètes de la
+    nuit) et passe seul ; budget non relâché ;
+  - la classe `champ champ-case` n'a aucun style : cases à cocher sous 44 px dans `FiltresDesAlertes`,
+    `FiltresDesInterventions`, `ChampsContenuRegle` (corrigé dans le journal des accès par la classe `.case`) ;
+  - index GitNexus périmé, réindexation en échec (base tenue par un autre processus).
+
 ## VM-13e — signature des notes par VinaSign (3 décembre 2026)
 
 Troisième stratégie `VINASIGN` ([fiche](stories/VM-13e.md), [ADR 0062](adr/0062-signature-des-notes-par-vinasign.md)) : VinaMedic
