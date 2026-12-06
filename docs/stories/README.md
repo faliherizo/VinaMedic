@@ -57,7 +57,7 @@ parallèle.
 | VM-18 | Médecin prescripteur reçu de la pharmacie (ORC-12) : filtre et tri par médecin dans la consommation et les rapports | EF-04, EF-07 | `pharmacie`, `consommation`, `rapport` | VM-04, VM-15 | F | Fusionnée dans develop — [fiche](VM-18.md) |
 | VM-19 | Motif d'admission reçu de l'ADT (PV2-3) : filtre et tri des séjours et des listes de travail par motif | EF-17 | `parcours`, `suivi` | VM-09 | F | Fusionnée dans develop — [fiche](VM-19.md) |
 | VM-20 | Jeux de messages d'eClinibase, Med-Urge et Stat-Urgence : connecteurs paramétrés, acceptation prouvée par système | EF-22 | `integration`, `parcours` | VM-04 | F | Fusionnée dans develop — [fiche](VM-20.md) |
-| VM-21 | Journal des accès chaîné (empreintes) et écran de consultation | EF-34 | `identite`, `audit` | VM-06 | F | Faite (branche) — [fiche](VM-21.md) |
+| VM-21 | Journal des accès chaîné (empreintes) et écran de consultation | EF-34 | `identite`, `audit` | VM-06 | F | Fusionnée dans develop — [fiche](VM-21.md) |
 | VM-22 | Couverture des traductions : catalogue fr-CA complet et parité fr-CA / en-CA vérifiés côté client | EF-01 | frontend | — | F | Fusionnée dans develop — [fiche](VM-22.md) |
 | VM-23 | Conformité à la circulaire 2011-021 et au guide A.P.E.S. 2021 : indicateurs et règles exigés, prouvés | EF-19 | `decision`, `consommation`, `rapport` | VM-07, VM-10 | F | À faire |
 | VM-24 | Processus P1 à P6 de bout en bout (scénario BDD et e2e) | EF-20 | tous | VM-17 à VM-23 | F | À faire |
