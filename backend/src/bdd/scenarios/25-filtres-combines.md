@@ -46,6 +46,14 @@ Fonctionnalité: Filtres combinés des listes cliniques
     Alors la réponse a le statut 200
     Et le champ « $.total » vaut « 0 »
 
+  Scénario: EF-04 — Une unité hors de la portée d'installation de la lectrice ne désigne aucun usager
+    Étant donné une alerte ouverte de rang 1 pour « Usager hors unité »
+    Quand « lectrice alertes » limitée à « installation HULL » effectue « les alertes de la chirurgie de Gatineau » du jeu « filtres-combines »
+    Alors la réponse a le statut 200
+    Et le champ « $.total » vaut « 0 »
+    Quand « lectrice alertes » limitée à « installation GATINEAU » effectue « les alertes de la chirurgie de Gatineau » du jeu « filtres-combines »
+    Alors le champ « $.total » vaut « 1 »
+
   Scénario: EF-04 — Des filtres d'alertes illisibles sont refusés en nommant chaque champ
     Quand « lectrice alertes » effectue « les alertes aux filtres illisibles » du jeu « filtres-combines »
     Alors la réponse a le statut 400

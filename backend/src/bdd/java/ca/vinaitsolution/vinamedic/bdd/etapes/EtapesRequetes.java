@@ -53,6 +53,13 @@ public class EtapesRequetes {
         requetes(jeu, nom).forEach(requete -> jouer(profils.jeton(profil), requete));
     }
 
+    /** Requête d'un profil dont les permissions ne valent que pour une installation retenue par le monde (portée d'installation). */
+    @Quand("{texte} limitée à {texte} effectue {texte} du jeu {texte}")
+    public void effectueLimitee(String profil, String installation, String nom, String jeu) {
+        String jeton = profils.jetonLimite(profil, monde.identifiant(installation));
+        requetes(jeu, nom).forEach(requete -> jouer(jeton, requete));
+    }
+
     @Quand("{texte} d'un autre tenant effectue {texte} du jeu {texte}")
     public void effectueAilleurs(String profil, String nom, String jeu) {
         UUID autreTenant = UUID.randomUUID();

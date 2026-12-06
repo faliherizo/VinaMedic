@@ -219,8 +219,47 @@ class ListesTravailControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isOk()).andExpect(jsonPath("$.total").value(2));
-        lire(pharmacienne, LISTES + "/" + liste + "/usagers?medecin=MD-2&specialite=MED").andExpect(jsonPath("$.total").value(0));
-        lire(pharmacienne, LISTES + "/" + liste + "/usagers?specialite=CARD&specialite=CHIR").andExpect(jsonPath("$.total").value(0));
+    }
+
+    @Test
+    void doitNeRetenirAucunUsagerQuandAucunNeRepondAuxFiltresCombines() throws Exception {
+        // Arrange
+        String liste = creer("{\"nom\":\"Filtres sans réponse\",\"nature\":\"UNITE\",\"uniteId\":\"" + unite + "\"}");
+        admettre(unite, "2026-11-10T09:00", "M", 40);
+
+        // Act
+        ResultActions reponse = lire(pharmacienne, LISTES + "/" + liste + "/usagers?medecin=MD-2&specialite=MED");
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
+    }
+
+    @Test
+    void doitLireUneValeurAVirguleCommeDeuxValeursDuFiltre() throws Exception {
+        // Arrange
+        String liste = creer("{\"nom\":\"Valeurs à virgule\",\"nature\":\"UNITE\",\"uniteId\":\"" + unite + "\"}");
+        admettre(unite, "2026-11-10T09:00", "M", 40);
+
+        // Act
+        ResultActions reponse = lire(pharmacienne, LISTES + "/" + liste + "/usagers?specialite=CARD,MED");
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1));
+    }
+
+    @Test
+    void doitRefuserUnCodeAvecUnSautDeLignePourSaFormeEtNonSaLongueur() throws Exception {
+        // Arrange
+        String liste = creer("{\"nom\":\"Code illisible\",\"nature\":\"PERSONNELLE\"}");
+
+        // Act
+        ResultActions reponse = mvc.perform(get(LISTES + "/" + liste + "/usagers").param("motif", "PN\nEU")
+                .header(HttpHeaders.AUTHORIZATION, pharmacienne));
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs", hasSize(1)))
+                .andExpect(jsonPath("$.erreurs[0].champ").value("motif"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("suivi.liste-travail.filtre.code-invalide"));
     }
 
     @Test
@@ -253,9 +292,43 @@ class ListesTravailControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.medecins", hasSize(1))).andExpect(jsonPath("$.medecins[0].code").value("MD-1"))
                 .andExpect(jsonPath("$.medecins[0].nom").value("Dre Fictive"))
                 .andExpect(jsonPath("$.motifs[0].code").value("PNEU")).andExpect(jsonPath("$.specialites[0].code").value("MED"));
-        lire(Jetons.porteur(locataire, "decision.alertes.lire"), LISTES + "/" + liste + "/valeurs-filtres")
-                .andExpect(status().isForbidden());
-        lire(Jetons.porteur(UUID.randomUUID(), GERER), LISTES + "/" + liste + "/valeurs-filtres").andExpect(status().isNotFound());
+    }
+
+    @Test
+    void doitReserverLesValeursDesFiltresALaPermissionDeGerer() throws Exception {
+        // Arrange
+        String liste = creer("{\"nom\":\"Valeurs réservées\",\"nature\":\"UNITE\",\"uniteId\":\"" + unite + "\"}");
+
+        // Act
+        ResultActions reponse = lire(Jetons.porteur(locataire, "decision.alertes.lire"), LISTES + "/" + liste + "/valeurs-filtres");
+
+        // Assert
+        reponse.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void doitTenirPourIntrouvableLaListeDUnAutreTenantALaLectureDesValeurs() throws Exception {
+        // Arrange
+        String liste = creer("{\"nom\":\"Valeurs étanches\",\"nature\":\"UNITE\",\"uniteId\":\"" + unite + "\"}");
+
+        // Act
+        ResultActions reponse = lire(Jetons.porteur(UUID.randomUUID(), GERER), LISTES + "/" + liste + "/valeurs-filtres");
+
+        // Assert
+        reponse.andExpect(status().isNotFound());
+    }
+
+    @Test
+    void doitTenirPourIntrouvableHorsDeLaPorteeDInstallationLaListeDUneUniteALaLectureDesValeurs() throws Exception {
+        // Arrange
+        String liste = creer("{\"nom\":\"Valeurs hors portée\",\"nature\":\"UNITE\",\"uniteId\":\"" + unite + "\"}");
+        admettre(unite, "2026-11-10T09:00", "M", 40);
+
+        // Act
+        ResultActions reponse = lire(Jetons.porteurLimite(locataire, autreInstallation, GERER), LISTES + "/" + liste + "/valeurs-filtres");
+
+        // Assert
+        reponse.andExpect(status().isNotFound());
     }
 
     @Test

@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /** Choix des filtres de la liste des alertes (VM-26) : unités du tenant et leur installation, règles par code. */
-public record OptionsFiltresAlertesReponse(List<UniteReponse> unites, List<RegleReponse> regles) {
+public record OptionsFiltresAlertesReponse(List<UniteFiltreAlertesReponse> unites, List<RegleFiltreAlertesReponse> regles) {
 
     public OptionsFiltresAlertesReponse {
         unites = List.copyOf(unites);
@@ -13,10 +13,10 @@ public record OptionsFiltresAlertesReponse(List<UniteReponse> unites, List<Regle
     }
 
     /** Unité et son installation. */
-    public record UniteReponse(UUID id, String nom, UUID installationId, String installationNom) {
+    public record UniteFiltreAlertesReponse(UUID id, String nom, UUID installationId, String installationNom) {
     }
 
     /** Code d'une règle et son nom par langue. */
-    public record RegleReponse(String code, Map<String, String> libelles) {
+    public record RegleFiltreAlertesReponse(String code, Map<String, String> libelles) {
     }
 }

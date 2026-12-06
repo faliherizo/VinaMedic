@@ -13,15 +13,6 @@ import ca.vinaitsolution.vinamedic.decision.domaine.valeur.PatientRef;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.PrioriteAlerte;
 import ca.vinaitsolution.vinamedic.decision.domaine.valeur.TypeCritere;
 import ca.vinaitsolution.vinamedic.decision.doublure.DecisionFabrique;
-import ca.vinaitsolution.vinamedic.parcours.domaine.entite.Sejour;
-import ca.vinaitsolution.vinamedic.parcours.domaine.port.SejourRepository;
-import ca.vinaitsolution.vinamedic.parcours.domaine.valeur.ContexteSejour;
-import ca.vinaitsolution.vinamedic.parcours.domaine.valeur.InstallationRef;
-import ca.vinaitsolution.vinamedic.parcours.domaine.valeur.Mouvement;
-import ca.vinaitsolution.vinamedic.parcours.domaine.valeur.NatureMouvement;
-import ca.vinaitsolution.vinamedic.parcours.domaine.valeur.NumeroVisite;
-import ca.vinaitsolution.vinamedic.parcours.domaine.valeur.SejourId;
-import ca.vinaitsolution.vinamedic.parcours.domaine.valeur.UniteRef;
 import ca.vinaitsolution.vinamedic.support.IntegrationPostgres;
 import ca.vinaitsolution.vinamedic.support.Jetons;
 import org.junit.jupiter.api.Test;
@@ -32,7 +23,6 @@ import org.springframework.test.web.servlet.ResultActions;
 
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Map;
 import java.util.UUID;
@@ -64,17 +54,6 @@ class AlertesControllerTest extends IntegrationPostgres {
 
     @Autowired
     private AlerteRepository alertes;
-
-    @Autowired
-    private SejourRepository sejours;
-
-    /** Usager en séjour aujourd'hui dans cette unité (dernier mouvement effectif). */
-    private void admis(UUID usager, UUID unite) {
-        sejours.ajouter(Sejour.admettre(new SejourId(UUID.randomUUID()), new LocataireId(locataire), new ContexteSejour(
-                new ca.vinaitsolution.vinamedic.parcours.domaine.valeur.PatientRef(usager), new InstallationRef(UUID.randomUUID()),
-                new NumeroVisite("V-" + UUID.randomUUID().toString().substring(0, 8))), new Mouvement(new UniteRef(unite),
-                LocalDateTime.parse("2026-11-01T09:00"), NatureMouvement.ADMISSION)));
-    }
 
     /** Alerte émise aujourd'hui pour une nouvelle règle, au rang de priorité donné. */
     private String emise(String code, int rang, UUID usager) {
@@ -142,65 +121,6 @@ class AlertesControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("etat"));
-    }
-
-    @Test
-    void doitCombinerDesFiltresAValeursMultiples() throws Exception {
-        // Arrange
-        String urgente = emise("URGENTE", 1, patient);
-        String moyenne = emise("MOYENNE", 2, UUID.randomUUID());
-        emise("FAIBLE", 3, UUID.randomUUID());
-
-        // Act
-        ResultActions reponse = lire(lecteur, ALERTES + "?etat=NOUVELLE&etat=VUE&priorite=P1&priorite=P2&priorite=P3"
-                + "&regle=URGENTE&regle=MOYENNE");
-
-        // Assert
-        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.total").value(2))
-                .andExpect(jsonPath("$.elements[0].id").value(urgente)).andExpect(jsonPath("$.elements[1].id").value(moyenne));
-    }
-
-    @Test
-    void doitFiltrerParLUniteOuLUsagerSejourneAujourdhui() throws Exception {
-        // Arrange
-        UUID unite = UUID.randomUUID();
-        admis(patient, unite);
-        String delUnite = emise("DUREE", 2, patient);
-        emise("AUTRE", 1, UUID.randomUUID());
-
-        // Act
-        ResultActions reponse = lire(lecteur, ALERTES + "?unite=" + unite + "&unite=" + UUID.randomUUID());
-
-        // Assert
-        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
-                .andExpect(jsonPath("$.elements[0].id").value(delUnite));
-        lire(voisin, ALERTES + "?unite=" + unite).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
-    }
-
-    @Test
-    void doitRefuserChaqueFiltreMalFormeEnNommantSonChamp() throws Exception {
-        // Act
-        ResultActions reponse = lire(lecteur, ALERTES + "?unite=illisible&priorite=P%201&regle=minuscules");
-
-        // Assert
-        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs", hasSize(3)))
-                .andExpect(jsonPath("$.erreurs[?(@.champ == 'unite')].code").value("decision.alerte.filtre.unite-invalide"))
-                .andExpect(jsonPath("$.erreurs[?(@.champ == 'priorite')].code").value("decision.alerte.filtre.priorite-invalide"))
-                .andExpect(jsonPath("$.erreurs[?(@.champ == 'regle')].code").value("decision.alerte.filtre.regle-invalide"));
-    }
-
-    @Test
-    void doitProposerLesReglesDuTenantAuxFiltres() throws Exception {
-        // Arrange
-        emise("DUREE", 1, patient);
-
-        // Act
-        ResultActions reponse = lire(lecteur, ALERTES + "/options");
-
-        // Assert
-        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.regles[0].code").value("DUREE"))
-                .andExpect(jsonPath("$.unites").isArray());
-        lire(voisin, ALERTES + "/options").andExpect(jsonPath("$.regles", hasSize(0)));
     }
 
     @Test

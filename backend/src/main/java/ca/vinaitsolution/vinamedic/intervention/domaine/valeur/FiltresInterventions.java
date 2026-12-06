@@ -12,7 +12,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.regex.Pattern;
 
 /**
  * Filtres combinés de la liste des interventions (EF-04, VM-26) : types, résultats et unités à valeurs multiples (OU entre les valeurs,
@@ -25,12 +24,11 @@ public record FiltresInterventions(Set<String> types, Set<String> resultats, Set
     static final String TROP_DE_VALEURS = "intervention.filtre.trop-de-valeurs";
     static final String DATE_INVALIDE = "intervention.filtre.date-invalide";
     static final String PERIODE_INVERSEE = "intervention.filtre.periode-inversee";
-    private static final Pattern CODE = Pattern.compile("[A-Z0-9][A-Z0-9_.-]{0,39}");
-    static final ChampFiltre TYPE = new ChampFiltre("type", CODE, "intervention.filtre.type-invalide", TROP_DE_VALEURS);
-    static final ChampFiltre RESULTAT = new ChampFiltre("resultat", CODE, "intervention.filtre.resultat-invalide", TROP_DE_VALEURS);
-    static final ChampFiltre UNITE = new ChampFiltre("unite",
-            Pattern.compile("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"),
-            "intervention.filtre.unite-invalide", TROP_DE_VALEURS);
+    static final ChampFiltre TYPE = new ChampFiltre("type", CodeValeur.FORMAT, "intervention.filtre.type-invalide", TROP_DE_VALEURS);
+    static final ChampFiltre RESULTAT = new ChampFiltre("resultat", CodeValeur.FORMAT, "intervention.filtre.resultat-invalide",
+            TROP_DE_VALEURS);
+    static final ChampFiltre UNITE = new ChampFiltre("unite", ChampFiltre.FORME_UUID, "intervention.filtre.unite-invalide",
+            TROP_DE_VALEURS);
     // Déclaré après les champs : son constructeur s'en sert à l'initialisation de la classe.
     public static final FiltresInterventions AUCUN = new FiltresInterventions(Set.of(), Set.of(), Set.of(), Optional.empty(),
             Optional.empty());

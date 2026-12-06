@@ -1955,14 +1955,20 @@
           "name" : "etat",
           "required" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         }, {
           "in" : "query",
           "name" : "priorite",
           "required" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         }, {
           "in" : "query",
@@ -1979,6 +1985,26 @@
             "type" : "string",
             "format" : "uuid"
           }
+        }, {
+          "in" : "query",
+          "name" : "regle",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "in" : "query",
+          "name" : "unite",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
         } ],
         "responses" : {
           "200" : {
@@ -1993,6 +2019,25 @@
           }
         },
         "summary" : "Alertes, par rang de priorité puis dernier constat",
+        "tags" : [ "alertes-controller" ]
+      }
+    },
+    "/api/v1/decision/alertes/options" : {
+      "get" : {
+        "operationId" : "lireOptionsFiltresAlertes",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OptionsFiltresAlertesReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Choix des filtres des alertes : unités du tenant, règles",
         "tags" : [ "alertes-controller" ]
       }
     },
@@ -3312,14 +3357,20 @@
           "name" : "type",
           "required" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         }, {
           "in" : "query",
           "name" : "resultat",
           "required" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         }, {
           "in" : "query",
@@ -3327,6 +3378,30 @@
           "required" : false,
           "schema" : {
             "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "unite",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "in" : "query",
+          "name" : "du",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "au",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
           }
         } ],
         "responses" : {
@@ -3379,6 +3454,25 @@
         },
         "summary" : "Consigner une intervention (If-Match : version de l'alerte)",
         "tags" : [ "consignation-intervention-controller" ]
+      }
+    },
+    "/api/v1/intervention/interventions/options" : {
+      "get" : {
+        "operationId" : "lireOptionsFiltresInterventions",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OptionsFiltresInterventionsReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Choix des filtres des interventions : unités de la portée de l'utilisateur",
+        "tags" : [ "options-filtres-interventions-controller" ]
       }
     },
     "/api/v1/intervention/interventions/{id}" : {
@@ -4169,7 +4263,30 @@
           "name" : "motif",
           "required" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "in" : "query",
+          "name" : "medecin",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "in" : "query",
+          "name" : "specialite",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         } ],
         "responses" : {
@@ -4249,7 +4366,30 @@
           "name" : "motif",
           "required" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "in" : "query",
+          "name" : "medecin",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "in" : "query",
+          "name" : "specialite",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         } ],
         "responses" : {
@@ -4349,6 +4489,34 @@
         },
         "summary" : "Annotation et retrait d'un usager de la liste (If-Match)",
         "tags" : [ "entrees-liste-travail-controller" ]
+      }
+    },
+    "/api/v1/listes-travail/{id}/valeurs-filtres" : {
+      "get" : {
+        "operationId" : "lireValeursFiltresListeTravail",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ValeursFiltresListeTravailReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Médecins, motifs d'admission et spécialités des usagers de la liste, proposés à ses filtres",
+        "tags" : [ "usagers-liste-travail-controller" ]
       }
     },
     "/api/v1/microbiologie/antibiogrammes-cumules" : {
@@ -12078,6 +12246,34 @@
           }
         }
       },
+      "OptionsFiltresAlertesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "regles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RegleFiltreAlertesReponse"
+            }
+          },
+          "unites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/UniteFiltreAlertesReponse"
+            }
+          }
+        }
+      },
+      "OptionsFiltresInterventionsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "unites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/UniteFiltreInterventionsReponse"
+            }
+          }
+        }
+      },
       "OptionsListesTravailReponse" : {
         "type" : "object",
         "properties" : {
@@ -13897,6 +14093,20 @@
           }
         }
       },
+      "RegleFiltreAlertesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
       "ReglesMotDePasseReponse" : {
         "type" : "object",
         "properties" : {
@@ -14804,6 +15014,44 @@
           }
         }
       },
+      "UniteFiltreAlertesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "installationNom" : {
+            "type" : "string"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
+      "UniteFiltreInterventionsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "installationNom" : {
+            "type" : "string"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
       "UniteListeTravailReponse" : {
         "type" : "object",
         "properties" : {
@@ -15032,6 +15280,29 @@
             "type" : "object",
             "additionalProperties" : {
               "type" : "string"
+            }
+          }
+        }
+      },
+      "ValeursFiltresListeTravailReponse" : {
+        "type" : "object",
+        "properties" : {
+          "medecins" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MedecinListeTravailReponse"
+            }
+          },
+          "motifs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CodeListeTravailReponse"
+            }
+          },
+          "specialites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CodeListeTravailReponse"
             }
           }
         }

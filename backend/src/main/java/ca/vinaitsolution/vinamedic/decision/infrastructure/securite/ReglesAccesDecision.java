@@ -31,7 +31,7 @@ public class ReglesAccesDecision implements ReglesAcces {
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
-        autorisations.requestMatchers(HttpMethod.GET, ALERTES, ALERTES + "/*").hasAuthority(LIRE_ALERTES)
+        autorisations.requestMatchers(HttpMethod.GET, ALERTES, ALERTES + "/options", ALERTES + "/*").hasAuthority(LIRE_ALERTES)
                 .requestMatchers(HttpMethod.POST, ALERTES + "/*/vue", ALERTES + "/*/report", ALERTES + "/*/impertinence")
                 .hasAuthority(TRAITER_ALERTES)
                 .requestMatchers(HttpMethod.GET, "/api/v1/decision/priorites")

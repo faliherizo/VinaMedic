@@ -14,7 +14,8 @@ public record CodeValeur(String code) {
     public static final String RESULTAT = "resultat";
     public static final String TYPE_INCONNU = "intervention.type.inconnu";
     public static final String RESULTAT_INCONNU = "intervention.resultat.inconnu";
-    private static final Pattern FORMAT = Pattern.compile("[A-Z0-9][A-Z0-9_.-]{0,39}");
+    /** Forme d'un code de catalogue, reprise par les filtres des interventions (VM-26). */
+    static final Pattern FORMAT = Pattern.compile("[A-Z0-9][A-Z0-9_.-]{0,39}");
 
     public CodeValeur {
         if (code == null || !FORMAT.matcher(code).matches()) {

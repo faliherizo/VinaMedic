@@ -9,6 +9,7 @@ import ca.vinaitsolution.vinamedic.parcours.application.vue.CliniqueVue;
 import ca.vinaitsolution.vinamedic.parcours.application.vue.LotSejoursEnCoursVue;
 import ca.vinaitsolution.vinamedic.parcours.application.vue.SejourEnCoursVue;
 import ca.vinaitsolution.vinamedic.parcours.application.vue.SejourListeVue;
+import ca.vinaitsolution.vinamedic.parcours.application.vue.UsagersEnSejourVue;
 import ca.vinaitsolution.vinamedic.parcours.infrastructure.persistance.sql.SejoursEnCoursSql;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
@@ -59,11 +60,19 @@ public class SejoursEnCoursAdaptateur implements SejoursEnCours {
         return lot(locataire, SejoursEnCoursSql.DANS_L_UNITE, Map.entry("unite", UUID.fromString(uniteId)), limite);
     }
 
-    /** Toutes les unités dans une seule transaction en lecture (la portée du tenant l'exige ; une transaction plutôt qu'une par unité). */
+    /** Une seule requête pour toutes les unités, qui ne lit que l'identifiant de l'usager (ni contexte clinique, ni traduction). */
     @Override
     @Transactional(readOnly = true)
-    public LotSejoursEnCoursVue dansLesUnites(LocataireId locataire, Set<String> unites, int limite) {
-        return SejoursEnCours.super.dansLesUnites(locataire, unites, limite);
+    public UsagersEnSejourVue usagersDansLesUnites(LocataireId locataire, Set<String> unites, int limite) {
+        verifier(limite);
+        String valides = unites.stream().filter(SejoursEnCoursAdaptateur::estUnUuid).sorted().collect(Collectors.joining(","));
+        if (valides.isEmpty()) {
+            return UsagersEnSejourVue.AUCUN;
+        }
+        portee.appliquer(locataire);
+        List<UUID> patients = jdbc.sql(SejoursEnCoursSql.USAGERS_DANS_LES_UNITES).param("locataire", locataire.valeur())
+                .param("unites", valides).param("limite", limite + 1).query(UUID.class).list();
+        return new UsagersEnSejourVue(Set.copyOf(patients.subList(0, Math.min(limite, patients.size()))), patients.size() > limite);
     }
 
     @Override

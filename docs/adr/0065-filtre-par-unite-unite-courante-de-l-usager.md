@@ -10,7 +10,7 @@ intervention (`intervention.intervention`) ne portent d'unité : elles désignen
 de travail, VM-09). La règle 5 d'isolation interdit à `decision` et à `intervention` de lire les tables de `parcours`.
 
 ## Options
-1. **Unité courante de l'usager, résolue à la lecture** : l'application lit, par `SejoursEnCours.dansLesUnites`, les usagers en
+1. **Unité courante de l'usager, résolue à la lecture** : l'application lit, par `SejoursEnCours.usagersDansLesUnites`, les usagers en
    séjour aujourd'hui dans les unités choisies (au plus 1 000, sinon refus `…filtre.unites-trop-peuplees`, jamais de troncature), puis
    la requête SQL du module restreint ses lignes à ces usagers.
 2. **Unité du constat, stockée** : l'alerte (ou l'intervention) recopie à sa création l'unité de l'usager ; le filtre devient une
@@ -18,11 +18,19 @@ de travail, VM-09). La règle 5 d'isolation interdit à `decision` et à `interv
 3. **Jointure SQL directe** sur `parcours.sejour` / `parcours.mouvement` depuis l'adaptateur de `decision` et d'`intervention`.
 
 ## Décision
-**Option 1.** Le port publié de `parcours` reçoit une méthode `dansLesUnites(locataire, unites, limite)` (union des unités, borne
-totale, `depasse` si une unité ou l'union dépasse la limite) ; l'adaptateur la surcharge pour qu'elle s'exécute dans une transaction
-en lecture (portée du tenant). Chaque module garde son propre service `UsagersDesUnites` (aucune classe partagée entre modules) ; un
+**Option 1.** Le port publié de `parcours` reçoit une méthode dédiée `usagersDansLesUnites(locataire, unites, limite)` →
+`UsagersEnSejourVue(patients, depasse)` : **une seule requête** (`unite_id = ANY(…)`, `DISTINCT patient_id` seul, `LIMIT limite + 1`)
+exécutée dans une transaction en lecture sous la portée du tenant (`PorteeLocataire`) ; `depasse` si l'union dépasse la limite. Son
+contrat est prouvé contre la doublure et PostgreSQL. Chaque module garde son propre service `UsagersDesUnites` (aucune classe
+partagée entre modules) ; un
 tenant dont le module `parcours` est désactivé n'a aucun usager dans aucune unité : le filtre par unité rend une liste vide, sans
 erreur. Le filtre est sans effet tant qu'aucune unité n'est choisie (aucune lecture de `parcours`).
+
+**Portée d'installation.** Les unités proposées **et** acceptées sont restreintes aux installations que `PorteeUtilisateur` autorise
+pour la permission de lecture de la liste (`decision.alertes.lire`, `intervention.lire`), par un service `UnitesAutorisees` propre à
+chaque module : une unité hors portée est traitée comme une unité inconnue (elle ne désigne aucun usager ; si aucune unité choisie
+n'est dans la portée, la liste est vide), jamais comme une erreur qui confirmerait son existence. Sans restriction d'installation
+(permission sur tout le tenant), les unités choisies sont transmises telles quelles.
 
 ## Options écartées
 - **Option 2** : exige un changement de schéma et une reprise des alertes et interventions existantes, et l'unité du constat n'est
@@ -32,8 +40,8 @@ erreur. Le filtre est sans effet tant qu'aucune unité n'est choisie (aucune lec
 
 ## Conséquences
 - Un usager **sorti** n'apparaît sous aucune unité ; ses alertes et interventions restent visibles sans filtre d'unité.
-- Le filtre coûte une lecture de `parcours` par unité choisie (au plus 50 unités par filtre), bornée à 1 000 usagers au total ; au-delà,
-  la demande est refusée (422) en invitant à restreindre la sélection.
+- Le filtre coûte une lecture de `parcours` (une requête pour toutes les unités choisies, au plus 50), bornée à 1 000 usagers au
+  total ; au-delà, la demande est refusée (422) en invitant à restreindre la sélection.
 - La pagination reste celle de la base : le filtre par usagers est une clause `patient_id = ANY(…)` de la requête paginée.
 - Les choix d'unités proposés aux filtres sont lus par le module de la liste (`GET …/options`), dans le répertoire des installations
-  publié par `organisation`.
+  publié par `organisation`, restreint à la portée d'installation de l'utilisateur.

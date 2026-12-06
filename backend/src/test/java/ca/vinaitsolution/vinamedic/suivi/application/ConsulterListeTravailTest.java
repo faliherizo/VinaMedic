@@ -154,8 +154,43 @@ class ConsulterListeTravailTest {
 
         // Assert
         assertThat(page.elements()).extracting(UsagerListeVue::patientId).containsExactly(autreMedecin, retenu);
-        assertThat(consulter(liste, new CriteresListeTravail(ChampTriListe.AGE, false, false, new FiltresUsagersListe(Set.of("MD-1"),
-                Set.of("IC"), Set.of())), new Pagination(1, 20)).total()).isZero();
+    }
+
+    @Test
+    void doitNeRetenirAucunUsagerQuandAucunNeRepondAChaqueFiltre() {
+        // Arrange
+        ListeTravail liste = enregistrer(PorteeListe.unite(medecine.id()));
+        admettreEnMedecine("2026-11-10T09:00", AtelierListes.Clinique.de("MED", "PNEU", "F", 82).suiviPar("MD-1"));
+        admettreEnMedecine("2026-11-10T10:00", AtelierListes.Clinique.de("CARD", "IC", "F", 70).suiviPar("MD-2"));
+        FiltresUsagersListe filtres = new FiltresUsagersListe(Set.of("MD-1"), Set.of("IC"), Set.of());
+
+        // Act
+        Page<UsagerListeVue> page = consulter(liste, new CriteresListeTravail(ChampTriListe.AGE, false, false, filtres),
+                new Pagination(1, 20));
+
+        // Assert
+        assertThat(page.total()).isZero();
+    }
+
+    @Test
+    void doitTaireLesValeursDesMembresHorsDeLaPorteeDInstallation() {
+        // Arrange
+        ListeTravail liste = enregistrer(PorteeListe.personnelle());
+        UUID visible = admettreEnMedecine("2026-11-10T09:00", AtelierListes.Clinique.de("MED", "PNEU", "F", 82).suiviPar("MD-1"));
+        UUID cache = atelier.admettre(chirurgie.id(), chirurgie.installationId(), "2026-11-10T09:00",
+                AtelierListes.Clinique.de("CHIR", "FRAC", "M", 30).suiviPar("MD-9"));
+        atelier.depots.ajouter(entree(liste, visible, false, null));
+        atelier.depots.ajouter(entree(liste, cache, false, null));
+        atelier.restreindreA(medecine.installationId());
+        LireValeursFiltresListeGestionnaire valeurs = new LireValeursFiltresListeGestionnaire(atelier.portee, atelier.composition);
+
+        // Act
+        ValeursFiltresListeVue proposees = valeurs.traiter(new LireValeursFiltresListeRequete(atelier.locataire, liste.id()));
+
+        // Assert
+        assertThat(proposees.medecins()).extracting(UsagerListeVue.MedecinVue::code).containsExactly("MD-1");
+        assertThat(proposees.motifs()).extracting(UsagerListeVue.CodeVue::code).containsExactly("PNEU");
+        assertThat(proposees.specialites()).extracting(UsagerListeVue.CodeVue::code).containsExactly("MED");
     }
 
     @Test

@@ -29,7 +29,7 @@ public class ReglesAccesIntervention implements ReglesAcces {
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
-        autorisations.requestMatchers(HttpMethod.GET, INTERVENTIONS, INTERVENTIONS + "/*").hasAuthority(LIRE)
+        autorisations.requestMatchers(HttpMethod.GET, INTERVENTIONS, INTERVENTIONS + "/options", INTERVENTIONS + "/*").hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.GET, "/api/v1/intervention/catalogues").hasAnyAuthority(LIRE, CREER, MODIFIER)
                 .requestMatchers(HttpMethod.POST, INTERVENTIONS).hasAuthority(CREER)
                 .requestMatchers(HttpMethod.POST, INTERVENTIONS + "/*/suivis", INTERVENTIONS + "/*/corrections").hasAuthority(MODIFIER);

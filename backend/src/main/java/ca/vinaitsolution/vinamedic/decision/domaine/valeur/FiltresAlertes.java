@@ -22,13 +22,11 @@ public record FiltresAlertes(Set<EtatAlerte> etats, Set<String> priorites, Set<S
     static final String TROP_DE_VALEURS = "decision.alerte.filtre.trop-de-valeurs";
     static final ChampFiltre ETAT = new ChampFiltre("etat", Pattern.compile("[A-Z]{1,20}"), "decision.alerte.filtre.etat-invalide",
             TROP_DE_VALEURS);
-    static final ChampFiltre PRIORITE = new ChampFiltre("priorite", Pattern.compile("[A-Za-z0-9._-]{1,40}"),
+    static final ChampFiltre PRIORITE = new ChampFiltre("priorite", ContenuRegle.CODE_PRIORITE,
             "decision.alerte.filtre.priorite-invalide", TROP_DE_VALEURS);
-    static final ChampFiltre REGLE = new ChampFiltre("regle", Pattern.compile("[A-Z0-9][A-Z0-9_-]{1,39}"),
-            "decision.alerte.filtre.regle-invalide", TROP_DE_VALEURS);
-    static final ChampFiltre UNITE = new ChampFiltre("unite",
-            Pattern.compile("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"),
-            "decision.alerte.filtre.unite-invalide", TROP_DE_VALEURS);
+    static final ChampFiltre REGLE = new ChampFiltre("regle", CodeRegle.FORME, "decision.alerte.filtre.regle-invalide", TROP_DE_VALEURS);
+    static final ChampFiltre UNITE = new ChampFiltre("unite", ChampFiltre.FORME_UUID, "decision.alerte.filtre.unite-invalide",
+            TROP_DE_VALEURS);
     // Déclaré après les champs : son constructeur s'en sert à l'initialisation de la classe.
     public static final FiltresAlertes AUCUN = new FiltresAlertes(Set.of(), Set.of(), Set.of(), Set.of());
 

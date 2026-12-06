@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinamedic.parcours.application.port.SejoursEnCours;
 import ca.vinaitsolution.vinamedic.parcours.application.vue.CliniqueVue;
 import ca.vinaitsolution.vinamedic.parcours.application.vue.LotSejoursEnCoursVue;
 import ca.vinaitsolution.vinamedic.parcours.application.vue.SejourEnCoursVue;
+import ca.vinaitsolution.vinamedic.parcours.application.vue.UsagersEnSejourVue;
 import ca.vinaitsolution.vinamedic.parcours.domaine.entite.Sejour;
 import ca.vinaitsolution.vinamedic.parcours.domaine.port.SejourRepository;
 import ca.vinaitsolution.vinamedic.parcours.domaine.valeur.CodeSource;
@@ -85,26 +86,50 @@ public interface SejoursEnCoursContrat {
     }
 
     @Test
-    default void doitReunirLesSejoursEnCoursDePlusieursUnites() {
+    default void doitReunirLesUsagersEnSejourDePlusieursUnitesSansDoublon() {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());
         UUID medecine = UUID.randomUUID();
         UUID chirurgie = UUID.randomUUID();
-        Sejour premier = admettre(locataire, UUID.randomUUID(), medecine, "2026-11-01T09:00");
-        Sejour second = admettre(locataire, UUID.randomUUID(), chirurgie, "2026-11-02T09:00");
+        UUID premier = UUID.randomUUID();
+        UUID second = UUID.randomUUID();
+        admettre(locataire, premier, medecine, "2026-11-01T09:00");
+        admettre(locataire, premier, chirurgie, "2026-11-01T10:00");
+        admettre(locataire, second, chirurgie, "2026-11-02T09:00");
         admettre(locataire, UUID.randomUUID(), UUID.randomUUID(), "2026-11-03T09:00");
 
         // Act
-        LotSejoursEnCoursVue lot = port().dansLesUnites(locataire, Set.of(medecine.toString(), chirurgie.toString(), "illisible"), 10);
+        UsagersEnSejourVue usagers = port().usagersDansLesUnites(locataire, Set.of(medecine.toString(), chirurgie.toString(), "illisible"),
+                10);
 
         // Assert
-        assertThat(lot.depasse()).isFalse();
-        assertThat(lot.sejours()).extracting(SejourEnCoursVue::id)
-                .containsExactlyInAnyOrder(premier.id().valeur(), second.id().valeur());
+        assertThat(usagers.depasse()).isFalse();
+        assertThat(usagers.patients()).containsExactlyInAnyOrder(premier, second);
     }
 
     @Test
-    default void doitMarquerDepasseLeLotDePlusieursUnitesAuDelaDeLaLimiteTotale() {
+    default void doitOmettreLUsagerTransfereHorsDeLUniteOuSorti() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        UUID unite = UUID.randomUUID();
+        UUID present = UUID.randomUUID();
+        admettre(locataire, present, unite, "2026-11-01T09:00");
+        Sejour transfere = admettre(locataire, UUID.randomUUID(), unite, "2026-11-02T09:00");
+        transfere.transferer(new UniteRef(UUID.randomUUID()), LocalDateTime.parse("2026-11-04T10:00"));
+        sejours().mettreAJour(transfere);
+        Sejour sorti = admettre(locataire, UUID.randomUUID(), unite, "2026-11-02T10:00");
+        sorti.sortir(LocalDateTime.parse("2026-11-05T11:00"));
+        sejours().mettreAJour(sorti);
+
+        // Act
+        UsagersEnSejourVue usagers = port().usagersDansLesUnites(locataire, Set.of(unite.toString()), 10);
+
+        // Assert
+        assertThat(usagers.patients()).containsExactly(present);
+    }
+
+    @Test
+    default void doitMarquerDepasseAuDelaDeLaLimiteDUsagers() {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());
         UUID medecine = UUID.randomUUID();
@@ -114,43 +139,48 @@ public interface SejoursEnCoursContrat {
         admettre(locataire, UUID.randomUUID(), chirurgie, "2026-11-03T09:00");
 
         // Act
-        LotSejoursEnCoursVue lot = port().dansLesUnites(locataire, Set.of(medecine.toString(), chirurgie.toString()), 2);
+        UsagersEnSejourVue usagers = port().usagersDansLesUnites(locataire, Set.of(medecine.toString(), chirurgie.toString()), 2);
 
         // Assert
-        assertThat(lot.depasse()).isTrue();
-        assertThat(lot.sejours()).hasSize(2);
+        assertThat(usagers.depasse()).isTrue();
+        assertThat(usagers.patients()).hasSize(2);
     }
 
     @Test
-    default void doitMarquerDepasseLeLotDUneSeuleUniteAuDelaDeLaLimite() {
-        // Arrange
-        LocataireId locataire = new LocataireId(UUID.randomUUID());
-        UUID medecine = UUID.randomUUID();
-        admettre(locataire, UUID.randomUUID(), medecine, "2026-11-01T09:00");
-        admettre(locataire, UUID.randomUUID(), medecine, "2026-11-02T09:00");
-
-        // Act
-        LotSejoursEnCoursVue lot = port().dansLesUnites(locataire, Set.of(medecine.toString()), 1);
-
-        // Assert
-        assertThat(lot.depasse()).isTrue();
-        assertThat(lot.sejours()).hasSize(1);
-    }
-
-    @Test
-    default void doitRendreUnLotVideSansUniteNiPourUnAutreTenant() {
+    default void doitTaireLesUsagersDUnAutreTenant() {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());
         UUID medecine = UUID.randomUUID();
         admettre(locataire, UUID.randomUUID(), medecine, "2026-11-01T09:00");
 
         // Act
-        LotSejoursEnCoursVue ailleurs = port().dansLesUnites(new LocataireId(UUID.randomUUID()), Set.of(medecine.toString()), 10);
+        UsagersEnSejourVue ailleurs = port().usagersDansLesUnites(new LocataireId(UUID.randomUUID()), Set.of(medecine.toString()), 10);
 
         // Assert
-        assertThat(ailleurs.sejours()).isEmpty();
-        assertThat(ailleurs.depasse()).isFalse();
-        assertThat(port().dansLesUnites(locataire, Set.of(), 10).sejours()).isEmpty();
+        assertThat(ailleurs).isEqualTo(UsagersEnSejourVue.AUCUN);
+    }
+
+    @Test
+    default void doitNeRendreAucunUsagerSansUniteLisible() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        admettre(locataire, UUID.randomUUID(), UUID.randomUUID(), "2026-11-01T09:00");
+
+        // Act
+        UsagersEnSejourVue usagers = port().usagersDansLesUnites(locataire, Set.of("pas-un-uuid"), 10);
+
+        // Assert
+        assertThat(usagers).isEqualTo(UsagersEnSejourVue.AUCUN);
+    }
+
+    @Test
+    default void doitRefuserUneLimiteDUsagersHorsBornes() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+
+        // Act & Assert
+        assertThatThrownBy(() -> port().usagersDansLesUnites(locataire, Set.of(UUID.randomUUID().toString()), 0))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test

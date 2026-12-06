@@ -19,7 +19,11 @@ import java.util.regex.Pattern;
 public record FiltresUsagersListe(Set<String> medecins, Set<String> motifs, Set<String> specialites) {
 
     static final String TROP_DE_VALEURS = "suivi.liste-travail.filtre.trop-de-valeurs";
-    private static final Pattern CODE_ADT = Pattern.compile(".{1,20}");
+    static final String CODE_INVALIDE = "suivi.liste-travail.filtre.code-invalide";
+    /** Longueur seule (tout caractère, saut de ligne compris) : un code trop long est refusé comme tel. */
+    private static final Pattern CODE_ADT = Pattern.compile("(?s).{1,20}");
+    /** Caractères imprimables seulement : un code portant un caractère de contrôle est refusé pour sa forme, pas sa longueur. */
+    private static final Pattern IMPRIMABLE = Pattern.compile("\\P{Cntrl}*");
     static final ChampFiltre MEDECIN = new ChampFiltre("medecin", CODE_ADT, "suivi.liste-travail.filtre.code-trop-long",
             TROP_DE_VALEURS);
     static final ChampFiltre MOTIF = new ChampFiltre("motif", CODE_ADT, "suivi.liste-travail.motif-trop-long", TROP_DE_VALEURS);
@@ -28,7 +32,7 @@ public record FiltresUsagersListe(Set<String> medecins, Set<String> motifs, Set<
     // Déclaré après les champs : son constructeur s'en sert à l'initialisation de la classe.
     public static final FiltresUsagersListe AUCUN = new FiltresUsagersListe(Set.of(), Set.of(), Set.of());
 
-    /** @throws ValidationEchouee nommant chaque champ refusé (trop de valeurs, code trop long) */
+    /** @throws ValidationEchouee nommant chaque champ refusé (trop de valeurs, code trop long, caractère de contrôle) */
     public FiltresUsagersListe {
         medecins = Set.copyOf(medecins);
         motifs = Set.copyOf(motifs);
@@ -37,6 +41,9 @@ public record FiltresUsagersListe(Set<String> medecins, Set<String> motifs, Set<
         MEDECIN.verifier(medecins, erreurs);
         MOTIF.verifier(motifs, erreurs);
         SPECIALITE.verifier(specialites, erreurs);
+        imprimables(MEDECIN.nom(), medecins, erreurs);
+        imprimables(MOTIF.nom(), motifs, erreurs);
+        imprimables(SPECIALITE.nom(), specialites, erreurs);
         if (!erreurs.isEmpty()) {
             throw new ValidationEchouee(erreurs);
         }
@@ -50,6 +57,12 @@ public record FiltresUsagersListe(Set<String> medecins, Set<String> motifs, Set<
     /** L'usager (codes reçus de son séjour, absents s'il n'en a pas) répond-il à chacun des filtres ? */
     public boolean retient(Optional<String> medecin, Optional<String> motif, Optional<String> specialite) {
         return retient(medecins, medecin) && retient(motifs, motif) && retient(specialites, specialite);
+    }
+
+    private static void imprimables(String champ, Set<String> valeurs, List<ErreurChamp> erreurs) {
+        if (!valeurs.stream().allMatch(valeur -> IMPRIMABLE.matcher(valeur).matches())) {
+            erreurs.add(new ErreurChamp(champ, CODE_INVALIDE));
+        }
     }
 
     private static boolean retient(Set<String> valeurs, Optional<String> recu) {

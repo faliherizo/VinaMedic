@@ -5,6 +5,8 @@ import ca.vinaitsolution.vinamedic.commun.application.pagination.Page;
 import ca.vinaitsolution.vinamedic.decision.api.dto.AlerteReponse;
 import ca.vinaitsolution.vinamedic.decision.api.dto.MotifAlerteReponse;
 import ca.vinaitsolution.vinamedic.decision.api.dto.NouvelleRegleDemande;
+import ca.vinaitsolution.vinamedic.decision.api.dto.OptionsFiltresAlertesReponse.RegleFiltreAlertesReponse;
+import ca.vinaitsolution.vinamedic.decision.api.dto.OptionsFiltresAlertesReponse.UniteFiltreAlertesReponse;
 import ca.vinaitsolution.vinamedic.decision.api.dto.OptionsFiltresAlertesReponse;
 import ca.vinaitsolution.vinamedic.decision.api.dto.ParametreStrategieReponse;
 import ca.vinaitsolution.vinamedic.decision.api.dto.PrioriteAlerteReponse;
@@ -43,10 +45,9 @@ public final class DecisionMappeur {
 
     /** Choix des filtres des alertes (VM-26). */
     public static OptionsFiltresAlertesReponse options(OptionsFiltresAlertesVue options) {
-        return new OptionsFiltresAlertesReponse(options.unites().stream().map(unite -> new OptionsFiltresAlertesReponse.UniteReponse(
-                unite.id(), unite.nom(), unite.installationId(), unite.installationNom())).toList(),
-                options.regles().stream().map(regle -> new OptionsFiltresAlertesReponse.RegleReponse(regle.code(), regle.libelles()))
-                        .toList());
+        return new OptionsFiltresAlertesReponse(options.unites().stream().map(unite -> new UniteFiltreAlertesReponse(unite.id(),
+                unite.nom(), unite.installationId(), unite.installationNom())).toList(),
+                options.regles().stream().map(regle -> new RegleFiltreAlertesReponse(regle.code(), regle.libelles())).toList());
     }
 
     public static PrioriteAlerteReponse priorite(PrioriteVue priorite) {

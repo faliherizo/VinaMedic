@@ -20,6 +20,11 @@ public final class SejoursEnCoursSql {
     public static final String DANS_L_UNITE = COLONNES + COURANT
             + "WHERE s.locataire_id = :locataire AND s.annule_le IS NULL AND s.sorti_le IS NULL AND c.unite_id = :unite ORDER BY s.admis_le, s.id LIMIT :limite";
 
+    /** Usagers distincts seulement (aucune colonne clinique) ; unités en tableau d'UUID textuels validés par l'adaptateur. */
+    public static final String USAGERS_DANS_LES_UNITES = "SELECT DISTINCT s.patient_id FROM parcours.sejour s " + COURANT
+            + "WHERE s.locataire_id = :locataire AND s.annule_le IS NULL AND s.sorti_le IS NULL "
+            + "AND c.unite_id = ANY(string_to_array(:unites, ',')::uuid[]) ORDER BY s.patient_id LIMIT :limite";
+
     public static final String DE_LA_SPECIALITE = COLONNES + COURANT
             + "WHERE s.locataire_id = :locataire AND s.annule_le IS NULL AND s.sorti_le IS NULL AND s.specialite_code = :specialite "
             + "ORDER BY s.admis_le, s.id LIMIT :limite";

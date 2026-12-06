@@ -65,6 +65,19 @@ class FiltresUsagersListeTest {
     }
 
     @Test
+    void doitRefuserPourSaFormeEtNonSaLongueurUnCodePortantUnCaractereDeControle() {
+        // Arrange
+        Set<String> illisible = Set.of("PN\nEU");
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> FiltresUsagersListe.saisis(illisible, illisible, illisible))
+                .extracting(ValidationEchouee::erreurs).asInstanceOf(InstanceOfAssertFactories.LIST)
+                .containsExactly(new ErreurChamp("medecin", "suivi.liste-travail.filtre.code-invalide"),
+                        new ErreurChamp("motif", "suivi.liste-travail.filtre.code-invalide"),
+                        new ErreurChamp("specialite", "suivi.liste-travail.filtre.code-invalide"));
+    }
+
+    @Test
     void doitRefuserPlusDeCinquanteValeursParFiltre() {
         // Arrange
         Set<String> codes = IntStream.rangeClosed(1, 51).mapToObj(rang -> "C" + rang).collect(Collectors.toSet());

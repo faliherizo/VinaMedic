@@ -14,6 +14,7 @@ import ca.vinaitsolution.vinamedic.decision.application.requete.LireAlerteRequet
 import ca.vinaitsolution.vinamedic.decision.application.requete.ListerAlertesRequete;
 import ca.vinaitsolution.vinamedic.decision.application.requete.gestionnaire.LireAlerteGestionnaire;
 import ca.vinaitsolution.vinamedic.decision.application.requete.gestionnaire.ListerAlertesGestionnaire;
+import ca.vinaitsolution.vinamedic.decision.application.service.UnitesAutorisees;
 import ca.vinaitsolution.vinamedic.decision.application.service.UsagersDesUnites;
 import ca.vinaitsolution.vinamedic.decision.application.vue.AlerteVue;
 import ca.vinaitsolution.vinamedic.decision.domaine.entite.Alerte;
@@ -28,6 +29,7 @@ import ca.vinaitsolution.vinamedic.decision.doublure.DecisionFabrique;
 import ca.vinaitsolution.vinamedic.decision.doublure.ReglesMemoire;
 import ca.vinaitsolution.vinamedic.parcours.doublure.SejourRepositoryMemoire;
 import ca.vinaitsolution.vinamedic.parcours.doublure.SejoursEnCoursMemoire;
+import ca.vinaitsolution.vinamedic.suivi.doublure.StructureMemoire;
 import ca.vinaitsolution.vinamedic.support.HorlogeReglable;
 import org.junit.jupiter.api.Test;
 
@@ -121,8 +123,9 @@ class AlertesGestionnairesTest {
     @Test
     void doitListerLesNouvellesDuJourAuJourDeLHorloge() {
         // Arrange
-        ListerAlertesGestionnaire liste = new ListerAlertesGestionnaire(alertes, new UsagersDesUnites(new SejoursEnCoursMemoire(new SejourRepositoryMemoire()),
-                locataire -> Set.of()), horloge);
+        ListerAlertesGestionnaire liste = new ListerAlertesGestionnaire(alertes, new UsagersDesUnites(new SejoursEnCoursMemoire(
+                new SejourRepositoryMemoire()), ignore -> Set.of(), new UnitesAutorisees(new StructureMemoire(locataire),
+                permission -> Optional.empty(), "decision.alertes.lire")), horloge);
 
         // Act
         Page<AlerteVue> page = liste.traiter(new ListerAlertesRequete(locataire, new FiltresAlertes(Set.of(EtatAlerte.NOUVELLE),

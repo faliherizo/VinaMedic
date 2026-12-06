@@ -8,7 +8,8 @@ import java.util.regex.Pattern;
 public record CodeRegle(String valeur) {
 
     public static final String INVALIDE = "decision.regle.code-invalide";
-    private static final Pattern FORME = Pattern.compile("^[A-Z0-9][A-Z0-9_-]{1,39}$");
+    /** Forme d'un code de règle, reprise par le filtre des alertes (VM-26). */
+    static final Pattern FORME = Pattern.compile("^[A-Z0-9][A-Z0-9_-]{1,39}$");
 
     public CodeRegle {
         if (valeur == null || !FORME.matcher(valeur).matches()) {
