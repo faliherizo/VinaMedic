@@ -60,6 +60,7 @@ import vm18 from "../donnees/vm18-medecin-prescripteur.json" with { type: "json"
 import vm19 from "../donnees/vm19-motif-admission.json" with { type: "json" };
 import vm20 from "../donnees/vm20-jeux-messages.json" with { type: "json" };
 import vm21 from "../donnees/vm21-journal-acces.json" with { type: "json" };
+import vm24 from "../donnees/vm24-programme.json" with { type: "json" };
 import vm14 from "../donnees/vm14-antibiogramme-cumule.json" with { type: "json" };
 import vm07 from "../donnees/vm07-consommation.json" with { type: "json" };
 import vm08 from "../donnees/vm08-ligne-du-temps.json" with { type: "json" };
@@ -1023,4 +1024,11 @@ export const VM21 = {
   ...vm21,
   attendus: Object.fromEntries(Object.entries(vm21.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
     Readonly<Record<keyof typeof vm21.attendus, string>>,
+};
+
+/** VM-24 — programme complet d'antibiogouvernance (EF-20) : P1 à P6 enchaînés sur un même usager. */
+export const VM24 = {
+  ...vm24,
+  attendus: Object.fromEntries(Object.entries(vm24.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
+    Readonly<Record<keyof typeof vm24.attendus, string>>,
 };

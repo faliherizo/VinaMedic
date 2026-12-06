@@ -48,7 +48,7 @@ Les scénarios BDD sont dans [`backend/src/bdd/scenarios/`](../../backend/src/bd
 | DV-2.16 | EF-17 localiser les usagers en alerte | Repérer | `suivi`, `parcours` | BDD 04, 09-listes-de-travail |
 | DV-2.17 | EF-18 antibiogrammes cumulés | Mesurer | `microbiologie` | BDD 17, 18 |
 | DV-2.18 | EF-19 normes et règlements ; adaptation | Toutes | `decision`, `pharmacie`, `referentiel` | ce document ; BDD 13 (DDD datées), 21 (seuils versionnés), 11 (conformité jugée sur la version du jour de l'incision) |
-| DV-2.19 | EF-20 programme complet en temps réel | Toutes | tous | processus P1 à P6 de bout en bout → VM-24 |
+| DV-2.19 | EF-20 programme complet en temps réel | Toutes | tous | BDD 24 (P6 → P5 sur un même usager) ; e2e `vm24-programme` |
 | DV-2.20 | EF-21 interopérabilité | Assises | `integration` | BDD 04, 08, 16 |
 | DV-2.21 | EF-22 interfaces GespharX, Softmic, eClinibase, Med-Urge, Stat-Urgence | Assises | `integration` | BDD 04, 16, 17, 22 |
 | DV-2.22 | EF-23 dépistage selon des règles paramétrables | Repérer | `decision` | BDD 11, 21 |

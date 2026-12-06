@@ -126,6 +126,12 @@ public class EtapesNotes {
         monde.retenir("intervention", JsonPath.read(reponse.corps(), "$.id"));
     }
 
+    /** Types de document seuls, pour un scénario dont l'intervention vient d'une alerte (programme de bout en bout, VM-24). */
+    @Et("les types de document désignés par l'organisme")
+    public void lesTypesDeDocument() {
+        new DonneesInterventionEssai(ContexteBdd.base(), monde.locataire()).typesDocuments();
+    }
+
     @Et("{texte} a un compte local et travaille depuis le réseau de l'organisme")
     public void unCompteLocal(String profil) {
         String sujet = Jetons.sujet(permissions(profil));
