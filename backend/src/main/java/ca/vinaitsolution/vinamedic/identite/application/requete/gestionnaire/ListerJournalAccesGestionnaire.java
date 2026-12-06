@@ -15,6 +15,6 @@ public class ListerJournalAccesGestionnaire {
     }
 
     public Page<EntreeJournalAccesVue> traiter(ListerJournalAccesRequete requete) {
-        return lecture.journal(requete.locataire(), requete.pagination());
+        return lecture.journal(requete.locataire(), requete.criteres(), requete.pagination());
     }
 }

@@ -59,6 +59,7 @@ import vm16 from "../donnees/vm16-correlations.json" with { type: "json" };
 import vm18 from "../donnees/vm18-medecin-prescripteur.json" with { type: "json" };
 import vm19 from "../donnees/vm19-motif-admission.json" with { type: "json" };
 import vm20 from "../donnees/vm20-jeux-messages.json" with { type: "json" };
+import vm21 from "../donnees/vm21-journal-acces.json" with { type: "json" };
 import vm14 from "../donnees/vm14-antibiogramme-cumule.json" with { type: "json" };
 import vm07 from "../donnees/vm07-consommation.json" with { type: "json" };
 import vm08 from "../donnees/vm08-ligne-du-temps.json" with { type: "json" };
@@ -1014,4 +1015,12 @@ export const VM20 = {
   inscription: gabaritHl7(vm20.inscription, "inscription"),
   admission: gabaritHl7(vm20.admission, "admission"),
   annulation: gabaritHl7(vm20.annulation, "annulation"),
+};
+
+exiger(/^\d{4}-\d{2}-\d{2}$/.test(vm21.periodeInvalide.debut) && /^\d{4}-\d{2}-\d{2}$/.test(vm21.periodeInvalide.fin)
+  && vm21.periodeInvalide.fin < vm21.periodeInvalide.debut, "VM-21 : période invalide (fin avant début, dates ISO)");
+export const VM21 = {
+  ...vm21,
+  attendus: Object.fromEntries(Object.entries(vm21.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
+    Readonly<Record<keyof typeof vm21.attendus, string>>,
 };

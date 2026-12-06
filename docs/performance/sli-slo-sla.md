@@ -100,7 +100,8 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `POST /api/v1/acces/reseaux-internes` | E1 | 300 ms | à mesurer (fin de semaine) — VM-06, journal de configuration |
 | `DELETE /api/v1/acces/reseaux-internes/{id}` | E1 | 300 ms | à mesurer (fin de semaine) — VM-06, journal de configuration |
 | `DELETE /api/v1/acces/utilisateurs/{id}/second-facteur` | E1 | 300 ms | à mesurer (fin de semaine) — VM-06, journal des accès |
-| `GET /api/v1/acces/journal-acces` | L1 | 150 ms | à mesurer (plan `vm06`, fin de semaine) — VM-06, paginé, du plus récent au plus ancien |
+| `GET /api/v1/acces/journal-acces` | L1 | 150 ms | à mesurer (plan `vm06`, fin de semaine) — VM-06, paginé, du plus récent au plus ancien ; VM-21 : filtres nature, sujet, période |
+| `GET /api/v1/acces/journal-acces/verification` | T1 | 2 s | à mesurer (fin de semaine) — VM-21, chaîne entière, par pages de 100 |
 | `GET /api/v1/installations` | L2 | 300 ms | 1 util. : 18 ms ✔ · nominal : 41 ms ✔ |
 | `POST /api/v1/installations` | E1 | 500 ms | 1 util. : 20 ms ✔ · nominal : 45 ms ✔ |
 | `POST /api/v1/installations/{id}/fermeture` | E1 | 500 ms | 1 util. : 29 ms ✔ · nominal : 71 ms ✔ |

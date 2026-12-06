@@ -30,6 +30,12 @@ public class JournalAccesJpa {
     private String origine;
     @Column(name = "detail")
     private String detail;
+    @Column(name = "rang")
+    private Long rang;
+    @Column(name = "precedente")
+    private String precedente;
+    @Column(name = "empreinte")
+    private String empreinte;
 
     protected JournalAccesJpa() {
     }
@@ -38,7 +44,14 @@ public class JournalAccesJpa {
     public record Valeurs(UUID id, UUID locataireId, Instant horodatage, String nature, String sujet, String methode, String origine, String detail) {
     }
 
-    public JournalAccesJpa(Valeurs valeurs) {
+    /** Maillon de la chaîne d'empreintes (VM-21). */
+    public record Chainage(long rang, String precedente, String empreinte) {
+    }
+
+    public JournalAccesJpa(Valeurs valeurs, Chainage chainage) {
+        this.rang = chainage.rang();
+        this.precedente = chainage.precedente();
+        this.empreinte = chainage.empreinte();
         this.id = valeurs.id();
         this.locataireId = valeurs.locataireId();
         this.horodatage = valeurs.horodatage();
@@ -71,5 +84,18 @@ public class JournalAccesJpa {
 
     public String detail() {
         return detail;
+    }
+
+    /** Rang dans la chaîne ; nul pour une entrée antérieure à la chaîne (VM-21). */
+    public Long rang() {
+        return rang;
+    }
+
+    public String precedente() {
+        return precedente;
+    }
+
+    public String empreinte() {
+        return empreinte;
     }
 }

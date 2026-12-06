@@ -68,6 +68,7 @@ le faut, ce que la décision devient ici. Les nouvelles décisions de VinaMedic 
 | [0061](0061-signature-par-certificat-de-l-etablissement.md) | Signature des notes par le certificat de l'établissement (cachet ICP, PAdES) au choix du tenant, à côté du sceau de la plateforme | Accepté |
 | [0062](0062-signature-des-notes-par-vinasign.md) | Signature des notes par VinaSign (empreinte cachetée et horodatée, vérifiée hors ligne), troisième stratégie ; contrat HTTP plutôt que SDK ; registre des scelleurs | Accepté |
 | [0063](0063-annulation-d-admission-a11.md) | Annulation d'admission (ADT^A11) : séjour entier annulé, conservé, exclu des lectures (projection `annule_le`) ; suppression et validation humaine écartées | Accepté |
+| [0064](0064-journal-des-acces-chaine-par-empreintes.md) | Journal des accès chaîné par empreintes, vérifié depuis le plus ancien maillon conservé (rétention) ; chaîne commune avec `audit`, déclencheur seul et ancrage externe écartés | Accepté |
 
 **Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
 aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à

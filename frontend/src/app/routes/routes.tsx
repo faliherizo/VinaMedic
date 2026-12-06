@@ -25,6 +25,7 @@ import { PageFormulaires } from "../../configuration/ui/page/PageFormulaires";
 import { PageParametresTableauDeBord } from "../../configuration/ui/page/PageParametresTableauDeBord";
 import { PageAcces } from "../../identite/ui/page/PageAcces";
 import { PageAnnuaire } from "../../identite/ui/page/PageAnnuaire";
+import { PageJournalAcces } from "../../identite/ui/page/PageJournalAcces";
 import { PageSecondFacteur } from "../../identite/ui/page/PageSecondFacteur";
 import { PageIntegration } from "../../integration/ui/page/PageIntegration";
 import { PageMigration } from "../../integration/ui/page/PageMigration";
@@ -105,6 +106,7 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/administration/aides", libelle: "aidesTenant", permission: "configuration.administrer" }] },
   { cle: "administration", liens: [{ chemin: "/administration/acces", libelle: "acces", permission: "identite.lire" },
     { chemin: "/administration/annuaire", libelle: "annuaire", permission: "identite.lire" },
+    { chemin: "/administration/journal-acces", libelle: "journalAcces", permission: "identite.administrer" },
     { chemin: "/administration/installations", libelle: "installations", permission: "organisation.lire" }, { chemin: "/administration/journal", libelle: "journal", permission: "audit.configuration.lire" },
     { chemin: "/administration/tableau-de-bord", libelle: "tableauDeBordTenant", permission: "configuration.administrer" },
     { chemin: "/administration/notifications", libelle: "notifications", permission: "notification.administrer" },
@@ -378,6 +380,7 @@ export const routes: RouteObject[] = [
       { path: "/administration/modeles-rapport", element: <PageModelesRapport />, handle: reperes("configuration", "modelesRapport") },
       { path: "/administration/acces", element: <PageAcces />, handle: reperes("administration", "acces") },
       { path: "/administration/annuaire", element: <Annuaire />, handle: reperes("administration", "annuaire") },
+      { path: "/administration/journal-acces", element: <PageJournalAcces />, handle: reperes("administration", "journalAcces") },
       { path: "/compte/second-facteur", element: <PageSecondFacteur />, handle: reperes("compte", "secondFacteur") },
       { path: "/administration/integration", element: <Integration />, handle: reperes("interoperabilite", "integration") },
       { path: "/administration/laboratoire", element: <PageLaboratoire />, handle: reperes("interoperabilite", "laboratoire") },

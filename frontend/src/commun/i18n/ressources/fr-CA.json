@@ -72,7 +72,8 @@
     "notesIntervention": "Notes évolutives",
     "rapports": "Rapports",
     "modelesRapport": "Rapports préconfigurés",
-    "depotsNotes": "Dépôt des notes au dossier"
+    "depotsNotes": "Dépôt des notes au dossier",
+    "journalAcces": "Journal des accès"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -897,6 +898,60 @@
       "message": "{{nom}} devra activer de nouveau son second facteur depuis le réseau de l'établissement ; ses codes de secours ne vaudront plus.",
       "confirmer": "Réinitialiser le second facteur",
       "reinitialise": "Second facteur de {{nom}} réinitialisé."
+    },
+    "journalAcces": {
+      "titre": "Journal des accès",
+      "explication": "Connexions, tentatives refusées, second facteur et déconnexions de votre organisation. Le journal est en ajout seul : personne ne peut modifier ni retirer une entrée.",
+      "filtres": "Filtres du journal des accès",
+      "natures": "Natures",
+      "sujet": "Identifiant de connexion",
+      "sujetAide": "Identifiant exact, tel qu'il est saisi à la connexion",
+      "debut": "Du",
+      "fin": "Au",
+      "filtrer": "Filtrer",
+      "tableau": "Entrées du journal des accès, de la plus récente à la plus ancienne",
+      "rang": "Rang",
+      "moment": "Moment",
+      "natureColonne": "Nature",
+      "resultat": "Résultat",
+      "origine": "Origine réseau",
+      "actions": "Actions",
+      "voirDetail": "Détail de l'entrée {{nature}} du {{moment}}",
+      "voirDetailRang": "Détail de l'entrée {{rang}}",
+      "detail": "Détail de l'entrée",
+      "methode": "Méthode",
+      "detailEntree": "Précision",
+      "empreinte": "Empreinte",
+      "precedente": "Empreinte précédente",
+      "inconnu": "Non précisé",
+      "horsChaine": "Hors chaîne",
+      "horsChaineExplication": "Entrée antérieure à la chaîne d'empreintes : son contenu n'a pas d'empreinte.",
+      "aucune": "Aucun accès pour ces critères.",
+      "resultats": {
+        "REUSSI": "Réussi",
+        "REFUSE": "Refusé",
+        "INFORMATION": "Information"
+      },
+      "nature": {
+        "CONNEXION_REUSSIE": "Connexion réussie",
+        "CONNEXION_REFUSEE": "Connexion refusée",
+        "SECOND_FACTEUR_EXIGE": "Second facteur exigé",
+        "SECOND_FACTEUR_REUSSI": "Second facteur réussi",
+        "SECOND_FACTEUR_REFUSE": "Second facteur refusé",
+        "SECOND_FACTEUR_ENROLE": "Second facteur enrôlé",
+        "SECOND_FACTEUR_REINITIALISE": "Second facteur réinitialisé",
+        "ROLES_RETIRES_PAR_ANNUAIRE": "Rôles retirés par l'annuaire",
+        "DECONNEXION": "Déconnexion",
+        "REAUTHENTIFICATION_REFUSEE": "Ressaisie du mot de passe refusée"
+      },
+      "verification": {
+        "titre": "Intégrité du journal",
+        "explication": "Chaque entrée est chaînée à la précédente par une empreinte SHA-256 : toute retouche, tout retrait est détecté.",
+        "verifier": "Vérifier l'intégrité",
+        "integre_one": "Chaîne intègre : {{count}} entrée vérifiée.",
+        "integre_other": "Chaîne intègre : {{count}} entrées vérifiées.",
+        "altere": "Chaîne altérée à partir de l'entrée {{rang}}."
+      }
     }
   },
   "integration": {
@@ -2598,6 +2653,20 @@
       "notions": [
         "Lien expiré ou déjà utilisé : demandez un nouveau lien depuis « Mot de passe oublié ».",
         "Règles : longueur, majuscule, minuscule, chiffre et caractère spécial ; le mot de passe ne doit pas contenir votre identifiant."
+      ]
+    },
+    "journalAcces": {
+      "titre": "Journal des accès",
+      "objet": "Retracer qui s'est connecté, qui a échoué et quand, et prouver que le journal n'a pas été retouché.",
+      "etapes": [
+        "Lancez la vérification de l'intégrité : elle relit toute la chaîne et nomme la première entrée altérée, s'il y en a une.",
+        "Filtrez par nature, identifiant de connexion ou période ; l'adresse de la page garde les filtres et peut être transmise.",
+        "Ouvrez le détail d'une entrée pour lire son empreinte et celle de l'entrée précédente."
+      ],
+      "notions": [
+        "Chaîne d'empreintes : chaque entrée porte l'empreinte de la précédente ; modifier ou retirer une entrée rompt la chaîne.",
+        "Hors chaîne : entrée consignée avant la mise en place de la chaîne, affichée sans rang.",
+        "Conservation : les entrées les plus anciennes sont archivées à l'échéance fixée par votre organisation ; la vérification part de la plus ancienne conservée."
       ]
     }
   },

@@ -615,7 +615,10 @@ VM06 = plan("VM-06 — annuaire LDAPS et second facteur : modes, connexion refus
            requete("GET /api/v1/acces/annuaire", ACCES + "/annuaire", "200")
            + requete("GET /api/v1/acces/annuaire/groupes", ACCES + "/annuaire/groupes?page=1&taille=20", "200")
            + requete("GET /api/v1/acces/reseaux-internes", ACCES + "/reseaux-internes?page=1&taille=20", "200")
-           + requete("GET /api/v1/acces/journal-acces", ACCES + "/journal-acces?page=1&taille=20", "200")),
+           + requete("GET /api/v1/acces/journal-acces", ACCES + "/journal-acces?page=1&taille=20", "200")
+           + requete("GET /api/v1/acces/journal-acces (filtres VM-21)",
+                     ACCES + "/journal-acces?nature=CONNEXION_REFUSEE&nature=CONNEXION_REUSSIE&page=1&taille=20", "200")
+           + requete("GET /api/v1/acces/journal-acces/verification", ACCES + "/journal-acces/verification", "200")),
 ], en_tetes=ENTETES)
 
 ANTIMICROBIENS = "/api/v1/pharmacie/antimicrobiens"

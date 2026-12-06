@@ -118,7 +118,8 @@
 | Plage réseau interne | Bloc d'adresses (CIDR) du réseau de l'établissement ; hors de ces plages — ou sans plage déclarée —, le second facteur est exigé (EF-33) | `PlageReseauInterne`, `PolitiqueSecondFacteur` |
 | Second facteur | Code TOTP (RFC 6238, 6 chiffres, 30 s) d'une application d'authentification, ou code de secours à usage unique ; secret chiffré AES-GCM par tenant | `SecondFacteur`, `CodeVerification` |
 | Défi du second facteur | Jeton de 256 bits remis après un mot de passe juste hors réseau ; haché, 5 min, 5 essais, usage unique ; n'ouvre aucune route | `DefiSecondFacteur` |
-| Journal des accès | Connexions, refus, second facteur, enrôlement, déconnexion, rôles retirés par l'annuaire, en ajout seul (10_securite §4) | `JournalAcces`, `EvenementAcces` |
+| Journal des accès | Connexions, refus, second facteur, enrôlement, déconnexion, rôles retirés par l'annuaire, en ajout seul (10_securite §4), chaîné par empreintes (VM-21) | `JournalAcces`, `EvenementAcces` |
+| Maillon du journal des accès | Entrée du journal des accès portant son rang dans la chaîne du tenant, l'empreinte de l'entrée précédente et la sienne ; une entrée antérieure à VM-21 est « hors chaîne » | `MaillonJournalAcces`, `TeteJournalAcces`, `ChaineJournalAcces` (ADR 0064) |
 | Génération (de session) | Compteur du compte local incrémenté à chaque définition du mot de passe ; une session d'une génération antérieure est refusée | `EtatCompteLocal.generation` |
 | Verrou optimiste | Détection d'une édition concurrente sans bloquer la lecture : l'écriture n'aboutit que sur la version lue (EF-03, ADR 0040) | `ETag` / `If-Match`, `UPDATE … WHERE version = :lue` |
 | Version d'agrégat | Numéro d'une donnée modifiable : 0 à la création, +1 à chaque modification enregistrée ; publiée en `ETag` | `VersionAgregat` |
