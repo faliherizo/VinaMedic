@@ -1,5 +1,5 @@
 import type {
-  Alerte, ContenuSaisi, FiltresAlertes, NouvelleRegle, PageDe, Priorite, RegleDepistage, Strategie,
+  Alerte, ContenuSaisi, FiltresAlertes, NouvelleRegle, OptionsFiltresAlertes, PageDe, Priorite, RegleDepistage, Strategie,
 } from "../../domaine/modele/Decision";
 import type { ProphylaxieGateway } from "./ProphylaxieGateway";
 
@@ -10,6 +10,8 @@ import type { ProphylaxieGateway } from "./ProphylaxieGateway";
  */
 export interface DecisionGateway extends ProphylaxieGateway {
   listerAlertes(filtres: FiltresAlertes, page: number): Promise<PageDe<Alerte>>;
+  /** Choix des filtres des alertes : unités du tenant et codes des règles (VM-26). */
+  lireOptionsFiltresAlertes(): Promise<OptionsFiltresAlertes>;
   /** Version courante d'une alerte, relue après une édition concurrente. */
   lireAlerte(id: string): Promise<Alerte>;
   /** Version courante d'une règle, relue après une édition concurrente. */

@@ -1,7 +1,11 @@
+import { enRequete } from "../../../commun/domaine/regle/parametresUrl";
 import type {
-  Alerte, ContenuSaisi, FiltresAlertes, PageDe, Priorite, RegleDepistage, Strategie, VersionRegle,
+  Alerte, ContenuSaisi, FiltresAlertes, OptionsFiltresAlertes, PageDe, Priorite, RegleDepistage, Strategie, VersionRegle,
 } from "../../domaine/modele/Decision";
-import type { AlerteDto, PageDto, PrioriteDto, RegleDto, StrategieDto, VersionRegleDemandeDto, VersionRegleDto } from "../dto/DecisionDto";
+import { parametresDesFiltresAlertes } from "../../domaine/regle/alertes";
+import type {
+  AlerteDto, OptionsFiltresAlertesDto, PageDto, PrioriteDto, RegleDto, StrategieDto, VersionRegleDemandeDto, VersionRegleDto,
+} from "../dto/DecisionDto";
 
 export function versPage<D, M>(page: PageDto<D>, convertir: (dto: D) => M): PageDe<M> {
   return { elements: page.elements.map(convertir), page: page.page, totalPages: page.totalPages, total: page.total };
@@ -50,12 +54,12 @@ export function versDemandeVersion(contenu: ContenuSaisi): VersionRegleDemandeDt
 }
 
 /** Paramètres de requête de la liste : seuls les filtres posés, puis la page et sa taille. */
+/** Requête de l'API : mêmes paramètres que l'adresse de l'écran, page et taille toujours explicites. */
 export function versRequeteAlertes(filtres: FiltresAlertes, page: number, taille: number): string {
-  const parametres = new URLSearchParams();
-  if (filtres.etat !== "") parametres.set("etat", filtres.etat);
-  if (filtres.priorite !== "") parametres.set("priorite", filtres.priorite);
-  if (filtres.nouvellesDuJour) parametres.set("nouvellesDuJour", "true");
-  parametres.set("page", String(page));
-  parametres.set("taille", String(taille));
-  return parametres.toString();
+  return enRequete([...parametresDesFiltresAlertes(filtres), ["page", String(page)], ["taille", String(taille)]]);
+}
+
+export function versOptionsFiltresAlertes(dto: OptionsFiltresAlertesDto): OptionsFiltresAlertes {
+  return { unites: dto.unites.map((unite) => ({ id: unite.id, nom: unite.nom, installationNom: unite.installationNom })),
+    regles: dto.regles.map((regle) => ({ code: regle.code, libelles: regle.libelles })) };
 }

@@ -4,13 +4,15 @@ import { TAILLE_PAGE } from "../../../commun/domaine/regle/pagination";
 import type { ListesTravailGateway, ModificationEntree } from "../../application/port/ListesTravailGateway";
 import type {
   CriteresListe, Destinataire, EntreeListe, ListeTravail, NouvelleListe, OptionsListes, PageDe, SuiviUsager, UsagerListe,
+  ValeursFiltresListe,
 } from "../../domaine/modele/ListesTravail";
-import { filtresUsagers, requeteUsagers } from "../../domaine/regle/listesTravail";
+import { requeteExport, requeteUsagers } from "../../domaine/regle/listesTravail";
 import type {
   DestinataireSuiviDto, EntreeListeDto, ListeTravailDto, OptionsListesTravailDto, PageDto, SuiviUsagerDto, UsagerListeDto,
+  ValeursFiltresListeTravailDto,
 } from "../dto/ListesTravailDto";
 import {
-  annotationEnvoyee, versDemandeListe, versEntree, versListe, versOptions, versPage, versSuivi, versUsager,
+  annotationEnvoyee, versDemandeListe, versEntree, versListe, versOptions, versPage, versSuivi, versUsager, versValeursFiltres,
 } from "../mappeur/mappeurListesTravail";
 
 const LISTES = "/api/v1/listes-travail";
@@ -56,8 +58,11 @@ export class ListesTravailGatewayHttp implements ListesTravailGateway {
   }
 
   exporter(id: string, criteres: CriteresListe): Promise<FichierTelecharge> {
-    const parametres = filtresUsagers(criteres, new URLSearchParams({ format: "xlsx", tri: criteres.tri, ordre: criteres.ordre }));
-    return this.http.telecharger(`${liste(id)}/export?${parametres.toString()}`);
+    return this.http.telecharger(`${liste(id)}/export?${requeteExport(criteres, "xlsx")}`);
+  }
+
+  async lireValeursFiltres(id: string): Promise<ValeursFiltresListe> {
+    return versValeursFiltres(await this.http.lire<ValeursFiltresListeTravailDto>(`${liste(id)}/valeurs-filtres`));
   }
 
   async inscrireUsager(id: string, patient: string, modification: ModificationEntree): Promise<EntreeListe> {

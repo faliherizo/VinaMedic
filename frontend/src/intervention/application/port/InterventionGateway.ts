@@ -1,6 +1,6 @@
 import type {
   AlerteATraiter, CataloguesIntervention, CorrectionSaisie, FiltresInterventions, Intervention, InterventionDetaillee,
-  NouvelleIntervention, PageDe, SuiviSaisi,
+  NouvelleIntervention, PageDe, SuiviSaisi, UniteFiltre,
 } from "../../domaine/modele/Intervention";
 
 /**
@@ -12,6 +12,8 @@ export interface InterventionGateway {
   listerInterventions(filtres: FiltresInterventions, page: number): Promise<PageDe<Intervention>>;
   lireIntervention(id: string): Promise<InterventionDetaillee>;
   listerCatalogues(): Promise<CataloguesIntervention>;
+  /** Unités du tenant proposées au filtre de la liste (VM-26). */
+  listerUnitesFiltre(): Promise<readonly UniteFiltre[]>;
   /** Alerte du dépistage à laquelle l'intervention répond (règle, motif, version courante). */
   lireAlerte(id: string): Promise<AlerteATraiter>;
   consigner(nouvelle: NouvelleIntervention): Promise<string>;

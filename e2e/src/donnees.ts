@@ -61,6 +61,7 @@ import vm19 from "../donnees/vm19-motif-admission.json" with { type: "json" };
 import vm20 from "../donnees/vm20-jeux-messages.json" with { type: "json" };
 import vm21 from "../donnees/vm21-journal-acces.json" with { type: "json" };
 import vm24 from "../donnees/vm24-programme.json" with { type: "json" };
+import vm26 from "../donnees/vm26-filtres-combines.json" with { type: "json" };
 import vm14 from "../donnees/vm14-antibiogramme-cumule.json" with { type: "json" };
 import vm07 from "../donnees/vm07-consommation.json" with { type: "json" };
 import vm08 from "../donnees/vm08-ligne-du-temps.json" with { type: "json" };
@@ -1031,4 +1032,16 @@ export const VM24 = {
   ...vm24,
   attendus: Object.fromEntries(Object.entries(vm24.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
     Readonly<Record<keyof typeof vm24.attendus, string>>,
+};
+
+const ETATS_ALERTE = ["NOUVELLE", "VUE", "REPORTEE", "TRAITEE", "IMPERTINENTE"];
+exiger(vm26.etats.length > 1 && vm26.etats.every((etat) => ETATS_ALERTE.includes(etat)), "VM-26 : au moins deux états d'alerte connus");
+exiger(/^\d{4}-\d{2}-\d{2}$/.test(vm26.periodeInversee.du) && /^\d{4}-\d{2}-\d{2}$/.test(vm26.periodeInversee.au)
+  && vm26.periodeInversee.au < vm26.periodeInversee.du, "VM-26 : période inversée (fin avant début, dates ISO)");
+exiger(vm26.attendus.ecranListes === vm09.attendus.ecran, "VM-26 : même écran des listes de travail que VM-09");
+/** VM-26 — filtres combinés des alertes, des interventions et des listes de travail, portés par l'adresse (EF-04, EF-17). */
+export const VM26 = {
+  ...vm26,
+  attendus: Object.fromEntries(Object.entries(vm26.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
+    Readonly<Record<keyof typeof vm26.attendus, string>>,
 };

@@ -2,12 +2,12 @@ import type { SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { valeurDuChamp } from "../../../commun/ui/composant/ChampFormulaire";
+import { GroupeCases } from "../../../commun/ui/composant/GroupeCases";
 import { useDimensionsConsommation } from "../../application/cas-utilisation/useConsommation";
 import type { DimensionsConsommation, FiltresConsommation } from "../../domaine/modele/Consommation";
 import { AXES, axesRetenus, classesAtcSaisies, medecinsSaisis } from "../../domaine/regle/filtres";
 import { libelleLieu, libelleMolecule } from "../../domaine/regle/formatage";
 import { ChampSaisie } from "./ChampSaisie";
-import { GroupeCases } from "./GroupeCases";
 
 type Messages = Readonly<Record<string, string>>;
 

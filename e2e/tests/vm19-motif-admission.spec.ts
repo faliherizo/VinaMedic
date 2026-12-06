@@ -1,5 +1,5 @@
 import { verifierConformite } from "../src/conformite";
-import { VM19 } from "../src/donnees";
+import { VM09, VM19 } from "../src/donnees";
 import { expect, test, type Locator, type Page } from "../src/session";
 
 const { attendus: ATTENDUS, libelles: LIBELLES } = VM19;
@@ -15,9 +15,12 @@ async function ouvrirListeUnite(page: Page): Promise<Locator> {
   return page.getByRole("table", { name: ATTENDUS.tableau });
 }
 
-async function filtrer(page: Page, motif: string): Promise<void> {
-  const filtre = page.getByRole("search", { name: ATTENDUS.filtre });
-  await filtre.getByLabel(ATTENDUS.champMotif).fill(motif);
+/** Coche le motif que porte l'usager désigné (son libellé tel que la liste l'affiche) et applique les filtres (VM-26). */
+async function filtrer(page: Page, tableau: Locator, usagerCourt: string): Promise<void> {
+  const ligne = tableau.getByRole("row").filter({ has: page.getByRole("rowheader", { name: new RegExp(usagerCourt) }) });
+  const motif = (await ligne.getByRole("cell").nth(2).textContent())?.trim() ?? "";
+  const filtre = page.getByRole("form", { name: ATTENDUS.filtre });
+  await filtre.getByRole("group", { name: ATTENDUS.champMotif }).getByRole("checkbox", { name: motif, exact: true }).check();
   await filtre.getByRole("button", { name: ATTENDUS.filtrer }).click();
 }
 
@@ -29,7 +32,7 @@ test.describe(LIBELLES.suite, () => {
     await expect(tableau.getByRole("rowheader", { name: new RegExp(VM19.courts.orthopedie) })).toBeVisible();
 
     // Act
-    await filtrer(page, VM19.motifs.retenu);
+    await filtrer(page, tableau, VM19.courts.pneumonie);
 
     // Assert
     await expect(tableau.getByRole("rowheader", { name: new RegExp(VM19.courts.orthopedie) })).toHaveCount(0);
@@ -39,13 +42,13 @@ test.describe(LIBELLES.suite, () => {
 
   test(LIBELLES.refus, async ({ page }) => {
     // Arrange
-    await ouvrirListeUnite(page);
+    const adresse = `${ATTENDUS.ecran}?liste=${VM09.listeUnite.id}&motif=${VM19.motifs.tropLong}`;
 
     // Act
-    await filtrer(page, VM19.motifs.tropLong);
+    await page.goto(adresse);
 
     // Assert
-    await expect(page.getByLabel(ATTENDUS.champMotif)).toHaveAttribute("aria-invalid", "true");
+    await expect(page.getByRole("group", { name: ATTENDUS.champMotif })).toHaveAccessibleDescription(ATTENDUS.refusMotif);
     await expect(page.getByText(ATTENDUS.refusMotif).first()).toBeVisible();
     await verifierConformite(page);
   });

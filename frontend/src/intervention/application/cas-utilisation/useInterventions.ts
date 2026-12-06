@@ -1,7 +1,7 @@
 import { skipToken, useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
 import type {
-  AlerteATraiter, CataloguesIntervention, FiltresInterventions, Intervention, InterventionDetaillee, PageDe,
+  AlerteATraiter, CataloguesIntervention, FiltresInterventions, Intervention, InterventionDetaillee, PageDe, UniteFiltre,
 } from "../../domaine/modele/Intervention";
 import { clesIntervention } from "../cle/clesIntervention";
 import { useInterventionGateway } from "./useInterventionGateway";
@@ -19,6 +19,13 @@ export function useIntervention(id: string): UseQueryResult<InterventionDetaille
   const gateway = useInterventionGateway();
   const session = useSession();
   return useQuery({ queryKey: clesIntervention.detail(session.locataire(), id), queryFn: () => gateway.lireIntervention(id) });
+}
+
+/** Unités du tenant proposées au filtre de la liste (VM-26). */
+export function useUnitesFiltreInterventions(): UseQueryResult<readonly UniteFiltre[]> {
+  const gateway = useInterventionGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesIntervention.unitesFiltre(session.locataire()), queryFn: () => gateway.listerUnitesFiltre() });
 }
 
 /** Types et résultats désignés par le tenant. */

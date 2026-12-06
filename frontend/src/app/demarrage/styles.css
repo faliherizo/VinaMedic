@@ -352,12 +352,16 @@ main section.avertissement { border-inline-start: 6px solid var(--erreur); }
 /* VM-09 : listes de travail — tableau large défilant dans sa région, en-têtes de tri en boutons pleine cellule (cible 44 px). */
 .defilement-horizontal table.tableau-liste-travail { min-width: 84rem; }
 th button.bouton-tri { width: 100%; padding: 0 0.25rem; text-align: start; font-weight: 700; }
+/* VM-26 : neuf colonnes (maquette 08) ; une colonne regroupée titre ce qu'elle réunit, puis un bouton de tri par donnée, 8 px entre eux. */
+th .titre-colonne { display: block; margin-bottom: 0.25rem; }
+th .tris-colonne { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+th .tris-colonne button.bouton-tri { width: auto; flex: 1 1 auto; }
 .choix-listes { list-style: none; padding: 0; margin: 0 0 var(--espace); display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .choix-listes button[aria-pressed="true"] { background: var(--primaire); color: var(--sur-primaire); }
 dialog.modale fieldset { border: 1px solid var(--bordure); border-radius: 6px; padding: var(--espace); display: grid; gap: 0.5rem; }
 dialog.modale textarea { min-height: 6rem; }
-th[aria-sort="ascending"] .bouton-tri::after { content: " \25B2"; }
-th[aria-sort="descending"] .bouton-tri::after { content: " \25BC"; }
+th[aria-sort="ascending"] .bouton-tri-actif::after { content: " \25B2"; }
+th[aria-sort="descending"] .bouton-tri-actif::after { content: " \25BC"; }
 
 /*
  * VM-15 : rapports. Période en deux champs qui passent à la ligne ; graphique en barres horizontales sur une grille à trois

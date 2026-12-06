@@ -3,7 +3,7 @@ import { TAILLE_PAGE, decouper } from "../commun/domaine/regle/pagination";
 import type { InterventionGateway } from "../intervention/application/port/InterventionGateway";
 import type {
   AlerteATraiter, CataloguesIntervention, CorrectionSaisie, EntreeHistorique, FiltresInterventions, Intervention,
-  InterventionDetaillee, NouvelleIntervention, PageDe, SuiviSaisi, ValeurIntervention,
+  InterventionDetaillee, NouvelleIntervention, PageDe, SuiviSaisi, UniteFiltre, ValeurIntervention,
 } from "../intervention/domaine/modele/Intervention";
 
 export const CATALOGUES: CataloguesIntervention = {
@@ -32,6 +32,20 @@ function valeur(code: string, valeurs: readonly ValeurIntervention[]): ValeurInt
  * catalogue, texte vide, version dépassée de l'intervention ou de l'alerte (409 nommant l'auteur), correction sans effet ; en
  * réponse à une alerte, personne sans permission de traiter les alertes (403, vérifiée en premier) puis alerte inconnue (404).
  */
+/** « Ou » dans un filtre, un filtre vide ne restreignant rien (VM-26). */
+function retient(valeurs: readonly string[], valeur: string | undefined): boolean {
+  return valeurs.length === 0 || (valeur !== undefined && valeurs.includes(valeur));
+}
+
+function retientValeurs(filtres: FiltresInterventions, courante: Intervention): boolean {
+  return (filtres.patientId === "" || courante.patientId === filtres.patientId) && retient(filtres.types, courante.type.code)
+    && retient(filtres.resultats, courante.resultat?.code) && (!filtres.enAttente || courante.resultat === null);
+}
+
+function retientPeriode(filtres: FiltresInterventions, courante: Intervention): boolean {
+  return (filtres.du === "" || courante.du >= filtres.du) && (filtres.au === "" || courante.du <= filtres.au);
+}
+
 export class InterventionMemoire implements InterventionGateway {
   interventions: InterventionDetaillee[];
   alertes: AlerteATraiter[];
@@ -39,6 +53,9 @@ export class InterventionMemoire implements InterventionGateway {
   estEnPanne = false;
   /** La personne porte {@code decision.alertes.traiter} : sans elle, répondre à une alerte est refusé (403). */
   peutTraiterLesAlertes = true;
+  /** Unités proposées au filtre (VM-26) et usagers qui y séjournent aujourd'hui (ADR 0065). */
+  unites: readonly UniteFiltre[] = [];
+  usagersParUnite: Readonly<Record<string, readonly string[]>> = {};
 
   constructor(interventions: readonly InterventionDetaillee[] = [], alertes: readonly AlerteATraiter[] = []) {
     this.interventions = [...interventions];
@@ -53,11 +70,16 @@ export class InterventionMemoire implements InterventionGateway {
 
   listerInterventions(filtres: FiltresInterventions, numero: number): Promise<PageDe<Intervention>> {
     if (this.estEnPanne) return InterventionMemoire.panne();
-    const retenues = this.interventions.filter((courante) => (filtres.patientId === "" || courante.patientId === filtres.patientId)
-      && (filtres.type === "" || courante.type.code === filtres.type)
-      && (filtres.resultat === "" || courante.resultat?.code === filtres.resultat) && (!filtres.enAttente || courante.resultat === null));
+    if (filtres.du !== "" && filtres.au !== "" && filtres.au < filtres.du) return refus("au", "intervention.filtre.periode-inversee");
+    const usagers = filtres.unites.flatMap((unite) => this.usagersParUnite[unite] ?? []);
+    const retenues = this.interventions.filter((courante) => retientValeurs(filtres, courante)
+      && (filtres.unites.length === 0 || usagers.includes(courante.patientId)) && retientPeriode(filtres, courante));
     const { visibles, totalPages } = decouper(retenues, numero, TAILLE_PAGE);
     return Promise.resolve({ elements: visibles, page: numero, totalPages, total: retenues.length });
+  }
+
+  listerUnitesFiltre(): Promise<readonly UniteFiltre[]> {
+    return Promise.resolve(this.unites);
   }
 
   lireIntervention(id: string): Promise<InterventionDetaillee> {

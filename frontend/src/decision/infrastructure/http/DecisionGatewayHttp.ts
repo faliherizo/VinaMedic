@@ -2,14 +2,17 @@ import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import { TAILLE_PAGE } from "../../../commun/domaine/regle/pagination";
 import type { DecisionGateway } from "../../application/port/DecisionGateway";
 import type {
-  Alerte, ContenuSaisi, FiltresAlertes, NouvelleRegle, PageDe, Priorite, RegleDepistage, Strategie,
+  Alerte, ContenuSaisi, FiltresAlertes, NouvelleRegle, OptionsFiltresAlertes, PageDe, Priorite, RegleDepistage, Strategie,
 } from "../../domaine/modele/Decision";
 import type { Chirurgie, ConformiteProphylaxie, Periode, SaisieChirurgie, TypeChirurgie } from "../../domaine/modele/Prophylaxie";
 import type { ChirurgieDto, ChirurgieSaisieDto, ConformiteProphylaxieDto, TypeChirurgieDto } from "../dto/ProphylaxieDto";
 import { versChirurgie, versConformite, versDemandeSaisie, versRequeteChirurgies } from "../mappeur/mappeurProphylaxie";
-import type { AlerteDto, PageDto, PrioriteDto, RegleCreeeDto, RegleDto, StrategieDto } from "../dto/DecisionDto";
+import type {
+  AlerteDto, OptionsFiltresAlertesDto, PageDto, PrioriteDto, RegleCreeeDto, RegleDto, StrategieDto,
+} from "../dto/DecisionDto";
 import {
-  versAlerte, versDemandeVersion, versPage, versPriorite, versRegle, versRequeteAlertes, versStrategie, versTextes,
+  versAlerte, versDemandeVersion, versOptionsFiltresAlertes, versPage, versPriorite, versRegle, versRequeteAlertes, versStrategie,
+  versTextes,
 } from "../mappeur/mappeurDecision";
 
 const BASE = "/api/v1/decision";
@@ -30,6 +33,10 @@ export class DecisionGatewayHttp implements DecisionGateway {
 
   async listerAlertes(filtres: FiltresAlertes, page: number): Promise<PageDe<Alerte>> {
     return versPage(await this.http.lire<PageDto<AlerteDto>>(`${ALERTES}?${versRequeteAlertes(filtres, page, TAILLE_PAGE)}`), versAlerte);
+  }
+
+  async lireOptionsFiltresAlertes(): Promise<OptionsFiltresAlertes> {
+    return versOptionsFiltresAlertes(await this.http.lire<OptionsFiltresAlertesDto>(`${ALERTES}/options`));
   }
 
   async lireAlerte(id: string): Promise<Alerte> {

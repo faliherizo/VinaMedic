@@ -27,8 +27,22 @@ function pharmacien(traiter = true): ConfigurationMemoire {
   return configuration;
 }
 
-function rendre(decision = new DecisionMemoire([DUREE, DOSE]), langue = "fr-CA", traiter = true) {
-  return { decision, ...rendreRoute(CHEMIN, { decision, langue, configuration: pharmacien(traiter) }) };
+function rendre(decision = new DecisionMemoire([DUREE, DOSE]), langue = "fr-CA", traiter = true, adresse = "") {
+  return { decision, ...rendreRoute(CHEMIN + adresse, { decision, langue, configuration: pharmacien(traiter) }) };
+}
+
+/** Dépistage dont les filtres proposent deux règles et deux unités ; seul l'usager de DOSE séjourne en médecine. */
+function avecOptions(alertes: readonly Alerte[] = [DUREE, DOSE]): DecisionMemoire {
+  const decision = new DecisionMemoire(alertes);
+  decision.options = { unites: [{ id: "u-med", nom: "Médecine 4e est", installationNom: "Hôpital de Sept-Îles" },
+    { id: "u-chir", nom: "Chirurgie", installationNom: "Hôpital de Baie-Comeau" }],
+  regles: [{ code: "DOSE", libelles: { "fr-CA": "Dose de méropénem" } }, { code: "DUREE", libelles: { "fr-CA": "Durée des carbapénèmes" } }] };
+  decision.usagersParUnite = { "u-med": ["p-2"], "u-chir": ["p-1"] };
+  return decision;
+}
+
+function filtres(): HTMLElement {
+  return screen.getByRole("form", { name: "Filtrer les alertes" });
 }
 
 async function ouvrir(nom: string, decision = new DecisionMemoire([DUREE, DOSE])) {
@@ -63,6 +77,12 @@ const ETATS: readonly (readonly [string, () => Promise<{ container: HTMLElement 
     return rendu;
   }],
   ["modale d'impertinence", () => ouvrir("Déclarer impertinente — Durée des carbapénèmes")],
+  ["filtres combinés portés par l'adresse", async () => {
+    const rendu = rendre(avecOptions(), "fr-CA", true, "?etat=REPORTEE&regle=DOSE&unite=u-med");
+    await screen.findByRole("checkbox", { name: "Médecine 4e est — Hôpital de Sept-Îles" });
+    await screen.findByRole("table");
+    return rendu;
+  }],
   ["conflit de version", async () => {
     const rendu = await ouvrir("Marquer vue — Durée des carbapénèmes");
     rendu.decision.modifierParAutrui("a-1");
@@ -164,20 +184,69 @@ describe("écran des alertes (VM-10, EF-11)", () => {
     await waitFor(() => { expect(decision.alertes.find((alerte) => alerte.id === "a-1")?.etat).toBe("VUE"); });
   });
 
-  it("filtre par état, priorité et nouvelles du jour", async () => {
+  it("combine états, priorités, règles et unités, puis porte les filtres dans l'adresse (VM-26)", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
-    rendre();
+    const { routeur } = rendre(avecOptions());
     await screen.findByRole("table");
-    await utilisateur.selectOptions(screen.getByLabelText("État"), "REPORTEE");
-    await utilisateur.selectOptions(screen.getByLabelText("Priorité"), "FAIBLE");
+    const formulaire = filtres();
+    await utilisateur.click(within(formulaire).getByRole("checkbox", { name: "Reportée" }));
+    await utilisateur.click(within(formulaire).getByRole("checkbox", { name: "Nouvelle" }));
+    await utilisateur.click(within(formulaire).getByRole("checkbox", { name: "2 — Faible" }));
+    await utilisateur.click(within(formulaire).getByRole("checkbox", { name: "Dose de méropénem" }));
+    await utilisateur.click(await within(formulaire).findByRole("checkbox", { name: "Médecine 4e est — Hôpital de Sept-Îles" }));
 
     // Act
-    await utilisateur.click(screen.getByRole("button", { name: "Appliquer les filtres" }));
+    await utilisateur.click(within(formulaire).getByRole("button", { name: "Appliquer les filtres" }));
 
     // Assert
-    await waitFor(() => { expect(screen.queryByText("Durée des carbapénèmes")).not.toBeInTheDocument(); });
-    expect(screen.getByText(/^Dose de méropénem/)).toBeInTheDocument();
+    await waitFor(() => { expect(screen.queryByText("Durée des carbapénèmes", { selector: "td *, td" })).not.toBeInTheDocument(); });
+    expect(within(screen.getByRole("table")).getByText(/^Dose de méropénem/)).toBeInTheDocument();
+    expect(routeur.state.location.search).toBe("?etat=NOUVELLE&etat=REPORTEE&priorite=FAIBLE&regle=DOSE&unite=u-med");
+  });
+
+  it("rend la même liste depuis un lien partagé, page comprise, cases cochées", async () => {
+    // Arrange
+    const nouvelles = Array.from({ length: 12 }, (_, rang): Alerte => ({ ...DUREE, id: `n-${String(rang)}`, patientId: `p-n${String(rang)}` }));
+
+    // Act
+    rendre(new DecisionMemoire([...nouvelles, DOSE]), "fr-CA", true, "?etat=NOUVELLE&page=2");
+
+    // Assert
+    expect(await screen.findByText("Page 2 sur 2")).toBeInTheDocument();
+    expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(3);
+    expect(within(filtres()).getByRole("checkbox", { name: "Nouvelle" })).toBeChecked();
+    expect(within(filtres()).getByRole("checkbox", { name: "Reportée" })).not.toBeChecked();
+  });
+
+  it("porte la page dans l'adresse en gardant les filtres", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const nouvelles = Array.from({ length: 12 }, (_, rang): Alerte => ({ ...DUREE, id: `n-${String(rang)}`, patientId: `p-n${String(rang)}` }));
+    const { routeur } = rendre(new DecisionMemoire([...nouvelles, DOSE]), "fr-CA", true, "?etat=NOUVELLE");
+    await screen.findByText("Page 1 sur 2");
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Page suivante" }));
+
+    // Assert
+    expect(await screen.findByText("Page 2 sur 2")).toBeInTheDocument();
+    expect(routeur.state.location.search).toBe("?etat=NOUVELLE&page=2");
+  });
+
+  it("efface tous les filtres d'un geste et revient à la première page", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { routeur } = rendre(avecOptions(), "fr-CA", true, "?etat=REPORTEE&unite=u-chir&page=1");
+    await screen.findByText("Aucune alerte ne correspond aux filtres.");
+
+    // Act
+    await utilisateur.click(within(filtres()).getByRole("button", { name: "Effacer les filtres" }));
+
+    // Assert
+    expect(await screen.findByRole("table")).toBeInTheDocument();
+    expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(3);
+    expect(routeur.state.location.search).toBe("");
   });
 
   it("n'annonce aucune nouvelle quand seules les nouvelles du jour sont demandées et qu'il n'y en a pas", async () => {

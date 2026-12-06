@@ -1,41 +1,52 @@
 import { type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { valeurDuChamp } from "../../../commun/ui/composant/ChampFormulaire";
-import { ChampSelection } from "../../../commun/ui/composant/ChampSelection";
 import { libelleTraduit } from "../../../commun/domaine/regle/libelleTraduit";
-import type { EtatAlerte, FiltresAlertes, Priorite } from "../../domaine/modele/Decision";
-
-const ETATS: readonly EtatAlerte[] = ["NOUVELLE", "VUE", "REPORTEE", "TRAITEE", "IMPERTINENTE"];
+import { GroupeCases, valeursCochees } from "../../../commun/ui/composant/GroupeCases";
+import type { FiltresAlertes, OptionsFiltresAlertes, Priorite } from "../../domaine/modele/Decision";
+import { AUCUN_FILTRE, ETATS } from "../../domaine/regle/alertes";
 
 interface Proprietes {
   readonly filtres: FiltresAlertes;
   readonly priorites: readonly Priorite[];
+  readonly options: OptionsFiltresAlertes;
   readonly onAppliquer: (filtres: FiltresAlertes) => void;
 }
 
-function etatSaisi(valeur: string): EtatAlerte | "" {
-  return ETATS.find((etat) => etat === valeur) ?? "";
+/** Filtres saisis : seules les valeurs proposées sont retenues (une case ne peut rien porter d'autre). */
+function saisis(formulaire: FormData): FiltresAlertes {
+  const etats = valeursCochees(formulaire, "etat");
+  return { etats: ETATS.filter((etat) => etats.includes(etat)), priorites: valeursCochees(formulaire, "priorite"),
+    regles: valeursCochees(formulaire, "regle"), unites: valeursCochees(formulaire, "unite"),
+    nouvellesDuJour: formulaire.get("nouvellesDuJour") !== null };
 }
 
-/** Filtres de la liste (EF-11) : état, priorité de l'échelle du tenant, nouvelles du jour ; appliqués à la demande. */
-export function FiltresDesAlertes({ filtres, priorites, onAppliquer }: Proprietes) {
+/**
+ * Filtres combinés de la liste (EF-04, EF-11, VM-26) : états, priorités de l'échelle du tenant, règles et unités à valeurs
+ * multiples, nouvelles du jour ; appliqués à la demande, effacés d'un geste.
+ */
+export function FiltresDesAlertes({ filtres, priorites, options, onAppliquer }: Proprietes) {
   const { t, i18n } = useTranslation();
   const appliquer = (evenement: SyntheticEvent<HTMLFormElement>) => {
     evenement.preventDefault();
-    const formulaire = new FormData(evenement.currentTarget);
-    onAppliquer({ etat: etatSaisi(valeurDuChamp(formulaire, "etat")), priorite: valeurDuChamp(formulaire, "priorite"),
-      nouvellesDuJour: formulaire.get("nouvellesDuJour") !== null });
+    onAppliquer(saisis(new FormData(evenement.currentTarget)));
   };
   return (
     <form onSubmit={appliquer} aria-label={t("decision.filtres.titre")} className="filtres">
-      <ChampSelection libelle={t("decision.filtres.etat")} nom="etat" erreur={null} optionVide={t("decision.filtres.tousEtats")}
-        valeurInitiale={filtres.etat} options={ETATS.map((etat) => ({ valeur: etat, libelle: t(`decision.etat.${etat}`) }))} />
-      <ChampSelection libelle={t("decision.filtres.priorite")} nom="priorite" erreur={null}
-        optionVide={t("decision.filtres.toutesPriorites")} valeurInitiale={filtres.priorite}
+      <GroupeCases legende={t("decision.filtres.etat")} nom="etat" choisies={filtres.etats}
+        options={ETATS.map((etat) => ({ valeur: etat, libelle: t(`decision.etat.${etat}`) }))} />
+      <GroupeCases legende={t("decision.filtres.priorite")} nom="priorite" choisies={filtres.priorites}
         options={priorites.map((priorite) => ({ valeur: priorite.code,
           libelle: t("decision.alertes.rang", { rang: priorite.rang, libelle: libelleTraduit(priorite.libelles, i18n.language, priorite.code) }) }))} />
+      <GroupeCases legende={t("decision.filtres.regle")} nom="regle" choisies={filtres.regles}
+        options={options.regles.map((regle) => ({ valeur: regle.code, libelle: libelleTraduit(regle.libelles, i18n.language, regle.code) }))} />
+      <GroupeCases legende={t("decision.filtres.unite")} nom="unite" choisies={filtres.unites}
+        options={options.unites.map((unite) => ({ valeur: unite.id,
+          libelle: t("commun.filtres.uniteDeLInstallation", { unite: unite.nom, installation: unite.installationNom }) }))} />
       <label className="case"><input type="checkbox" name="nouvellesDuJour" defaultChecked={filtres.nouvellesDuJour} />{t("decision.filtres.nouvellesDuJour")}</label>
-      <button type="submit">{t("decision.filtres.appliquer")}</button>
+      <div className="actions">
+        <button type="submit">{t("decision.filtres.appliquer")}</button>
+        <button type="button" onClick={() => { onAppliquer(AUCUN_FILTRE); }}>{t("decision.filtres.effacer")}</button>
+      </div>
     </form>
   );
 }

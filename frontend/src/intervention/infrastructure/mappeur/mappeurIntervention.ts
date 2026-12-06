@@ -1,10 +1,12 @@
+import { enRequete } from "../../../commun/domaine/regle/parametresUrl";
 import type {
   AlerteATraiter, CataloguesIntervention, CorrectionSaisie, EntreeHistorique, FiltresInterventions, Intervention,
-  InterventionDetaillee, NouvelleIntervention, PageDe, SuiviSaisi, ValeurIntervention, ValeurProposee,
+  InterventionDetaillee, NouvelleIntervention, PageDe, SuiviSaisi, UniteFiltre, ValeurIntervention, ValeurProposee,
 } from "../../domaine/modele/Intervention";
+import { parametresDesFiltresInterventions } from "../../domaine/regle/interventions";
 import type {
   AlerteATraiterDto, CataloguesInterventionDto, EntreeInterventionDto, InterventionDto, InterventionResumeDto,
-  PageInterventionsDto, ValeurInterventionDto, ValeurProposeeDto,
+  OptionsFiltresInterventionsDto, PageInterventionsDto, ValeurInterventionDto, ValeurProposeeDto,
 } from "../dto/InterventionDto";
 
 function versValeur(dto: ValeurInterventionDto | null | undefined): ValeurIntervention | null {
@@ -65,14 +67,11 @@ export function versDemandeCorrection(correction: CorrectionSaisie): Readonly<Re
     recommandation: ouNul(correction.recommandation) };
 }
 
-/** Paramètres de requête de la liste : seuls les filtres posés, puis la page et sa taille. */
+/** Paramètres de requête de la liste : ceux de l'adresse de l'écran (filtres posés), puis la page et sa taille. */
 export function versRequeteInterventions(filtres: FiltresInterventions, page: number, taille: number): string {
-  const parametres = new URLSearchParams();
-  if (filtres.patientId !== "") parametres.set("patientId", filtres.patientId);
-  if (filtres.type !== "") parametres.set("type", filtres.type);
-  if (filtres.resultat !== "") parametres.set("resultat", filtres.resultat);
-  if (filtres.enAttente) parametres.set("enAttente", "true");
-  parametres.set("page", String(page));
-  parametres.set("taille", String(taille));
-  return parametres.toString();
+  return enRequete([...parametresDesFiltresInterventions(filtres), ["page", String(page)], ["taille", String(taille)]]);
+}
+
+export function versUnitesFiltre(dto: OptionsFiltresInterventionsDto): readonly UniteFiltre[] {
+  return dto.unites.map((unite) => ({ id: unite.id, nom: unite.nom, installationNom: unite.installationNom }));
 }

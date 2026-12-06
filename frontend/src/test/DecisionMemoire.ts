@@ -2,7 +2,8 @@ import { ErreurApi, type ConflitVersion } from "../commun/domaine/erreur/Erreurs
 import { TAILLE_PAGE, decouper } from "../commun/domaine/regle/pagination";
 import type { DecisionGateway } from "../decision/application/port/DecisionGateway";
 import type {
-  Alerte, ContenuSaisi, EtatAlerte, FiltresAlertes, NouvelleRegle, PageDe, Priorite, RegleDepistage, Strategie, VersionRegle,
+  Alerte, ContenuSaisi, EtatAlerte, FiltresAlertes, NouvelleRegle, OptionsFiltresAlertes, PageDe, Priorite, RegleDepistage, Strategie,
+  VersionRegle,
 } from "../decision/domaine/modele/Decision";
 import type {
   Chirurgie, ConformiteProphylaxie, Periode, SaisieChirurgie, TypeChirurgie,
@@ -47,6 +48,10 @@ export class DecisionMemoire implements DecisionGateway {
   estEnPanne = false;
   /** Cas chirurgicaux (VM-11), tous tenants confondus du point de vue de l'écran (un seul tenant de test). */
   chirurgies: Chirurgie[] = [];
+  /** Usagers qui séjournent aujourd'hui dans chaque unité (ADR 0065) : le filtre par unité les retient. */
+  usagersParUnite: Readonly<Record<string, readonly string[]>> = {};
+  /** Choix proposés aux filtres des alertes (VM-26). */
+  options: OptionsFiltresAlertes = { unites: [], regles: [] };
   /** Conformité rendue pour toute période (la période demandée y est reportée). */
   conformite: ConformiteProphylaxie = { du: "", au: "", chirurgies: 0, regles: [] };
 
@@ -62,10 +67,17 @@ export class DecisionMemoire implements DecisionGateway {
 
   listerAlertes(filtres: FiltresAlertes, numero: number): Promise<PageDe<Alerte>> {
     if (this.estEnPanne) return DecisionMemoire.panne();
-    const retenues = this.alertes.filter((alerte) => (filtres.etat === "" || alerte.etat === filtres.etat)
-      && (filtres.priorite === "" || alerte.priorite.code === filtres.priorite) && (!filtres.nouvellesDuJour || alerte.estNouvelleDuJour))
+    const usagers = filtres.unites.flatMap((unite) => this.usagersParUnite[unite] ?? []);
+    const retient = (valeurs: readonly string[], valeur: string) => valeurs.length === 0 || valeurs.includes(valeur);
+    const retenues = this.alertes.filter((alerte) => retient(filtres.etats, alerte.etat) && retient(filtres.priorites, alerte.priorite.code)
+      && retient(filtres.regles, alerte.regle.code) && (filtres.unites.length === 0 || usagers.includes(alerte.patientId))
+      && (!filtres.nouvellesDuJour || alerte.estNouvelleDuJour))
       .sort((a, b) => a.priorite.rang - b.priorite.rang);
     return Promise.resolve(page(retenues, numero));
+  }
+
+  lireOptionsFiltresAlertes(): Promise<OptionsFiltresAlertes> {
+    return Promise.resolve(this.options);
   }
 
   lireAlerte(id: string): Promise<Alerte> {

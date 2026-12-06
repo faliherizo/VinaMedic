@@ -21,6 +21,12 @@ export interface CodeTraduitDto {
   readonly libelles?: Readonly<Record<string, string>> | null;
 }
 
+export interface ValeursFiltresListeTravailDto {
+  readonly medecins: readonly { readonly code: string; readonly nom: string }[];
+  readonly motifs: readonly CodeTraduitDto[];
+  readonly specialites: readonly CodeTraduitDto[];
+}
+
 export interface OptionsListesTravailDto {
   readonly unites: readonly { readonly id: string; readonly nom: string; readonly installationId: string;
     readonly installationNom: string }[];

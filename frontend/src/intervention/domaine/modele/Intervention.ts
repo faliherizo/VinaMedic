@@ -66,12 +66,26 @@ export interface InterventionDetaillee extends Intervention {
   readonly historique: readonly EntreeHistorique[];
 }
 
-/** Filtres de la liste ; une chaîne vide ne filtre pas. */
+/**
+ * Filtres combinés de la liste (EF-04, VM-26) : filtres en ET, valeurs d'un même filtre en OU ; un filtre vide ne restreint rien.
+ * La période porte sur la date de l'intervention, bornes incluses (jours ISO, chacun facultatif) ; l'unité est celle où l'usager
+ * séjourne aujourd'hui (ADR 0065).
+ */
 export interface FiltresInterventions {
   readonly patientId: string;
-  readonly type: string;
-  readonly resultat: string;
+  readonly types: readonly string[];
+  readonly resultats: readonly string[];
+  readonly unites: readonly string[];
+  readonly du: string;
+  readonly au: string;
   readonly enAttente: boolean;
+}
+
+/** Unité proposée au filtre, avec son installation (deux unités peuvent porter le même nom). */
+export interface UniteFiltre {
+  readonly id: string;
+  readonly nom: string;
+  readonly installationNom: string;
 }
 
 /** Alerte à laquelle répond une intervention, telle que lue au dépistage : règle, motif et version (If-Match). */

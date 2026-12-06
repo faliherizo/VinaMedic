@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { ClientHttpFactice } from "../../../test/ClientHttpFactice";
+import { CRITERES_PAR_DEFAUT } from "../../domaine/regle/listesTravail";
 import type { ListeTravailDto, PageDto, UsagerListeDto } from "../dto/ListesTravailDto";
 import { ListesTravailGatewayHttp } from "./ListesTravailGatewayHttp";
 
@@ -46,11 +47,14 @@ describe("ListesTravailGatewayHttp", () => {
   it("consulte et exporte les usagers selon le tri et le filtre", async () => {
     // Arrange
     const http = new ClientHttpFactice({
-      "/api/v1/listes-travail/l-1/usagers?tri=AGE&ordre=desc&enAlerte=true&motif=PNEU&page=1&taille=10": () => pageDe([USAGER]),
-      "/api/v1/listes-travail/l-1/export?format=xlsx&tri=AGE&ordre=desc&enAlerte=true&motif=PNEU": () => "classeur",
+      "/api/v1/listes-travail/l-1/usagers?tri=AGE&ordre=desc&enAlerte=true&medecin=MD-1&medecin=MD-2&motif=PNEU&specialite=MED&page=1&taille=10":
+        () => pageDe([USAGER]),
+      "/api/v1/listes-travail/l-1/export?format=xlsx&tri=AGE&ordre=desc&enAlerte=true&medecin=MD-1&medecin=MD-2&motif=PNEU&specialite=MED":
+        () => "classeur",
       "/api/v1/listes-travail/l-1/export?format=xlsx&tri=PRIORITE&ordre=asc": () => "classeur" });
     const gateway = new ListesTravailGatewayHttp(http);
-    const criteres = { tri: "AGE" as const, ordre: "desc" as const, enAlerte: true, motif: "PNEU" };
+    const criteres = { tri: "AGE" as const, ordre: "desc" as const, enAlerte: true, medecins: ["MD-1", "MD-2"], motifs: ["PNEU"],
+      specialites: ["MED"] };
 
     // Act
     const page = await gateway.consulterUsagers("l-1", criteres, 1);
@@ -58,7 +62,22 @@ describe("ListesTravailGatewayHttp", () => {
     // Assert
     expect(page.elements[0]?.sejour).toBeNull();
     expect((await gateway.exporter("l-1", criteres)).nom).toContain("export");
-    expect((await gateway.exporter("l-1", { ...criteres, tri: "PRIORITE", ordre: "asc", enAlerte: false, motif: "" })).nom).toContain("export");
+    expect((await gateway.exporter("l-1", CRITERES_PAR_DEFAUT)).nom).toContain("export");
+  });
+
+  it("lit les valeurs des filtres de la liste, un libellé absent valant aucun", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ "/api/v1/listes-travail/l%2F1/valeurs-filtres": () => ({
+      medecins: [{ code: "MD-1", nom: "Dre Roy" }], motifs: [{ code: "PNEU", libelles: { "fr-CA": "Pneumonie" } }],
+      specialites: [{ code: "MED" }] }) });
+    const gateway = new ListesTravailGatewayHttp(http);
+
+    // Act
+    const valeurs = await gateway.lireValeursFiltres("l/1");
+
+    // Assert
+    expect(valeurs).toEqual({ medecins: [{ code: "MD-1", nom: "Dre Roy" }],
+      motifs: [{ code: "PNEU", libelles: { "fr-CA": "Pneumonie" } }], specialites: [{ code: "MED", libelles: {} }] });
   });
 
   it("inscrit un usager puis modifie son entrée sur la version lue, une annotation vide valant aucune", async () => {

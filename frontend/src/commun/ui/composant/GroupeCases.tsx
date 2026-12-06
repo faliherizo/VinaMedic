@@ -14,6 +14,11 @@ interface Proprietes {
   readonly message?: string | undefined;
 }
 
+/** Valeurs cochées d'un groupe de cases, dans l'ordre du formulaire. */
+export function valeursCochees(formulaire: FormData, nom: string): readonly string[] {
+  return formulaire.getAll(nom).filter((valeur): valeur is string => typeof valeur === "string");
+}
+
 /** Filtre à valeurs multiples : cases natives de 44 px dans un groupe légendé ; le message du filtre est relié au groupe. */
 export function GroupeCases({ legende, nom, options, choisies, message }: Proprietes) {
   const { t } = useTranslation();
@@ -21,7 +26,7 @@ export function GroupeCases({ legende, nom, options, choisies, message }: Propri
   return (
     <fieldset className="champ-formulaire" aria-describedby={message === undefined ? undefined : `${id}-erreur`}>
       <legend>{legende}</legend>
-      {options.length === 0 ? <p>{t("consommation.filtres.aucuneValeur")}</p> : (
+      {options.length === 0 ? <p>{t("commun.filtres.aucuneValeur")}</p> : (
         <div className="cases">
           {options.map((option) => (
             <label key={option.valeur} className="case">
